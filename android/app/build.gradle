@@ -16,17 +16,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La firma non sta nel repository: keystore.properties (escluso da git,
+    // vedi keystore.properties.example) o variabili d'ambiente. Senza nessuno
+    // dei due la build di release esce non firmata invece di fallire.
     signingConfigs {
         release {
-            storeFile file('../bridgelab-release.keystore')
-            storePassword '***RIMOSSO***'
-            keyAlias 'bridgelab'
-            keyPassword '***RIMOSSO***'
+            def props = new Properties()
+            def fileProps = rootProject.file('keystore.properties')
+            if (fileProps.exists()) fileProps.withInputStream { props.load(it) }
+            def valore = { String chiave, String env -> props.getProperty(chiave) ?: System.getenv(env) }
+            def percorso = valore('storeFile', 'BRIDGELAB_STORE_FILE')
+            if (percorso) {
+                storeFile file(percorso)
+                storePassword valore('storePassword', 'BRIDGELAB_STORE_PASSWORD')
+                keyAlias valore('keyAlias', 'BRIDGELAB_KEY_ALIAS')
+                keyPassword valore('keyPassword', 'BRIDGELAB_KEY_PASSWORD')
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.release.storeFile ? signingConfigs.release : null
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
