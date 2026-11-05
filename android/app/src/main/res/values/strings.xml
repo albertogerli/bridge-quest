@@ -4,4 +4,7 @@
     <string name="title_activity_main">BridgeLab</string>
     <string name="package_name">it.bridgelab.app</string>
     <string name="custom_url_scheme">it.bridgelab.app</string>
+    <string name="caricamento">Loading BridgeLab…</string>
+    <string name="caricamento_lento">The connection is slow. Still loading BridgeLab…</string>
+    <string name="riprova">Try again</string>
 </resources>
