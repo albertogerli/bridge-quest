@@ -23,7 +23,7 @@ import { rientroAllaHome } from "@/lib/destinazione-login";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useExitIntent } from "@/hooks/use-exit-intent";
 import type { UserProfile } from "@/hooks/use-profile";
-import { configureStatusBar } from "@/lib/native-bridge";
+import { configureStatusBar, nascondiSplash } from "@/lib/native-bridge";
 import { IscrizioneInSospeso } from "@/components/iscrizione-in-sospeso";
 import { IntestazioneCorso } from "@/components/intestazione-corso";
 import { useModalitaCorso } from "@/hooks/use-modalita-corso";
@@ -190,6 +190,13 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
 
   // Configure native status bar (no-op on web)
   useEffect(() => { configureStatusBar(); }, []);
+
+  // Il sito è arrivato e ha disegnato: via lo splash dell'app (no-op sul web).
+  // Dopo il primo frame, così sotto lo splash c'è già la pagina e non il bianco.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => { void nascondiSplash(); });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   /*
    * Chi riapre il browser e si ritrova nel Forum (scheda ripristinata, o
