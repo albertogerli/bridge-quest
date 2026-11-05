@@ -57,3 +57,30 @@ export function apertaAgliOspiti(percorso: string): boolean {
   const gioco = /^\/gioca\/([^/]+)$/.exec(p)?.[1];
   return !!gioco && (GIOCHI_OSPITE as readonly string[]).includes(gioco);
 }
+
+/**
+ * Se il cancello deve mandare al login.
+ *
+ * LO STATO DELL'OSPITE SI RILEGGE QUI, NON SI PRENDE DALLO STATO DI REACT.
+ * «Prova senza account» scrive `bq_guest` senza cambiare indirizzo: la shell
+ * lo aveva letto all'apertura (non ospite) e lo rileggeva solo cambiando
+ * pagina. Al primo tocco su «Percorso» il cancello girava nello stesso
+ * passaggio della rilettura, con il valore vecchio, e rimandava al login un
+ * ospite appena entrato — trovato il 05/11/2026 provando l'app Android come la
+ * proverebbe il revisore di Google. `salvato` è quello che c'è nel browser
+ * adesso; `stato` quello di React, che può essere in ritardo di un giro.
+ */
+export function vaAlLogin(p: {
+  caricando: boolean;
+  utente: boolean;
+  pubblica: boolean;
+  percorso: string;
+  stato: boolean | null;
+  salvato: boolean;
+}): boolean {
+  if (p.caricando || p.utente || p.pubblica) return false;
+  // Non si sa ancora se è un ospite: si aspetta, invece di indovinare.
+  if (p.stato === null) return false;
+  const ospite = p.stato || p.salvato;
+  return !(ospite && apertaAgliOspiti(p.percorso));
+}

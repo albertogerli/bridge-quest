@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { DesktopNav } from "@/components/desktop-nav";
 import { BottomNav } from "@/components/bottom-nav";
-import { apertaAgliOspiti } from "@/lib/rotte-ospite";
+import { apertaAgliOspiti, vaAlLogin } from "@/lib/rotte-ospite";
 import { useSupabaseSync } from "@/hooks/use-supabase-sync";
 import { useResultQueueSync } from "@/hooks/use-game-results";
 import { SyncNotice } from "@/components/sync-notice";
@@ -155,11 +155,15 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
     }
   }, []);
   useEffect(() => {
-    if (!authLoading && !user && !accessibile && ospite !== null) {
+    let salvato = false;
+    try {
+      salvato = localStorage.getItem("bq_guest") === "1";
+    } catch {}
+    if (vaAlLogin({ caricando: authLoading, utente: !!user, pubblica: isPublic, percorso: pathname, stato: ospite, salvato })) {
       const dove = percorsoIntero && percorsoIntero !== "/" ? percorsoIntero : null;
       router.replace(dove ? `/login?redirect=${encodeURIComponent(dove)}` : "/login");
     }
-  }, [authLoading, user, accessibile, ospite, router, percorsoIntero]);
+  }, [authLoading, user, isPublic, pathname, ospite, router, percorsoIntero]);
 
   // Load profile for visual adaptation
   useEffect(() => {
