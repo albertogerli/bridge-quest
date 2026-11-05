@@ -31,10 +31,7 @@ una chiave sua, e la chiave di caricamento si può sostituire.
 
 ## Esito
 
-Scelta l'**opzione 2**. La 3 resta possibile, ma solo con un OK esplicito, perché:
-
-- non ritira i segreti già copiati;
-- serve un force push su `main`, che Vercel pubblica in automatico.
+Scelta l'**opzione 2**. Il 05/11/2026, con l'OK esplicito, si è fatta anche la **3**. Riscrittura con `git filter-repo`: tolti `android/bridgelab-release.keystore` e `android/.next/`, sostituiti con `***RIMOSSO***` le password di firma e le chiavi Gemini e HeyGen. Force push con lease dei 12 branch. Verifica: 0 segreti su 6 in tutti gli oggetti della cronologia nuova (886 MB). Copia di sicurezza della cronologia di prima, che contiene i segreti: `~/Library/Application Support/BridgeLab-chiavi/riscrittura-2026-11-05/backup-prima.bundle`. La riscrittura non ritira quello che era già stato copiato: le chiavi vanno revocate comunque.
 
 - `android/app/build.gradle` legge la firma da `android/keystore.properties` (escluso da git)
   o dalle variabili `BRIDGELAB_STORE_FILE`, `BRIDGELAB_STORE_PASSWORD`, `BRIDGELAB_KEY_ALIAS`,
@@ -63,8 +60,9 @@ Scelta l'**opzione 2**. La 3 resta possibile, ma solo con un OK esplicito, perch
   anche in un gestore di password o in un archivio cifrato.
 - Altri segreti nella cronologia, trovati con gitleaks il 05/11/2026, vanno revocati dai
   rispettivi pannelli:
-  - una chiave Google AI (Gemini), commit `a8633d0`;
-  - una chiave HeyGen, commit `3b2a10a`.
+  - una chiave Google AI (Gemini), che finisce con …wUKs, aggiunta il 01/03/2026;
+  - una chiave HeyGen, che finisce con …xLFq, aggiunta il 09/02/2026.
+  Gli hash dei commit citati prima della riscrittura non esistono più.
 
 ## Passaggi dopo l'approvazione di Google
 
