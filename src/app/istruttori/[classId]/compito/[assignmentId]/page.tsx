@@ -6,6 +6,7 @@ import { RisultatiDomande } from "@/components/istruttori/risultati-domande";
 import { LinkCompito } from "@/components/istruttori/link-compito";
 import { CopiaCompitoInClasse } from "@/components/istruttori/copia-in-classe";
 import { ProiettaStampa } from "@/components/istruttori/proietta-stampa";
+import { EliminaCompito } from "@/components/istruttori/elimina-compito";
 import { BricioleClasse } from "@/components/istruttori/briciole-classe";
 import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
@@ -967,6 +968,8 @@ export default function AssignmentResultsPage({
           </div>
         </div>
       )}
+
+      <EliminaCompito classId={classId} assignmentId={assignmentId} titolo={assignment.title} allievi={new Set(results.map((r) => r.student_id)).size} />
 
       <AnimatePresence>
         {/* Nord in alto, come nei diagrammi delle dispense: l'insegnante guarda

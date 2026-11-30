@@ -354,6 +354,10 @@ export default function ClassDetailPage({
   function turnoCambiato(studentId: string, turno: string | null) {
     setDetail((d) => d && { ...d, members: d.members.map((m) => (m.student_id === studentId ? { ...m, turno } : m)) });
   }
+  /** Chi è stato tolto esce subito dall'elenco, senza la schermata di caricamento. */
+  function tolto(studentId: string) {
+    setDetail((d) => d && { ...d, members: d.members.filter((m) => m.student_id !== studentId) });
+  }
   const turni = turniDellaClasse(members);
   const membriVisti = members.filter((m) => nelTurno(m.turno, filtroTurno));
   const scadenza = classRoom.invite_expires_at
@@ -773,6 +777,7 @@ export default function ClassDetailPage({
                   onRinominato={rinominato}
                   proposteTurno={proposteTurno(members)}
                   onTurno={turnoCambiato}
+                  onTolto={tolto}
                 />
               ))}
             </div>

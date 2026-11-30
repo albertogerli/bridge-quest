@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, Pencil } from "lucide-react";
+import { Clock, Pencil, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LUNGHEZZA_NOME_IN_CLASSE, LUNGHEZZA_TURNO, assegnaTurno, rinominaAllievo, type ClassMember } from "@/lib/instructors";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  ClasseNonToccata,
+  LUNGHEZZA_NOME_IN_CLASSE,
+  LUNGHEZZA_TURNO,
+  assegnaTurno,
+  rinominaAllievo,
+  togliAllievo,
+  type ClassMember,
+} from "@/lib/instructors";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { nomePerEsteso } from "@/lib/adesioni";
 import { createClient } from "@/lib/supabase/client";
@@ -26,6 +35,7 @@ export function RigaAllievo({
   onRinominato,
   proposteTurno = [],
   onTurno,
+  onTolto,
 }: {
   classId: string;
   membro: ClassMember;
@@ -36,6 +46,8 @@ export function RigaAllievo({
   proposteTurno?: string[];
   /** Senza, il turno non si mostra né si cambia. */
   onTurno?: (studentId: string, turno: string | null) => void;
+  /** Senza, l'allievo non si può togliere dalla classe da qui. */
+  onTolto?: (studentId: string) => void;
 }) {
   const t = useT();
   const locale = useLingua().lingua === "en" ? "en-US" : "it-IT";
@@ -114,6 +126,28 @@ export function RigaAllievo({
       setStato("errore");
     }
   }
+  /*
+   * Togliere chi non frequenta più (un'insegnante, 26/11/2026). Chiede
+   * conferma e dice le due cose che non si vedono: che i risultati restano e
+   * che con il codice può rientrare — altrimenti «tolgo» suona come «caccio».
+   */
+  const [togli, setTogli] = useState<null | "chiede" | "in-corso" | "errore" | "non-tuo">(null);
+  async function togliDallaClasse() {
+    setTogli("in-corso");
+    try {
+      await togliAllievo(classId, membro.student_id);
+      setTogli(null);
+      onTolto?.(membro.student_id);
+    } catch (err) {
+      if (err instanceof ClasseNonToccata) {
+        setTogli("non-tuo");
+        return;
+      }
+      segnalaSalvoRete("istruttori/classe:togli-allievo", err);
+      setTogli("errore");
+    }
+  }
+
   const profiloDiverso =
     !!membro.nome_in_classe && !!membro.nome_profilo && membro.nome_profilo.trim() !== membro.nome_in_classe;
 
@@ -276,12 +310,45 @@ export function RigaAllievo({
               <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
               {t("Rinomina")}
             </Button>
+            {onTolto && (
+              <Button size="sm" variant="ghost" onClick={() => setTogli("chiede")}>
+                <UserMinus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                {t("Togli")}
+              </Button>
+            )}
           </span>
           <span className="text-xs text-muted-foreground">
             {t("iscritto il {data}", { data: new Date(membro.joined_at).toLocaleDateString(locale) })}
           </span>
         </>
       )}
+
+      <Dialog open={togli !== null} onOpenChange={(aperta) => !aperta && togli !== "in-corso" && setTogli(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("Togliere {nome} dalla classe?", { nome })}</DialogTitle>
+            <DialogDescription>
+              {t("Non vedrà più la classe né i suoi compiti, e sparisce dal tuo elenco. Quello che ha già giocato non si cancella. Se torna, rientra con il codice della classe.")}
+            </DialogDescription>
+          </DialogHeader>
+          {togli === "errore" && (
+            <p className="text-sm text-destructive">{t("Non salvato. Controlla la connessione e riprova.")}</p>
+          )}
+          {togli === "non-tuo" && (
+            <p className="text-sm text-destructive">
+              {t("Il sito non ti riconosce come insegnante di questa classe: esci, rientra con il tuo account e riprova.")}
+            </p>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" disabled={togli === "in-corso"} onClick={() => setTogli(null)}>
+              {t("Annulla")}
+            </Button>
+            <Button disabled={togli === "in-corso"} onClick={() => void togliDallaClasse()}>
+              {t("Togli dalla classe")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

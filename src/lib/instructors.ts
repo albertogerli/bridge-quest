@@ -475,6 +475,30 @@ export async function decidiIscrizioni(
   return { decisi, nonDecisi: studentIds.filter((id) => !decisi.includes(id)) };
 }
 
+/**
+ * Toglie dalla classe un allievo che non frequenta più.
+ *
+ * È `removed`, non `rejected`: lo stesso stato di chi esce da solo. L'allievo
+ * sparisce dall'elenco e non vede più la classe, ma se torna rientra con il
+ * codice — «non viene più» non è «non lo voglio», e il secondo lo dice già
+ * «Respingi». Non si cancella la riga: i suoi risultati e la data d'uscita
+ * (`uscito_il`, scritta dal trigger) restano.
+ *
+ * Passa dalle RLS come `decidiIscrizione`. Rilegge la riga perché una policy
+ * che rifiuta non dà errore: tocca zero righe, e la schermata direbbe «fatto».
+ */
+export async function togliAllievo(classId: string, studentId: string): Promise<void> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("class_members")
+    .update({ status: "removed" })
+    .eq("class_id", classId)
+    .eq("student_id", studentId)
+    .select("student_id");
+  if (error) throw error;
+  if (!data?.length) throw new ClasseNonToccata();
+}
+
 /** Le impostazioni della classe che riguardano chi entra e quando. */
 export async function aggiornaImpostazioniClasse(
   classId: string,
@@ -871,6 +895,27 @@ export async function getAssignment(assignmentId: string): Promise<Assignment> {
   });
   if (error) throw error;
   return data as Assignment;
+}
+
+/**
+ * Cancella un compito per tutta la classe.
+ *
+ * A cascata se ne vanno commenti, stelle e domande del compito. Le mani già
+ * giocate restano agli allievi (`game_results.assignment_id` torna `null`),
+ * ma non essendo più di un compito escono dalla classifica della classe.
+ *
+ * Rilegge la riga cancellata: una policy che rifiuta tocca zero righe senza
+ * errore, e la pagina tornerebbe alla classe con il compito ancora lì.
+ */
+export async function eliminaCompito(assignmentId: string): Promise<void> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("assignments")
+    .delete()
+    .eq("id", assignmentId)
+    .select("id");
+  if (error) throw error;
+  if (!data?.length) throw new ClasseNonToccata();
 }
 
 /** Assignments for a single class (RLS: member or owning instructor). */
