@@ -19,6 +19,8 @@ import { getAllSmazzate } from "@/lib/catalog";
 import { mieNote } from "@/lib/note-smazzate";
 import { RanghiSeme } from "@/components/bridge/ranghi-seme";
 import { useT } from "@/contexts/traduzioni-provider";
+import { leggiDichiarazione, type LicitaDaStampare } from "@/lib/stampa-mano";
+import { Dichiarazione } from "@/components/revisione/dichiarazione";
 import { Briciole } from "@/components/briciole";
 
 const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
@@ -60,6 +62,8 @@ interface Foglio {
   titolo: string;
   contratto?: string;
   dichiarante?: Position;
+  /** La licita della smazzata, quando il catalogo ce l'ha: va con le soluzioni. */
+  licita?: LicitaDaStampare | null;
 }
 
 /**
@@ -165,6 +169,7 @@ function Dispensa() {
             titolo: [`Mano ${i + 1}`, siglaSmazzata(s.lesson, s.board)].filter(Boolean).join(" · "),
             contratto: s.contract,
             dichiarante: s.declarer,
+            licita: s.bidding ?? null,
             id: s.id,
           }));
         if (vivo) setDaCompito(fogli);
@@ -418,6 +423,19 @@ function Dispensa() {
                   {f.contratto
                     ? `${f.contratto} — dichiara ${f.dichiarante ? NOME[f.dichiarante] : "—"}`
                     : "—"}
+                  {/* Come ci si arriva: il contratto da solo non dice niente
+                      a chi deve spiegare la mano in aula. */}
+                  {f.licita && f.licita.bids.length > 0 && (
+                    <span className="block text-xs">
+                      {t("Licita, da {posto}:", { posto: t(NOME[f.licita.dealer]) })}{" "}
+                      {f.licita.bids.map((b, n) => (
+                        <span key={n}>
+                          {n > 0 && " · "}
+                          <Dichiarazione voce={leggiDichiarazione(b)} />
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </li>
               ))}
             </ol>

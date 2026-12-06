@@ -60,7 +60,9 @@ export function CookieBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="fixed bottom-0 left-0 right-0 z-[60] flex justify-center pb-safe-area"
+          // `print:hidden`: chi stampava una mano senza aver ancora risposto si
+          // ritrovava il banner in fondo al foglio.
+          className="fixed bottom-0 left-0 right-0 z-[60] flex justify-center pb-safe-area print:hidden"
           role="dialog"
           aria-label={t("Preferenze cookie")}
         >

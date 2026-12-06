@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Card, Position } from "@/lib/bridge-engine";
 import { calcTableAndPar, type DdsTable, type ParResult } from "@/lib/dds-table";
+import type { Vulnerability } from "@/lib/catalog";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -21,12 +22,17 @@ const SEMI = ["spade", "heart", "diamond", "club"] as const;
  *
  * Il par dipende da chi dà le carte e dalla zona, che molti giochi non
  * salvano: senza, si calcola con Nord mazziere e nessuno in zona, e lo si dice.
+ * Quando la mano li porta con sé si usano quelli: da quando sul foglio c'è la
+ * licita, «Nord mazziere» sotto un'asta aperta da Sud era una contraddizione
+ * stampata (06/12/2026).
  */
 export function TabellaPrese({
   mani,
   compatta = false,
   onPronta,
   giaCalcolata,
+  mazziere,
+  zona,
 }: {
   mani: Record<Position, Card[]>;
   compatta?: boolean;
@@ -36,6 +42,10 @@ export function TabellaPrese({
    * mostrano quelli, senza risolvere di nuovo e senza la nota sul mazziere.
    */
   giaCalcolata?: { table: DdsTable; par: ParResult };
+  /** Chi ha dato le carte, se la mano lo sa. */
+  mazziere?: Position;
+  /** La zona, se la mano la sa. */
+  zona?: Vulnerability;
 }) {
   const t = useT();
   const [calcolata, setDati] = useState<{ table: DdsTable; par: ParResult } | null>(null);
@@ -46,7 +56,7 @@ export function TabellaPrese({
   useEffect(() => {
     if (giaCalcolata) return;
     let vivo = true;
-    calcTableAndPar(mani, "north", "none")
+    calcTableAndPar(mani, mazziere ?? "north", zona ?? "none")
       .then((d) => {
         if (!vivo) return;
         setDati(d);
@@ -59,7 +69,7 @@ export function TabellaPrese({
     return () => { vivo = false; };
     // `firma` al posto di `mani`: lo stesso contenuto non va ricalcolato.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dipende dal contenuto delle mani, non dall'identità dell'oggetto
-  }, [firma, giaCalcolata]);
+  }, [firma, giaCalcolata, mazziere, zona]);
 
   if (errore) return <p className="text-sm text-muted-foreground">{t("Non riesco a calcolare le prese adesso.")}</p>;
   if (!dati) return <p className="text-sm text-muted-foreground">{t("Calcolo le prese…")}</p>;
@@ -91,8 +101,10 @@ export function TabellaPrese({
       </table>
       <p className={`mt-2 ${compatta ? "text-xs" : "text-sm"}`}>
         <b>{t("Par")}:</b> {dati.par.contracts.join(", ") || "–"} · <b>{t("Punteggio")}:</b> {dati.par.score}
-        {!giaCalcolata && (
-          <span className="block text-xs text-muted-foreground">{t("Calcolato con Nord mazziere e nessuno in zona.")}</span>
+        {!giaCalcolata && !(mazziere && zona) && (
+          <span className="block text-xs text-muted-foreground">
+            {mazziere ? t("Calcolato con nessuno in zona.") : t("Calcolato con Nord mazziere e nessuno in zona.")}
+          </span>
         )}
       </p>
     </div>

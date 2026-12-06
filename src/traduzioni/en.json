@@ -1943,6 +1943,8 @@
   "{sx} / {dx}": "{sx} / {dx}",
   "Analizzo carta per carta…": "Analyzing card by card…",
   "Calcolato con Nord mazziere e nessuno in zona.": "Computed with North as dealer and neither side vulnerable.",
+  "Calcolato con nessuno in zona.": "Computed with neither side vulnerable.",
+  "Licita, da {posto}:": "Auction, from {posto}:",
   "Calcolo le prese…": "Computing tricks…",
   "Carta precedente": "Previous card",
   "Carta successiva": "Next card",

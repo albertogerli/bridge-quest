@@ -124,7 +124,7 @@ export function useDailyPlay({
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reazione a evento asincrono di fine partita (con guard anti-doppio): non derivabile durante il render
       setShowCelebration(true);
       // Save for AI analysis (both daily and yesterday)
-      { const p = parseContract(smazzata.contract); saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: p.level, suit: p.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "mano-del-giorno", chiave: smazzata.id }, undefined, smazzata.bidding); }
+      { const p = parseContract(smazzata.contract); saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: p.level, suit: p.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "mano-del-giorno", chiave: smazzata.id }, undefined, smazzata.bidding, smazzata.vulnerability); }
       if (isDaily) {
         onFinish(
           game.result.tricksMade,
@@ -152,7 +152,7 @@ export function useDailyPlay({
         });
       }
     }
-  }, [game.phase, game.result, game.gameState?.tricks, isDaily, onFinish, play, saveGameResult, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.id, smazzata.bidding]);
+  }, [game.phase, game.result, game.gameState?.tricks, isDaily, onFinish, play, saveGameResult, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.id, smazzata.bidding, smazzata.vulnerability]);
 
   const hands = displayHands(game.gameState);
   const activeDisplayPos =

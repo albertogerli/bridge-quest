@@ -9,6 +9,7 @@ import { ConfrontoAltri } from "@/components/revisione/confronto-altri";
 import { maniIniziali, normalizzaPrese } from "@/lib/giornale-mano";
 import { HandAnalysisPanel } from "@/components/hand-analysis-panel";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
+import type { Vulnerability } from "@/lib/catalog";
 import { TurningPointPanel } from "@/components/turning-point-panel";
 import { reportError } from "@/lib/report-error";
 import { copiaDaSegnalare, copiaTesto, type EsitoCopia } from "@/lib/appunti";
@@ -27,6 +28,8 @@ interface GameData {
   giocatori?: string[] | null;
   /** La licita della mano: assente prima del 06/12/2026 e nelle mani senza asta. */
   licita?: { dealer: Position; bids: string[] } | null;
+  /** La zona della mano: assente come la licita. */
+  zona?: Vulnerability | null;
 }
 
 const SUIT_SYMBOLS: Record<string, string> = {
@@ -320,6 +323,7 @@ Gioca su bridgelab.it`;
                 : t("Sotto di {n}", { n: Math.abs(gameData.result) })
             }
             licita={gameData.licita ?? null}
+            zona={gameData.zona ?? null}
             onPresa={setCurrentTrick}
           />
         </div>

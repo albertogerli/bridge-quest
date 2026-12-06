@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { TabellaPrese } from "@/components/revisione/tabella-prese";
 import { ProvaDaQui } from "@/components/bridge/prova-da-qui";
 import { apriStampaMano, type LicitaDaStampare } from "@/lib/stampa-mano";
+import type { Vulnerability } from "@/lib/catalog";
+import { BiddingPanel } from "@/components/bridge/bidding-panel";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
@@ -51,6 +53,7 @@ export function GiornaleMano({
   titolo,
   risultato,
   licita,
+  zona,
   onPresa,
 }: {
   mani: Record<Position, Card[]>;
@@ -61,8 +64,10 @@ export function GiornaleMano({
   contratto: string;
   titolo?: string;
   risultato?: string;
-  /** La licita della mano, per il foglio da stampare. */
+  /** La licita della mano: si rilegge qui accanto e finisce sul foglio da stampare. */
   licita?: LicitaDaStampare | null;
+  /** La zona della mano, per il par. */
+  zona?: Vulnerability | null;
   /** La presa su cui si è fermi (da 0), per chi mostra accanto un commento. */
   onPresa?: (n: number) => void;
 }) {
@@ -144,7 +149,7 @@ export function GiornaleMano({
         </Button>
         <Button
           variant="outline"
-          onClick={() => apriStampaMano({ titolo, mani, prese, contratto, dichiarante, risultato, licita })}
+          onClick={() => apriStampaMano({ titolo, mani, prese, contratto, dichiarante, risultato, licita, zona })}
         >
           <Printer className="mr-1 h-4 w-4" aria-hidden="true" />
           {t("Stampa / PDF")}
@@ -257,8 +262,19 @@ export function GiornaleMano({
 
           <div className="mt-4 rounded-xl border border-border bg-card p-3">
             <p className="mb-2 text-sm font-semibold">{t("Prese per posto, a carte viste")}</p>
-            <TabellaPrese mani={mani} />
+            <TabellaPrese mani={mani} mazziere={licita?.dealer} zona={zona ?? undefined} />
           </div>
+
+          {/*
+            La licita, per chi rivede la mano: al tavolo la si vede solo prima
+            della prima carta, e a mano finita «perché eravamo a 4♥?» restava
+            senza risposta.
+          */}
+          {licita && licita.bids.length > 0 && (
+            <div className="mx-auto mt-4 max-w-xs">
+              <BiddingPanel bidding={licita} />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
-import { leggiManiDaStampare, righeLicita, type ManoDaStampare, type VoceLicita } from "@/lib/stampa-mano";
+import { leggiManiDaStampare, righeLicita, type ManoDaStampare } from "@/lib/stampa-mano";
 import { puntiOnori } from "@/lib/giornale-mano";
 import { TabellaPrese } from "@/components/revisione/tabella-prese";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/contexts/traduzioni-provider";
-import { useTestoSA } from "@/hooks/use-testo-sa";
+import { Dichiarazione } from "@/components/revisione/dichiarazione";
 
 const SEMI: Suit[] = ["spade", "heart", "diamond", "club"];
 const ORDINE = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
@@ -121,7 +121,7 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
               <div />
             </div>
             <div className="mt-6">
-              <TabellaPrese mani={mano.mani} compatta />
+              <TabellaPrese mani={mano.mani} compatta mazziere={mano.licita?.dealer} zona={mano.zona ?? undefined} />
             </div>
           </div>
 
@@ -197,31 +197,4 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
         </div>
     </div>
   );
-}
-
-/** Una casella della licita: per esteso, perché il foglio lo legge chi sta imparando. */
-function Dichiarazione({ voce }: { voce: VoceLicita }) {
-  const t = useT();
-  const sa = useTestoSA();
-  switch (voce.tipo) {
-    case "vuota":
-      return <span className="text-[#b9b3a6]">—</span>;
-    case "passo":
-      return <span className="text-[#5b6478]">{t("Passo")}</span>;
-    case "contro":
-      return <span className="font-bold text-[#B91C1C]">{t("Contro")}</span>;
-    case "surcontro":
-      return <span className="font-bold text-[#003DA5]">{t("Surcontro")}</span>;
-    case "contratto":
-      return voce.seme ? (
-        <span className="inline-flex items-center justify-center gap-0.5 font-mono font-bold">
-          {voce.livello}
-          <SuitSymbol suit={voce.seme} size="xs" />
-        </span>
-      ) : (
-        <span className="font-mono font-bold">{sa(`${voce.livello}NT`)}</span>
-      );
-    default:
-      return <span>{voce.testo}</span>;
-  }
 }

@@ -1,4 +1,5 @@
 import type { Card, Position, Suit } from "./bridge-engine";
+import type { Vulnerability } from "./catalog";
 
 interface Trick {
   plays: { position: Position; card: Card }[];
@@ -32,6 +33,8 @@ export function saveGameForAnalysis(
   giocatori?: Position[],
   /** La licita della mano, se ne ha una: finisce sul foglio da stampare. */
   licita?: { dealer: Position; bids: string[] } | null,
+  /** La zona della mano: con il mazziere della licita dà il par vero. */
+  zona?: Vulnerability | null,
 ) {
   try {
     const data = {
@@ -51,6 +54,7 @@ export function saveGameForAnalysis(
       confronto: confronto ?? null,
       giocatori: giocatori ?? null,
       licita: licita ?? null,
+      zona: zona ?? null,
     };
     localStorage.setItem("bq_last_game_for_analysis", JSON.stringify(data));
   } catch {}

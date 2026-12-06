@@ -411,7 +411,7 @@ function WeeklyHandGame({ smazzata, handNumber, challenge, onFinish, onBack }: W
 
       // Save for AI analysis
       const parsed = parseContract(smazzata.contract);
-      saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: parsed.level, suit: parsed.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "sfida-settimanale", chiave: `${challenge.name}#${handNumber}` }, undefined, smazzata.bidding);
+      saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: parsed.level, suit: parsed.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "sfida-settimanale", chiave: `${challenge.name}#${handNumber}` }, undefined, smazzata.bidding, smazzata.vulnerability);
 
       saveGameResult({
         gameType: "sfida-settimanale",
@@ -430,7 +430,7 @@ function WeeklyHandGame({ smazzata, handNumber, challenge, onFinish, onBack }: W
       // Notify parent after a short delay
       setTimeout(() => onFinish(game.result!.result, multipliedXp), 2500);
     }
-  }, [game.phase, game.result, game.gameState?.tricks, challenge, handNumber, saveGameResult, onFinish, play, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.bidding]);
+  }, [game.phase, game.result, game.gameState?.tricks, challenge, handNumber, saveGameResult, onFinish, play, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.bidding, smazzata.vulnerability]);
 
   const hands = displayHands(game.gameState);
   const activeDisplayPos =

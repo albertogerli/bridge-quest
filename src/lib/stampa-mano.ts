@@ -1,5 +1,6 @@
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import type { PresaGiocata } from "@/lib/giornale-mano";
+import type { Vulnerability } from "@/lib/catalog";
 
 /**
  * La mano da stampare passa alla pagina di stampa attraverso il browser.
@@ -24,6 +25,8 @@ export interface ManoDaStampare {
    * o salvata senza asta non ce l'ha, e il foglio esce come prima.
    */
   licita?: LicitaDaStampare | null;
+  /** La zona della mano, quando è nota: con il mazziere dà il par vero. */
+  zona?: Vulnerability | null;
 }
 
 /** Le dichiarazioni in fila, a partire dal mazziere: «1H», «1♥», «1NT», «P», «X». */
