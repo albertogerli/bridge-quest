@@ -186,7 +186,7 @@ function SfidaContent({ smazzata }: { smazzata: Smazzata }) {
       }
       // Save for AI analysis
       const parsed = parseContract(smazzata.contract);
-      saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: parsed.level, suit: parsed.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "sfida", chiave: today });
+      saveGameForAnalysis(smazzata.hands, game.gameState?.tricks || [], { level: parsed.level, suit: parsed.trumpSuit, declarer: smazzata.declarer }, game.result, { tipo: "sfida", chiave: today }, undefined, smazzata.bidding);
       // Sync to Supabase
       saveGameResult({
         gameType: "sfida",
@@ -201,7 +201,7 @@ function SfidaContent({ smazzata }: { smazzata: Smazzata }) {
         },
       });
     }
-  }, [game.phase, game.result, game.gameState?.tricks, alreadyCompleted, saveGameResult, play, smazzata.contract, smazzata.declarer, smazzata.hands]);
+  }, [game.phase, game.result, game.gameState?.tricks, alreadyCompleted, saveGameResult, play, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.bidding]);
 
   const hands = displayHands(game.gameState);
   const activeDisplayPos =

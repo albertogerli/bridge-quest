@@ -1,4 +1,4 @@
-import type { Card, Position } from "@/lib/bridge-engine";
+import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import type { PresaGiocata } from "@/lib/giornale-mano";
 
 /**
@@ -18,6 +18,68 @@ export interface ManoDaStampare {
   contratto: string;
   dichiarante: Position;
   risultato?: string;
+  /**
+   * La licita, quando la mano ne ha una: le smazzate del corso la portano
+   * scritta, al tavolo di studio la inserisce l'insegnante. Una mano generata
+   * o salvata senza asta non ce l'ha, e il foglio esce come prima.
+   */
+  licita?: LicitaDaStampare | null;
+}
+
+/** Le dichiarazioni in fila, a partire dal mazziere: «1H», «1♥», «1NT», «P», «X». */
+export interface LicitaDaStampare {
+  dealer: Position;
+  bids: string[];
+}
+
+export type VoceLicita =
+  | { tipo: "vuota" }
+  | { tipo: "passo" }
+  | { tipo: "contro" }
+  | { tipo: "surcontro" }
+  /** `seme` nullo è il senza atout. */
+  | { tipo: "contratto"; livello: string; seme: Suit | null }
+  | { tipo: "altro"; testo: string };
+
+const COLONNE_LICITA: Position[] = ["west", "north", "east", "south"];
+const SEME_LICITA: Record<string, Suit | null> = {
+  S: "spade", H: "heart", D: "diamond", C: "club",
+  "♠": "spade", "♥": "heart", "♦": "diamond", "♣": "club",
+  NT: null, N: null, SA: null,
+};
+
+/**
+ * Una dichiarazione, comunque sia scritta. Le fonti sono due e scrivono
+ * diverso: le smazzate del corso «1H», «3NT», «P»; il tavolo di studio «1♥»,
+ * «3SA». Quello che non si riconosce si stampa com'è, invece di sparire.
+ */
+export function leggiDichiarazione(bid: string): VoceLicita {
+  const b = bid.trim();
+  const su = b.toUpperCase();
+  if (su === "P" || su === "PASS" || su === "PASSO") return { tipo: "passo" };
+  if (su === "X" || su === "CONTRO" || su === "CONTRE") return { tipo: "contro" };
+  if (su === "XX" || su === "SURCONTRO") return { tipo: "surcontro" };
+  const m = /^([1-7])\s*(NT|SA|N|[SHDC♠♥♦♣])$/.exec(su);
+  if (m) return { tipo: "contratto", livello: m[1], seme: SEME_LICITA[m[2]] };
+  return { tipo: "altro", testo: b };
+}
+
+/**
+ * La licita a righe di quattro, colonne Ovest-Nord-Est-Sud come «Il gioco».
+ * Le caselle prima del mazziere restano vuote: è da lì che si capisce chi ha
+ * parlato per primo. Senza dichiarazioni non ci sono righe, e il riquadro non
+ * si stampa.
+ */
+export function righeLicita(licita: LicitaDaStampare | null | undefined): VoceLicita[][] {
+  if (!licita || !Array.isArray(licita.bids) || licita.bids.length === 0) return [];
+  const inizio = Math.max(0, COLONNE_LICITA.indexOf(licita.dealer));
+  const voci: VoceLicita[] = [
+    ...Array.from({ length: inizio }, (): VoceLicita => ({ tipo: "vuota" })),
+    ...licita.bids.map(leggiDichiarazione),
+  ];
+  const righe: VoceLicita[][] = [];
+  for (let i = 0; i < voci.length; i += 4) righe.push(voci.slice(i, i + 4));
+  return righe;
 }
 
 /** Una mano, o una cartella intera: una per pagina. */

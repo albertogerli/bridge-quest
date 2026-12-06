@@ -468,6 +468,14 @@ function Studio() {
               prese,
               contratto: contratto.contract,
               dichiarante: contratto.declarer,
+              // Solo se l'asta scritta dall'insegnante porta proprio a questo
+              // contratto: lo si può anche scegliere dal menu, e una licita
+              // che finisce altrove sul foglio sarebbe un errore stampato.
+              licita:
+                astaFinita(licita) &&
+                contrattoLeggibile(ultimoContratto(licita)?.bid) === contrattoLeggibile(contratto.contract).replace(/X+$/, "")
+                  ? { dealer: mazziere, bids: licita }
+                  : null,
             });
           }}
         >

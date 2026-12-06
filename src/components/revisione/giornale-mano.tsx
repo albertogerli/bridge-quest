@@ -15,7 +15,7 @@ import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { Button } from "@/components/ui/button";
 import { TabellaPrese } from "@/components/revisione/tabella-prese";
 import { ProvaDaQui } from "@/components/bridge/prova-da-qui";
-import { apriStampaMano } from "@/lib/stampa-mano";
+import { apriStampaMano, type LicitaDaStampare } from "@/lib/stampa-mano";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
@@ -50,6 +50,7 @@ export function GiornaleMano({
   contratto,
   titolo,
   risultato,
+  licita,
   onPresa,
 }: {
   mani: Record<Position, Card[]>;
@@ -60,6 +61,8 @@ export function GiornaleMano({
   contratto: string;
   titolo?: string;
   risultato?: string;
+  /** La licita della mano, per il foglio da stampare. */
+  licita?: LicitaDaStampare | null;
   /** La presa su cui si è fermi (da 0), per chi mostra accanto un commento. */
   onPresa?: (n: number) => void;
 }) {
@@ -141,7 +144,7 @@ export function GiornaleMano({
         </Button>
         <Button
           variant="outline"
-          onClick={() => apriStampaMano({ titolo, mani, prese, contratto, dichiarante, risultato })}
+          onClick={() => apriStampaMano({ titolo, mani, prese, contratto, dichiarante, risultato, licita })}
         >
           <Printer className="mr-1 h-4 w-4" aria-hidden="true" />
           {t("Stampa / PDF")}

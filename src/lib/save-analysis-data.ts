@@ -30,6 +30,8 @@ export function saveGameForAnalysis(
   /** I posti dell'allievo; senza, dichiarante e morto. In difesa va passato:
    *  la pagina di analisi giudicava ogni mano come se l'allievo dichiarasse. */
   giocatori?: Position[],
+  /** La licita della mano, se ne ha una: finisce sul foglio da stampare. */
+  licita?: { dealer: Position; bids: string[] } | null,
 ) {
   try {
     const data = {
@@ -48,6 +50,7 @@ export function saveGameForAnalysis(
       result: result.result,
       confronto: confronto ?? null,
       giocatori: giocatori ?? null,
+      licita: licita ?? null,
     };
     localStorage.setItem("bq_last_game_for_analysis", JSON.stringify(data));
   } catch {}

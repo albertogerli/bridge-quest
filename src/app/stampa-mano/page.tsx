@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
-import { leggiManiDaStampare, type ManoDaStampare } from "@/lib/stampa-mano";
+import { leggiManiDaStampare, righeLicita, type ManoDaStampare, type VoceLicita } from "@/lib/stampa-mano";
 import { puntiOnori } from "@/lib/giornale-mano";
 import { TabellaPrese } from "@/components/revisione/tabella-prese";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/contexts/traduzioni-provider";
+import { useTestoSA } from "@/hooks/use-testo-sa";
 
 const SEMI: Suit[] = ["spade", "heart", "diamond", "club"];
 const ORDINE = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
@@ -20,8 +21,8 @@ const COLONNE: { p: Position; l: string }[] = [
  * Il foglio di una mano, da stampare o salvare in PDF.
  *
  * Come la stampa di BridgeChamp: diagramma, contratto e risultato, punti
- * onori a rosa, prese per posto a carte viste con il par, e il gioco presa per
- * presa con la carta vincente evidenziata. È il foglio che l'insegnante
+ * onori a rosa, prese per posto a carte viste con il par, la licita e il gioco
+ * presa per presa con la carta vincente evidenziata. È il foglio che l'insegnante
  * manda alla classe dopo la lezione.
  *
  * FUORI DALLA STRUTTURA DEL SITO (`FULL_SCREEN_ROUTES`): su carta la barra di
@@ -67,6 +68,7 @@ export default function StampaManoPage() {
 
 function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
   const t = useT();
+  const licita = righeLicita(mano.licita);
   const mano_ = (p: Position, l: string) => (
     <div>
       <p className="mb-1 inline-block rounded bg-[#003DA5] px-2 py-0.5 text-xs font-bold text-white">{t(l)}</p>
@@ -123,6 +125,38 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
             </div>
           </div>
 
+          {(licita.length > 0 || mano.prese.length > 0) && (
+          <div className="space-y-6">
+          {/*
+            La licita sopra il gioco, nell'ordine in cui la mano si è svolta.
+            Chiesta da un circolo che il foglio lo distribuisce agli allievi
+            (06/12/2026): senza l'asta, il contratto arrivava dal nulla.
+          */}
+          {licita.length > 0 && (
+            <div className="break-inside-avoid rounded-lg border border-[#d9d4c8]">
+              <p className="border-b border-[#d9d4c8] bg-[#F7F5F0] py-1.5 text-center text-sm font-semibold">{t("La licita")}</p>
+              <table className="w-full table-fixed text-sm">
+                <thead>
+                  <tr className="text-xs text-[#5b6478]">
+                    <th className="w-6" />
+                    {COLONNE.map((c) => <th key={c.p} className="py-1 font-semibold">{t(c.l)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {licita.map((riga, n) => (
+                    <tr key={n} className="border-t border-[#eeeae1]">
+                      <td />
+                      {COLONNE.map((c, i) => (
+                        <td key={c.p} className="py-1 text-center">
+                          {riga[i] && <Dichiarazione voce={riga[i]} />}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {mano.prese.length > 0 && (
             <div className="rounded-lg border border-[#d9d4c8]">
               <p className="border-b border-[#d9d4c8] bg-[#F7F5F0] py-1.5 text-center text-sm font-semibold">{t("Il gioco")}</p>
@@ -158,7 +192,36 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
               </table>
             </div>
           )}
+          </div>
+          )}
         </div>
     </div>
   );
+}
+
+/** Una casella della licita: per esteso, perché il foglio lo legge chi sta imparando. */
+function Dichiarazione({ voce }: { voce: VoceLicita }) {
+  const t = useT();
+  const sa = useTestoSA();
+  switch (voce.tipo) {
+    case "vuota":
+      return <span className="text-[#b9b3a6]">—</span>;
+    case "passo":
+      return <span className="text-[#5b6478]">{t("Passo")}</span>;
+    case "contro":
+      return <span className="font-bold text-[#B91C1C]">{t("Contro")}</span>;
+    case "surcontro":
+      return <span className="font-bold text-[#003DA5]">{t("Surcontro")}</span>;
+    case "contratto":
+      return voce.seme ? (
+        <span className="inline-flex items-center justify-center gap-0.5 font-mono font-bold">
+          {voce.livello}
+          <SuitSymbol suit={voce.seme} size="xs" />
+        </span>
+      ) : (
+        <span className="font-mono font-bold">{sa(`${voce.livello}NT`)}</span>
+      );
+    default:
+      return <span>{voce.testo}</span>;
+  }
 }

@@ -25,6 +25,8 @@ interface GameData {
   confronto?: { tipo: string; chiave: string } | null;
   /** I posti dell'allievo: assente prima del 26/11/2026 (allora dichiarava sempre). */
   giocatori?: string[] | null;
+  /** La licita della mano: assente prima del 06/12/2026 e nelle mani senza asta. */
+  licita?: { dealer: Position; bids: string[] } | null;
 }
 
 const SUIT_SYMBOLS: Record<string, string> = {
@@ -317,6 +319,7 @@ Gioca su bridgelab.it`;
                 ? `${t("Mantenuto")}${gameData.result > 0 ? ` +${gameData.result}` : ""}`
                 : t("Sotto di {n}", { n: Math.abs(gameData.result) })
             }
+            licita={gameData.licita ?? null}
             onPresa={setCurrentTrick}
           />
         </div>
