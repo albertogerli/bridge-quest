@@ -1,6 +1,7 @@
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import type { PresaGiocata } from "@/lib/giornale-mano";
 import type { Vulnerability } from "@/lib/catalog";
+import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 
 /**
  * La mano da stampare passa alla pagina di stampa attraverso il browser.
@@ -73,6 +74,30 @@ export function leggiDichiarazione(bid: string): VoceLicita {
  * parlato per primo. Senza dichiarazioni non ci sono righe, e il riquadro non
  * si stampa.
  */
+const SIMBOLO_SEME: Record<Suit, string> = { spade: "♠", heart: "♥", diamond: "♦", club: "♣" };
+
+/**
+ * La licita, ma solo se porta davvero al contratto dato; altrimenti `null`.
+ *
+ * Al tavolo di studio il contratto si può anche scegliere dal menu, e in
+ * archivio finisce quello che c'era: un'asta lasciata a metà, o chiusa a 3SA
+ * sopra una mano giocata a 4♥. Stampata accanto al contratto sarebbe un
+ * errore su carta, che è peggio di una licita che manca.
+ */
+export function licitaCheArrivaA(
+  licita: LicitaDaStampare | null | undefined,
+  contratto: string | null | undefined,
+): LicitaDaStampare | null {
+  if (!licita || !Array.isArray(licita.bids) || licita.bids.length < 4) return null;
+  const voci = licita.bids.map(leggiDichiarazione);
+  if (!voci.slice(-3).every((v) => v.tipo === "passo")) return null;
+  let ultimo: VoceLicita | undefined;
+  for (const v of voci) if (v.tipo === "contratto") ultimo = v;
+  if (!ultimo || ultimo.tipo !== "contratto") return null;
+  const dichiarato = `${ultimo.livello}${ultimo.seme ? SIMBOLO_SEME[ultimo.seme] : "SA"}`;
+  return contrattoLeggibile(contratto).replace(/X+$/, "") === dichiarato ? licita : null;
+}
+
 export function righeLicita(licita: LicitaDaStampare | null | undefined): VoceLicita[][] {
   if (!licita || !Array.isArray(licita.bids) || licita.bids.length === 0) return [];
   const inizio = Math.max(0, COLONNE_LICITA.indexOf(licita.dealer));

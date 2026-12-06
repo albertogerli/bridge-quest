@@ -19,7 +19,7 @@ import { DEAL_TEMPLATES, generateDeals } from "@/lib/deal-generator";
 import { calcTableAndPar, cardOptions, type OpzioneCarta } from "@/lib/dds-table";
 import { parAssignmentFromContracts } from "@/lib/par-contract";
 import { PannelloRipartizioni } from "@/components/istruttori/pannello-ripartizioni";
-import { apriStampaMano } from "@/lib/stampa-mano";
+import { apriStampaMano, licitaCheArrivaA } from "@/lib/stampa-mano";
 import { getSavedHands, saveHand } from "@/lib/saved-hands";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
@@ -169,6 +169,11 @@ function Studio() {
         let ricostruito = createGame(m.hands, m.contract, m.declarer);
         for (const g of m.played ?? []) ricostruito = playCard(ricostruito, g.seat, g.card);
         setContratto({ contract: m.contract, declarer: m.declarer });
+        // Con la mano torna la licita che l'insegnante aveva scritto.
+        if (m.licita?.bids?.length) {
+          setMazziere(m.licita.dealer);
+          setLicita(m.licita.bids);
+        }
         setStato(ricostruito);
         setStoria([]);
       })
@@ -471,11 +476,7 @@ function Studio() {
               // Solo se l'asta scritta dall'insegnante porta proprio a questo
               // contratto: lo si può anche scegliere dal menu, e una licita
               // che finisce altrove sul foglio sarebbe un errore stampato.
-              licita:
-                astaFinita(licita) &&
-                contrattoLeggibile(ultimoContratto(licita)?.bid) === contrattoLeggibile(contratto.contract).replace(/X+$/, "")
-                  ? { dealer: mazziere, bids: licita }
-                  : null,
+              licita: licitaCheArrivaA({ dealer: mazziere, bids: licita }, contratto.contract),
             });
           }}
         >
@@ -584,6 +585,7 @@ function Studio() {
                 declarer: contratto.declarer,
                 played,
                 cartella,
+                licita: licita.length ? { dealer: mazziere, bids: licita } : null,
               });
               setSalvata(esito.ok ? "Salvata nell'archivio." : (esito.errore ?? "Non riuscito."));
               if (esito.ok) setTitolo("");

@@ -764,7 +764,8 @@ CREATE TABLE IF NOT EXISTS public.saved_hands (
   played jsonb NOT NULL,
   created_at timestamp with time zone NOT NULL,
   cartella text,
-  preferita boolean NOT NULL
+  preferita boolean NOT NULL,
+  licita jsonb
 );
 
 CREATE TABLE IF NOT EXISTS public.scenari (

@@ -28,6 +28,7 @@ import Link from "@/components/link";
 import { useMobile } from "@/hooks/use-mobile";
 import { useProfile } from "@/hooks/use-profile";
 import { awardGameXp } from "@/lib/xp-utils";
+import { saveGameForAnalysis } from "@/lib/save-analysis-data";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -388,6 +389,16 @@ function ActiveChallenge({
       xpSaved.current = true;
       const gameXp = 30 + (game.result.result >= 0 ? 20 : 0) + Math.max(0, game.result.result) * 10;
       awardGameXp(`sfida-amico-${smazzata.id}`, gameXp);
+      // Per «Rivedi la mano»: qui la mano finiva e non restava niente da
+      // riguardare, né la licita né il gioco.
+      {
+        const p = parseContract(smazzata.contract);
+        saveGameForAnalysis(
+          smazzata.hands, game.gameState?.tricks || [],
+          { level: p.level, suit: p.trumpSuit, declarer: smazzata.declarer },
+          game.result, undefined, undefined, smazzata.bidding, smazzata.vulnerability,
+        );
+      }
 
       if (mode === "creating") {
         // Generate challenge code
@@ -407,7 +418,7 @@ function ActiveChallenge({
         setMode("finished-challenge");
       }
     }
-  }, [game.phase, game.result, mode, smazzata.id, setChallengeCode, setMode, xpSaved]);
+  }, [game.phase, game.result, game.gameState?.tricks, mode, smazzata, setChallengeCode, setMode, xpSaved]);
 
   const hands = displayHands(game.gameState);
   const activeDisplayPos =
@@ -635,7 +646,12 @@ function ActiveChallenge({
             </Button>
           )}
           {game.phase === "finished" && (
-            <div className="flex gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link href="/gioca/analisi">
+                <Button variant="outline" className="rounded-xl h-12 px-6 font-bold">
+                  {t("Rivedi la mano")}
+                </Button>
+              </Link>
               <Link href="/gioca/sfida-amico">
                 <Button variant="outline" className="rounded-xl h-12 px-6 font-bold">
                   {t("Nuova sfida")}

@@ -13,7 +13,6 @@
 
 import { createClient } from "@/lib/supabase/client";
 import type { Card, Position } from "./bridge-engine";
-import { reportError } from "./report-error";
 import { segnalaSalvoRete } from "@/lib/report-error";
 
 export interface SavedHand {
@@ -28,6 +27,28 @@ export interface SavedHand {
   /** Il set a cui appartiene: «mani sulle transfer». `null` = senza cartella. */
   cartella: string | null;
   preferita: boolean;
+  /** La licita, se la mano ne ha una. Assente finché la colonna non c'è. */
+  licita?: { dealer: Position; bids: string[] } | null;
+}
+
+const COLONNE = "id, titolo, nota, hands, contract, declarer, played, created_at, cartella, preferita";
+
+/**
+ * La colonna `licita` non c'è ancora (`licita-mani-salvate-2026-12.sql` si
+ * esegue a mano, e il codice va online prima). PostgREST risponde 42703 a una
+ * lettura e PGRST204 a una scrittura: in quel caso si rifà senza licita.
+ *
+ * Senza questo, il giorno del deploy `getSavedHands` fallirebbe e l'archivio
+ * di ogni insegnante apparirebbe VUOTO — nessun errore a schermo, solo le mani
+ * di un anno sparite finché qualcuno non esegue uno script.
+ */
+function mancaLaColonnaLicita(error: { code?: string; message?: string } | null): boolean {
+  return !!error && (error.code === "42703" || error.code === "PGRST204") && /licita/.test(error.message ?? "");
+}
+
+/** Una licita da salvare, o niente: vuota non si scrive. */
+function licitaDaSalvare(l: { dealer: Position; bids: string[] } | null | undefined) {
+  return l && l.bids.length > 0 ? { dealer: l.dealer, bids: l.bids } : null;
 }
 
 // Cinquecento e non cinquanta: con le cartelle l'archivio smette di essere
@@ -35,13 +56,12 @@ export interface SavedHand {
 export async function getSavedHands(limite = 500): Promise<SavedHand[]> {
   try {
     const supabase = createClient();
-    const { data, error } = await supabase
-      .from("saved_hands")
-      .select("id, titolo, nota, hands, contract, declarer, played, created_at, cartella, preferita")
-      .order("created_at", { ascending: false })
-      .limit(limite);
+    const leggi = (colonne: string) =>
+      supabase.from("saved_hands").select(colonne).order("created_at", { ascending: false }).limit(limite);
+    let { data, error } = await leggi(`${COLONNE}, licita`);
+    if (mancaLaColonnaLicita(error)) ({ data, error } = await leggi(COLONNE));
     if (error || !data) return [];
-    return data as SavedHand[];
+    return data as unknown as SavedHand[];
   } catch (err) {
     segnalaSalvoRete("archivio:leggi", err);
     return [];
@@ -57,13 +77,15 @@ export async function saveHand(input: {
   /** Le carte già giocate: è ciò che rende la posizione, non solo la mano. */
   played?: { seat: Position; card: Card }[];
   cartella?: string | null;
+  /** La licita scritta al tavolo di studio. */
+  licita?: { dealer: Position; bids: string[] } | null;
 }): Promise<{ ok: boolean; errore?: string }> {
   try {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, errore: "Devi accedere." };
 
-    const { error } = await supabase.from("saved_hands").insert({
+    const riga = {
       owner_id: user.id,
       titolo: input.titolo.trim(),
       nota: input.nota?.trim() || null,
@@ -72,14 +94,19 @@ export async function saveHand(input: {
       declarer: input.declarer ?? null,
       played: input.played ?? [],
       cartella: nomeCartella(input.cartella),
-    });
+    };
+    const licita = licitaDaSalvare(input.licita);
+    const conLicita: Record<string, unknown> = licita ? { ...riga, licita } : riga;
+    let { error } = await supabase.from("saved_hands").insert(conLicita);
+    // Meglio la mano senza licita che nessuna mano.
+    if (licita && mancaLaColonnaLicita(error)) ({ error } = await supabase.from("saved_hands").insert(riga));
     if (error) {
       segnalaSalvoRete("archivio:salva", error);
       return { ok: false, errore: "Non è stato possibile salvare la mano." };
     }
     return { ok: true };
   } catch (err) {
-    reportError("archivio:salva", err);
+    segnalaSalvoRete("archivio:salva", err);
     return { ok: false, errore: "Non è stato possibile salvare la mano." };
   }
 }
@@ -115,6 +142,8 @@ export async function saveHands(
     hands: Record<Position, Card[]>;
     contract?: string | null;
     declarer?: Position | null;
+    /** La licita scritta nel PBN, se c'è. */
+    licita?: { dealer: Position; bids: string[] } | null;
   }[],
   cartella: string | null,
 ): Promise<{ ok: boolean; errore?: string }> {
@@ -123,17 +152,23 @@ export async function saveHands(
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { ok: false, errore: "Devi accedere." };
-    const { error } = await supabase.from("saved_hands").insert(
-      mani.map((m) => ({
-        owner_id: user.id,
-        titolo: m.titolo.trim().slice(0, 200),
-        hands: m.hands,
-        contract: m.contract ?? null,
-        declarer: m.declarer ?? null,
-        played: [],
-        cartella: nomeCartella(cartella),
-      })),
-    );
+    const righe = mani.map((m) => ({
+      owner_id: user.id,
+      titolo: m.titolo.trim().slice(0, 200),
+      hands: m.hands,
+      contract: m.contract ?? null,
+      declarer: m.declarer ?? null,
+      played: [],
+      cartella: nomeCartella(cartella),
+    }));
+    // La colonna solo se serve: un set generato non ha aste, e non deve
+    // dipendere da una colonna che potrebbe non esserci ancora.
+    const conLicita = mani.some((m) => licitaDaSalvare(m.licita));
+    const righeComplete: Record<string, unknown>[] = conLicita
+      ? righe.map((r, i) => ({ ...r, licita: licitaDaSalvare(mani[i].licita) }))
+      : righe;
+    let { error } = await supabase.from("saved_hands").insert(righeComplete);
+    if (conLicita && mancaLaColonnaLicita(error)) ({ error } = await supabase.from("saved_hands").insert(righe));
     if (error) {
       segnalaSalvoRete("archivio:salva-set", error);
       return { ok: false, errore: "Non è stato possibile salvare le mani." };

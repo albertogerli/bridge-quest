@@ -18,7 +18,7 @@ import {
   saveHands,
   type SavedHand,
 } from "@/lib/saved-hands";
-import { apriStampaMano } from "@/lib/stampa-mano";
+import { apriStampaMano, licitaCheArrivaA } from "@/lib/stampa-mano";
 import { useT } from "@/contexts/traduzioni-provider";
 import { Briciole } from "@/components/briciole";
 
@@ -110,6 +110,7 @@ export default function ArchivioPage() {
         prese: [],
         contratto: m.contract ?? "—",
         dichiarante: m.declarer ?? "south",
+        licita: licitaCheArrivaA(m.licita, m.contract),
       })),
     );
   };
@@ -414,6 +415,7 @@ function ImportaPbn({ onFatto }: { onFatto: (msg: string) => void }) {
         hands: d.hands,
         contract: d.contract || null,
         declarer: d.contract ? d.declarer : null,
+        licita: d.bidding ?? null,
       })),
       nome || file.name.replace(/\.pbn$/i, ""),
     );
