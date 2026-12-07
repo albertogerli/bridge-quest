@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calcDdsTable, calcTableAndPar, cardOptions, fitFor, preseDelDichiarante, TABLE_STRAINS } from "./dds-table";
+import { calcDdsTable, calcTableAndPar, cardOptions, difettoDellaSmazzata, fitFor, preseDelDichiarante, TABLE_STRAINS } from "./dds-table";
 import type { Card, Position } from "./bridge-engine";
 import { generateDeals } from "./deal-generator";
 import { solveExact } from "./dds-exact";
@@ -152,5 +152,45 @@ describe("preseDelDichiarante", () => {
         expect(conQuesto).toBeLessThanOrEqual(13);
       }
     }
+  });
+});
+
+describe("difettoDellaSmazzata — il solver non deve morire senza dire perché", () => {
+  const intera = () => generateDeals({}, { count: 1, seed: 20261207 }).deals[0];
+
+  it("una smazzata intera va bene", () => {
+    expect(difettoDellaSmazzata(intera())).toBeNull();
+  });
+
+  it("va bene anche a metà mano, con meno di tredici carte a testa", () => {
+    const d = intera();
+    const meta = Object.fromEntries(
+      Object.entries(d).map(([p, m]) => [p, m.slice(0, 5)]),
+    ) as Record<Position, Card[]>;
+    expect(difettoDellaSmazzata(meta)).toBeNull();
+  });
+
+  it("vede la carta che sta in due mani", () => {
+    const d = intera();
+    const sbagliata = { ...d, east: [...d.east.slice(1), d.north[0]] };
+    expect(difettoDellaSmazzata(sbagliata)).toContain("doppie 1");
+  });
+
+  it("vede la mano da quattordici", () => {
+    const d = intera();
+    const sbagliata = { ...d, north: [...d.north, d.east[0]], east: d.east.slice(1) };
+    expect(difettoDellaSmazzata(sbagliata)).toContain("14/12/13/13");
+  });
+
+  it("vede il rango che non esiste", () => {
+    const d = intera();
+    const sbagliata = { ...d, south: [{ suit: d.south[0].suit, rank: "T" as Card["rank"] }, ...d.south.slice(1)] };
+    expect(difettoDellaSmazzata(sbagliata)).toContain("sconosciute 1");
+  });
+
+  it("calcTableAndPar rifiuta con una frase, non con un errore del WebAssembly", async () => {
+    const d = intera();
+    const sbagliata = { ...d, east: [...d.east.slice(1), d.north[0]] };
+    await expect(calcTableAndPar(sbagliata, "north", "none")).rejects.toThrow("Smazzata non valida");
   });
 });

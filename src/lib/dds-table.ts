@@ -129,12 +129,49 @@ export async function calcPar(
   return par;
 }
 
+/**
+ * Che cosa non va in una smazzata, o `null` se il solver la può risolvere.
+ *
+ * PERCHÉ SI CONTROLLA PRIMA
+ * Una carta in due mani, una mano da quattordici o un rango che non esiste
+ * non danno un errore leggibile: il solver muore dentro il WebAssembly con
+ * «null function or function signature mismatch» (su iPhone: «call_indirect
+ * to a signature that does not match»), che dallo stack non dice né quale
+ * mano né che cosa aveva di sbagliato. Arrivato così da /gioca/analisi il
+ * 07/12/2026, e dall'avviso non si poteva risalire alla causa.
+ *
+ * Il testo porta solo conteggi, mai le carte: finisce su Sentry, e basta a
+ * capire se le mani e le prese salvate non andavano d'accordo.
+ *
+ * Una smazzata con MENO di tredici carte per mano non è un difetto: il
+ * solver la risolve, ed è quello che serve a metà mano.
+ */
+export function difettoDellaSmazzata(hands: Record<Position, Card[]>): string | null {
+  const viste = new Set<string>();
+  let doppie = 0;
+  let sconosciute = 0;
+  const conti = DECLARER_ORDER.map((posto) => {
+    const mano = hands[posto] ?? [];
+    for (const c of mano) {
+      if (!(c.suit in DDS_SUIT) || !(c.rank in VALUE_BY_RANK)) sconosciute++;
+      const k = `${c.suit}:${c.rank}`;
+      if (viste.has(k)) doppie++;
+      viste.add(k);
+    }
+    return mano.length;
+  });
+  if (doppie === 0 && sconosciute === 0 && conti.every((n) => n <= 13)) return null;
+  return `carte N/E/S/O ${conti.join("/")}, doppie ${doppie}, sconosciute ${sconosciute}`;
+}
+
 /** Tabella e par in una sola risoluzione, che è la parte costosa. */
 export async function calcTableAndPar(
   hands: Record<Position, Card[]>,
   dealer: Position,
   vulnerability: Vulnerability
 ): Promise<{ table: DdsTable; par: ParResult }> {
+  const difetto = difettoDellaSmazzata(hands);
+  if (difetto) throw new Error(`Smazzata non valida per il double dummy: ${difetto}`);
   const dds = await getDds();
   const raw = dds.CalcDDTablePBN({ cards: dealToPbnString(hands) });
   const par = dds.DealerPar(raw, DECLARER_ORDER.indexOf(dealer), VULN_CODE[vulnerability]);
