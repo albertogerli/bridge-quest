@@ -16,7 +16,7 @@
 -- Rigenerare e committare dopo OGNI modifica allo schema, insieme allo script
 -- che l'ha causata.
 --
--- Estratto il: 2026-11-25
+-- Estratto il: 2026-12-08
 -- ============================================================================
 
 SET check_function_bodies = false;
