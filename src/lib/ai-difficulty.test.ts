@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { AI_LEVEL_PREDEFINITO, getAILevel, setAILevel, type AILevel } from "./ai-difficulty";
+import { AI_LEVEL_PREDEFINITO, getAILevel, setAILevel, tagliaLaPresaDelCompagno, type AILevel } from "./ai-difficulty";
+import { createGame, playCard, type Position, type Rank } from "./bridge-engine";
 
 /**
  * Il livello predefinito è una scelta di prodotto costata una segnalazione:
@@ -75,5 +76,44 @@ describe("storage bloccato (navigazione privata, dati del sito disattivati)", ()
   it("la scrittura non lancia", () => {
     conStorageChePrende();
     expect(() => setAILevel("base")).not.toThrow();
+  });
+});
+
+describe("tagliaLaPresaDelCompagno — la giocata che vuole un motivo", () => {
+  // La mano segnalata il 09/12/2026 (CG10-4): 4♠ di Sud, Ovest incassa A♥ e K♥.
+  const semi = ["spade", "heart", "diamond", "club"] as const;
+  const mano = (t: string) =>
+    t.split(" ").flatMap((g, i) => (g === "-" ? [] : (g.match(/10|./g) ?? []).map((r) => ({ suit: semi[i], rank: r as Rank }))));
+  const mani = {
+    north: mano("K1097 76 AKQ4 KQ6"), east: mano("Q63 3 J10952 A953"),
+    south: mano("AJ854 104 83 J1072"), west: mano("2 AKQJ9852 76 84"),
+  };
+  const c = (rank: Rank, suit: (typeof semi)[number]) => ({ rank, suit });
+  const finoAlRe = () => {
+    let s = createGame(mani, "4S", "south");
+    const giocate: [Position, ReturnType<typeof c>][] = [
+      ["west", c("A", "heart")], ["north", c("6", "heart")], ["east", c("3", "heart")], ["south", c("4", "heart")],
+      ["west", c("K", "heart")], ["north", c("7", "heart")],
+    ];
+    for (const [p, k] of giocate) s = playCard(s, p, k);
+    return s;
+  };
+
+  it("Est che taglia il K♥ del compagno: sì", () => {
+    expect(tagliaLaPresaDelCompagno(finoAlRe(), "east", c("3", "spade"))).toBe(true);
+  });
+
+  it("Est che scarta: no", () => {
+    expect(tagliaLaPresaDelCompagno(finoAlRe(), "east", c("2", "diamond"))).toBe(false);
+  });
+
+  it("Sud che taglia la presa degli avversari: no, è il suo mestiere", () => {
+    const s = playCard(finoAlRe(), "east", c("2", "diamond"));
+    expect(tagliaLaPresaDelCompagno(s, "south", c("4", "spade"))).toBe(false);
+  });
+
+  it("chi attacca non taglia niente", () => {
+    const s = createGame(mani, "4S", "south");
+    expect(tagliaLaPresaDelCompagno(s, "west", c("2", "spade"))).toBe(false);
   });
 });

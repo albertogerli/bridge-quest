@@ -176,3 +176,29 @@ describe("scegliCartaPimc", () => {
     expect(s.tricks.length).toBe(2);
   });
 });
+
+describe("la mano segnalata il 09/12/2026 (CG10-4)", () => {
+  it("Est non taglia il K♥ del compagno con Q63 d'atout: scarta", async () => {
+    const semi = ["spade", "heart", "diamond", "club"] as const;
+    const mano = (t: string): Card[] =>
+      t.split(" ").flatMap((g, i) => (g === "-" ? [] : (g.match(/10|./g) ?? []).map((r) => ({ suit: semi[i], rank: r as Card["rank"] }))));
+    let s = createGame(
+      {
+        north: mano("K1097 76 AKQ4 KQ6"), east: mano("Q63 3 J10952 A953"),
+        south: mano("AJ854 104 83 J1072"), west: mano("2 AKQJ9852 76 84"),
+      },
+      "4S",
+      "south",
+    );
+    const c = (rank: Card["rank"], suit: Card["suit"]): Card => ({ rank, suit });
+    const giocate: [Position, Card][] = [
+      ["west", c("A", "heart")], ["north", c("6", "heart")], ["east", c("3", "heart")], ["south", c("4", "heart")],
+      ["west", c("K", "heart")], ["north", c("7", "heart")],
+    ];
+    for (const [p, k] of giocate) s = playCard(s, p, k);
+    for (const seme of [1, 2, 3]) {
+      const carta = await scegliCartaPimc(s, "east", { mondi: 20, rng: rngFisso(seme) });
+      expect(carta?.suit).not.toBe("spade");
+    }
+  }, 60000);
+});

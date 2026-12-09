@@ -178,6 +178,28 @@ function plausibleMistake(
   return null;
 }
 
+/**
+ * La carta proposta taglia una presa che il compagno sta già vincendo?
+ *
+ * PERCHÉ SI CHIEDE
+ * Segnalato il 09/12/2026 sulla mano del giorno: Ovest incassa il K♥ dopo
+ * l'A♥, ed Est — Q63 d'atout, senza più cuori — lo taglia con il 3. A carte
+ * viste spesso non costa niente, ma al tavolo è la giocata che fa dire «il
+ * robot non sa giocare», e a un allievo insegna il contrario del manuale.
+ *
+ * Non è vietata: a volte serve prendere la mano. Ma è una giocata che vuole
+ * un motivo, e chi la propone senza poterlo dare va fatto ricontrollare dal
+ * robot che conta le prese (vedi `use-bridge-game.ts`): in questa posizione,
+ * su 300 distribuzioni, lo scarto vale mezza presa in più del taglio.
+ */
+export function tagliaLaPresaDelCompagno(state: GameState, position: Position, card: Card): boolean {
+  const trick = state.currentTrick;
+  const atout = state.trumpSuit;
+  if (trick.length === 0 || atout === null) return false;
+  if (card.suit !== atout || trick[0].card.suit === atout) return false;
+  return currentWinningPlay(trick, atout).position === partnerOf(position);
+}
+
 // ──────────────────────────────────────────────────────────────
 // Main entry point (synchronous heuristic selection)
 // ──────────────────────────────────────────────────────────────

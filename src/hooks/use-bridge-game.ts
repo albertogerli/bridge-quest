@@ -22,6 +22,7 @@ import { reportError } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
 import {
   getAILevel,
+  tagliaLaPresaDelCompagno,
   aiSelectRobotCard,
   type AILevel,
 } from "@/lib/ai-difficulty";
@@ -316,7 +317,11 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
             });
 
             if (!response.fallback && response.card) {
-              aiCard = response.card;
+              // Tagliare la presa che il compagno sta vincendo vuole un
+              // motivo: se BEN lo propone, decide il robot che conta le prese.
+              aiCard = tagliaLaPresaDelCompagno(currentState, currentPlayer, response.card)
+                ? await selectAiCard(currentState, currentPlayer, currentAiLevel)
+                : response.card;
             } else {
               aiCard = await selectAiCard(currentState, currentPlayer, currentAiLevel);
             }
