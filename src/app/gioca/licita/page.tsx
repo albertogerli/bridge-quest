@@ -16,7 +16,7 @@ import { contestoDaEsito, valutaLicita, type EsitoLicita, type Metro } from "@/l
 import { benBid } from "@/lib/ben-client";
 import { Asta } from "@/components/bridge/asta";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
-import { astaChiusa, esitoAsta, ordineDa, ZONE_PER_BOARD } from "@/lib/licita-mano";
+import { astaChiusa, esitoAsta, frenaLaFuga, ordineDa, ZONE_PER_BOARD } from "@/lib/licita-mano";
 import { ConfrontoCampoPannello } from "@/components/bridge/confronto-campo";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
@@ -290,7 +290,9 @@ export default function LicitaPage() {
         setAvversarioMuto(true);
         r = { bid: "P", fallback: false };
       }
-      bids = [...bids, r.bid];
+      // Gli avversari scappano da un contro una volta sola: vedi `frenaLaFuga`.
+      const bid = chi === "north" ? r.bid : frenaLaFuga(m.dealer, bids, r.bid);
+      bids = [...bids, bid];
       setLicita(bids);
     }
     setAttesa(false);

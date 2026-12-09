@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Position } from "./bridge-engine";
 import type { DdsTable, TableStrain } from "./dds-table";
-import { astaChiusa, esitoAsta, ordineDa, turnoDi, ZONE_PER_BOARD } from "./licita-mano";
+import { astaChiusa, esitoAsta, frenaLaFuga, ordineDa, turnoDi, ZONE_PER_BOARD } from "./licita-mano";
 
 /** Dieci prese a picche per Nord-Sud, poche per gli altri. */
 function tabella(): DdsTable {
@@ -169,5 +169,42 @@ describe("la rotazione delle zone", () => {
   it("i primi sedici turni non sono tutti fuori zona", () => {
     const usate = new Set(Array.from({ length: 16 }, (_, i) => ZONE_PER_BOARD[i % 16]));
     expect(usate.size).toBe(4);
+  });
+});
+
+describe("frenaLaFuga — una linea scappa da un contro una volta sola", () => {
+  // L'asta segnalata il 09/12/2026, Nord mazziere.
+  const prima = ["2♥", "P", "P", "3♦", "P", "P", "X", "P", "P"];
+
+  it("la prima fuga resta: Est da 3♦ contrato a 3♠", () => {
+    expect(frenaLaFuga("north", prima, "3♠")).toBe("3♠");
+  });
+
+  it("la seconda no: Ovest non torna a 4♦ su 3♠ contrato, passa", () => {
+    expect(frenaLaFuga("north", [...prima, "3♠", "X"], "4♦")).toBe("P");
+  });
+
+  it("nemmeno col surcontro, che lì è un'altra fuga", () => {
+    expect(frenaLaFuga("north", [...prima, "3♠", "X"], "XX")).toBe("P");
+  });
+
+  it("il passo e il contro restano quelli di BEN", () => {
+    expect(frenaLaFuga("north", [...prima, "3♠", "X"], "P")).toBe("P");
+    expect(frenaLaFuga("north", ["1♠", "2♥"], "X")).toBe("X");
+  });
+
+  it("senza contro non c'è fuga: dichiarare sopra il compagno è licita normale", () => {
+    expect(frenaLaFuga("north", ["1♥", "1♠", "2♥"], "3♠")).toBe("3♠");
+    expect(frenaLaFuga("north", ["2♥", "P", "P", "3♦", "P", "P"], "3♠")).toBe("3♠");
+  });
+
+  it("il contro degli avversari sul NOSTRO contratto non è una fuga da contare per loro", () => {
+    // Nord 1♥, Est contro, Sud 2♥, Ovest 2♠ (non fuga: il contratto è di N-S),
+    // Nord contro, Est 3♣: prima fuga di Est-Ovest, ammessa.
+    expect(frenaLaFuga("north", ["1♥", "X", "2♥", "2♠", "X"], "3♣")).toBe("3♣");
+  });
+
+  it("dopo un surcontro il contratto non è più contrato: niente fuga", () => {
+    expect(frenaLaFuga("north", [...prima, "3♠", "X", "XX", "P"], "4♣")).toBe("4♣");
   });
 });

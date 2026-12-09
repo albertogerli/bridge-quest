@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/ben-guard";
 import { biddingToCTX, handToPBN, positionToBEN, vulToBEN } from "@/lib/ben-format";
 import { benBidToItaliano } from "@/lib/ben-client";
 import { chiediBidABen } from "@/lib/ben-bid-server";
-import { astaChiusa, turnoDi } from "@/lib/licita-mano";
+import { astaChiusa, frenaLaFuga, turnoDi } from "@/lib/licita-mano";
 import { reportError } from "@/lib/report-error";
 import {
   dichiarazioneDiSudAmmessa,
@@ -114,7 +114,9 @@ export async function POST(req: NextRequest) {
       avversarioMuto = true;
       bids = [...bids, "P"];
     } else {
-      bids = [...bids, benBidToItaliano(esito.bid)];
+      const proposta = benBidToItaliano(esito.bid);
+      // Gli avversari scappano da un contro una volta sola: vedi `frenaLaFuga`.
+      bids = [...bids, chi === "north" ? proposta : frenaLaFuga(mano.dealer, bids, proposta)];
     }
   }
 

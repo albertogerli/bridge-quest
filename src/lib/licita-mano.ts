@@ -44,6 +44,59 @@ export function astaChiusa(bids: readonly string[]): boolean {
   return ultimo < 0 ? bids.length >= 4 : bids.length - ultimo - 1 >= 3;
 }
 
+/**
+ * La dichiarazione di un robot AVVERSARIO, con un freno alle fughe.
+ *
+ * PERCHÉ ESISTE
+ * Segnalato il 09/12/2026 sull'allenamento di licita. Est-Ovest in misfit:
+ * 3♦ di Ovest, contro; Est scappa a 3♠, contro; Ovest torna a 4♦, contro;
+ * Est di nuovo 4♠, contro; Ovest 5♦, contro, −800. BEN regge male il contro
+ * punitivo: chi è contrato scappa nel proprio colore e il compagno torna nel
+ * suo, un livello più su ogni volta. Un giocatore vero scappa una volta, poi
+ * lascia il compagno dove ha scelto di stare. Due mani così in un quarto
+ * d'ora, tutte e due premiate con tre stelle: contrare tutto rendeva.
+ *
+ * LA REGOLA
+ * Una linea scappa da un contratto contrato UNA volta per asta. Alla
+ * seconda — qualunque dichiarazione sopra il proprio contratto contrato,
+ * surcontro compreso, che lì vuol dire «scegli un altro colore» — il robot
+ * passa. Il passo, il contro e tutto quello che non è una fuga restano di BEN.
+ *
+ * Solo per gli avversari: il compagno dell'allievo e l'allievo stesso non
+ * si toccano, perché lì la licita è quella che si sta imparando.
+ */
+export function frenaLaFuga(
+  dealer: Position,
+  bids: readonly string[],
+  proposta: string,
+): string {
+  const ordine = ordineDa(dealer);
+  const lato = (p: Position) => (p === "north" || p === "south" ? "ns" : "ew");
+  const chi = ordine[bids.length % 4];
+  const linea = lato(chi);
+  /** Chi ha il contratto in corso e se è contrato, dopo le prime `n` dichiarazioni. */
+  const stato = (n: number) => {
+    let padrone: "ns" | "ew" | null = null;
+    let contrato = false;
+    for (let i = 0; i < n; i++) {
+      const b = bids[i];
+      if (b === "P") continue;
+      if (b === "X") contrato = true;
+      else if (b === "XX") contrato = false;
+      else { padrone = lato(ordine[i % 4]); contrato = false; }
+    }
+    return { padrone, contrato };
+  };
+  const eFuga = (n: number, b: string) => {
+    if (b === "P" || b === "X") return false;
+    const s = stato(n);
+    return s.contrato && s.padrone === lato(ordine[n % 4]);
+  };
+  if (!eFuga(bids.length, proposta)) return proposta;
+  const giaScappata = bids.some((b, i) => lato(ordine[i % 4]) === linea && eFuga(i, b));
+  return giaScappata ? "P" : proposta;
+}
+
 export function inZona(v: Vulnerability, lato: "ns" | "ew"): boolean {
   return v === "both" || v === lato;
 }

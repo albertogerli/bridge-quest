@@ -6,6 +6,7 @@ import { benEndpoint, rateLimit } from "@/lib/ben-guard";
 import { biddingToCTX, handToPBN, positionToBEN, vulToBEN } from "@/lib/ben-format";
 import type { Vulnerability } from "@/lib/catalog";
 import type { Card, Position } from "@/lib/bridge-engine";
+import { frenaLaFuga } from "@/lib/licita-mano";
 
 /**
  * Più corto del tetto della funzione, altrimenti non serve a niente: quando
@@ -116,7 +117,8 @@ export async function POST(req: NextRequest) {
       if (res.ok) {
         const dati = await res.json();
         const grezzo = typeof dati.bid === "string" ? dati.bid : "";
-        scelta = benBidItaliano(grezzo);
+        // Gli avversari scappano da un contro una volta sola: vedi `frenaLaFuga`.
+        scelta = frenaLaFuga(dealer, bids, benBidItaliano(grezzo));
       }
     } catch {
       // Avversario silenzioso: passa. Meglio una licita che va avanti con un
