@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
+import { InVista } from "../in-vista";
 import { GlossaryText } from "@/components/beginner/glossary-text";
 import type { StepProps } from "../types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -157,6 +158,7 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
 
         {choice === "ace" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
+            <InVista>
             <Button
               onClick={() => onComplete(firstTry.current ? 10 : 5)}
               size="lg"
@@ -165,6 +167,7 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
+            </InVista>
           </motion.div>
         )}
       </div>

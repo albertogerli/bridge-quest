@@ -3552,5 +3552,12 @@
   "La prima lezione: «{titolo}». Pochi minuti, un passo alla volta.": "The first lesson: “{titolo}”. A few minutes, one step at a time.",
   "Non hai studiato tutto il bridge. Hai studiato abbastanza per iniziare.": "You haven't studied all of bridge. You've studied enough to start.",
   "Quiz: {giuste}/{totale}": "Quiz: {giuste}/{totale}",
-  "Tieni i tuoi {n} punti": "Keep your {n} points"
+  "Tieni i tuoi {n} punti": "Keep your {n} points",
+  "5 min": "5 min",
+  "Hai 5 minuti? Prova Prima Mano": "Got 5 minutes? Try First Hand",
+  "Inizia da qui! Scopri il bridge in 5 minuti e gioca la tua prima mano": "Start here! Discover bridge in 5 minutes and play your first hand",
+  "Passo {n} di {totale}": "Step {n} of {totale}",
+  "Tu (Sud)": "You (South)",
+  "Il tuo posto": "Your seat",
+  "Compagno": "Partner"
 }

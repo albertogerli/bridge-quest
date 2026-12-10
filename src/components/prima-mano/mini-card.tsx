@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Lock } from "lucide-react";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 
 export interface MiniCardData {
@@ -38,7 +39,7 @@ export function MiniCard({
       transition={{ delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       onClick={!locked ? onClick : undefined}
       disabled={disabled || locked}
-      className={`relative rounded-2xl border-2 ${px} text-center transition-all ${
+      className={`relative min-w-11 rounded-2xl border-2 ${px} text-center transition-all ${
         locked
           ? "border-[#c8c0b0] bg-[#e8e2d5] opacity-50 cursor-not-allowed"
           : selected
@@ -51,8 +52,8 @@ export function MiniCard({
       }`}
     >
       {locked && (
-        <div className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#8a94a8] text-xs text-white">
-          🔒
+        <div className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#6b7488] text-white" aria-hidden="true">
+          <Lock className="h-3 w-3" />
         </div>
       )}
       <p className={`${textSize} font-black ${isRed ? "text-red-600" : "text-[#12305f]"}`}>

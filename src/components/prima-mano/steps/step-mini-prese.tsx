@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
+import { InVista } from "../in-vista";
 import { GlossaryText } from "@/components/beginner/glossary-text";
 import { MiniCard, type MiniCardData } from "../mini-card";
 import type { StepProps } from "../types";
@@ -168,6 +169,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
           transition={{ delay: 0.5 }}
           className="mt-4"
         >
+          <InVista>
           <Button
             onClick={() => onComplete(finalWins * 5)}
             size="lg"
@@ -176,6 +178,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
             {t("Vai alla partita vera")}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
+          </InVista>
         </motion.div>
       </StepShell>
     );
@@ -295,6 +298,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
       {/* Next button */}
       {selected !== null && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-4">
+          <InVista>
           <Button
             onClick={handleNext}
             size="lg"
@@ -303,6 +307,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
             {trickIndex < MINI_TRICKS.length - 1 ? "Prossima presa" : "Vedi risultato"}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
+          </InVista>
         </motion.div>
       )}
     </StepShell>

@@ -225,60 +225,68 @@ export function PrimaManoV2({
         spingeva in fondo alla pagina: su un portatile non si vedeva senza
         scorrere, e chi non scorre resta chiuso dentro (Trevissoi, 14/10/2026).
       */}
+      {/*
+        UNA RIGA SOLA IN ALTO, come in ogni app che insegna a passi: quanto
+        manca e l'uscita. Prima al telefono erano due cose separate — «Salta»
+        fermo in alto e, più giù, un riquadro con il nome del passo, «2/9» e
+        la barra — e scorrendo il primo finiva sopra il secondo, coprendo i
+        punti guadagnati (10/12/2026). Il nome del passo non serve qui: è già
+        scritto nella scheda sotto.
+      */}
       {stepId !== "vittoria" && (
-        <div className="sticky top-0 z-10 flex items-center justify-end gap-2 px-4 pt-3 sm:px-6">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 bg-[#fdfbf5]/90 px-4 py-2.5 backdrop-blur-sm sm:px-6 lg:bg-transparent lg:backdrop-blur-none">
+          {!isManoVera && (
+            <div
+              className={`flex min-w-0 flex-1 items-center gap-3 lg:hidden ${conAccount ? "order-last basis-full" : ""}`}
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={STEPS.length}
+              aria-valuenow={currentStep + 1}
+              aria-label={t("Passo {n} di {totale}", { n: currentStep + 1, totale: STEPS.length })}
+            >
+              <div className="h-2.5 min-w-0 flex-1 rounded-full bg-[#d8d0c0]/50">
+                <motion.div
+                  className="h-full rounded-full bg-gold-dark"
+                  initial={false}
+                  animate={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-[#5c677d]">
+                {currentStep + 1}/{STEPS.length}
+              </span>
+              {totalXp > 0 && (
+                <motion.span
+                  key={totalXp}
+                  initial={{ scale: 1.4 }}
+                  animate={{ scale: 1 }}
+                  className="shrink-0 text-sm font-bold tabular-nums text-[#7a5a0f]"
+                >
+                  +{totalXp} XP
+                </motion.span>
+              )}
+            </div>
+          )}
           {conAccount && (
             <button
               onClick={vaiAlPortaleInsegnanti}
-              className="rounded-[22px] border border-gray-200 bg-white/90 px-4 py-2 text-sm font-semibold text-[#12305f] backdrop-blur-sm transition-colors hover:bg-white"
+              className="min-h-11 rounded-[22px] border border-gray-200 bg-white/90 px-4 text-sm font-semibold text-[#12305f] transition-colors hover:bg-white"
             >
               {t("Sono un insegnante")}
             </button>
           )}
           <button
             onClick={handleSkip}
-            className="rounded-[22px] border border-gray-200 bg-white/90 px-5 py-2 text-sm font-semibold text-[#5c677d] backdrop-blur-sm transition-colors hover:text-[#12305f]"
+            className="min-h-11 rounded-[22px] border border-gray-200 bg-white/90 px-5 text-sm font-semibold text-[#5c677d] transition-colors hover:text-[#12305f]"
           >
             {t("Salta")}
           </button>
         </div>
       )}
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-center px-4 py-8 sm:px-6 lg:px-8">
+      {/* Al telefono il passo parte dall'alto: centrato lasciava 150 punti
+          vuoti sopra e spingeva il pulsante in fondo. Al centro dal portatile. */}
+      <div className="relative mx-auto flex w-full max-w-6xl items-start px-4 pb-8 pt-2 sm:px-6 lg:min-h-screen lg:items-center lg:px-8 lg:py-8">
         <div className="w-full">
-          {/* Mobile progress bar (visible < lg, when sidebar is hidden) */}
-          {!isManoVera && (
-            <div className="mb-4 rounded-2xl border border-gray-200 bg-white/80 px-4 py-2.5 backdrop-blur-sm lg:hidden">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-[#8f6b16]">
-                  {t(STEPS[currentStep].kicker)}
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#5c677d]">
-                    {currentStep + 1}/{STEPS.length}
-                  </span>
-                  {totalXp > 0 && (
-                    <motion.span
-                      key={totalXp}
-                      initial={{ scale: 1.4, color: "#c8a44e" }}
-                      animate={{ scale: 1, color: "#8f6b16" }}
-                      className="text-xs font-bold"
-                    >
-                      +{totalXp} XP
-                    </motion.span>
-                  )}
-                </div>
-              </div>
-              <div className="h-1.5 rounded-full bg-[#d8d0c0]/40">
-                <motion.div
-                  className="h-full rounded-full bg-gold-dark"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
-
           <div
             className={`grid w-full gap-6 ${
               isManoVera

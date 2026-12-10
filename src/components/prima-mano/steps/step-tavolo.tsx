@@ -12,7 +12,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 const positions = [
   { id: "north", label: "Nord", sub: "Compagno", x: "50%", y: "5%", delay: 0.2, suit: "spade" as const },
   { id: "east", label: "Est", sub: "Avversario", x: "85%", y: "42%", delay: 0.5, suit: "diamond" as const },
-  { id: "south", label: "Tu (Sud)", sub: "Dichiarante", x: "50%", y: "78%", delay: 0.8, suit: "heart" as const },
+  { id: "south", label: "Tu (Sud)", sub: "Il tuo posto", x: "50%", y: "78%", delay: 0.8, suit: "heart" as const },
   { id: "west", label: "Ovest", sub: "Avversario", x: "15%", y: "42%", delay: 1.1, suit: "club" as const },
 ];
 
@@ -64,9 +64,9 @@ export function StepTavolo({ onComplete, playSound }: StepProps) {
                   <SuitSymbol suit={pos.suit} size="sm" />
                 </div>
                 <p className={`text-sm font-bold ${isPlayer ? "text-[#8f6b16]" : "text-[#12305f]"}`}>
-                  {pos.label}
+                  {t(pos.label)}
                 </p>
-                <p className="text-xs text-[#5c677d] mt-0.5">{pos.sub}</p>
+                <p className="text-xs text-[#5c677d] mt-0.5">{t(pos.sub)}</p>
               </div>
             </motion.div>
           );

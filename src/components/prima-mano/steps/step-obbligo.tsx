@@ -8,6 +8,7 @@ import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { MiniCard } from "../mini-card";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
+import { InVista } from "../in-vista";
 import { GlossaryText } from "@/components/beginner/glossary-text";
 import type { StepProps } from "../types";
 import type { MiniCardData } from "../mini-card";
@@ -194,6 +195,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
         {/* Transition to scenario 2 or final continue */}
         {scenario === 1 && scenario1Done && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+            <InVista>
             <Button
               onClick={() => {
                 playSound("click");
@@ -207,11 +209,13 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
               {t("E se non ho cuori?")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
+            </InVista>
           </motion.div>
         )}
 
         {scenario === 2 && scenario2Done && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+            <InVista>
             <Button
               onClick={() => onComplete(10)}
               size="lg"
@@ -220,6 +224,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
+            </InVista>
           </motion.div>
         )}
       </div>

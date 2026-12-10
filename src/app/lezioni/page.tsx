@@ -198,12 +198,12 @@ export default function LezioniPage() {
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2">
               <span className="font-semibold">{t("Prima Mano")}</span>
-              <span className="text-sm text-muted-foreground">{onboarded ? t("Completata ✓") : t("3 min")}</span>
+              <span className="text-sm text-muted-foreground">{onboarded ? t("Completata ✓") : t("5 min")}</span>
             </span>
             <span className="block text-sm text-muted-foreground text-pretty">
               {onboarded
                 ? t("Rivedi le basi: cos'è una presa, come si gioca, la tua prima mano")
-                : t("Inizia da qui! Scopri il bridge in 3 minuti e gioca la tua prima mano")}
+                : t("Inizia da qui! Scopri il bridge in 5 minuti e gioca la tua prima mano")}
             </span>
           </span>
         </Link>

@@ -10,7 +10,7 @@ export function PrimaManoBanner() {
     <RigaLink
       href="/prima-mano"
       Icona={BookOpen}
-      titolo={t("Hai 3 minuti? Prova Prima Mano")}
+      titolo={t("Hai 5 minuti? Prova Prima Mano")}
       testo={t("Impara le basi del bridge e guadagna +50 XP")}
     />
   );
