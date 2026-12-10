@@ -164,7 +164,10 @@ export default function LezioniPage() {
               >
                 <span aria-hidden="true">{course.icon}</span>
                 <span>{course.name.replace(/^Corso\s+(di\s+)?/i, "").replace(/\s+Course$/i, "")}</span>
-                <span className={`tabular-nums ${isActive ? "text-primary" : "text-muted-foreground"}`}>{progress}%</span>
+                {/* A zero la percentuale non dice niente e ripetuta su ogni corso scoraggia. */}
+                {progress > 0 && (
+                  <span className={`tabular-nums ${isActive ? "text-primary" : "text-muted-foreground"}`}>{progress}%</span>
+                )}
               </button>
             );
           })}
@@ -207,6 +210,7 @@ export default function LezioniPage() {
             </span>
           </span>
         </Link>
+        {totalCompleted > 0 && (
         <Link href="/dispense" aria-label={t("Dispense e Infografiche: scarica il materiale didattico")} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
             <FileText className="size-5" />
@@ -216,6 +220,7 @@ export default function LezioniPage() {
             <span className="block text-sm text-muted-foreground">{t("Scarica il materiale didattico")}</span>
           </span>
         </Link>
+        )}
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -223,12 +228,14 @@ export default function LezioniPage() {
           {levelInfo[currentCourse.level].label}
         </Badge>
         <span className="text-sm text-muted-foreground">{currentCourse.subtitle}</span>
-        <span className="ml-auto flex min-w-40 flex-1 items-center gap-3 sm:max-w-xs">
-          <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-            <span className="block h-full rounded-full bg-primary" style={{ width: `${overallProgress}%` }} />
+        {overallProgress > 0 && (
+          <span className="ml-auto flex min-w-40 flex-1 items-center gap-3 sm:max-w-xs">
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${overallProgress}%` }} />
+            </span>
+            <span className="text-sm font-bold tabular-nums text-muted-foreground">{overallProgress}%</span>
           </span>
-          <span className="text-sm font-bold tabular-nums text-muted-foreground">{overallProgress}%</span>
-        </span>
+        )}
       </div>
 
       {courseWorlds.length === 0 && (
@@ -284,6 +291,38 @@ export default function LezioniPage() {
               // aprono quando il precedente è fatto almeno a metà.
               const isLocked = isWorldLocked(courseWorlds, worldIdx, completedMap);
               const precedente = worldIdx > 0 ? courseWorlds[worldIdx - 1] : null;
+              /*
+               * AL TELEFONO, QUELLO CHE VIENE DOPO È UNA RIGA. Quattro schede
+               * grandi con «Si apre quando hai completato metà di…» occupavano
+               * due schermate sotto l'unica cosa che si può fare adesso: il
+               * sentiero deve mostrare dove si è e far intravedere il seguito,
+               * non elencarlo (10/12/2026). Sul computer il mondo si sceglie
+               * dalla colonna a sinistra e la spiegazione intera resta.
+               */
+              if (isLocked) {
+                return (
+                  <section key={world.id} aria-labelledby={`mondo-${world.id}`} className={worldIdx === mondoScelto ? "" : "lg:hidden"}>
+                    <div className="flex items-center gap-3 px-1 lg:hidden">
+                      <Anello fatti={0} totale={worldModules} icona={iconaMondo(world.icon)} />
+                      <div className="min-w-0 flex-1">
+                        <h2 id={`mondo-${world.id}`} className="font-semibold text-muted-foreground">{world.name}</h2>
+                        <p className="text-sm text-muted-foreground">
+                          {precedente ? t("Dopo «{mondo}»", { mondo: precedente.name }) : t("Non ancora aperto")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="hidden rounded-2xl border border-border bg-card p-6 lg:block">
+                      <p className="font-display text-2xl font-bold text-balance">{world.name}</p>
+                      <p className="text-sm text-muted-foreground">{world.subtitle}</p>
+                      <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm text-muted-foreground text-pretty">
+                        {precedente
+                          ? t("Si apre quando hai completato metà di «{mondo}».", { mondo: precedente.name })
+                          : t("Non ancora aperto")}
+                      </p>
+                    </div>
+                  </section>
+                );
+              }
               return (
                 <section
                   key={world.id}
@@ -348,7 +387,12 @@ export default function LezioniPage() {
                                   )}
                                 </span>
                                 <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground tabular-nums">
-                                  <span>{t("Lez. {n}", { n: lessonNumber })} · {t("{fatti} di {totale} moduli", { fatti: lessonCompleted, totale: lessonModules })}</span>
+                                  {/* Il numero è già nel cerchio; a zero «0 di 6» ripeteva lo zero tre volte. */}
+                                  <span>
+                                    {lessonCompleted === 0
+                                      ? t("{n} moduli", { n: lessonModules })
+                                      : t("{fatti} di {totale} moduli", { fatti: lessonCompleted, totale: lessonModules })}
+                                  </span>
                                   {smazzateCount > 0 && (
                                     <span title={t("{n} mani pratiche disponibili", { n: smazzateCount })}>
                                       {smazzateCount} <Spade className="inline size-3" aria-hidden="true" />

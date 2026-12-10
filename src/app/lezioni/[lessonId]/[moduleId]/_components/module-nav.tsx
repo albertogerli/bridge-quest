@@ -37,14 +37,14 @@ export function ModuleNav({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3 }}
-      className="fixed bottom-0 left-0 right-0 px-5 pb-[calc(var(--margine-basso)+5rem)] lg:pb-6 z-40"
+      className="fixed bottom-0 left-0 right-0 px-5 pb-[calc(var(--margine-basso)+0.75rem)] lg:pb-6 z-40"
     >
       <div className="mx-auto max-w-6xl">
         {currentStep > 0 && !isLastStep && (
           <div className="flex justify-center mb-1.5">
             <button
               onClick={onSaveAndExit}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="min-h-11 px-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {t("Salva ed esci")}
             </button>
@@ -70,7 +70,7 @@ export function ModuleNav({
                   : "bg-muted-foreground/30 cursor-not-allowed shadow-none"
               } ${profile.profile === "senior" ? "h-14 text-base" : "h-12"}`}
             >
-              {profile.profile === "senior" ? "Avanti →" : "Avanti"}
+              {t("Avanti")}
             </Button>
           ) : (
             <Link
@@ -82,7 +82,7 @@ export function ModuleNav({
               className="flex-1"
             >
               <Button className="w-full rounded-xl bg-primary hover:bg-primary/90 h-12 font-bold shadow-lg shadow-emerald/25">
-                {nextModule ? "Prossimo modulo" : "Completa lezione"} →
+                {nextModule ? t("Prossimo modulo") : t("Completa lezione")}
               </Button>
             </Link>
           )}

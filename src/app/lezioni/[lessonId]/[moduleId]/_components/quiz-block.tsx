@@ -1,5 +1,6 @@
 "use client";
 
+import { Scissors, SkipForward } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { hintLetter } from "@/lib/lesson-module";
 import type { ContentBlockProps } from "../_types";
@@ -96,7 +97,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               onClick={() => consumeFiftyFifty(blockIndex)}
               className="flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/20 dark:bg-primary/15 dark:border-primary/20 dark:text-primary dark:hover:bg-primary/15 transition-all"
             >
-              <span className="text-sm">✂️</span> 50/50
+              <Scissors className="size-4" aria-hidden="true" /> 50/50
             </motion.button>
           )}
           {powerups.skip > 0 && (
@@ -105,7 +106,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               onClick={() => consumeSkip(blockIndex)}
               className="flex items-center gap-1.5 rounded-xl bg-blue-100 border border-blue-200 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-200 dark:bg-blue-900/40 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/60 transition-all"
             >
-              <span className="text-sm">⏭️</span> {t("Salta")}
+              <SkipForward className="size-4" aria-hidden="true" /> {t("Salta")}
             </motion.button>
           )}
           {profile.showTimer && powerups.extraTime > 0 && quizTimer > 0 && quizTimer <= 5 && (

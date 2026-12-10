@@ -3,6 +3,7 @@
 import { use, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
+import { BookOpen, FileText, GraduationCap, HelpCircle, PencilLine, Play, Spade, Zap } from "lucide-react";
 import { useCatalog } from "@/store/use-catalog-store";
 import { useSmazzate } from "@/store/use-smazzate-store";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
@@ -82,6 +83,16 @@ export default function LessonDetailPage({
   const totalXp = lesson.modules.reduce((sum, m) => sum + m.xpReward, 0);
   const totalDuration = lesson.modules.reduce((sum, m) => sum + parseInt(m.duration), 0);
   const youtubeEmbed = getYouTubeEmbedUrl(lesson.id, profileConfig.profile);
+  /*
+   * Il prossimo modulo da fare: il primo non finito. È il pulsante in cima
+   * alla pagina, perché la lezione si apriva con un video e una dispensa e la
+   * cosa da fare stava dopo due schermate di scorrimento (10/12/2026).
+   */
+  const prossimo = lesson.modules.find((m) => !completedMap[`${lesson.id}-${m.id}`]) ?? null;
+  const hrefModulo = (m: (typeof lesson.modules)[number]) =>
+    m.type === "practice" && allSmazzate.some((sm) => sm.lesson === lesson.id)
+      ? `/gioca/smazzata?lesson=${lesson.id}${course ? `&course=${course.id}` : ""}`
+      : `/lezioni/${lesson.id}/${m.id}`;
   const lessonSmazzateCount = allSmazzate.filter((s) => s.lesson === lesson.id).length;
 
   return (
@@ -129,10 +140,20 @@ export default function LessonDetailPage({
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="text-sm font-bold text-muted-foreground">
+              <span className="text-sm font-bold text-muted-foreground tabular-nums">
                 {completedModules}/{totalModules}
               </span>
             </div>
+
+            {prossimo && (
+              <Link
+                href={hrefModulo(prossimo)}
+                className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-base font-bold text-primary-foreground transition-transform active:scale-[0.98] sm:w-auto sm:inline-flex"
+              >
+                <Play className="size-5" aria-hidden="true" />
+                {completedModules === 0 ? t("Comincia la lezione") : t("Continua: {titolo}", { titolo: prossimo.title })}
+              </Link>
+            )}
           </div>
         </motion.div>
 
@@ -154,7 +175,7 @@ export default function LessonDetailPage({
               />
             </div>
             <div className="p-3 flex items-center gap-2">
-              <span className="text-lg">🎓</span>
+              <GraduationCap className="size-5 text-primary" aria-hidden="true" />
               <p className="text-sm font-bold text-foreground/80">
                 {t("Maestro Franci introduce la lezione")}
               </p>
@@ -182,7 +203,7 @@ export default function LessonDetailPage({
             </div>
             <div className="p-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-lg">📋</span>
+                <FileText className="size-5 text-primary" aria-hidden="true" />
                 <p className="text-sm font-bold text-foreground/80">
                   Dispensa — {maestroName}
                 </p>
@@ -211,10 +232,10 @@ export default function LessonDetailPage({
           className="card-clean rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900 p-4 mb-6"
         >
           <div className="flex items-center gap-3">
-            <span className="text-2xl">⚡</span>
+            <Zap className="size-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <div>
               <p className="font-bold text-sm text-amber-800 dark:text-amber-300">
-                {totalXp} XP disponibili
+                {t("{n} XP disponibili", { n: totalXp })}
               </p>
               <p className="text-xs text-amber-600/70 dark:text-amber-400/80">
                 {t("Completa tutti i moduli per guadagnare XP")}
@@ -231,11 +252,38 @@ export default function LessonDetailPage({
             const isLocked = isModuleLocked(lesson, index, completedMap);
 
             const typeConfig = {
-              theory: { label: "Teoria", color: "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400", icon: "📖" },
-              exercise: { label: "Esercizio", color: "bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary", icon: "✏️" },
-              quiz: { label: "Quiz", color: "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400", icon: "❓" },
-              practice: { label: "Pratica", color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", icon: "🃏" },
+              theory: { label: t("Teoria"), color: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400", Icona: BookOpen },
+              exercise: { label: t("Esercizio"), color: "bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary", Icona: PencilLine },
+              quiz: { label: t("Quiz"), color: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400", Icona: HelpCircle },
+              practice: { label: t("Pratica"), color: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300", Icona: Spade },
             };
+
+            /*
+             * I MODULI CHE VENGONO DOPO, SENZA LUCCHETTI. Erano cinque schede
+             * su sei, ognuna con due lucchetti e «Completa il modulo
+             * precedente per sbloccare»: la prima cosa che la lezione diceva
+             * a chi la apriva era l'elenco di quello che non poteva fare
+             * (CLAUDE.md, «lucchetti invece di assenze»). Adesso sono una
+             * riga quieta con numero e titolo: si vede la strada, non il
+             * divieto. La regola resta la stessa (`isModuleLocked`).
+             */
+            if (isLocked) {
+              return (
+                <motion.div
+                  key={module.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.15 + index * 0.05 }}
+                  className="flex items-center gap-4 px-4 py-2 text-muted-foreground"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-sm font-bold tabular-nums">
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-pretty">{module.title}</span>
+                  <span className="shrink-0 text-xs tabular-nums">{module.duration} min</span>
+                </motion.div>
+              );
+            }
 
             const config = typeConfig[module.type];
 
@@ -266,8 +314,9 @@ export default function LessonDetailPage({
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
-                      <Badge className={`text-xs font-bold border-0 ${config.color}`}>
-                        {config.icon} {config.label}
+                      <Badge className={`gap-1 text-xs font-bold border-0 ${config.color}`}>
+                        <config.Icona className="size-3" aria-hidden="true" />
+                        {config.label}
                       </Badge>
                       {hasDraft && !isLocked && (
                         <Badge className="text-xs font-bold border-0 bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">

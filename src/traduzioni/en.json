@@ -3559,5 +3559,13 @@
   "Passo {n} di {totale}": "Step {n} of {totale}",
   "Tu (Sud)": "You (South)",
   "Il tuo posto": "Your seat",
-  "Compagno": "Partner"
+  "Compagno": "Partner",
+  "Continua: {titolo}": "Continue: {titolo}",
+  "Dopo «{mondo}»": "After “{mondo}”",
+  "Teoria": "Theory",
+  "{n} XP disponibili": "{n} XP available",
+  "Aiuto 50/50: toglie due risposte sbagliate": "50/50 help: removes two wrong answers",
+  "Completa lezione": "Finish lesson",
+  "Hai tre vite: ogni risposta sbagliata ne toglie una. Se finiscono vai avanti lo stesso, solo senza punti bonus.": "You have three lives: each wrong answer takes one away. If they run out you carry on anyway, just without bonus points.",
+  "Vite: {n} di 3": "Lives: {n} of 3"
 }

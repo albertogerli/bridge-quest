@@ -1,6 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Clock, Heart, SkipForward } from "lucide-react";
+import { useGameStore } from "@/store/use-game-store";
 import type { Powerups } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
@@ -24,6 +26,9 @@ export function GamificationBar({
   showTimer: boolean;
 }) {
   const t = useT();
+  // Le vite si spiegano finché non si è finito il primo modulo: tre cuori e
+  // un «50» senza una parola erano segni da indovinare (10/12/2026).
+  const primoModulo = useGameStore((s) => Object.keys(s.completedModules).length === 0);
   return (
     <>
       {/* === GAMIFICATION BAR: Hearts + Multiplier + Power-ups === */}
@@ -40,13 +45,17 @@ export function GamificationBar({
             transition={{ duration: 0.4 }}
             className="flex items-center gap-1"
           >
+            <span className="sr-only">{t("Vite: {n} di 3", { n: lives })}</span>
             {[0, 1, 2].map((i) => (
               <motion.span
                 key={i}
-                className="text-xl"
-                animate={i >= lives ? { scale: [1, 0.5], opacity: [1, 0.3] } : {}}
+                aria-hidden="true"
+                animate={i >= lives ? { scale: [1, 0.7] } : {}}
               >
-                {i < lives ? "❤️" : "🖤"}
+                <Heart
+                  className={`size-6 ${i < lives ? "fill-red-600 text-red-600" : "fill-none text-muted-foreground/60"}`}
+                  strokeWidth={2.25}
+                />
               </motion.span>
             ))}
           </motion.div>
@@ -75,22 +84,28 @@ export function GamificationBar({
           {/* Power-ups */}
           <div className="flex items-center gap-1.5">
             {powerups.fiftyFifty > 0 && (
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary dark:bg-primary/15 dark:text-primary cursor-pointer" title="50/50">
-                50
+              <div className="flex h-8 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-bold text-primary dark:bg-primary/15" title={t("Aiuto 50/50: toglie due risposte sbagliate")}>
+                50/50
               </div>
             )}
             {powerups.skip > 0 && (
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/40 text-sm cursor-pointer" title={t("Salta")}>
-                ⏭️
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary/15" title={t("Salta")}>
+                <SkipForward className="size-4" aria-hidden="true" />
               </div>
             )}
             {showTimer && powerups.extraTime > 0 && (
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/40 text-sm cursor-pointer" title="+15s">
-                ⏰
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary/15" title="+15s">
+                <Clock className="size-4" aria-hidden="true" />
               </div>
             )}
           </div>
         </motion.div>
+      )}
+
+      {totalQuizzes > 0 && primoModulo && lives > 0 && (
+        <p className="-mt-2 mb-5 text-sm text-muted-foreground text-pretty">
+          {t("Hai tre vite: ogni risposta sbagliata ne toglie una. Se finiscono vai avanti lo stesso, solo senza punti bonus.")}
+        </p>
       )}
 
       {/* Game over (0 lives) */}

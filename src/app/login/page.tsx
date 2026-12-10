@@ -252,7 +252,7 @@ function LoginContent() {
               ))}
             </div>
           </Link>
-          <h1 className="font-display text-2xl font-bold text-foreground">{t("Bridge LAB")}</h1>
+          <h1 className="font-display text-2xl font-bold text-foreground">{t("BridgeLab")}</h1>
           <p className="text-sm text-muted-foreground mt-1">{t("Impara il bridge giocando")}</p>
         </div>
 

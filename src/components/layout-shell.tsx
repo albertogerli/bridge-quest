@@ -329,7 +329,10 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
           <div className="hidden lg:block">
             <SiteFooter />
           </div>
-          {(user || ospite) && <BottomNav />}
+          {/* Dentro un modulo la barra di navigazione non c'è: sotto «Avanti»
+              offriva quattro uscite a chi sta facendo una lezione. Si esce con
+              la freccia in alto o con «Salva ed esci». */}
+          {(user || ospite) && !/^\/lezioni\/[^/]+\/[^/]+$/.test(pathname) && <BottomNav />}
         </div>
 
         {/* LA COLONNA DESTRA NON C'È PIÙ (18/11/2026). Ripeteva su ogni pagina
