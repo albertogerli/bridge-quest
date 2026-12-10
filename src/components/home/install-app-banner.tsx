@@ -34,7 +34,7 @@ export function InstallAppBanner() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-foreground">
-                      {t("Installa Bridge LAB")}
+                      {t("Installa BridgeLab")}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {t("Aggiungilo alla schermata Home")}

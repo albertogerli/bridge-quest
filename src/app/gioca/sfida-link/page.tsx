@@ -239,7 +239,7 @@ function SfidaLinkContent() {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB Bridge LAB - Sfida via Link",
+          title: "FIGB BridgeLab - Sfida via Link",
           text,
         });
         return;

@@ -145,7 +145,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
       <div className="flex min-h-screen items-center justify-center px-5">
         <div className="w-full max-w-sm text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c8a44e]">
-            {t("Bridge LAB")}
+            {t("BridgeLab")}
           </p>
           <h1 className="mb-2 font-display text-3xl font-bold">{t("Sei già dentro")}</h1>
           <p className="mb-2 text-sm text-muted-foreground">
@@ -180,7 +180,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
     <div className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-sm text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c8a44e]">
-          {t("Bridge LAB")}
+          {t("BridgeLab")}
         </p>
         <h1 className="mb-1 font-display text-3xl font-bold">{t("Benvenuto in aula")}</h1>
         <p className="mb-6 text-sm text-muted-foreground">

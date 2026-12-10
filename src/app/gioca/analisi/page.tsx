@@ -132,7 +132,7 @@ function AnalisiPage() {
     const contractStr = `${gameData.contract.level}${
       SUIT_SYMBOLS[gameData.contract.suit] || gameData.contract.suit
     }`;
-    const text = `🃏 Analisi Bridge LAB
+    const text = `🃏 Analisi BridgeLab
 Contratto: ${contractStr}
 Prese: ${gameData.tricksMade}/${gameData.tricksNeeded}
 Voto: ${overallGrade}
@@ -141,7 +141,7 @@ Gioca su bridgelab.it`;
 
     if (navigator.share) {
       navigator
-        .share({ title: "Analisi Bridge LAB", text })
+        .share({ title: "Analisi BridgeLab", text })
         .catch(() => void copiaNegliAppunti(text));
     } else {
       void copiaNegliAppunti(text);

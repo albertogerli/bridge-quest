@@ -1,5 +1,5 @@
 /**
- * FIGB Bridge LAB - Lesson Content Data
+ * FIGB BridgeLab - Lesson Content Data
  * Extracted from FIGB Corso Fiori 2022 official course material
  */
 

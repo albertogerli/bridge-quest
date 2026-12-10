@@ -38,7 +38,7 @@ function page(title: string, message: string, ok: boolean): string {
 <div style="font-size:40px;margin-bottom:12px;">${ok ? "✅" : "⚠️"}</div>
 <h1 style="margin:0 0 12px;font-size:22px;color:#1a1a2e;">${title}</h1>
 <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#4b5563;">${message}</p>
-<a href="https://bridgelab.it" style="display:inline-block;padding:12px 24px;background:#003DA5;color:#fff;text-decoration:none;border-radius:12px;font-weight:700;">Torna a Bridge LAB</a>
+<a href="https://bridgelab.it" style="display:inline-block;padding:12px 24px;background:#003DA5;color:#fff;text-decoration:none;border-radius:12px;font-weight:700;">Torna a BridgeLab</a>
 </div></body></html>`;
 }
 
@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
         "Non riceverai più promemoria e email di re-engagement. Continuerai a ricevere solo comunicazioni essenziali sul tuo account. Puoi riattivare i promemoria quando vuoi dal tuo profilo.",
         true
       )
-    : page("Link non valido", "Questo link di disiscrizione non è valido o è scaduto. Puoi gestire le tue preferenze dal tuo profilo su Bridge LAB.", false);
+    : page("Link non valido", "Questo link di disiscrizione non è valido o è scaduto. Puoi gestire le tue preferenze dal tuo profilo su BridgeLab.", false);
   return new NextResponse(html, {
     status: ok ? 200 : 400,
     headers: { "Content-Type": "text/html; charset=utf-8" },

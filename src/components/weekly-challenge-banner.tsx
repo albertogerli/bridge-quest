@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * FIGB Bridge LAB - Weekly Challenge Banner Component
+ * FIGB BridgeLab - Weekly Challenge Banner Component
  * Shows current weekly challenge with progress, timer, and CTA
  */
 

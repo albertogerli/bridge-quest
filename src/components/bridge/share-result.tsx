@@ -42,7 +42,7 @@ function buildShareText({
         : `Caduto di ${Math.abs(result)}`;
 
   const lines = [
-    "\uD83C\uDCCF FIGB Bridge LAB - Sfida del Bridge!",
+    "\uD83C\uDCCF FIGB BridgeLab - Sfida del Bridge!",
     `Contratto: ${contract} \u00B7 Risultato: ${tricksMade}/${tricksNeeded} prese ${resultEmoji}`,
     `${starString}${grayStars} ${verdict}`,
     "Riesci a fare meglio? \uD83D\uDC49 bridgelab.it",
@@ -82,7 +82,7 @@ export function ShareResult(props: ShareResultProps) {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB Bridge LAB - Il mio risultato",
+          title: "FIGB BridgeLab - Il mio risultato",
           text: shareText,
         });
       } catch (err: unknown) {
@@ -113,7 +113,7 @@ export function ShareResult(props: ShareResultProps) {
         <div className="bg-primary px-5 py-4 text-white">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-lg">{"\uD83C\uDCCF"}</span>
-            <span className="text-sm font-bold tracking-wide">{t("FIGB Bridge LAB")}</span>
+            <span className="text-sm font-bold tracking-wide">{t("FIGB BridgeLab")}</span>
           </div>
           <p className="text-xs text-white/70 font-medium">{t("Sfida del Bridge")}</p>
         </div>

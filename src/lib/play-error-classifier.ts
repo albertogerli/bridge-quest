@@ -1,5 +1,5 @@
 /**
- * FIGB Bridge LAB - Play error classifier
+ * FIGB BridgeLab - Play error classifier
  *
  * Inspects the trick-by-trick record of a finished hand and detects classic
  * beginner mistakes made by the human player. Each category maps to the

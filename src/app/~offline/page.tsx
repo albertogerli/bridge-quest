@@ -19,7 +19,7 @@ export default function OfflinePage() {
         {t("Sei offline")}
       </h1>
       <p className="text-muted-foreground max-w-xs mb-8">
-        {t("Connettiti a Internet per continuare a giocare a Bridge LAB.")}
+        {t("Connettiti a Internet per continuare a giocare a BridgeLab.")}
       </p>
       <button
         onClick={() => window.location.reload()}

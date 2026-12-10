@@ -23,7 +23,7 @@ export function linkInvito(origin: string, codice: string): string {
 /** Il testo del messaggio: corto, perché si legge in anteprima su WhatsApp. */
 export function messaggioInvito(nome: string | null, link: string): string {
   const chi = nome ? `${nome} ti invita` : "Ti invito";
-  return `${chi} su Bridge LAB, la piattaforma della FIGB per imparare e giocare a bridge. Aggiungimi qui: ${link}`;
+  return `${chi} su BridgeLab, la piattaforma della FIGB per imparare e giocare a bridge. Aggiungimi qui: ${link}`;
 }
 
 export async function mioCodice(): Promise<string | null> {

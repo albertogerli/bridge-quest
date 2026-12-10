@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Responsabile del trattamento")}</h2>
             <p className="text-muted-foreground">
-              Lo sviluppo, la gestione tecnica e l&apos;hosting della piattaforma Bridge LAB sono curati
+              Lo sviluppo, la gestione tecnica e l&apos;hosting della piattaforma BridgeLab sono curati
               a titolo gratuito da <strong>{t("Tourbillon Tech S.r.l.")}</strong> (nella persona di Alberto Giovanni Gerli,
               Vice Presidente FIGB), in qualità di Responsabile del trattamento ai sensi dell&apos;art. 28 GDPR,
               sulla base di apposito accordo con il Titolare.
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Dati raccolti")}</h2>
-            <p className="text-muted-foreground">{t("Bridge LAB raccoglie i seguenti dati:")}</p>
+            <p className="text-muted-foreground">{t("BridgeLab raccoglie i seguenti dati:")}</p>
             <ul className="list-disc pl-5 text-muted-foreground space-y-1">
               <li><strong>{t("Dati di registrazione:")}</strong>{t("email, nome visualizzato, tipo di profilo (fascia d'età), associazione sportiva (ASD) di appartenenza (opzionale), username BBO (opzionale).")}</li>
               <li><strong>{t("Dati di utilizzo:")}</strong> progressi nelle lezioni (moduli completati), punti esperienza (XP), risultati di gioco, badge ottenuti, streak giornaliero.</li>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Cookie")}</h2>
-            <p className="text-muted-foreground">{t("Bridge LAB utilizza:")}</p>
+            <p className="text-muted-foreground">{t("BridgeLab utilizza:")}</p>
             <ul className="list-disc pl-5 text-muted-foreground space-y-1">
               <li><strong>{t("Cookie tecnici:")}</strong> necessari per il funzionamento (autenticazione, preferenze tema). Non richiedono consenso.</li>
               <li><strong>{t("Cookie analitici:")}</strong>{t("Vercel Analytics per statistiche aggregate e anonime sull'utilizzo.")}</li>
@@ -145,7 +145,7 @@ export default function PrivacyPage() {
           {/* Credits */}
           <section className="pt-4 border-t border-border">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              {t("Bridge LAB è un progetto della Federazione Italiana Gioco Bridge (FIGB) - Commissione Insegnamento. Sviluppo e hosting a cura di Alberto Giovanni Gerli / Tourbillon Tech S.r.l., a titolo gratuito.")}
+              {t("BridgeLab è un progetto della Federazione Italiana Gioco Bridge (FIGB) - Commissione Insegnamento. Sviluppo e hosting a cura di Alberto Giovanni Gerli / Tourbillon Tech S.r.l., a titolo gratuito.")}
             </p>
           </section>
         </div>

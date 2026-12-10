@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * FIGB Bridge LAB - useDDS Hook
+ * FIGB BridgeLab - useDDS Hook
  *
  * Quante prese fa il dichiarante col gioco perfetto, per il riepilogo di fine
  * mano e per il quiz di pianificazione.

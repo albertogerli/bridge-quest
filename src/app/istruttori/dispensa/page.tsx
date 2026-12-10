@@ -327,7 +327,7 @@ function Dispensa() {
             <p className="text-sm text-muted-foreground print:text-black">{modello.description}</p>
           )}
           <p className="text-xs text-muted-foreground print:text-black mt-1">
-            Bridge LAB — FIGB · {fogli.length} {fogli.length === 1 ? "mano" : "mani"}
+            BridgeLab — FIGB · {fogli.length} {fogli.length === 1 ? "mano" : "mani"}
             {parte === "soluzioni" && ` · ${t("soluzioni")}`}
           </p>
         </header>

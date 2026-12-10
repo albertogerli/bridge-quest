@@ -162,7 +162,7 @@ export default function ProfiloPage() {
   }, [user?.id, registerInviteSent]);
 
   const handleWhatsApp = useCallback(() => {
-    const text = "Impara il Bridge con me su Bridge LAB! L'app ufficiale della FIGB per imparare a giocare a bridge.";
+    const text = "Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge.";
     shareViaWhatsApp(text, referralLink);
     registerInviteSent();
   }, [referralLink, registerInviteSent]);

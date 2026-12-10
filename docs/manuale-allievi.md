@@ -1,4 +1,4 @@
-# Bridge LAB — manuale per chi segue un corso
+# BridgeLab — manuale per chi segue un corso
 
 Sei iscritto a un corso di bridge e il tuo insegnante ti ha dato un codice, o un
 foglietto con un QR. Questo manuale spiega solo quella parte: **entrare nella

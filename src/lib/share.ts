@@ -144,8 +144,8 @@ export async function shareInvite(userId?: string): Promise<{
 }> {
   const referralUrl = getReferralLink(userId);
   const outcome = await shareContent(
-    "Bridge LAB - Impara il Bridge",
-    "Impara il Bridge con me su Bridge LAB! L'app ufficiale della FIGB per imparare a giocare a bridge.",
+    "BridgeLab - Impara il Bridge",
+    "Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge.",
     referralUrl
   );
 
@@ -163,8 +163,8 @@ export async function shareInvite(userId?: string): Promise<{
  */
 export async function shareBadge(badgeName: string): Promise<ShareOutcome> {
   return shareContent(
-    `Badge sbloccato - Bridge LAB`,
-    `Ho sbloccato il badge "${badgeName}" su Bridge LAB!`
+    `Badge sbloccato - BridgeLab`,
+    `Ho sbloccato il badge "${badgeName}" su BridgeLab!`
   );
 }
 
@@ -176,8 +176,8 @@ export async function shareGameResult(
   label: string
 ): Promise<ShareOutcome> {
   return shareContent(
-    "Il mio risultato - Bridge LAB",
-    `Ho fatto ${tricks} prese nella ${label} su Bridge LAB! Riesci a fare meglio?`
+    "Il mio risultato - BridgeLab",
+    `Ho fatto ${tricks} prese nella ${label} su BridgeLab! Riesci a fare meglio?`
   );
 }
 

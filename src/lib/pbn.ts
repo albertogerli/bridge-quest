@@ -1,5 +1,5 @@
 /**
- * FIGB Bridge LAB - PBN import (Portable Bridge Notation)
+ * FIGB BridgeLab - PBN import (Portable Bridge Notation)
  *
  * Parses .pbn files/text into app `Smazzata` objects so instructors can
  * assign hands from any dealing program (Dealer4, BridgeComposer, BBO…).

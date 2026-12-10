@@ -458,7 +458,7 @@ function ActiveChallenge({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB Bridge LAB - Sfida un Amico",
+          title: "FIGB BridgeLab - Sfida un Amico",
           text,
         });
         return;

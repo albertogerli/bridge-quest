@@ -85,7 +85,7 @@ consegnare così come sono.
 
 | manuale | per chi |
 |---|---|
-| [`docs/manuale-utenti.md`](docs/manuale-utenti.md) | chi usa Bridge LAB per conto proprio |
+| [`docs/manuale-utenti.md`](docs/manuale-utenti.md) | chi usa BridgeLab per conto proprio |
 | [`docs/manuale-allievi.md`](docs/manuale-allievi.md) | chi segue un corso con un istruttore |
 | [`docs/manuale-istruttori.md`](docs/manuale-istruttori.md) | gli istruttori: classi, compiti, strumenti d'aula |
 

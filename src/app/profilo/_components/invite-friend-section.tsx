@@ -41,7 +41,7 @@ export function InviteFriendSection({
           <div className="flex-1">
             <p className="font-semibold text-foreground">{t("Invita un Amico")}</p>
             <p className="text-xs text-muted-foreground">
-              {t("Condividi Bridge LAB e guadagna +25 XP")}
+              {t("Condividi BridgeLab e guadagna +25 XP")}
             </p>
           </div>
           {invitesSent > 0 && (

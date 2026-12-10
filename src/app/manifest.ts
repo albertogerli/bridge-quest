@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FIGB Bridge LAB - Impara il Bridge giocando",
-    short_name: "Bridge LAB",
+    name: "FIGB BridgeLab - Impara il Bridge giocando",
+    short_name: "BridgeLab",
     description:
       "La piattaforma interattiva della FIGB per imparare il bridge. Gamification, AI e divertimento.",
     start_url: "/",

@@ -1,5 +1,5 @@
 /**
- * FIGB Bridge LAB - Cuori Gioco Lesson Content Data
+ * FIGB BridgeLab - Cuori Gioco Lesson Content Data
  * Extracted from FIGB Corso Cuori Gioco (advanced card play course)
  * World 10: Tecniche Base (lessons 1-4)
  * World 11: Probabilità e Strategia (lessons 5-7)

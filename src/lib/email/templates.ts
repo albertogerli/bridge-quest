@@ -152,8 +152,8 @@ function layout(opts: {
       <tr><td style="padding:22px 32px;background:${C.ivory};border-top:1px solid ${C.border};">
         <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:${C.muted};">
           ${L(
-            "Bridge LAB · la scuola di bridge della Federazione Italiana Gioco Bridge (FIGB), Disciplina Sportiva Associata al CONI.",
-            "Bridge LAB · the bridge school of the Italian Bridge Federation (FIGB), a sports discipline associated with the Italian Olympic Committee.",
+            "BridgeLab · la scuola di bridge della Federazione Italiana Gioco Bridge (FIGB), Disciplina Sportiva Associata al CONI.",
+            "BridgeLab · the bridge school of the Italian Bridge Federation (FIGB), a sports discipline associated with the Italian Olympic Committee.",
           )}
         </p>
         <p style="margin:0;font-size:12px;line-height:1.5;color:${C.muted};">
@@ -166,7 +166,7 @@ function layout(opts: {
         </p>
       </td></tr>
     </table>
-    <div style="font-size:11px;color:#b7b2a4;margin-top:14px;">© Bridge LAB</div>
+    <div style="font-size:11px;color:#b7b2a4;margin-top:14px;">© BridgeLab</div>
   </td></tr>
 </table>
 </body>
@@ -180,7 +180,7 @@ function textFallback(
   unsubUrl?: string,
   lingua?: "it" | "en" | null,
 ): string {
-  const out = [...lines, "", `${ctaLabel}: ${ctaUrl}`, "", "— Bridge LAB · bridgelab.it"];
+  const out = [...lines, "", `${ctaLabel}: ${ctaUrl}`, "", "— BridgeLab · bridgelab.it"];
   // Anche la versione testuale: è quella che vedono i client che non caricano
   // l'HTML, e ha lo stesso collegamento di disiscrizione.
   if (unsubUrl) {
@@ -219,7 +219,7 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
       const heading = T("Benvenuto al tavolo! 🃏", "Welcome to the table! 🃏");
       const bodyHtml = T(
         `
-        <p style="margin:0 0 14px;">${hi}, il tuo posto a Bridge LAB è pronto.</p>
+        <p style="margin:0 0 14px;">${hi}, il tuo posto a BridgeLab è pronto.</p>
         <p style="margin:0 0 14px;">Il bridge è il gioco di carte più affascinante del mondo — logica, memoria e gioco di squadra. Qui lo impari <strong>passo dopo passo</strong>, con lezioni brevi, mini-giochi e una sfida nuova ogni giorno.</p>
         <p style="margin:0 0 4px;">Il primo passo dura 5 minuti:</p>
         <ul style="margin:0 0 8px;padding-left:20px;color:#3a3a44;">
@@ -228,7 +228,7 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
           <li>Prova la <strong>Sfida del Giorno</strong></li>
         </ul>`,
         `
-        <p style="margin:0 0 14px;">${hi}, your seat at Bridge LAB is ready.</p>
+        <p style="margin:0 0 14px;">${hi}, your seat at BridgeLab is ready.</p>
         <p style="margin:0 0 14px;">Bridge is the most fascinating card game there is — logic, memory and teamwork. Here you learn it <strong>step by step</strong>, with short lessons, mini-games and a new challenge every day.</p>
         <p style="margin:0 0 4px;">The first step takes 5 minutes:</p>
         <ul style="margin:0 0 8px;padding-left:20px;color:#3a3a44;">
@@ -238,7 +238,7 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         </ul>`
       );
       return {
-        subject: T("Benvenuto in Bridge LAB 🃏", "Welcome to Bridge LAB 🃏"),
+        subject: T("Benvenuto in BridgeLab 🃏", "Welcome to BridgeLab 🃏"),
         html: layout({
           preheader: T(
             "Il tuo posto al tavolo è pronto — inizia dalla Lezione 1.",
@@ -250,8 +250,8 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         }),
         text: textFallback(
           T(
-            [`${hi.replace(/<[^>]+>/g, "")}, benvenuto in Bridge LAB!`, "", "Impara il bridge passo dopo passo: lezioni brevi, mini-giochi e una sfida ogni giorno.", "Il primo passo dura 5 minuti: fai la Lezione 1 e guadagna i primi XP."],
-            [`${hi.replace(/<[^>]+>/g, "")}, welcome to Bridge LAB!`, "", "Learn bridge step by step: short lessons, mini-games and a challenge every day.", "The first step takes 5 minutes: do Lesson 1 and earn your first XP."]
+            [`${hi.replace(/<[^>]+>/g, "")}, benvenuto in BridgeLab!`, "", "Impara il bridge passo dopo passo: lezioni brevi, mini-giochi e una sfida ogni giorno.", "Il primo passo dura 5 minuti: fai la Lezione 1 e guadagna i primi XP."],
+            [`${hi.replace(/<[^>]+>/g, "")}, welcome to BridgeLab!`, "", "Learn bridge step by step: short lessons, mini-games and a challenge every day.", "The first step takes 5 minutes: do Lesson 1 and earn your first XP."]
           ),
           T("Inizia la Lezione 1", "Start Lesson 1"), learn
         ),
@@ -266,11 +266,11 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         : T("Pronti a scoprire il bridge?", "Ready to discover bridge?");
       const bodyHtml = T(
         `
-        <p style="margin:0 0 14px;">${hi}! Ti sei iscritto a Bridge LAB ma il bello deve ancora iniziare.</p>
+        <p style="margin:0 0 14px;">${hi}! Ti sei iscritto a BridgeLab ma il bello deve ancora iniziare.</p>
         <p style="margin:0 0 14px;">Bastano <strong>5 minuti</strong> per la Lezione 1: capirai come si prende una presa e farai la tua prima mano guidata — senza pressione, al tuo ritmo.</p>
         <p style="margin:0;">Ogni lezione completata sblocca XP, badge e nuovi mini-giochi. Si parte da qui. 👇</p>`,
         `
-        <p style="margin:0 0 14px;">${hi}! You signed up for Bridge LAB, but the good part hasn't started yet.</p>
+        <p style="margin:0 0 14px;">${hi}! You signed up for BridgeLab, but the good part hasn't started yet.</p>
         <p style="margin:0 0 14px;">Lesson 1 takes <strong>5 minutes</strong>: you'll see how a trick is won and play your first guided hand — no pressure, at your own pace.</p>
         <p style="margin:0;">Every lesson you finish unlocks XP, badges and new mini-games. It starts here. 👇</p>`
       );
@@ -286,8 +286,8 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         }),
         text: textFallback(
           T(
-            [`${hi.replace(/<[^>]+>/g, "")}! Ti sei iscritto a Bridge LAB ma non hai ancora iniziato.`, "", "Bastano 5 minuti per la Lezione 1 e la tua prima mano guidata."],
-            [`${hi.replace(/<[^>]+>/g, "")}! You signed up for Bridge LAB but haven't started yet.`, "", "Lesson 1 takes 5 minutes, and your first guided hand comes with it."]
+            [`${hi.replace(/<[^>]+>/g, "")}! Ti sei iscritto a BridgeLab ma non hai ancora iniziato.`, "", "Bastano 5 minuti per la Lezione 1 e la tua prima mano guidata."],
+            [`${hi.replace(/<[^>]+>/g, "")}! You signed up for BridgeLab but haven't started yet.`, "", "Lesson 1 takes 5 minutes, and your first guided hand comes with it."]
           ),
           T("Fai la Lezione 1", "Do Lesson 1"), learn, unsubUrl, ctx.lingua
         ),
@@ -372,16 +372,16 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
       const heading = T("Scegli una nuova password 🔑", "Choose a new password 🔑");
       const bodyHtml = T(
         `
-        <p style="margin:0 0 14px;">${hi}, hai chiesto di reimpostare la password di Bridge LAB.</p>
+        <p style="margin:0 0 14px;">${hi}, hai chiesto di reimpostare la password di BridgeLab.</p>
         <p style="margin:0 0 14px;">Tocca il pulsante qui sotto: si apre la pagina dove scegliere la nuova password. Il link vale <strong>un'ora</strong> e si usa una volta sola, da qualsiasi telefono o computer.</p>
         <p style="margin:0;">Se non sei stato tu, ignora questa email: la tua password resta quella di prima.</p>`,
         `
-        <p style="margin:0 0 14px;">${hi}, you asked to reset your Bridge LAB password.</p>
+        <p style="margin:0 0 14px;">${hi}, you asked to reset your BridgeLab password.</p>
         <p style="margin:0 0 14px;">Tap the button below: it opens the page where you choose a new password. The link is valid for <strong>one hour</strong> and works once, from any phone or computer.</p>
         <p style="margin:0;">If this wasn't you, ignore this email: your password stays the same.</p>`
       );
       return {
-        subject: T("Reimposta la password di Bridge LAB", "Reset your Bridge LAB password"),
+        subject: T("Reimposta la password di BridgeLab", "Reset your BridgeLab password"),
         html: layout({
           preheader: T("Il link per scegliere una nuova password, valido un'ora.", "The link to choose a new password, valid for one hour."),
           emoji: "🔑", heading, bodyHtml,
@@ -390,8 +390,8 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         }),
         text: textFallback(
           T(
-            [`${hi.replace(/<[^>]+>/g, "")}, hai chiesto di reimpostare la password di Bridge LAB.`, "", "Il link vale un'ora e si usa una volta sola. Se non sei stato tu, ignora questa email."],
-            [`${hi.replace(/<[^>]+>/g, "")}, you asked to reset your Bridge LAB password.`, "", "The link is valid for one hour and works once. If this wasn't you, ignore this email."]
+            [`${hi.replace(/<[^>]+>/g, "")}, hai chiesto di reimpostare la password di BridgeLab.`, "", "Il link vale un'ora e si usa una volta sola. Se non sei stato tu, ignora questa email."],
+            [`${hi.replace(/<[^>]+>/g, "")}, you asked to reset your BridgeLab password.`, "", "The link is valid for one hour and works once. If this wasn't you, ignore this email."]
           ),
           T("Scegli la nuova password", "Choose a new password"), link
         ),
@@ -404,16 +404,16 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
       const heading = T("Questo indirizzo non è ancora registrato", "This address isn't registered yet");
       const bodyHtml = T(
         `
-        <p style="margin:0 0 14px;">Ciao, qualcuno ha chiesto di reimpostare la password di Bridge LAB per questo indirizzo email, ma con questo indirizzo non c'è ancora nessun account.</p>
+        <p style="margin:0 0 14px;">Ciao, qualcuno ha chiesto di reimpostare la password di BridgeLab per questo indirizzo email, ma con questo indirizzo non c'è ancora nessun account.</p>
         <p style="margin:0 0 14px;">Se volevi iscriverti, bastano due minuti: tocca il pulsante qui sotto. Se ti sei registrato con un altro indirizzo, chiedi il recupero da quello.</p>
         <p style="margin:0;">Se non sei stato tu, ignora questa email.</p>`,
         `
-        <p style="margin:0 0 14px;">Hi, someone asked to reset the Bridge LAB password for this email address, but there is no account with this address yet.</p>
+        <p style="margin:0 0 14px;">Hi, someone asked to reset the BridgeLab password for this email address, but there is no account with this address yet.</p>
         <p style="margin:0 0 14px;">If you meant to sign up, it takes two minutes: tap the button below. If you registered with another address, request the reset from that one.</p>
         <p style="margin:0;">If this wasn't you, ignore this email.</p>`
       );
       return {
-        subject: T("Non hai ancora un account Bridge LAB", "You don't have a Bridge LAB account yet"),
+        subject: T("Non hai ancora un account BridgeLab", "You don't have a BridgeLab account yet"),
         html: layout({
           preheader: T("Registrati in due minuti.", "Sign up in two minutes."),
           emoji: "✉️", heading, bodyHtml,
@@ -422,8 +422,8 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         }),
         text: textFallback(
           T(
-            ["Qualcuno ha chiesto di reimpostare la password di Bridge LAB per questo indirizzo, ma non c'è ancora un account.", "", "Se non sei stato tu, ignora questa email."],
-            ["Someone asked to reset the Bridge LAB password for this address, but there is no account yet.", "", "If this wasn't you, ignore this email."]
+            ["Qualcuno ha chiesto di reimpostare la password di BridgeLab per questo indirizzo, ma non c'è ancora un account.", "", "Se non sei stato tu, ignora questa email."],
+            ["Someone asked to reset the BridgeLab password for this address, but there is no account yet.", "", "If this wasn't you, ignore this email."]
           ),
           T("Registrati", "Sign up"), registrati
         ),
@@ -483,11 +483,11 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
       ); // layout() fa già esc()
       const bodyHtml = T(
         `
-        <p style="margin:0 0 14px;">${hi}! <strong>${esc(sender)}</strong> ti ha inviato una richiesta di amicizia su Bridge LAB.</p>
+        <p style="margin:0 0 14px;">${hi}! <strong>${esc(sender)}</strong> ti ha inviato una richiesta di amicizia su BridgeLab.</p>
         <p style="margin:0 0 14px;">Accettala per sfidarlo a colpi di smazzate e confrontare i vostri risultati.</p>
         <p style="margin:0;">Trovi la richiesta nella sezione <strong>Amici → Richieste</strong>.</p>`,
         `
-        <p style="margin:0 0 14px;">${hi}! <strong>${esc(sender)}</strong> sent you a friend request on Bridge LAB.</p>
+        <p style="margin:0 0 14px;">${hi}! <strong>${esc(sender)}</strong> sent you a friend request on BridgeLab.</p>
         <p style="margin:0 0 14px;">Accept it to challenge them deal by deal and compare your results.</p>
         <p style="margin:0;">You'll find the request under <strong>Friends → Requests</strong>.</p>`
       );
@@ -507,8 +507,8 @@ export function renderEmail(kind: EmailKind, ctx: EmailContext, unsubUrl?: strin
         }),
         text: textFallback(
           T(
-            [`${hi.replace(/<[^>]+>/g, "")}! ${sender} ti ha inviato una richiesta di amicizia su Bridge LAB.`, "", "Accettala nella sezione Amici → Richieste per sfidarlo a bridge."],
-            [`${hi.replace(/<[^>]+>/g, "")}! ${sender} sent you a friend request on Bridge LAB.`, "", "Accept it under Friends → Requests to challenge them to bridge."]
+            [`${hi.replace(/<[^>]+>/g, "")}! ${sender} ti ha inviato una richiesta di amicizia su BridgeLab.`, "", "Accettala nella sezione Amici → Richieste per sfidarlo a bridge."],
+            [`${hi.replace(/<[^>]+>/g, "")}! ${sender} sent you a friend request on BridgeLab.`, "", "Accept it under Friends → Requests to challenge them to bridge."]
           ),
           T("Vedi la richiesta", "See the request"), amici
         ),

@@ -211,7 +211,7 @@ export default function ImpostazioniPage() {
             transition={{ duration: 0.4, delay: 0.1 }}
             className="text-muted-foreground mt-1 text-sm"
           >
-            {t("Personalizza la tua esperienza Bridge LAB")}
+            {t("Personalizza la tua esperienza BridgeLab")}
           </motion.p>
         </div>
       </div>
@@ -686,7 +686,7 @@ export default function ImpostazioniPage() {
                 </div>
                 <div>
                   <h2 className="font-semibold text-foreground text-base">{t("Esci dall'account")}</h2>
-                  <p className="text-xs text-muted-foreground">{t("Disconnettiti da Bridge LAB")}</p>
+                  <p className="text-xs text-muted-foreground">{t("Disconnettiti da BridgeLab")}</p>
                 </div>
               </div>
 
@@ -776,7 +776,7 @@ export default function ImpostazioniPage() {
           className="text-center pt-4 pb-8"
         >
           <div className="inline-flex items-center gap-2 bg-card/80 border border-border rounded-full px-4 py-2 shadow-sm">
-            <span className="text-figb dark:text-primary font-bold text-sm">{t("Bridge LAB")}</span>
+            <span className="text-figb dark:text-primary font-bold text-sm">{t("BridgeLab")}</span>
             <Badge variant="secondary" className="bg-muted text-muted-foreground text-xs hover:bg-muted">
               v{APP_VERSION}
             </Badge>

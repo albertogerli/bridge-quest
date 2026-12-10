@@ -1,5 +1,5 @@
 /**
- * FIGB Bridge LAB - Hand Encoder
+ * FIGB BridgeLab - Hand Encoder
  *
  * Encode/decode bridge deals using a deterministic seed-based system.
  * Same seed always generates the same deal, enabling "Sfida via Link" challenges.

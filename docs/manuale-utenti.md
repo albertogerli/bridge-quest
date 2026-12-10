@@ -1,6 +1,6 @@
-# Bridge LAB — manuale per tutti
+# BridgeLab — manuale per tutti
 
-Bridge LAB è la piattaforma didattica della Federazione Italiana Gioco Bridge.
+BridgeLab è la piattaforma didattica della Federazione Italiana Gioco Bridge.
 Si usa su **bridgelab.it**, dal telefono, dal tablet o dal computer, e non c'è
 niente da installare.
 

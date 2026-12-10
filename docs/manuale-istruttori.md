@@ -1,6 +1,6 @@
-# Bridge LAB — manuale per gli istruttori
+# BridgeLab — manuale per gli istruttori
 
-Per gli insegnanti FIGB che usano Bridge LAB con una classe: come si apre un
+Per gli insegnanti FIGB che usano BridgeLab con una classe: come si apre un
 corso, come si assegnano le mani, e che cosa si può fare in aula mentre la
 lezione è in corso.
 
@@ -71,7 +71,7 @@ e si trova dentro senza digitare niente.
 > **Sui dati personali.** Nell'elenco si salva **solo il nome**. Se il tuo CSV
 > contiene anche email e telefono, quelle colonne vengono lette per aiutarti a
 > riconoscere le righe ma **non vengono scritte da nessuna parte**. È una scelta
-> deliberata: sono dati di persone che un account su Bridge LAB non ce l'hanno,
+> deliberata: sono dati di persone che un account su BridgeLab non ce l'hanno,
 > e raccoglierli richiederebbe una base giuridica che oggi non c'è.
 
 ## 4. I compiti

@@ -48,7 +48,7 @@ export function ProgressSidebar({
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-white/55">
-            {t("FIGB Bridge LAB")}
+            {t("FIGB BridgeLab")}
           </p>
           <p className="mt-2 text-sm text-white/70">
             {t("Il Tuo Primo Torneo")}

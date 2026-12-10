@@ -25,7 +25,7 @@ if (!sorgente || !destinazione) {
   process.exit(2);
 }
 
-const titolo = process.env.TITOLO_PIE ?? "Bridge LAB";
+const titolo = process.env.TITOLO_PIE ?? "BridgeLab";
 
 const browser = await chromium.launch();
 try {

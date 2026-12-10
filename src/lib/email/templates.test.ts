@@ -67,9 +67,9 @@ describe("«tocca a te»", () => {
 describe("le email nella lingua della persona", () => {
   it("in inglese arrivano in inglese, testo semplice compreso", () => {
     const en = renderEmail("welcome", { name: "Ann", lingua: "en" });
-    expect(en.subject).toBe("Welcome to Bridge LAB 🃏");
-    expect(en.html).toContain("your seat at Bridge LAB is ready");
-    expect(en.text).toContain("welcome to Bridge LAB");
+    expect(en.subject).toBe("Welcome to BridgeLab 🃏");
+    expect(en.html).toContain("your seat at BridgeLab is ready");
+    expect(en.text).toContain("welcome to BridgeLab");
     // Nessun residuo italiano: è il difetto tipico di una traduzione a metà,
     // dove il corpo è tradotto e l'oggetto no (o viceversa).
     expect(en.subject + en.text).not.toMatch(/Benvenuto|Lezione/);
@@ -77,7 +77,7 @@ describe("le email nella lingua della persona", () => {
 
   it("senza lingua resta italiano: è la lingua di casa", () => {
     const it = renderEmail("welcome", { name: "Anna" });
-    expect(it.subject).toBe("Benvenuto in Bridge LAB 🃏");
+    expect(it.subject).toBe("Benvenuto in BridgeLab 🃏");
   });
 
   it("tutte le email hanno una versione inglese, non solo la prima", () => {
