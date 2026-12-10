@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useActiveAsdClubs } from "@/store/use-asd-store";
 import Link from "@/components/link";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { Gamepad2, Zap, Spade, Coffee, Eye, EyeOff } from "lucide-react";
 import { trackRegistration } from "@/lib/gads";
 import { trackMetaEvent } from "@/lib/meta-pixel";
@@ -232,7 +231,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-card flex items-center justify-center px-4 py-8">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -240,19 +239,11 @@ function LoginContent() {
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link href="/">
-            <div className="inline-flex items-center gap-2 mb-3">
-              {(["club", "diamond", "heart", "spade"] as const).map((suit) => (
-                <div
-                  key={suit}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary shadow-lg"
-                >
-                  <SuitSymbol suit={suit} size="md" />
-                </div>
-              ))}
-            </div>
+          {/* Lo stesso aspetto dell'ingresso e dell'avvio guidato: avorio e il
+              nome, senza i quattro quadrati blu che c'erano solo qui. */}
+          <Link href="/" className="inline-block rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-figb dark:text-primary">{t("BridgeLab")}</h1>
           </Link>
-          <h1 className="font-display text-2xl font-bold text-foreground">{t("BridgeLab")}</h1>
           <p className="text-sm text-muted-foreground mt-1">{t("Impara il bridge giocando")}</p>
         </div>
 

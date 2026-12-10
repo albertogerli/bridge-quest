@@ -21,10 +21,11 @@ import { StepMiniPrese } from "./steps/step-mini-prese";
 import { StepManoVera } from "./steps/step-mano-vera";
 import { StepVittoria } from "./steps/step-vittoria";
 import { useT } from "@/contexts/traduzioni-provider";
+import { CHIAVE_AVVIATO, CHIAVE_PASSO, CHIAVE_PROGRESSI, dimenticaPresaFatta, passoSuccessivo, presaGiaFatta } from "@/lib/prima-mano-avvio";
 
-const STORAGE_KEY = "bq_onboarded";
-const STEP_KEY = "bq_onboarding_step";
-const PROGRESS_KEY = "bq_onboarding_progress";
+const STORAGE_KEY = CHIAVE_AVVIATO;
+const STEP_KEY = CHIAVE_PASSO;
+const PROGRESS_KEY = CHIAVE_PROGRESSI;
 const GAME_ID = "prima-mano-v2";
 const QUIZ_STEPS = new Set<StepId>(["presa", "obbligo", "ruoli", "atout"]);
 
@@ -87,6 +88,7 @@ export function PrimaManoV2({
       localStorage.setItem(STORAGE_KEY, "1");
       localStorage.removeItem(STEP_KEY);
       localStorage.removeItem(PROGRESS_KEY);
+      dimenticaPresaFatta();
       if (!localStorage.getItem("bq_onboarded_date")) {
         localStorage.setItem("bq_onboarded_date", new Date().toISOString().slice(0, 10));
       }
@@ -134,7 +136,8 @@ export function PrimaManoV2({
 
       // Advance to next step
       if (currentStep < STEPS.length - 1) {
-        const nextIdx = currentStep + 1;
+        // Chi ha risposto alla domanda della pagina d'ingresso non la rifà.
+        const nextIdx = passoSuccessivo(currentStep, STEPS.map((s) => s.id), presaGiaFatta());
         setCurrentStep(nextIdx);
         try { localStorage.setItem(STEP_KEY, String(nextIdx)); } catch {}
 

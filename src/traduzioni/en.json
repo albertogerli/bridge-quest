@@ -3567,5 +3567,16 @@
   "Aiuto 50/50: toglie due risposte sbagliate": "50/50 help: removes two wrong answers",
   "Completa lezione": "Finish lesson",
   "Hai tre vite: ogni risposta sbagliata ne toglie una. Se finiscono vai avanti lo stesso, solo senza punti bonus.": "You have three lives: each wrong answer takes one away. If they run out you carry on anyway, just without bonus points.",
-  "Vite: {n} di 3": "Lives: {n} of 3"
+  "Vite: {n} di 3": "Lives: {n} of 3",
+  "A bridge si gioca in quattro, una carta a testa. Tocca quella che secondo te vince.": "Bridge is played by four, one card each. Tap the one you think wins.",
+  "Continua a giocare": "Keep playing",
+  "Giusto. Vince la carta più alta del seme giocato: hai appena imparato la prima regola del bridge.": "Right. The highest card of the suit led wins: you've just learned the first rule of bridge.",
+  "Il corso ufficiale della Federazione Italiana Gioco Bridge.": "The official course of the Italian Bridge Federation.",
+  "Quasi. È alta, ma sul tavolo ce n'è una più alta. Riprova.": "Close. It's high, but there's a higher one on the table. Try again.",
+  "Quattro carte sul tavolo. Quale vince?": "Four cards on the table. Which one wins?",
+  "Scegli la carta che vince": "Choose the winning card",
+  "Sette di picche": "Seven of spades",
+  "Dieci di picche": "Ten of spades",
+  "Donna di picche": "Queen of spades",
+  "Asso di picche": "Ace of spades"
 }

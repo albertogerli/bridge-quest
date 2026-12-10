@@ -50,6 +50,7 @@ import {
 import { InstructorCard } from "@/components/home/instructor-card";
 import { useT } from "@/contexts/traduzioni-provider";
 import { AvvisoRichiesteAmicizia } from "@/components/avviso-richieste-amicizia";
+import { segnaPresaFatta } from "@/lib/prima-mano-avvio";
 import { richiestaDaMostrare } from "@/lib/richiesta-home";
 
 // Percorso "Prima Mano": ~16 kB gz di step interattivi che sostituiscono l'intera
@@ -298,7 +299,9 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
 
   // Show landing page for non-authenticated visitors (not guest, not logged in)
   if (!isLoggedIn && !isGuest) {
-    return <LandingPage onContinueAsGuest={() => {
+    return <LandingPage onContinueAsGuest={(presaFatta) => {
+      // Prima di mostrare l'avvio guidato: lui legge il passo quando nasce.
+      if (presaFatta) segnaPresaFatta();
       try { localStorage.setItem("bq_guest", "1"); } catch {}
       setIsGuest(true);
     }} />;

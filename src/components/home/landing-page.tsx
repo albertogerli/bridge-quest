@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import { ChevronRight, GraduationCap, Spade, Brain, Trophy, BarChart3, Flame } from "lucide-react";
@@ -8,11 +9,22 @@ import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { useT } from "@/contexts/traduzioni-provider";
 
 interface LandingPageProps {
-  onContinueAsGuest: () => void;
+  /** `presaFatta`: ha già risposto giusto alla domanda qui sopra. */
+  onContinueAsGuest: (presaFatta?: boolean) => void;
 }
+
+/** La presa della domanda d'ingresso: la stessa del passo «presa» dell'avvio guidato. */
+const PRESA = [
+  { posto: "Ovest", carta: "Q", nome: "Donna di picche", vince: false },
+  { posto: "Nord", carta: "A", nome: "Asso di picche", vince: true },
+  { posto: "Est", carta: "7", nome: "Sette di picche", vince: false },
+  { posto: "Sud", carta: "10", nome: "Dieci di picche", vince: false },
+] as const;
 
 export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
   const t = useT();
+  const [toccata, setToccata] = useState<string | null>(null);
+  const indovinato = toccata === "A";
   const features = [
     // Titoli e descrizioni in parole di chi legge, non nostre. Prima c'erano
     // «Analisi DDS» e «Gamification»: la prima non dice nulla a chi non
@@ -35,104 +47,86 @@ export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
             href="/login?mode=login"
             className="rounded-xl px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-foreground/5"
           >
-            {t("Accedi")}
+            {t("Ho già un account")}
           </a>
         </div>
       </header>
 
-      {/* Hero */}
-      {/* shrink-0: il contenitore è `flex flex-col`, e senza questo la sezione
-          veniva COMPRESSA da ~400px a 144. Titolo, promessa e i tre pulsanti
-          finivano fuori dal gradiente, in bianco su fondo avorio: invisibili.
-          Ogni visitatore vedeva una fascia colorata vuota al posto della
-          pagina di presentazione. */}
-      <section className="shrink-0 relative overflow-hidden bg-gradient-to-br from-[#14472D] via-figb to-[#2D7A50] px-5 pt-16 pb-20">
-        <div className="relative mx-auto max-w-lg lg:max-w-2xl text-center">
-          {/* Suit icons */}
-          <motion.div
-            className="mb-5 flex items-center justify-center gap-3"
-            initial={false}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            aria-hidden="true"
-          >
-            {(["club", "diamond", "heart", "spade"] as const).map((suit, i) => (
-              <motion.div
-                key={suit}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + i * 0.1 }}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm border border-white/20"
-              >
-                <SuitSymbol suit={suit} size="lg" />
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.h1
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight font-display"
-          >
-            {t("Impara il bridge.")}
-            <br />
-            {t("Poi gioca.")}
-          </motion.h1>
-          <motion.p
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mt-4 text-base sm:text-lg lg:text-xl text-white/85 max-w-xl mx-auto"
-          >
-            {t("Il corso ufficiale della Federazione Italiana Gioco Bridge, con un tavolo sempre pronto per fare pratica. Gratis.")}
-          </motion.p>
-          {/* Chi ha scritto le lezioni si legge subito, non in fondo alla
-              pagina: i contenuti tecnici sono della Commissione, BridgeLab
-              li porta sullo schermo (richiesta del 08/11/2026). */}
-          <p className="mt-4 inline-block rounded-2xl bg-white/15 border border-white/20 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white">
-            {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
+      {/*
+        LA PRIMA SCHERMATA FA GIOCARE (10/12/2026). Prima era una fascia con una
+        sfumatura dal verde al blu, un titolo e un pulsante: una promessa, in
+        uno stile che non tornava in nessun'altra pagina. Adesso è lo stesso
+        avorio dell'avvio guidato e fa la sua prima domanda — quattro carte,
+        quale vince? Chi tocca l'Asso ha imparato la prima regola del bridge
+        prima di leggere una riga, e prosegue dal passo dopo
+        (`segnaPresaFatta`). Chi non vuole rispondere ha comunque il pulsante.
+      */}
+      <section className="shrink-0 px-5 pb-12 pt-10 sm:pt-16">
+        <div className="mx-auto max-w-lg">
+          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance sm:text-5xl">
+            {t("Quattro carte sul tavolo. Quale vince?")}
+          </h1>
+          <p className="mt-4 text-lg text-muted-foreground text-pretty">
+            {t("A bridge si gioca in quattro, una carta a testa. Tocca quella che secondo te vince.")}
           </p>
 
-          {/* CTA buttons */}
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="mt-8 flex flex-col gap-3 max-w-xs mx-auto"
-          >
-            {/*
-              PRIMA SI GIOCA, POI SI CHIEDE. Il pulsante grande era «Registrati
-              gratis» e la prova senza account un testo sbiadito in fondo, sotto
-              il banner dei cookie: la prima schermata chiedeva l'impegno prima
-              di dare una ragione (CLAUDE.md, «La prima schermata dà, non
-              chiede»). Ora il pulsante grande porta all'avvio guidato della
-              prima mano senza account; la registrazione la propone l'app dopo,
-              quando ci sono progressi da salvare.
-            */}
+          <div className="mt-8 grid grid-cols-4 gap-2.5 sm:gap-4" role="group" aria-label={t("Scegli la carta che vince")}>
+            {PRESA.map(({ posto, carta, nome, vince }) => {
+              const scelta = toccata === carta;
+              return (
+                <div key={carta} className="grid justify-items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setToccata(carta)}
+                    aria-label={t(nome)}
+                    aria-pressed={scelta}
+                    className={`flex aspect-[5/7] w-full max-w-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-card shadow-md transition-[transform,opacity,border-color] duration-200 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                      indovinato
+                        ? vince
+                          ? "border-emerald-600 ring-4 ring-emerald-600/25"
+                          : "border-border opacity-45"
+                        : scelta
+                          ? "border-border opacity-45"
+                          : "border-border"
+                    }`}
+                  >
+                    <span className="font-display text-3xl font-bold text-foreground">{carta}</span>
+                    <SuitSymbol suit="spade" size="lg" />
+                  </button>
+                  <span className="text-sm font-semibold text-muted-foreground">{t(posto)}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-5 min-h-14 text-base font-semibold text-foreground text-pretty" aria-live="polite">
+            {indovinato
+              ? t("Giusto. Vince la carta più alta del seme giocato: hai appena imparato la prima regola del bridge.")
+              : toccata
+                ? t("Quasi. È alta, ma sul tavolo ce n'è una più alta. Riprova.")
+                : ""}
+          </p>
+
+          <div className="mt-2 grid gap-2 sm:max-w-xs">
             <button
               type="button"
-              onClick={onContinueAsGuest}
-              className="flex items-center justify-center w-full h-14 rounded-2xl bg-white text-figb font-bold text-base hover:bg-white/90 shadow-xl shadow-black/15 active:scale-[0.98] transition-all"
+              onClick={() => onContinueAsGuest(indovinato)}
+              className="flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98]"
             >
-              {t("Gioca la tua prima mano")}
+              {indovinato ? t("Continua a giocare") : t("Gioca la tua prima mano")}
             </button>
-            <p className="text-center text-sm text-white/85 -mt-1">{t("Cinque minuti, gratis, senza registrarti")}</p>
-            <a
-              href="/login?mode=login"
-              className="flex items-center justify-center w-full h-12 rounded-2xl text-white font-bold text-sm hover:bg-white/10 border border-white/30 active:scale-[0.98] transition-all"
-            >
-              {t("Ho già un account")}
-            </a>
-          </motion.div>
-        </div>
+            <p className="text-center text-sm text-muted-foreground">{t("Cinque minuti, gratis, senza registrarti")}</p>
+          </div>
 
-        {/* Fade to content */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-background" aria-hidden="true" />
+          <p className="mt-8 border-t border-border pt-4 text-sm font-semibold text-muted-foreground text-pretty">
+            {t("Il corso ufficiale della Federazione Italiana Gioco Bridge.")}{" "}
+            {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
+          </p>
+        </div>
       </section>
 
       {/* Features */}
-      <section className="shrink-0 px-5 -mt-4 pb-8 relative z-10">
+      <section className="shrink-0 px-5 pb-8">
         <div className="mx-auto max-w-lg lg:max-w-4xl">
           <motion.h2
             initial={false}
@@ -240,7 +234,7 @@ export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
           >
             <button
               type="button"
-              onClick={onContinueAsGuest}
+              onClick={() => onContinueAsGuest(indovinato)}
               className="flex items-center justify-center w-full h-12 rounded-2xl bg-gradient-to-r from-figb to-figb-light text-white font-semibold text-sm shadow-lg shadow-figb/20 hover:opacity-90 transition-opacity"
             >
               {t("Gioca la tua prima mano")}
@@ -253,7 +247,7 @@ export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
               {t("Ho già un account")}
             </a>
             <button
-              onClick={onContinueAsGuest}
+              onClick={() => onContinueAsGuest(indovinato)}
               className="w-full text-center text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors py-2"
             >
               {t("Continua senza account")}
