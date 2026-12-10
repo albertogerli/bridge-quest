@@ -3539,5 +3539,18 @@
   "Informativa": "Privacy policy",
   "La tua prima mano.": "Your first hand.",
   "Per cominciare": "Start here",
-  "Si parte dalla prima lezione, qui sotto. Pochi minuti alla volta.": "Start with the first lesson, below. A few minutes at a time."
+  "Si parte dalla prima lezione, qui sotto. Pochi minuti alla volta.": "Start with the first lesson, below. A few minutes at a time.",
+  "Adesso sono salvati solo su questo dispositivo. Con un account gratuito li ritrovi ovunque. Puoi farlo anche più tardi.": "Right now they are saved only on this device. With a free account you'll find them anywhere. You can also do it later.",
+  "Bonus di oggi: +{n} {xp}": "Today's bonus: +{n} {xp}",
+  "Comincia da una mano vera": "Start with a real hand",
+  "Comincia la lezione": "Start the lesson",
+  "Crea l'account gratuito": "Create a free account",
+  "Guarda tutto il percorso": "See the whole path",
+  "Il tuo prossimo passo": "Your next step",
+  "In cinque minuti impari cos'è una presa e giochi la tua prima mano. Niente da studiare prima.": "In five minutes you'll learn what a trick is and play your first hand. Nothing to study beforehand.",
+  "La prima lezione. Pochi minuti, un passo alla volta.": "The first lesson. A few minutes, one step at a time.",
+  "La prima lezione: «{titolo}». Pochi minuti, un passo alla volta.": "The first lesson: “{titolo}”. A few minutes, one step at a time.",
+  "Non hai studiato tutto il bridge. Hai studiato abbastanza per iniziare.": "You haven't studied all of bridge. You've studied enough to start.",
+  "Quiz: {giuste}/{totale}": "Quiz: {giuste}/{totale}",
+  "Tieni i tuoi {n} punti": "Keep your {n} points"
 }

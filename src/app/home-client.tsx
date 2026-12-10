@@ -13,7 +13,7 @@ import { MarketingConsentBanner } from "@/components/marketing-consent-banner";
 import { NotificationsNudge } from "@/components/notifications-nudge";
 import { useBeginnerStatus } from "@/hooks/use-beginner-status";
 import { LostCard } from "@/components/beginner/lost-card";
-import { IlTuoLivello, RiprendiLezione, Saluto } from "@/components/home/hero-section";
+import { IlTuoLivello, RiprendiLezione, Saluto, PrimoPasso } from "@/components/home/hero-section";
 import { RigaLink } from "@/components/home/riga-link";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
 import { Button } from "@/components/ui/button";
@@ -135,8 +135,10 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
   // UNA richiesta alla volta. La priorità sta in `richiesta-home.ts`.
   const richiesta = richiestaDaMostrare({
     nonAvviato: notOnboarded && !showOnboarding,
-    ospiteDaSalvare:
-      !user && isGuest && stats.xp === 0 && Object.keys(stats.completedModules).length === 0,
+    // Si propone l'account quando c'è qualcosa da perdere: almeno un modulo
+    // finito. Prima la condizione era rovesciata (ospite a zero punti), così
+    // l'invito compariva a chi non aveva niente e spariva al primo progresso.
+    ospiteDaSalvare: !user && isGuest && Object.keys(stats.completedModules).length > 0,
     senzaCircolo: !authProfile?.asd_code,
     autenticato: !!user,
   });
@@ -418,6 +420,13 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
     );
   }
 
+  /*
+   * IL PRINCIPIANTE: nessun modulo finito e nessuna mano giocata. Vede un
+   * passo solo (`PrimoPasso`) al posto della bacheca. Chi si è iscritto per
+   * giocare e basta esce da qui alla prima mano; chi studia, al primo modulo.
+   */
+  const principiante = !insegna && totalModulesCompleted === 0 && handsPlayed === 0;
+
   const avvisi = (
     <>
       <AvvisoRichiesteAmicizia />
@@ -436,7 +445,8 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       {/* UNA richiesta alla volta: la regola e la priorità stanno in
           `richiesta-home.ts`, con i suoi test. */}
       {richiesta === "ospite" && <GuestLoginReminder />}
-      {richiesta === "prima-mano" && <PrimaManoBanner />}
+      {/* Per il principiante la prima mano è già IL passo, grande, qui sotto. */}
+      {richiesta === "prima-mano" && !principiante && <PrimaManoBanner />}
       {/* Chi ha chiesto di insegnare e aspetta: la strada per il portale resta in vista. */}
       {user && !insegna && vaVersoIlPortale && (
         <RigaLink
@@ -532,15 +542,38 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-6">
           <div className="grid gap-3 empty:hidden">{avvisi}</div>
-          <RiprendiLezione hasStarted={hasStarted} nextModule={nextModule} />
-          {hasStarted && !isGuidedMode && <SuggestedNextStep />}
-          {isOnboarded && isStuck && <LostCard nextModule={nextModule} />}
-          <ManoDelGiornoTessera pool={manoPool} />
-          <LicitaSection />
-          {/* ===== PER L'INSEGNANTE ===== (non rende nulla se non hai classi) */}
-          {!isGuidedMode && <InstructorCard />}
+          {principiante ? (
+            <PrimoPasso primaManoDaFare={notOnboarded} nextModule={nextModule} />
+          ) : (
+            <>
+              <RiprendiLezione hasStarted={hasStarted} nextModule={nextModule} />
+              {hasStarted && !isGuidedMode && <SuggestedNextStep />}
+              {isOnboarded && isStuck && <LostCard nextModule={nextModule} />}
+              <ManoDelGiornoTessera pool={manoPool} />
+              <LicitaSection />
+              {/* ===== PER L'INSEGNANTE ===== (non rende nulla se non hai classi) */}
+              {!isGuidedMode && <InstructorCard />}
+            </>
+          )}
         </div>
 
+        {/*
+          A lato, per il principiante, resta solo la porta della classe: chi ha
+          un codice dell'insegnante deve trovarla al primo sguardo. Il resto
+          (livello a zero, premi, corsi, guida) arriva quando serve.
+        */}
+        {principiante ? (
+          user && classiIscritte.length === 0 && (
+            <aside className="grid gap-4">
+              <RigaLink
+                href="/classi"
+                Icona={Ticket}
+                titolo={t("Segui un corso? Hai un codice")}
+                testo={t("Il tuo insegnante te l'ha dato: qui entri nella tua classe.")}
+              />
+            </aside>
+          )
+        ) : (
         <aside className="grid gap-4">
           <IlTuoLivello stats={stats} totalModulesCompleted={totalModulesCompleted} handsPlayed={handsPlayed} />
 
@@ -611,6 +644,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             />
           )}
         </aside>
+        )}
       </div>
 
       {/* Achievement popup */}
@@ -628,7 +662,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
 
       {/* Daily login XP toast */}
       <AnimatePresence>
-        {stats.dailyLoginAwarded && (
+        {stats.dailyLoginAwarded && !principiante && (
           <motion.div
             initial={{ opacity: 0, y: -40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -636,9 +670,10 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             transition={{ delay: 1, type: "spring", stiffness: 300, damping: 25 }}
             className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
           >
-            <div className="flex items-center gap-2 bg-gold-dark text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xl" role="status" aria-label={`Login giornaliero: bonus ${10 + Math.min(stats.streak * 5, 50)} XP`}>
+            <div className="flex items-center gap-2 bg-gold-dark text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xl" role="status" >
               <Zap className="w-5 h-5" aria-hidden="true" />
-              Login giornaliero: +{10 + Math.min(stats.streak * 5, 50)} {profile.xpLabel}
+              {/* «Login giornaliero» lo leggeva anche l'ospite, che un login non l'ha mai fatto. */}
+              {t("Bonus di oggi: +{n} {xp}", { n: 10 + Math.min(stats.streak * 5, 50), xp: profile.xpLabel })}
               {stats.streak > 1 && <span className="ml-1 text-amber-100">(streak x{stats.streak})</span>}
             </div>
           </motion.div>

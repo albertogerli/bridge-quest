@@ -18,6 +18,7 @@ interface NextModule {
   lessonId: number;
   moduleId: string;
   moduleTitle: string;
+  lessonTitle?: string;
   lessonIcon: string;
 }
 
@@ -67,6 +68,61 @@ export function RiprendiLezione({ hasStarted, nextModule }: { hasStarted: boolea
         <Play className="size-4" aria-hidden="true" />
         {riprendi ? t("Riprendi") : t("Inizia")}
       </Link>
+    </section>
+  );
+}
+
+/**
+ * La home di chi non ha ancora fatto niente: UN passo, non una bacheca.
+ *
+ * Chi aveva appena finito la prima mano trovava ventitré comandi — la mano
+ * del giorno «3SA – Dichiarare in competizione», tre riquadri di licita, il
+ * livello, i corsi, la guida — e nessuno che dicesse quale fosse il suo
+ * (controllo da ospite del 10/12/2026). È il momento in cui uno che ha
+ * imparato cos'è una presa da cinque minuti deve scegliere fra parole che
+ * non conosce. Qui la scelta la facciamo noi: la prossima cosa da fare,
+ * grande, e una via laterale sola. Il resto della bacheca compare dal primo
+ * modulo finito o dalla prima mano giocata; intanto è nella barra in basso.
+ */
+export function PrimoPasso({
+  primaManoDaFare,
+  nextModule,
+}: {
+  /** Ha saltato l'avvio guidato: il primo passo è quello, non la lezione. */
+  primaManoDaFare: boolean;
+  nextModule: NextModule | null;
+}) {
+  const t = useT();
+  const href = primaManoDaFare
+    ? "/prima-mano"
+    : nextModule
+      ? `/lezioni/${nextModule.lessonId}/${nextModule.moduleId}`
+      : "/lezioni";
+  return (
+    <section className="rounded-3xl bg-primary p-6 text-primary-foreground shadow-lg sm:p-8">
+      <h2 className="font-display text-2xl font-bold text-balance sm:text-3xl">
+        {primaManoDaFare ? t("Comincia da una mano vera") : t("Il tuo prossimo passo")}
+      </h2>
+      <p className="mt-2 max-w-prose text-base text-primary-foreground/90 text-pretty">
+        {primaManoDaFare
+          ? t("In cinque minuti impari cos'è una presa e giochi la tua prima mano. Niente da studiare prima.")
+          : nextModule?.lessonTitle
+            ? t("La prima lezione: «{titolo}». Pochi minuti, un passo alla volta.", { titolo: nextModule.lessonTitle })
+            : t("La prima lezione. Pochi minuti, un passo alla volta.")}
+      </p>
+      <Link
+        href={href}
+        className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-background px-8 text-lg font-bold text-foreground shadow-md transition-transform active:scale-[0.98] sm:w-auto"
+      >
+        <Play className="size-5" aria-hidden="true" />
+        {primaManoDaFare ? t("Gioca la tua prima mano") : t("Comincia la lezione")}
+      </Link>
+      <p className="mt-4 text-sm text-primary-foreground/85">
+        <Link href="/lezioni" className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4">
+          {t("Guarda tutto il percorso")}
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
+      </p>
     </section>
   );
 }
