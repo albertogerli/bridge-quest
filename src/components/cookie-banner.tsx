@@ -74,8 +74,24 @@ export function CookieBanner() {
             (visto nel controllo del 28/09/2026). I due pulsanti restano
             affiancati e uguali, e l'informativa sta nella frase.
           */}
-          <div className="w-full max-w-lg mx-3 mb-3 bg-card border border-border rounded-2xl shadow-xl p-4 sm:mx-4 sm:mb-4 sm:p-5">
-            <p className="text-sm text-foreground/80 leading-snug sm:leading-relaxed">
+          {/*
+            PIÙ CORTO ANCORA, DICEMBRE 2026. Anche compatto occupava un terzo
+            dello schermo e copriva il pulsante che fa giocare la prima mano.
+            Al telefono la frase si riduce all'essenziale — tecnici sempre,
+            statistica e pubblicità solo con il consenso — senza perdere niente
+            di quello che va detto; la versione lunga resta dagli schermi medi.
+          */}
+          <div className="w-full max-w-lg mx-2 mb-2 bg-card border border-border rounded-2xl shadow-xl px-3 py-2.5 sm:mx-4 sm:mb-4 sm:p-5">
+            <p className="text-[13px] text-foreground/80 leading-snug sm:hidden">
+              {t("Cookie tecnici sempre; statistica e pubblicità solo se acconsenti.")}{" "}
+              <Link
+                href="/privacy"
+                className="font-semibold text-figb dark:text-primary underline underline-offset-2"
+              >
+                {t("Informativa")}
+              </Link>
+            </p>
+            <p className="hidden sm:block text-sm text-foreground/80 leading-relaxed">
               {t("Usiamo cookie tecnici, necessari al funzionamento della piattaforma. Con il tuo consenso usiamo anche cookie di statistica e pubblicitari, che ci aiutano a far conoscere il bridge a chi non lo conosce.")}{" "}
               <Link
                 href="/privacy"
@@ -85,7 +101,7 @@ export function CookieBanner() {
               </Link>
             </p>
 
-            <div className="flex flex-row items-stretch gap-2 mt-3 sm:mt-4">
+            <div className="flex flex-row items-stretch gap-2 mt-2 sm:mt-4">
               <button
                 onClick={() => decide(true)}
                 className="flex-1 min-h-11 rounded-xl bg-figb hover:bg-figb-dark text-white text-sm font-bold transition-colors active:scale-[0.98]"

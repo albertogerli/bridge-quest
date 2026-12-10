@@ -3532,5 +3532,12 @@
   "Togli dalla classe": "Remove from the class",
   "Togliere {nome} dalla classe?": "Remove {nome} from the class?",
   "Un allievo ci ha già lavorato. Quello che ha giocato gli resta nel suo storico, ma esce dai risultati e dalla classifica della classe.": "One student has already worked on it. What they played stays in their own history, but leaves the class results and leaderboard.",
-  "{n} allievi ci hanno già lavorato. Quello che hanno giocato resta nel loro storico, ma esce dai risultati e dalla classifica della classe.": "{n} students have already worked on it. What they played stays in their own history, but leaves the class results and leaderboard."
+  "{n} allievi ci hanno già lavorato. Quello che hanno giocato resta nel loro storico, ma esce dai risultati e dalla classifica della classe.": "{n} students have already worked on it. What they played stays in their own history, but leaves the class results and leaderboard.",
+  "Cinque minuti, gratis, senza registrarti": "Five minutes, free, no sign-up",
+  "Ho già un account": "I already have an account",
+  "Cookie tecnici sempre; statistica e pubblicità solo se acconsenti.": "Technical cookies always; analytics and advertising only with your consent.",
+  "Informativa": "Privacy policy",
+  "La tua prima mano.": "Your first hand.",
+  "Per cominciare": "Start here",
+  "Si parte dalla prima lezione, qui sotto. Pochi minuti alla volta.": "Start with the first lesson, below. A few minutes at a time."
 }

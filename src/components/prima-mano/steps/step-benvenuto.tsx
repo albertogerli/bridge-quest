@@ -12,7 +12,7 @@ export function StepBenvenuto({ onComplete, playSound }: StepProps) {
   return (
     <StepShell
       kicker={t("Arrivo al Club")}
-      title={t("Il tuo primo torneo.")}
+      title={t("La tua prima mano.")}
       body={t("Tra 5 minuti giocherai la tua prima mano vera di bridge.")}
     >
       <div className="mt-6 grid gap-3 sm:grid-cols-2">

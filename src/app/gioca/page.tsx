@@ -131,7 +131,7 @@ export default function GiocaPage() {
           {onboarded && (
             <Tessera voce={{ href: "/gioca/mano-guidata", Icona: Target, titolo: t("Mano Guidata"), descrizione: t("Pratica passo-passo con suggerimenti"), etichetta: `+35 ${xp}` }} />
           )}
-          <Tessera voce={{ href: "/gioca/minibridge", Icona: GraduationCap, titolo: t("MiniBridge"), descrizione: t("Gioca senza licita: conta i punti e scegli il contratto"), etichetta: t("Beta") }} />
+          <Tessera voce={{ href: "/gioca/minibridge", Icona: GraduationCap, titolo: t("MiniBridge"), descrizione: t("Gioca senza licita: conta i punti e scegli il contratto"), etichetta: t("Per cominciare") }} />
         </div>
       </div>
 

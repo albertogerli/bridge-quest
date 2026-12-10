@@ -133,7 +133,11 @@ export default function LezioniPage() {
         <p className="mt-1 text-muted-foreground tabular-nums">
           {/* Del corso scelto: la colonna laterale conta tutti i corsi, e
               «2/91» accanto a «2/199» sembrava un errore (28/09/2026). */}
-          {t("{fatti}/{totale} moduli completati in {corso}", { fatti: totalCompleted, totale: totalModules, corso: currentCourse.name })}
+          {/* A zero il conto «0/91» scoraggia chi è appena arrivato: si dice
+              da dove si parte, il conto compare dal primo modulo fatto. */}
+          {totalCompleted === 0
+            ? t("Si parte dalla prima lezione, qui sotto. Pochi minuti alla volta.")
+            : t("{fatti}/{totale} moduli completati in {corso}", { fatti: totalCompleted, totale: totalModules, corso: currentCourse.name })}
         </p>
         <p className="mt-1 text-sm font-semibold text-primary">
           {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}

@@ -31,7 +31,7 @@ export const STEPS: StepConfig[] = [
   {
     id: "benvenuto",
     kicker: "Arrivo al Club",
-    title: "Il tuo primo torneo.",
+    title: "La tua prima mano.",
     body: "Quattro sedie, un mazzo, e l'avversario ti sta già guardando. Tra 5 minuti giocherai la tua prima mano vera.",
   },
   {
