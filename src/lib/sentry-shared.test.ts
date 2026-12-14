@@ -296,6 +296,19 @@ describe("isInjectedScriptNoise — script scritti nella pagina da altri", () =>
     expect(isInjectedScriptNoise(evt([{ filename: "https://bridgelab.it/en/gioca?x=1" }]))).toBe(true);
   });
 
+  it("scarta il codice senza indirizzo di un'estensione (evento reale del 14/12/2026: extDomain is not defined)", () => {
+    const anonimo = { filename: "<anonymous>" };
+    expect(isInjectedScriptNoise(evt([anonimo, anonimo, anonimo, anonimo]))).toBe(true);
+  });
+
+  it("NON scarta il codice senza indirizzo se nello stack c'è anche un nostro file", () => {
+    expect(
+      isInjectedScriptNoise(
+        evt([{ filename: "<anonymous>" }, { filename: "app:///_next/static/chunks/page-abc.js" }])
+      )
+    ).toBe(false);
+  });
+
   it("NON scarta se anche un solo fotogramma sta nei nostri file", () => {
     expect(
       isInjectedScriptNoise(

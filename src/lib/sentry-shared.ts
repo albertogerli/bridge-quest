@@ -173,7 +173,18 @@ export function isInAppBrowserNoise(event: {
 const INDIRIZZO_DI_PAGINA = /^(?:app:\/\/\/|https?:\/\/[^/]+\/)(?!_next\/)([^?#]*)/;
 const FILE_SCRIPT = /\.m?js$/;
 
+/**
+ * `<anonymous>`: codice senza indirizzo, cioè eseguito con `eval` o iniettato
+ * da un'estensione del browser. Noi non usiamo `eval` da nessuna parte, quindi
+ * un fotogramma così non può venire dai nostri file. Evento reale del
+ * 14/12/2026: «extDomain is not defined» sulla pagina d'ingresso, Chrome su
+ * Windows, quattro fotogrammi tutti `<anonymous>` — e `extDomain` non esiste
+ * né nel repository né nella pagina servita.
+ */
+const SENZA_INDIRIZZO = "<anonymous>";
+
 function fotogrammaNelDocumento(filename: string | undefined): boolean {
+  if (filename === SENZA_INDIRIZZO) return true;
   const m = INDIRIZZO_DI_PAGINA.exec(filename ?? "");
   return !!m && !FILE_SCRIPT.test(m[1]);
 }
