@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { forseChiediRecensione } from "@/lib/chiedi-recensione";
 import { motion } from "motion/react";
 import {
   buildConfettiPieces,
@@ -39,6 +41,14 @@ export function CompletionCard({
 }) {
   const t = useT();
   const stars = computeStars(correctAnswers, totalQuizzes);
+
+  // Il momento buono per le stelline dell'App Store: un modulo finito bene,
+  // dopo la festa e non sopra. Decide `chiedi-recensione.ts` se è il caso.
+  useEffect(() => {
+    if (stars < 2 && totalQuizzes > 0) return;
+    const id = setTimeout(() => { void forseChiediRecensione(); }, 4000);
+    return () => clearTimeout(id);
+  }, [stars, totalQuizzes]);
   const fallDistance = confettiFallDistance();
 
   return (
