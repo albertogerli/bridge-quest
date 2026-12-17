@@ -111,3 +111,53 @@ export async function sendLifecycleEmail(params: {
     return { ok: false, error: "fetch_failed" };
   }
 }
+
+/**
+ * Spedisce un'email già impaginata (il Wrapped, che non è un modello di
+ * `templates.ts` perché ha un'impaginazione sua). Stesse regole di
+ * `sendLifecycleEmail`: interruttore generale, chiave assente, intestazioni di
+ * disiscrizione in un clic.
+ */
+export async function sendPreparedEmail(params: {
+  to: string;
+  tag: string;
+  subject: string;
+  html: string;
+  text: string;
+  unsubUrl: string;
+}): Promise<SendResult> {
+  if ((process.env.EMAIL_ENABLED || "").toLowerCase() === "false") {
+    return { ok: false, skipped: "disabled" };
+  }
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { ok: false, skipped: "no-key" };
+  const from = process.env.RESEND_FROM || "BridgeLab <onboarding@resend.dev>";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [params.to],
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
+        headers: {
+          "List-Unsubscribe": `<${params.unsubUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+        tags: [{ name: "kind", value: params.tag }],
+      }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.error(`[email] Resend ${res.status} per '${params.tag}': ${detail}`);
+      return { ok: false, error: `resend_${res.status}` };
+    }
+    const data = (await res.json().catch(() => ({}))) as { id?: string };
+    return { ok: true, id: data.id };
+  } catch (e) {
+    console.error(`[email] fetch fallita per '${params.tag}'`, e);
+    return { ok: false, error: "fetch_failed" };
+  }
+}

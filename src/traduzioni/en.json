@@ -3577,5 +3577,18 @@
   "Sette di picche": "Seven of spades",
   "Dieci di picche": "Ten of spades",
   "Donna di picche": "Queen of spades",
-  "Asso di picche": "Ace of spades"
+  "Asso di picche": "Ace of spades",
+  "1 · Conta i destinatari": "1 · Count recipients",
+  "2 · Anteprima": "2 · Preview",
+  "3 · Mandala a me": "3 · Send it to me",
+  "4 · Invia a tutti": "4 · Send to everyone",
+  "Anteprima dell'email": "Email preview",
+  "Anteprima di un'altra persona (facoltativo: il suo identificativo)": "Preview for someone else (optional: their ID)",
+  "BridgeLab Wrapped 2026": "BridgeLab Wrapped 2026",
+  "Ho visto l'anteprima e l'ho ricevuta nella mia casella": "I've seen the preview and received it in my inbox",
+  "Invia il prossimo blocco": "Send the next batch",
+  "L'anno di ciascuno, per email, una volta sola. Lo ricevono solo le persone che hanno accettato le comunicazioni e che quest'anno hanno giocato o studiato abbastanza.": "Each person's year, by email, once. Only people who agreed to communications and played or studied enough this year receive it.",
+  "Manda il prossimo blocco di 50. Ripeti finché «restano» è zero.": "Sends the next batch of 50. Repeat until “restano” is zero.",
+  "Un momento…": "One moment…",
+  "vuoto = il tuo": "empty = yours"
 }
