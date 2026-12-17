@@ -157,7 +157,15 @@ export interface WrappedEmail {
 
 export function renderWrapped(
   w: Wrapped,
-  opts: { nome?: string | null; lingua?: "it" | "en" | null; percentile?: number | null; unsubUrl: string },
+  opts: {
+    nome?: string | null;
+    lingua?: "it" | "en" | null;
+    percentile?: number | null;
+    /** Assente nella versione del sito: lì non c'è niente da cui disiscriversi. */
+    unsubUrl?: string;
+    /** Mostrato dentro il sito: niente piè di pagina, il pulsante apre la pagina che contiene. */
+    inSito?: boolean;
+  },
 ): WrappedEmail {
   const en = opts.lingua === "en";
   const L = (it: string, eng: string) => (en ? eng : it);
@@ -296,11 +304,11 @@ ${sezioni.join("\n")}
       <tr><td style="padding:14px 24px 30px;">
         <table role="presentation" cellpadding="0" cellspacing="0"><tr>
           <td style="border-radius:14px;background:${C.blue};">
-            <a href="${SITE}/?utm_source=email&amp;utm_campaign=wrapped-${anno}" style="display:inline-block;padding:15px 28px;font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;border-radius:14px;">${L("Gioca una mano", "Play a hand")} →</a>
+            <a href="${opts.inSito ? `${SITE}/` : `${SITE}/?utm_source=email&amp;utm_campaign=wrapped-${anno}`}"${opts.inSito ? ' target="_top"' : ""} style="display:inline-block;padding:15px 28px;font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;border-radius:14px;">${L("Gioca una mano", "Play a hand")} →</a>
           </td>
         </tr></table>
       </td></tr>
-      <tr><td style="padding:18px 24px;border-top:1px solid ${C.border};">
+${opts.inSito || !opts.unsubUrl ? "" : `      <tr><td style="padding:18px 24px;border-top:1px solid ${C.border};">
         <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:${C.soft};">${L(
           "BridgeLab · la scuola di bridge della Federazione Italiana Gioco Bridge (FIGB), Disciplina Sportiva Associata al CONI.",
           "BridgeLab · the bridge school of the Italian Bridge Federation (FIGB), a sports discipline associated with the Italian Olympic Committee.",
@@ -310,7 +318,7 @@ ${sezioni.join("\n")}
           <a href="${opts.unsubUrl}" style="color:${C.soft};text-decoration:underline;">${L("Non voglio più ricevere email", "Unsubscribe")}</a>
         </p>
       </td></tr>
-    </table>
+`}    </table>
   </td></tr>
 </table>
 </body>
@@ -323,7 +331,7 @@ ${sezioni.join("\n")}
     "",
     L(`Il tavolo per il ${anno + 1} è già apparecchiato: ${SITE}`, `The table for ${anno + 1} is already set: ${SITE}`),
     "",
-    `${L("Disiscriviti", "Unsubscribe")}: ${opts.unsubUrl}`,
+    ...(opts.unsubUrl ? [`${L("Disiscriviti", "Unsubscribe")}: ${opts.unsubUrl}`] : []),
   ].join("\n");
 
   return { subject, html, text };

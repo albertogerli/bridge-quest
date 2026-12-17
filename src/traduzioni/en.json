@@ -3590,5 +3590,16 @@
   "L'anno di ciascuno, per email, una volta sola. Lo ricevono solo le persone che hanno accettato le comunicazioni e che quest'anno hanno giocato o studiato abbastanza.": "Each person's year, by email, once. Only people who agreed to communications and played or studied enough this year receive it.",
   "Manda il prossimo blocco di 50. Ripeti finché «restano» è zero.": "Sends the next batch of 50. Repeat until “restano” is zero.",
   "Un momento…": "One moment…",
-  "vuoto = il tuo": "empty = yours"
+  "vuoto = il tuo": "empty = yours",
+  "Aprilo": "Open it",
+  "Il riepilogo si prepara quando hai giocato o studiato per qualche giorno. Gioca qualche mano e torna a vederlo.": "Your recap is ready once you've played or studied for a few days. Play a few hands and come back to see it.",
+  "Il tuo 2026 a BridgeLab è pronto.": "Your 2026 at BridgeLab is ready.",
+  "Il tuo anno a BridgeLab": "Your year at BridgeLab",
+  "Il tuo anno al tavolo è appena cominciato": "Your year at the table has only just begun",
+  "Invia a tutti": "Send to everyone",
+  "Inviate {n}, saltate {s}, restano {r}": "Sent {n}, skipped {s}, {r} left",
+  "Manda a tutti, 50 alla volta, finché non resta nessuno. Se si interrompe, si riprende da dove si era fermato: nessuno la riceve due volte.": "Sends to everyone, 50 at a time, until no one is left. If it stops, it picks up where it left off: nobody gets it twice.",
+  "Non siamo riusciti a preparare il tuo anno": "We couldn't put your year together",
+  "Riprova tra qualche minuto.": "Try again in a few minutes.",
+  "Stiamo contando le carte del tuo anno…": "Counting the cards of your year…"
 }

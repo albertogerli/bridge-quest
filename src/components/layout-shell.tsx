@@ -16,6 +16,7 @@ import { AuthProvider, useSharedAuth } from "@/contexts/auth-provider";
 import { RicordaLingua } from "@/components/ricorda-lingua";
 import { CookieBanner } from "@/components/cookie-banner";
 import { OspiteConverti } from "@/components/ospite-converti";
+import { StrisciaWrapped } from "@/components/striscia-wrapped";
 import { SiteFooter } from "@/components/site-footer";
 import { TornaIndietro } from "@/components/torna-indietro";
 import { destinazioneIndietro } from "@/lib/navigazione-indietro";
@@ -285,6 +286,8 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
           <TornaIndietro href={ritorno.href} etichetta={t(ritorno.etichetta)} />
         </div>
       )}
+      {/* Il riepilogo dell'anno, in alto e chiudibile (dicembre-gennaio). */}
+      {!isFullScreen && <StrisciaWrapped percorso={pathname} />}
       {children}
     </>
   );

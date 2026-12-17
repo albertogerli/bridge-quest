@@ -3,7 +3,8 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { sendPreparedEmail, unsubscribeUrl } from "@/lib/email/send";
 import { renderWrapped } from "@/lib/email/wrapped";
-import { calcolaWrapped, percentile, vale, type RigheAnno } from "@/lib/wrapped/calcola";
+import { calcolaWrapped, percentile, vale } from "@/lib/wrapped/calcola";
+import { ANNO_WRAPPED, righePer, xpDiTutti } from "@/lib/wrapped/server";
 import { reportError } from "@/lib/report-error";
 
 export const dynamic = "force-dynamic";
@@ -28,52 +29,10 @@ export const maxDuration = 300;
  * (`vale`). Chi non ha risposto alla domanda sul consenso NON lo riceve: è
  * un'email promozionale, e il silenzio non è un sì.
  */
-const ANNO = 2026;
+const ANNO = ANNO_WRAPPED;
 const TIPO = `wrapped_${ANNO}`;
-const DAL = `${ANNO}-01-01T00:00:00Z`;
-const AL = `${ANNO + 1}-01-01T00:00:00Z`;
 const DI_PROVA = /@(example\.com|bridgelab-audit\.invalid|bridgelab-test\.invalid)$|\.invalid$/i;
 const QUANTI_MAX = 150;
-
-type Db = ReturnType<typeof createAdminSupabaseClient>;
-
-/** Tutte le righe di una tabella per un gruppo di persone, a pagine da mille. */
-async function righe<T>(db: Db, tabella: string, colonne: string, campoData: string, ids: string[]): Promise<Array<T & { user_id: string }>> {
-  const out: Array<T & { user_id: string }> = [];
-  for (let da = 0; ; da += 1000) {
-    const { data, error } = await db
-      .from(tabella)
-      .select(`user_id, ${colonne}`)
-      .in("user_id", ids)
-      .gte(campoData, DAL)
-      .lt(campoData, AL)
-      .order(campoData)
-      .range(da, da + 999);
-    if (error) throw new Error(`${tabella}: ${error.message}`);
-    out.push(...((data ?? []) as unknown as Array<T & { user_id: string }>));
-    if (!data || data.length < 1000) break;
-  }
-  return out;
-}
-
-/** Le righe dell'anno, raggruppate per persona. */
-async function righePer(db: Db, ids: string[]): Promise<Map<string, RigheAnno>> {
-  const [moduli, giochi, mani, torneo, badge, accessi] = await Promise.all([
-    righe<{ completed_at: string }>(db, "completed_modules", "completed_at", "completed_at", ids),
-    righe<{ game_type: string; created_at: string }>(db, "game_results", "game_type, created_at", "created_at", ids),
-    righe<{ contratto: string | null; stelle: number | null; created_at: string }>(db, "risultati_mano", "contratto, stelle, created_at", "created_at", ids),
-    righe<{ contratto: string | null; stelle: number | null; created_at: string }>(db, "risultati_torneo", "contratto, stelle, created_at", "created_at", ids),
-    righe<{ earned_at: string }>(db, "badges", "earned_at", "earned_at", ids),
-    righe<{ logged_in_at: string }>(db, "login_history", "logged_in_at", "logged_in_at", ids),
-  ]);
-  const per = new Map<string, RigheAnno>(ids.map((id) => [id, { moduli: [], giochi: [], aste: [], badge: [], accessi: [] }]));
-  for (const r of moduli) per.get(r.user_id)?.moduli.push(r);
-  for (const r of giochi) per.get(r.user_id)?.giochi.push(r);
-  for (const r of [...mani, ...torneo]) per.get(r.user_id)?.aste.push(r);
-  for (const r of badge) per.get(r.user_id)?.badge.push(r);
-  for (const r of accessi) per.get(r.user_id)?.accessi.push(r);
-  return per;
-}
 
 interface Persona {
   id: string;
@@ -117,7 +76,7 @@ export async function POST(req: NextRequest) {
       consenzienti.push(...((data ?? []) as Persona[]));
       if (!data || data.length < 1000) break;
     }
-    const tuttiXp = consenzienti.map((p) => p.xp ?? 0).filter((x) => x > 0);
+    const tuttiXp = await xpDiTutti(db);
 
     // Anteprima e prova: una persona sola, anche senza consenso (è chi
     // amministra che guarda), e nessuna riga in `email_events`.
