@@ -4,7 +4,9 @@ test.describe("visitatore non autenticato", () => {
   test("la landing si carica con il brand e la CTA", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("body")).toContainText(/BridgeLab/i, { timeout: 20_000 });
-    await expect(page.getByRole("link", { name: /login|accedi|inizia|registrati/i }).first()).toBeVisible();
+    // La landing apre con una domanda da giocare, non con «Registrati»: l'unico
+    // collegamento d'accesso è «Ho già un account» (vedi «La prima schermata dà»).
+    await expect(page.getByRole("link", { name: /ho già un account|accedi|login/i }).first()).toBeVisible();
   });
 
   test("il glossario (SSR pubblico) mostra i termini", async ({ page }) => {

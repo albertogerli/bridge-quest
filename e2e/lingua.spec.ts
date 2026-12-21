@@ -22,7 +22,7 @@ test.describe("la lingua nell'indirizzo", () => {
     // e non un «non trovato» col titolo giusto. Non la navigazione: chi non è
     // collegato non la vede più (vedi «La prima schermata dà» in CLAUDE.md),
     // e questa prova la cercava ancora.
-    await expect(page.getByRole("heading", { name: /Learn bridge/ }).first()).toBeVisible({
+    await expect(page.getByRole("heading", { name: /Four cards on the table/ }).first()).toBeVisible({
       timeout: 45_000,
     });
   });
@@ -167,12 +167,12 @@ test("la landing pubblica accoglie in inglese", async ({ page }) => {
   // perfettamente tradotta.
   await page.goto("/en");
   await expect(
-    page.getByRole("heading", { name: /Learn bridge/ }).first()
+    page.getByRole("heading", { name: /Four cards on the table/ }).first()
   ).toBeVisible({ timeout: 45_000 });
 
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Impara il bridge/ }).first()
+    page.getByRole("heading", { name: /Quattro carte sul tavolo/ }).first()
   ).toBeVisible({ timeout: 45_000 });
 });
 
@@ -237,12 +237,15 @@ test("i contenuti delle lezioni sono in inglese", async ({ page }) => {
   test.setTimeout(120_000);
   await login(page);
 
+  // Il titolo della prima lezione, che viene dal database (`title_en`). Non il
+  // nome del corso: nella barra dei corsi resta solo «Clubs»/«Fiori», e il
+  // corso Fiori nel database si chiama ormai «Corso di Primo Livello».
   await page.goto("/en/lezioni");
-  await expect(page.getByText("Clubs Course").first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("Bridge: A Trick-Taking Game").first()).toBeVisible({ timeout: 45_000 });
 
   await page.goto("/lezioni");
-  await expect(page.getByText("Corso Fiori").first()).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByText("Clubs Course")).toHaveCount(0);
+  await expect(page.getByText("Il Bridge: un gioco di prese").first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("Bridge: A Trick-Taking Game")).toHaveCount(0);
 });
 
 test("il selettore di lingua si trova senza cercarlo", async ({ page }) => {

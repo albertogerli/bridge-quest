@@ -1,5 +1,6 @@
 import { expect, test } from "./test";
 import { login } from "./helpers";
+import { conUnaManoGiocata } from "./ruolo";
 
 /**
  * Le tre porte della licita devono stare in PRIMA PAGINA.
@@ -10,7 +11,20 @@ import { login } from "./helpers";
  * tutti, confronto col campo, tornei con la classifica — quindi la posizione
  * è una decisione di prodotto, non di grafica: questa prova esiste perché un
  * refactoring della home non se la porti via in silenzio.
+ *
+ * DA CHI HA GIOCATO. Chi non ha ancora fatto niente vede un passo solo, «Il
+ * tuo prossimo passo» (home del principiante, dicembre 2026), e la licita
+ * compare dalla prima mano giocata: la prova parte quindi da un utente con
+ * una mano all'attivo, e alla fine lo rimette com'era.
  */
+let ripristina: (() => Promise<void>) | undefined;
+test.beforeAll(async () => {
+  ripristina = await conUnaManoGiocata();
+});
+test.afterAll(async () => {
+  await ripristina?.();
+});
+
 test("le tre porte della licita sono in prima pagina", async ({ page }) => {
   test.setTimeout(120_000);
   await login(page);
