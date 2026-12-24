@@ -10,12 +10,15 @@ import { getLevel as getLevelFromXp } from "@/lib/xp-levels";
 import { asdNameToSlug } from "@/lib/asd-utils";
 import { useCatalog } from "@/store/use-catalog-store";
 import type { CourseId } from "@/lib/catalog";
-import { Clock, Trophy, Landmark, ChevronUp, Filter, Target, Gamepad2, Search, X } from "lucide-react";
+import { BookOpen, CalendarDays, Globe, type LucideIcon, Clock, Trophy, Landmark, ChevronUp, Filter, Target, Gamepad2, Search, X } from "lucide-react";
 import { useGameStore } from "@/store/use-game-store";
 import { reportError, segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
 
-const medals = ["🥇", "🥈", "🥉"];
+/** Il podio: oro, argento e bronzo, con il numero dentro. */
+const medals = ["bg-[#f2c14e]", "bg-[#cfd6dd]", "bg-[#d99a6c]"].map((colore, i) => (
+  <span key={colore} className={`mx-auto flex size-7 items-center justify-center rounded-full text-sm font-bold text-[#17212b] ${colore}`}>{i + 1}</span>
+));
 
 const avatarColors = [
   "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
@@ -82,12 +85,12 @@ function formatNumber(value: number): string {
 
 type TabId = "globale" | "settimanale" | "per-corso" | "per-asd" | "per-gioco";
 
-const tabs: { id: TabId; label: string; icon: string }[] = [
-  { id: "globale", label: "Globale", icon: "🌍" },
-  { id: "settimanale", label: "Settimanale", icon: "📅" },
-  { id: "per-corso", label: "Per Corso", icon: "📚" },
-  { id: "per-asd", label: "Per ASD", icon: "🏛" },
-  { id: "per-gioco", label: "Per Gioco", icon: "🎮" },
+const tabs: { id: TabId; label: string; icon: LucideIcon }[] = [
+  { id: "globale", label: "Globale", icon: Globe },
+  { id: "settimanale", label: "Settimanale", icon: CalendarDays },
+  { id: "per-corso", label: "Per Corso", icon: BookOpen },
+  { id: "per-asd", label: "Per ASD", icon: Landmark },
+  { id: "per-gioco", label: "Per Gioco", icon: Gamepad2 },
 ];
 
 const courseFilters: { id: CourseId; label: string; icon: string; color: string; activeColor: string }[] = [
@@ -99,16 +102,16 @@ const courseFilters: { id: CourseId; label: string; icon: string; color: string;
 
 type GameTypeFilter = "sfida" | "quiz-lampo" | "conta-veloce" | "impasse" | "memory" | "trova-errore" | "mano-del-giorno" | "dichiara" | "pratica-licita";
 
-const gameFilters: { id: GameTypeFilter; label: string; icon: string; color: string; activeColor: string }[] = [
-  { id: "sfida", label: "Sfida", icon: "⚔️", color: "text-red-600", activeColor: "bg-red-600 text-white" },
-  { id: "quiz-lampo", label: "Quiz", icon: "⚡", color: "text-yellow-600", activeColor: "bg-yellow-500 text-white" },
-  { id: "conta-veloce", label: "Conta", icon: "🔢", color: "text-blue-600", activeColor: "bg-blue-600 text-white" },
-  { id: "impasse", label: "Impasse", icon: "🤔", color: "text-primary", activeColor: "bg-primary text-white" },
-  { id: "memory", label: "Memoria", icon: "🧠", color: "text-pink-600", activeColor: "bg-pink-500 text-white" },
-  { id: "trova-errore", label: "Errori", icon: "🔍", color: "text-teal-600", activeColor: "bg-teal-600 text-white" },
-  { id: "mano-del-giorno", label: "Mano", icon: "🃏", color: "text-primary", activeColor: "bg-primary text-white" },
-  { id: "dichiara", label: "Dichiara", icon: "📢", color: "text-orange-600", activeColor: "bg-orange-500 text-white" },
-  { id: "pratica-licita", label: "Licita", icon: "🗣️", color: "text-cyan-600", activeColor: "bg-cyan-600 text-white" },
+const gameFilters: { id: GameTypeFilter; label: string }[] = [
+  { id: "sfida", label: "Sfida" },
+  { id: "quiz-lampo", label: "Quiz" },
+  { id: "conta-veloce", label: "Conta" },
+  { id: "impasse", label: "Impasse" },
+  { id: "memory", label: "Memoria" },
+  { id: "trova-errore", label: "Errori" },
+  { id: "mano-del-giorno", label: "Mano" },
+  { id: "dichiara", label: "Dichiara" },
+  { id: "pratica-licita", label: "Licita" },
 ];
 
 const gameNames: Record<GameTypeFilter, string> = {
@@ -554,7 +557,7 @@ export default function ClassificaPage() {
                   }`}
                   whileTap={{ scale: 0.96 }}
                 >
-                  <span className="text-sm" aria-hidden="true">{tab.icon}</span>
+                  <tab.icon className="size-4" aria-hidden="true" />
                   {tab.label}
                   {isActive && (
                     <motion.div
@@ -633,12 +636,11 @@ export default function ClassificaPage() {
                       aria-label={`Gioco ${game.label}`}
                       className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                         isActive
-                          ? game.activeColor + " shadow-sm"
+                          ? "bg-primary text-primary-foreground" + " shadow-sm"
                           : "bg-card text-muted-foreground card-clean hover:bg-muted/50"
                       }`}
                       whileTap={{ scale: 0.96 }}
                     >
-                      <span className={isActive ? "" : game.color} aria-hidden="true">{game.icon}</span>
                       {game.label}
                     </motion.button>
                   );
@@ -1044,7 +1046,7 @@ function PerGiocoView({
       >
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white text-2xl shadow-md">
-            {gameFilters.find(g => g.id === gameType)?.icon || "🎮"}
+            <Gamepad2 className="size-6" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <p className="font-semibold text-base text-foreground">
@@ -1324,7 +1326,6 @@ function EmptyState({ message, showCta = false }: { message: string; showCta?: b
             <div className="h-16 w-16 rounded-2xl bg-gold-dark flex items-center justify-center shadow-lg">
               <Trophy className="w-8 h-8 text-white" />
             </div>
-            <span className="absolute -top-1 -right-1 text-lg">🏅</span>
           </div>
         </div>
         <p className="text-base font-bold text-foreground">{showCta ? "Nessun giocatore in classifica" : message}</p>

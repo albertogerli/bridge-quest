@@ -6,6 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Coins, ShoppingBag, Sparkles, Crown, Diamond, Frame, Palette, Image as ImageIcon, Check, Star, Flame, Rainbow, Award, Heart, Trophy, Gem, Type } from "lucide-react";
 import Link from "@/components/link";
+import { DorsoCarta } from "@/components/bridge/faccia-carta";
+import { Ventaglio } from "@/components/bridge/ventaglio";
+import { CARD_BACK_STYLES, TABLE_BG_STYLES } from "@/hooks/use-shop-cosmetics";
+import type { Card } from "@/lib/bridge-engine";
 import { useGameStore } from "@/store/use-game-store";
 import { useT } from "@/contexts/traduzioni-provider";
 
@@ -404,6 +408,8 @@ export default function NegozioPage() {
   const [owned, setOwned] = useState<string[]>([]);
   const [activeItems, setActiveItems] = useState<Record<CategoryId, string>>({ ...defaultActives });
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>("avatari");
+  /** L'oggetto che si sta provando sul tavolo; `null` = quello in uso. */
+  const [provato, setProvato] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [confettiItemId, setConfettiItemId] = useState<string | null>(null);
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
@@ -484,7 +490,7 @@ export default function NegozioPage() {
   const filteredItems = shopItems.filter((i) => i.category === selectedCategory);
 
   return (
-    <div className="pt-6 px-5">
+    <div className="px-4 pb-24 pt-6 sm:px-6">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <motion.div
@@ -521,7 +527,7 @@ export default function NegozioPage() {
             return (
               <button
                 key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => { setSelectedCategory(cat.id); setProvato(null); }}
                 className={`flex-1 flex items-center justify-center gap-1 py-3 rounded-xl text-xs font-bold transition-all active:scale-95 whitespace-nowrap ${
                   isSelected
                     ? "bg-figb text-white shadow-md"
@@ -529,7 +535,7 @@ export default function NegozioPage() {
                 }`}
               >
                 {cat.icon}
-                <span>{cat.label}</span>
+                <span>{t(cat.label)}</span>
               </button>
             );
           })}
@@ -551,8 +557,17 @@ export default function NegozioPage() {
           </p>
         </motion.div>
 
+        {/* La prova: il tavolo vero con il dorso e il panno scelti, anche prima
+            di averli presi. Si tocca un'anteprima e il tavolo cambia. */}
+        {(selectedCategory === "temi-carta" || selectedCategory === "sfondi-tavolo") && (
+          <ProvaAlTavolo
+            dorso={(selectedCategory === "temi-carta" && provato) || activeItems["temi-carta"]}
+            panno={(selectedCategory === "sfondi-tavolo" && provato) || activeItems["sfondi-tavolo"]}
+          />
+        )}
+
         {/* Items Grid */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-2 gap-3 mb-6 lg:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {filteredItems.map((item, idx) => {
               const isOwned = owned.includes(item.id);
@@ -577,9 +592,17 @@ export default function NegozioPage() {
                     }`}
                   >
                     {/* Preview area */}
-                    <div className="relative">
+                    <button
+                      type="button"
+                      aria-label={t("Prova {name}", { name: t(item.name) })}
+                      aria-pressed={provato === item.id}
+                      className="relative block w-full"
+                      onClick={() => setProvato(item.id)}
+                    >
                       <div
-                        className={`h-28 bg-gradient-to-br ${item.preview.gradient} flex items-center justify-center`}
+                        className={`h-28 flex items-center justify-center ${item.category === "temi-carta" ? "panno-bg" : `bg-gradient-to-br ${item.preview.gradient}`}`}
+                        // Il panno vero, quello del tavolo: non una sua imitazione.
+                        style={item.category === "sfondi-tavolo" ? { background: TABLE_BG_STYLES[item.id] } : undefined}
                       >
                         {/* Category-specific preview content */}
                         {item.category === "avatari" && (
@@ -590,21 +613,7 @@ export default function NegozioPage() {
                           </div>
                         )}
                         {item.category === "temi-carta" && (
-                          <div className="relative w-14 h-20 rounded-lg bg-white/10 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center shadow-lg">
-                            <div className="absolute inset-1 rounded-md bg-white/5 border border-white/20" />
-                            <span className="text-white/80 text-xs font-bold tracking-widest">FIGB</span>
-                          </div>
-                        )}
-                        {item.category === "sfondi-tavolo" && (
-                          <div className="w-20 h-14 rounded-lg bg-white/10 backdrop-blur-sm border-2 border-white/20 flex items-center justify-center shadow-lg">
-                            <div className="grid grid-cols-2 gap-1">
-                              {["N", "E", "S", "O"].map((dir) => (
-                                <span key={dir} className="text-white/60 text-xs font-bold w-4 h-4 flex items-center justify-center">
-                                  {dir}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
+                          <div className="h-24 w-16"><DorsoCarta gradiente={CARD_BACK_STYLES[item.id].gradient} /></div>
                         )}
                         {item.category === "titoli" && (
                           <div className="flex flex-col items-center gap-1.5">
@@ -628,7 +637,7 @@ export default function NegozioPage() {
                         {isActive && (
                           <div className="absolute top-2 left-2">
                             <Badge className="bg-white text-figb text-xs font-bold shadow-sm border-0 px-2 py-0.5">
-                              IN USO
+                              {t("In uso")}
                             </Badge>
                           </div>
                         )}
@@ -638,7 +647,7 @@ export default function NegozioPage() {
                           <div className="absolute bottom-2 left-2">
                             <Badge className="bg-black/50 backdrop-blur-sm text-white text-xs font-bold border-0 px-2 py-0.5 flex items-center gap-1">
                               <Gem className="w-2.5 h-2.5" />
-                              {item.price >= 300 ? "Esclusivo" : "Raro"}
+                              {item.price >= 300 ? t("Esclusivo") : t("Raro")}
                             </Badge>
                           </div>
                         )}
@@ -652,14 +661,14 @@ export default function NegozioPage() {
                           ))}
                         </div>
                       )}
-                    </div>
+                    </button>
 
                     {/* Info & Action */}
                     <div className="p-3">
-                      <h3 className="text-sm font-bold text-foreground truncate">
+                      <h3 className="text-sm font-bold text-foreground leading-snug">
                         {t(item.name)}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         {t(item.description)}
                       </p>
 
@@ -686,17 +695,11 @@ export default function NegozioPage() {
                             </Badge>
                           )}
                         </div>
-                        {/* Not enough fiches warning */}
-                        {!isOwned && !item.isFree && fiches < item.price && (
-                          <p className="text-xs font-semibold text-rose-600 leading-tight">
-                            {t("Non abbastanza fiches")}
-                          </p>
-                        )}
                       </div>
 
                       {/* Action button */}
                       {isActive ? (
-                        <div className="w-full h-9 rounded-xl bg-figb/10 dark:bg-primary/15 text-figb dark:text-primary flex items-center justify-center text-xs font-bold">
+                        <div className="w-full h-11 rounded-xl bg-figb/10 dark:bg-primary/15 text-figb dark:text-primary flex items-center justify-center text-sm font-bold">
                           <Check className="w-3.5 h-3.5 mr-1.5" />
                           {t("Equipaggiato")}
                         </div>
@@ -704,7 +707,7 @@ export default function NegozioPage() {
                         <Button
                           onClick={() => handleEquip(item)}
                           variant="outline"
-                          className="w-full h-9 rounded-xl text-xs font-bold border-figb dark:border-primary text-figb dark:text-primary hover:bg-figb/5 dark:hover:bg-primary/10"
+                          className="w-full h-11 rounded-xl text-sm font-bold border-figb dark:border-primary text-figb dark:text-primary hover:bg-figb/5 dark:hover:bg-primary/10"
                         >
                           {t("Equipaggia")}
                         </Button>
@@ -712,7 +715,7 @@ export default function NegozioPage() {
                         <Button
                           onClick={() => handlePurchase(item)}
                           disabled={isPurchasing || fiches < item.price}
-                          className={`w-full h-9 rounded-xl text-xs font-bold shadow-sm transition-all ${
+                          className={`w-full h-11 rounded-xl text-sm font-bold shadow-sm transition-all ${
                             fiches < item.price
                               ? "bg-muted text-muted-foreground cursor-not-allowed shadow-none"
                               : "bg-figb hover:bg-figb-dark text-white shadow-md"
@@ -725,7 +728,7 @@ export default function NegozioPage() {
                               className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full"
                             />
                           ) : fiches < item.price ? (
-                            "Fiches insufficienti"
+                            t("Te ne mancano {n}", { n: item.price - fiches })
                           ) : (
                             <>
                               <Coins className="w-3.5 h-3.5 mr-1" />
@@ -741,45 +744,6 @@ export default function NegozioPage() {
             })}
           </AnimatePresence>
         </div>
-
-        {/* Currently active summary */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="card-clean rounded-2xl bg-card p-5 border-2 border-border shadow-sm mb-6"
-        >
-          <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-figb dark:text-primary" />
-            {t("Oggetti equipaggiati")}
-          </h3>
-          <div className="space-y-2.5">
-            {categories.map((cat) => {
-              const activeId = activeItems[cat.id];
-              const activeItem = shopItems.find((i) => i.id === activeId);
-              return (
-                <div key={cat.id} className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50 text-muted-foreground shrink-0">
-                    {cat.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">
-                      {cat.label}
-                    </p>
-                    <p className="text-xs font-bold text-foreground/80 truncate">
-                      {activeItem ? activeItem.name : "Nessuno"}
-                    </p>
-                  </div>
-                  {activeItem && (
-                    <div
-                      className={`w-6 h-6 rounded-md bg-gradient-to-br ${activeItem.preview.gradient}`}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
 
         {/* How to earn fiches hint */}
         <motion.div
@@ -828,6 +792,32 @@ export default function NegozioPage() {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+const MANO_DI_PROVA: Card[] = [
+  { suit: "spade", rank: "A" }, { suit: "spade", rank: "K" }, { suit: "heart", rank: "Q" }, { suit: "heart", rank: "7" },
+  { suit: "club", rank: "J" }, { suit: "club", rank: "4" }, { suit: "diamond", rank: "A" }, { suit: "diamond", rank: "9" },
+];
+
+function ProvaAlTavolo({ dorso, panno }: { dorso: string; panno: string }) {
+  const t = useT();
+  return (
+    <div
+      className="mb-5 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl pb-2 pt-4 shadow-md transition-[background]"
+      style={{ background: TABLE_BG_STYLES[panno] ?? TABLE_BG_STYLES["verde-classico"] }}
+      role="img"
+      aria-label={t("Prova al tavolo")}
+    >
+      <div className="flex justify-center">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="h-[4.5rem] w-12 [&:not(:first-child)]:-ml-7">
+            <DorsoCarta gradiente={(CARD_BACK_STYLES[dorso] ?? CARD_BACK_STYLES["classico-blu"]).gradient} />
+          </div>
+        ))}
+      </div>
+      <Ventaglio carte={MANO_DI_PROVA} larghezza={64} />
     </div>
   );
 }

@@ -1,29 +1,32 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import Link from "@/components/link";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { getSmazzataForDate, getTodayString } from "@/lib/daily-hand";
+import { getDailyResult } from "@/app/gioca/mano-del-giorno/_storage";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
 import { toGamePosition } from "@/lib/bridge-engine";
 
 /**
- * La Mano del giorno come tessera: il panno con la mano di Sud a sinistra, il
- * testo e il pulsante a destra. Sta in Gioca e nella home di chi non ha un
- * corso, così la stessa cosa ha lo stesso aspetto nei due posti (18/11/2026).
+ * La Mano del giorno, già sul panno: le carte sono grandi quanto al tavolo e
+ * sotto c'è un tasto solo. Sta in Gioca e nella home, con lo stesso aspetto.
  */
 export function ManoDelGiornoTessera({ pool }: { pool: Parameters<typeof getSmazzataForDate>[1] }) {
   const t = useT();
   const { lingua } = useLingua();
   // La data si legge dopo il primo disegno: sul server sarebbe un altro giorno.
   const [oggi, setOggi] = useState<string | null>(null);
+  const [fatta, setFatta] = useState(false);
   useEffect(() => {
+    const giornoDiOggi = getTodayString(Date.now());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- data locale letta dopo il mount: sul server il giorno può essere un altro, e il disegno non deve divergere
-    setOggi(getTodayString(Date.now()));
+    setOggi(giornoDiOggi);
+    setFatta(getDailyResult(giornoDiOggi) !== null);
   }, []);
   const mano = useMemo(() => (oggi ? getSmazzataForDate(oggi, pool) : null), [oggi, pool]);
   const contratto = mano ? contrattoLeggibile(mano.contract) : "";
@@ -31,37 +34,24 @@ export function ManoDelGiornoTessera({ pool }: { pool: Parameters<typeof getSmaz
   const giorno = oggi
     ? new Date(`${oggi}T12:00:00`).toLocaleDateString(lingua === "en" ? "en-US" : "it-IT", { weekday: "long", day: "numeric", month: "long" })
     : "";
-  const posti: Record<string, string> = { north: t("Nord"), south: t("Sud"), east: t("Est"), west: t("Ovest") };
 
   return (
-    <section className="grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="panno-bg flex min-h-52 flex-col items-center justify-center gap-3 px-5 py-6 text-white">
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/75">{giorno}</p>
-        {mano ? (
-          <>
-            <p className="font-display text-5xl font-extrabold tabular-nums" aria-label={t("Contratto {c}", { c: contrattoMostrato })}>{contrattoMostrato}</p>
-            <Ventaglio carte={ordinaManoAlternata(mano.hands[toGamePosition("south", mano.declarer)])} larghezza={44} etichetta={t("La tua mano (Sud)")} />
-          </>
-        ) : (
-          <div className="h-32" aria-hidden="true" />
-        )}
-      </div>
-      <div className="flex flex-col gap-2 p-5">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          <CalendarDays className="size-4" aria-hidden="true" />
-          {t("Mano del Giorno")}
-        </p>
-        <h2 className="font-display text-xl font-bold text-balance">{mano?.title ? t(mano.title) : t("Una mano al giorno, uguale per tutti")}</h2>
-        <p className="text-sm text-muted-foreground text-pretty">
-          {mano ? t("Dichiarante {posto}. Una mano al giorno, uguale per tutti, con la classifica.", { posto: posti[mano.declarer] ?? mano.declarer }) : t("Una mano al giorno, uguale per tutti. Classifica!")}
-        </p>
+    <section className="panno-bg grid grid-cols-[minmax(0,1fr)] gap-1 overflow-hidden rounded-2xl pb-5 pt-4 text-white shadow-md">
+      <p className="px-5 text-sm font-semibold text-white/80">{t("Mano del Giorno")}{giorno && ` · ${giorno}`}</p>
+      <h2 className="px-5 font-display text-2xl font-bold text-balance">{mano?.title ? t(mano.title) : t("Una mano al giorno, uguale per tutti")}</h2>
+      <Ventaglio carte={mano ? ordinaManoAlternata(mano.hands[toGamePosition("south", mano.declarer)]) : null} larghezza={58} etichetta={t("La tua mano (Sud)")} />
+      <div className="mt-1 flex items-center gap-3 px-5">
         <Link
           href="/gioca/mano-del-giorno"
-          className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl bg-primary px-5 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-5 text-lg font-bold text-[#0a4630] transition-transform active:scale-[0.98]"
         >
-          {t("Gioca la mano")}
-          <ChevronRight className="size-5" aria-hidden="true" />
+          {fatta ? t("Rivedi la mano di oggi") : t("Gioca la mano")}
+          {fatta ? <Check className="size-5" aria-hidden="true" /> : <ChevronRight className="size-5" aria-hidden="true" />}
         </Link>
+        <p className="shrink-0 text-center" aria-label={t("Contratto {c}", { c: contrattoMostrato })}>
+          <span className="block text-sm text-white/80" aria-hidden="true">{t("Contratto")}</span>
+          <span className="block font-display text-2xl font-bold leading-tight tabular-nums" aria-hidden="true">{contrattoMostrato || "–"}</span>
+        </p>
       </div>
     </section>
   );

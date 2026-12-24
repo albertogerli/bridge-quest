@@ -12,9 +12,10 @@ import { useSmazzate } from "@/store/use-smazzate-store";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
 import { isWorldLocked } from "@/lib/progression";
 import Link from "@/components/link";
-import { BookOpen, CheckCircle2, ChevronRight, Compass, Construction, FileText, Play, RefreshCw, Spade, Sprout, Target, Trophy } from "lucide-react";
+import { BookOpen, ChevronRight, Compass, Construction, FileText, Play, RefreshCw, Spade, Sprout, Target, Trophy } from "lucide-react";
 import { useGameStore } from "@/store/use-game-store";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Linguette } from "@/components/linguette";
 import { CollegamentiSezione } from "@/components/collegamenti-sezione";
 import { primoModuloIncompleto } from "@/lib/prossimo-modulo";
 import { useTestoSA } from "@/hooks/use-testo-sa";
@@ -51,6 +52,7 @@ export default function LezioniPage() {
   const { smazzate: allSmazzate } = useSmazzate();
   const [selectedCourse, setSelectedCourse] = useState<CourseId>("fiori");
   const [onboarded, setOnboarded] = useState(false);
+  const [vista, setVista] = useState<"lezioni" | "strumenti">("lezioni");
   /** Il mondo scelto nella colonna di sinistra; `null` = quello in cui si è arrivati. */
   const [sceltoMondo, setSceltoMondo] = useState<number | null>(null);
 
@@ -62,7 +64,7 @@ export default function LezioniPage() {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- stato client-only (localStorage) letto dopo il mount per evitare hydration mismatch SSR: pattern intenzionale
         setSelectedCourse(saved as CourseId);
       }
-      setOnboarded(localStorage.getItem("bq_onboarded") === "true");
+      setOnboarded(!!localStorage.getItem("bq_onboarded"));
     } catch {}
   }, [catalogLoaded, courses]);
 
@@ -144,6 +146,15 @@ export default function LezioniPage() {
         </p>
       </header>
 
+      <Linguette
+        className="mb-6"
+        nome={t("Il Percorso")}
+        valore={vista}
+        voci={[["lezioni", t("Lezioni")], ["strumenti", t("Strumenti di studio")]] as const}
+        onScegli={setVista}
+      />
+
+      {vista === "lezioni" && (<>
       {/* Corsi: schede semplici, un solo colore per quella scelta. */}
       {availableCourses.length > 1 && (
         <div className="mb-6 flex gap-2 overflow-x-auto pb-1 scrollbar-hide" role="tablist" aria-label={t("Seleziona corso")}>
@@ -174,10 +185,9 @@ export default function LezioniPage() {
         </div>
       )}
 
-      {/* Riprendi, Prima mano, Dispense: tre porte affiancate. Riprendi in cima
-          perché chi torna atterrava in cima e doveva CERCARE dove si era
-          fermato, scorrendo quarantanove lezioni. */}
-      <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Riprendi in cima: chi torna doveva CERCARE dove si era fermato,
+          scorrendo quarantanove lezioni. */}
+      <div className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-3 empty:hidden sm:max-w-xl">
         {riprendi && totalCompleted > 0 && (
           <Link
             href={`/lezioni/${riprendi.lessonId}/${riprendi.moduleId}`}
@@ -194,32 +204,22 @@ export default function LezioniPage() {
             </span>
           </Link>
         )}
-        <Link href="/prima-mano" aria-label={t("Prima Mano: lezione introduttiva")} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-          <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${onboarded ? "bg-emerald-600/10 text-emerald-700 dark:text-emerald-400" : "bg-primary/10 text-primary"}`} aria-hidden="true">
-            {onboarded ? <CheckCircle2 className="size-5" /> : <BookOpen className="size-5" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="font-semibold">{t("Prima Mano")}</span>
-              <span className="text-sm text-muted-foreground">{onboarded ? t("Completata ✓") : t("5 min")}</span>
+        {/* Chi l'ha già fatta la ritrova fra gli strumenti, con le dispense. */}
+        {!onboarded && (
+          <Link href="/prima-mano" aria-label={t("Prima Mano: lezione introduttiva")} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
+              <BookOpen className="size-5" />
             </span>
-            <span className="block text-sm text-muted-foreground text-pretty">
-              {onboarded
-                ? t("Rivedi le basi: cos'è una presa, come si gioca, la tua prima mano")
-                : t("Inizia da qui! Scopri il bridge in 5 minuti e gioca la tua prima mano")}
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2">
+                <span className="font-semibold">{t("Prima Mano")}</span>
+                <span className="text-sm text-muted-foreground">{t("5 min")}</span>
+              </span>
+              <span className="block text-sm text-muted-foreground text-pretty">
+                {t("Inizia da qui! Scopri il bridge in 5 minuti e gioca la tua prima mano")}
+              </span>
             </span>
-          </span>
-        </Link>
-        {totalCompleted > 0 && (
-        <Link href="/dispense" aria-label={t("Dispense e Infografiche: scarica il materiale didattico")} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-            <FileText className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{t("Dispense e infografiche")}</span>
-            <span className="block text-sm text-muted-foreground">{t("Scarica il materiale didattico")}</span>
-          </span>
-        </Link>
+          </Link>
         )}
       </div>
 
@@ -350,7 +350,7 @@ export default function LezioniPage() {
                         : t("Non ancora aperto")}
                     </p>
                   ) : (
-                    <ol className="mt-4 divide-y divide-border border-t border-border">
+                    <ol className="mt-3">
                       {world.lessons.map((lesson) => {
                         const lessonNumber = getLessonDisplayNumber(lesson.id);
                         const lessonModules = lesson.modules.length;
@@ -359,19 +359,22 @@ export default function LezioniPage() {
                         const isCurrent = lesson.id === lezioneCorrente;
                         const smazzateCount = allSmazzate.filter((s) => s.lesson === lesson.id).length;
                         return (
-                          <li key={lesson.id}>
+                          <li
+                            key={lesson.id}
+                            className={`relative before:absolute before:bottom-0 before:left-[1.4375rem] before:top-0 before:w-0.5 first:before:top-1/2 last:before:bottom-1/2 only:before:hidden ${isComplete ? "before:bg-emerald-700" : "before:bg-border"}`}
+                          >
                             <Link
                               href={`/lezioni/${lesson.id}`}
                               aria-label={t("Lezione {n}: {titolo}, {fatti} di {totale} moduli completati", { n: lessonNumber, titolo: lesson.title, fatti: lessonCompleted, totale: lessonModules })}
-                              className="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
+                              className="group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl py-3 active:bg-muted/50"
                             >
                               <span
-                                className={`flex size-10 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
+                                className={`flex size-12 items-center justify-center rounded-full text-base font-bold tabular-nums ${
                                   isComplete
                                     ? "bg-emerald-700 text-white"
                                     : isCurrent
                                       ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
-                                      : "border border-border bg-background text-muted-foreground"
+                                      : "border-2 border-border bg-background text-muted-foreground"
                                 }`}
                                 aria-hidden="true"
                               >
@@ -426,10 +429,11 @@ export default function LezioniPage() {
         </div>
       )}
 
-      {/* Gli strumenti di studio stavano in `/impara`, che era un menu
-          davanti al percorso. Tolto il menu, stanno qui: sotto il percorso,
-          dove si è quando servono. */}
-      <div className="mt-10">
+      </>)}
+
+      {/* Gli strumenti stanno in una linguetta loro: in fondo alle lezioni li
+          trovava solo chi scorreva tutto il percorso. */}
+      {vista === "strumenti" && (
         <CollegamentiSezione
           titolo="Strumenti di studio"
           voci={[
@@ -441,7 +445,7 @@ export default function LezioniPage() {
             { href: "/prima-mano", icona: Sprout, etichetta: "Prima mano", descrizione: "Non hai mai giocato? Si comincia da qui" },
           ]}
         />
-      </div>
+      )}
     </div>
   );
 }

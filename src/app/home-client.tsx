@@ -447,7 +447,6 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       )}
       {/* UNA richiesta alla volta: la regola e la priorità stanno in
           `richiesta-home.ts`, con i suoi test. */}
-      {richiesta === "ospite" && <GuestLoginReminder />}
       {/* Per il principiante la prima mano è già IL passo, grande, qui sotto. */}
       {richiesta === "prima-mano" && !principiante && <PrimaManoBanner />}
       {/* Chi ha chiesto di insegnare e aspetta: la strada per il portale resta in vista. */}
@@ -549,10 +548,12 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             <PrimoPasso primaManoDaFare={notOnboarded} nextModule={nextModule} />
           ) : (
             <>
+              {/* Prima le carte, poi lo studio: la mano di oggi è già sul panno. */}
+              <ManoDelGiornoTessera pool={manoPool} />
               <RiprendiLezione hasStarted={hasStarted} nextModule={nextModule} />
+              {richiesta === "ospite" && <GuestLoginReminder />}
               {hasStarted && !isGuidedMode && <SuggestedNextStep />}
               {isOnboarded && isStuck && <LostCard nextModule={nextModule} />}
-              <ManoDelGiornoTessera pool={manoPool} />
               <LicitaSection />
               {/* ===== PER L'INSEGNANTE ===== (non rende nulla se non hai classi) */}
               {!isGuidedMode && <InstructorCard />}

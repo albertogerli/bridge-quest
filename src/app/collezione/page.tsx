@@ -14,13 +14,14 @@ import {
   type PlayerStats,
 } from "@/lib/catalog";
 import { reportError } from "@/lib/report-error";
+import { DorsoCarta } from "@/components/bridge/faccia-carta";
+import { useShopCosmetics } from "@/hooks/use-shop-cosmetics";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /* ────────────────────────────────────────────── */
 /*  Types                                         */
 /* ────────────────────────────────────────────── */
 
-type RarityFilter = "tutte" | CollectibleCard["rarity"];
 type CategoryFilter = "tutte" | CollectibleCard["category"];
 
 /* ────────────────────────────────────────────── */
@@ -61,33 +62,18 @@ function persistSeenCards(seen: Set<string>) {
   } catch {}
 }
 
-/* Rarity sort order for breakdown */
-const RARITY_ORDER: CollectibleCard["rarity"][] = [
-  "comune",
-  "rara",
-  "epica",
-  "leggendaria",
-];
-
-const RARITY_EMOJI: Record<CollectibleCard["rarity"], string> = {
-  comune: "🔵",
-  rara: "🟣",
-  epica: "🟠",
-  leggendaria: "🟡",
-};
-
 /* ────────────────────────────────────────────── */
 /*  Main Page                                     */
 /* ────────────────────────────────────────────── */
 
 export default function CollezionePage() {
   const t = useT();
+  const { cardBackGradient } = useShopCosmetics();
   /* state */
   const { cards: collectibleCards, isLoaded: cardsLoaded } = useCollectibleCards();
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [seenCards, setSeenCards] = useState<Set<string>>(new Set());
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set());
-  const [rarityFilter, setRarityFilter] = useState<RarityFilter>("tutte");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("tutte");
   const [selectedCard, setSelectedCard] = useState<CollectibleCard | null>(null);
   const cardDialogRef = useRef<HTMLDivElement>(null);
@@ -121,18 +107,8 @@ export default function CollezionePage() {
   const unlockedCount = unlockedIds.size;
 
   const filteredCards = collectibleCards.filter((c) => {
-    if (rarityFilter !== "tutte" && c.rarity !== rarityFilter) return false;
     if (categoryFilter !== "tutte" && c.category !== categoryFilter) return false;
     return true;
-  });
-
-  /* Per-rarity breakdown */
-  const rarityBreakdown = RARITY_ORDER.map((r) => {
-    const total = collectibleCards.filter((c) => c.rarity === r).length;
-    const unlocked = collectibleCards.filter(
-      (c) => c.rarity === r && unlockedIds.has(c.id)
-    ).length;
-    return { rarity: r, total, unlocked };
   });
 
   /* Check if any full category is complete */
@@ -178,7 +154,7 @@ export default function CollezionePage() {
   /* loading state */
   if (!stats || !cardsLoaded) {
     return (
-      <div className="pt-6 px-5 pb-28">
+      <div className="px-4 pb-28 pt-6 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <div className="h-8 w-40 bg-muted rounded-lg animate-pulse mb-6" />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -195,7 +171,7 @@ export default function CollezionePage() {
   }
 
   return (
-    <div className="pt-6 px-5 pb-28">
+    <div className="px-4 pb-28 pt-6 sm:px-6">
       <div className="mx-auto max-w-6xl">
         {/* ── Header ── */}
         <motion.div
@@ -208,11 +184,11 @@ export default function CollezionePage() {
               {t("Collezione")}
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {t("Sblocca tutte le carte leggendarie")}
+              {t("Ogni traguardo gira una carta")}
             </p>
           </div>
           <div className="flex items-center gap-1.5 bg-card card-clean rounded-xl px-3 py-2">
-            <span className="text-lg">🃏</span>
+            
             <span className="text-sm font-bold text-foreground">
               {unlockedCount}
             </span>
@@ -247,54 +223,6 @@ export default function CollezionePage() {
               transition={{ delay: 0.3, duration: 0.8 }}
             />
           </div>
-          {/* Per-rarity mini breakdown */}
-          <div className="flex items-center gap-3 mt-3">
-            {rarityBreakdown.map((rb) => (
-              <div key={rb.rarity} className="flex items-center gap-1">
-                <span className="text-xs">{RARITY_EMOJI[rb.rarity]}</span>
-                <span className="text-xs font-bold text-muted-foreground">
-                  {rb.unlocked}/{rb.total}
-                </span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* ── Rarity filters ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.08 }}
-          className="mt-4"
-        >
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-            {t("Rarità")}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                { key: "tutte" as const, label: "Tutte" },
-                { key: "comune" as const, label: "Comuni" },
-                { key: "rara" as const, label: "Rare" },
-                { key: "epica" as const, label: "Epiche" },
-                { key: "leggendaria" as const, label: "Leggendarie" },
-              ] as const
-            ).map((opt) => (
-              <Button
-                key={opt.key}
-                variant={rarityFilter === opt.key ? "default" : "outline"}
-                size="sm"
-                onClick={() => setRarityFilter(opt.key)}
-                className={`rounded-xl text-xs font-bold ${
-                  rarityFilter === opt.key
-                    ? "bg-foreground text-background shadow-sm"
-                    : "bg-card text-muted-foreground border-border"
-                }`}
-              >
-                {opt.label}
-              </Button>
-            ))}
-          </div>
         </motion.div>
 
         {/* ── Category filters ── */}
@@ -304,15 +232,12 @@ export default function CollezionePage() {
           transition={{ delay: 0.1 }}
           className="mt-3"
         >
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-            {t("Categoria")}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide" role="group" aria-label={t("Categoria")}>
             <Button
               variant={categoryFilter === "tutte" ? "default" : "outline"}
               size="sm"
               onClick={() => setCategoryFilter("tutte")}
-              className={`rounded-xl text-xs font-bold ${
+              className={`h-11 shrink-0 rounded-xl text-base font-semibold ${
                 categoryFilter === "tutte"
                   ? "bg-foreground text-background shadow-sm"
                   : "bg-card text-muted-foreground border-border"
@@ -326,20 +251,20 @@ export default function CollezionePage() {
                 variant={categoryFilter === cat ? "default" : "outline"}
                 size="sm"
                 onClick={() => setCategoryFilter(cat)}
-                className={`rounded-xl text-xs font-bold ${
+                className={`h-11 shrink-0 rounded-xl text-base font-semibold ${
                   categoryFilter === cat
                     ? "bg-foreground text-background shadow-sm"
                     : "bg-card text-muted-foreground border-border"
                 }`}
               >
-                {CATEGORY_CONFIG[cat].emoji} {CATEGORY_CONFIG[cat].label}
+                {t(CATEGORY_CONFIG[cat].label)}
               </Button>
             ))}
           </div>
         </motion.div>
 
         {/* ── Card Grid ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
           {filteredCards.map((card, i) => {
             const isUnlocked = unlockedIds.has(card.id);
             const isNew = isUnlocked && !seenCards.has(card.id);
@@ -379,7 +304,7 @@ export default function CollezionePage() {
                   className={`relative z-10 aspect-[3/4] rounded-2xl overflow-hidden flex flex-col items-center justify-center transition-all ${
                     isUnlocked
                       ? `bg-gradient-to-br ${card.gradient} card-clean-lg`
-                      : "bg-muted border-2 border-dashed border-border"
+                      : "opacity-55"
                   }`}
                 >
                   {isUnlocked ? (
@@ -409,7 +334,7 @@ export default function CollezionePage() {
 
                       {/* Emoji */}
                       <motion.span
-                        className="text-5xl mb-2 drop-shadow-sm relative z-10"
+                        className="text-4xl mb-1.5 drop-shadow-sm relative z-10"
                         initial={false}
                         animate={isNew ? { scale: [1, 1.15, 1] } : {}}
                         transition={
@@ -428,31 +353,13 @@ export default function CollezionePage() {
 
                       {/* Category */}
                       <p className="text-xs text-gray-500/80 font-semibold mt-1 relative z-10">
-                        {CATEGORY_CONFIG[card.category].emoji}{" "}
-                        {CATEGORY_CONFIG[card.category].label}
+                        {t(CATEGORY_CONFIG[card.category].label)}
                       </p>
                     </>
                   ) : (
                     <>
-                      {/* Locked card */}
-                      <div className="opacity-30">
-                        <svg
-                          className="w-8 h-8 text-muted-foreground mb-2"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
-                      </div>
-                      <span className="text-3xl text-muted-foreground/40 mb-1">?</span>
-                      <p className="text-xs font-bold text-muted-foreground/40 text-center px-2">
-                        ???
-                      </p>
+                      {/* Coperta, non chiusa: è una carta che si deve ancora girare. */}
+                      <DorsoCarta gradiente={cardBackGradient} />
                     </>
                   )}
                 </div>
@@ -468,105 +375,24 @@ export default function CollezionePage() {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <span className="text-4xl block mb-3">🔍</span>
             <p className="text-sm text-muted-foreground font-medium">
               {t("Nessuna carta con questi filtri")}
             </p>
           </motion.div>
         )}
 
-        {/* ── Stats bar ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="mt-6 card-clean rounded-2xl bg-card p-5"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-lg">📊</span>
-            <h3 className="text-sm font-semibold text-foreground">
-              {t("Riepilogo collezione")}
-            </h3>
-          </div>
-
-          {/* Total */}
-          <div className="flex items-center justify-between py-2 border-b border-border/60">
-            <span className="text-xs text-muted-foreground font-medium">
-              {t("Totale sbloccate")}
-            </span>
-            <span className="text-sm font-bold text-foreground">
-              {unlockedCount}/{totalCards}
-            </span>
-          </div>
-
-          {/* Per-rarity breakdown */}
-          {rarityBreakdown.map((rb) => {
-            const conf = RARITY_CONFIG[rb.rarity];
-            return (
-              <div
-                key={rb.rarity}
-                className="flex items-center justify-between py-2 border-b border-border/60 last:border-b-0"
-              >
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wide ${conf.bg} ${conf.color} ${conf.border} border`}
-                  >
-                    {conf.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        rb.rarity === "comune"
-                          ? "bg-muted-foreground/60"
-                          : rb.rarity === "rara"
-                          ? "bg-blue-400"
-                          : rb.rarity === "epica"
-                          ? "bg-purple-400"
-                          : "bg-amber-400"
-                      }`}
-                      style={{
-                        width: `${rb.total > 0 ? (rb.unlocked / rb.total) * 100 : 0}%`,
-                      }}
-                    />
-                  </div>
-                  <span className="text-xs font-bold text-muted-foreground tabular-nums w-8 text-right">
-                    {rb.unlocked}/{rb.total}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Completion bonus hint */}
-          {completedCategories.length < categories.length && (
-            <div className="mt-3 flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl p-3">
-              <span className="text-base">🏆</span>
-              <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold leading-tight">
-                {t("Completa tutte le carte di una categoria per +100 XP bonus!")}
-              </p>
-            </div>
-          )}
-
-          {/* Show completed categories */}
-          {completedCategories.length > 0 && (
-            <div className="mt-3 space-y-2">
-              {completedCategories.map((cat) => (
-                <div
-                  key={cat}
-                  className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl p-3"
-                >
-                  <span className="text-base">✅</span>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">
-                    {CATEGORY_CONFIG[cat].emoji} {CATEGORY_CONFIG[cat].label}{" "}
-                    completata!
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
+        {completedCategories.length < categories.length && (
+          <p className="mt-6 text-center text-base text-muted-foreground text-pretty">
+            {t("Completa tutte le carte di una categoria per +100 XP bonus!")}
+          </p>
+        )}
+        {completedCategories.length > 0 && (
+          <ul className="mt-4 grid gap-1 text-center text-base font-semibold text-emerald-700 dark:text-emerald-300">
+            {completedCategories.map((cat) => (
+              <li key={cat}>{t("{categoria}: categoria completa", { categoria: t(CATEGORY_CONFIG[cat].label) })}</li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* ── Detail Modal ── */}
@@ -577,7 +403,7 @@ export default function CollezionePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+            className="fixed inset-0 z-[75] flex items-center justify-center p-6"
             onClick={() => setSelectedCard(null)}
           >
             {/* Backdrop */}
@@ -727,17 +553,14 @@ export default function CollezionePage() {
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold ${rarityConf.bg} ${rarityConf.color}`}
                             >
-                              {RARITY_EMOJI[selectedCard.rarity]}{" "}
-                              {rarityConf.label}
+                              {t(rarityConf.label)}
                             </span>
                             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold bg-muted text-muted-foreground">
-                              {CATEGORY_CONFIG[selectedCard.category].emoji}{" "}
-                              {CATEGORY_CONFIG[selectedCard.category].label}
+                              {t(CATEGORY_CONFIG[selectedCard.category].label)}
                             </span>
                           </div>
 
                           <div className="mt-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl p-3 flex items-center gap-2">
-                            <span className="text-sm">✅</span>
                             <p className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
                               {selectedCard.unlockCondition}
                             </p>
@@ -750,7 +573,6 @@ export default function CollezionePage() {
                           </p>
 
                           <div className="mt-4 bg-amber-50 dark:bg-amber-950/40 rounded-xl p-3 flex items-center gap-2">
-                            <span className="text-sm">🔒</span>
                             <p className="text-xs text-amber-700 dark:text-amber-300 font-semibold">
                               {selectedCard.unlockCondition}
                             </p>

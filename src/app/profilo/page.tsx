@@ -2,11 +2,8 @@
 
 import { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "motion/react";
-import { Separator } from "@/components/ui/separator";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useGameStore } from "@/store/use-game-store";
-import type { UserProfile } from "@/hooks/use-profile";
 import {
   shareInvite, shareBadge, generateReferralCode, getReferralLink,
   copyReferralLink, shareViaWhatsApp, getInviteCount, incrementInviteCount
@@ -31,10 +28,12 @@ import { ChallengeHistorySection } from "./_components/challenge-history-section
 import { BadgesSection } from "./_components/badges-section";
 import { CourseProgressSection } from "./_components/course-progress-section";
 import { EditProfileSection } from "./_components/edit-profile-section";
-import { ProfileStyleSelector } from "./_components/profile-style-selector";
 import { FichesCard } from "./_components/fiches-card";
 import { InviteFriendSection } from "./_components/invite-friend-section";
 import { AccountActions } from "./_components/account-actions";
+import { Linguette } from "@/components/linguette";
+import { useNascosti } from "@/hooks/use-permessi";
+import { useT } from "@/contexts/traduzioni-provider";
 import { CollegamentiSezione } from "@/components/collegamenti-sezione";
 import { Globe, GraduationCap, Layers, MapPin, Settings, ShoppingBag } from "lucide-react";
 import { AvvisoRichiesteAmicizia } from "@/components/avviso-richieste-amicizia";
@@ -42,6 +41,10 @@ import { homeDi } from "@/lib/lingua";
 
 export default function ProfiloPage() {
   const { user, profile: authProfile, loading: authLoading, signOut } = useSharedAuth();
+  const t = useT();
+  /** Una vista alla volta: tutto insieme erano cinque schermate e mezzo di telefono. */
+  const [vista, setVista] = useState<"progressi" | "premi" | "account">("progressi");
+  const { nascosti } = useNascosti();
   const data = useProfileData();
   const edit = useProfileEdit();
 
@@ -58,7 +61,7 @@ export default function ProfiloPage() {
   const referralCode = user?.id ? generateReferralCode(user.id) : null;
   const referralLink = user?.id ? getReferralLink(user.id) : getReferralLink();
 
-  const { setInvitesSent, setCurrentProfile } = data;
+  const { setInvitesSent } = data;
 
   const handleLogout = useCallback(async (clearData: boolean) => {
     setLoggingOut(true);
@@ -77,11 +80,11 @@ export default function ProfiloPage() {
       window.location.href = homeDi(window.location.pathname);
     } catch (err) {
       reportError("profilo:logout", err);
-      toast.error("Uscita non riuscita. Riprova.");
+      toast.error(t("Uscita non riuscita. Riprova."));
       setLoggingOut(false);
       setShowLogoutConfirm(false);
     }
-  }, [signOut]);
+  }, [signOut, t]);
 
   const handleDeleteAccount = useCallback(async () => {
     setDeleting(true);
@@ -103,7 +106,7 @@ export default function ProfiloPage() {
         // Nessun logout: l'account esiste ancora, dirlo è più onesto che
         // far sparire l'utente lasciandogli i dati nel database.
         reportError("profilo:delete-account", new Error(`HTTP ${res.status}`));
-        toast.error("Eliminazione account non riuscita. Riprova.");
+        toast.error(t("Eliminazione account non riuscita. Riprova."));
         setDeleting(false);
         setShowDeleteConfirm(false);
         return;
@@ -118,12 +121,12 @@ export default function ProfiloPage() {
       window.location.href = homeDi(window.location.pathname);
     } catch (err) {
       reportError("profilo:delete-account", err);
-      toast.error("Eliminazione account non riuscita. Riprova.");
+      toast.error(t("Eliminazione account non riuscita. Riprova."));
       setDeleting(false);
       setShowDeleteConfirm(false);
     }
     // `user` non serve più: l'id da eliminare lo ricava il server dalla sessione.
-  }, [signOut]);
+  }, [signOut, t]);
 
   const handleInvite = useCallback(async () => {
     const { outcome, xpAwarded } = await shareInvite(user?.id);
@@ -178,13 +181,8 @@ export default function ProfiloPage() {
     }
   }, []);
 
-  const handleSelectProfile = useCallback((profile: UserProfile) => {
-    setCurrentProfile(profile);
-    try { localStorage.setItem("bq_profile", profile); } catch {}
-  }, [setCurrentProfile]);
-
   return (
-    <div className="pt-6 px-5">
+    <div className="px-4 pb-24 pt-6 sm:px-6">
       <AvvisoRichiesteAmicizia className="mx-auto mb-4 max-w-4xl" />
       <div className="mx-auto max-w-6xl">
         {/* Login/Register CTA */}
@@ -199,6 +197,15 @@ export default function ProfiloPage() {
           levelName={data.levelName}
         />
 
+        <Linguette
+          className="mt-5"
+          nome={t("Profilo")}
+          valore={vista}
+          voci={[["progressi", t("Progressi")], ["premi", t("Premi")], ["account", t("Account")]] as const}
+          onScegli={setVista}
+        />
+
+        {vista === "progressi" && (<>
         {/* Stats Card with Progress Ring */}
         <LevelProgressCard
           level={data.level}
@@ -220,6 +227,24 @@ export default function ProfiloPage() {
           totalWorldsCount={data.totalWorldsCount}
         />
 
+        <div className="my-6 grid grid-cols-[minmax(0,1fr)] gap-6">
+        <BadgesSection
+          badges={data.badges}
+          earnedCount={data.earnedCount}
+          sharedBadge={sharedBadge}
+          onShareBadge={handleShareBadge}
+          earnedSecretAchievements={data.earnedSecretAchievements}
+          totalSecretAchievements={data.totalSecretAchievements}
+        />
+
+        {/* Course progress by world */}
+        <CourseProgressSection
+          courses={data.courses}
+          allWorlds={data.allWorlds}
+          completedModules={data.completedModules}
+        />
+        </div>
+
         {/* Advanced Stats - Expandable */}
         <AdvancedStatsSection
           open={advancedStatsOpen}
@@ -240,54 +265,19 @@ export default function ProfiloPage() {
             challengeHistory={data.challengeHistory}
           />
         )}
+        </>)}
 
-        {/* Streak Freeze */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.24 }}
-          className="mt-4"
-        >
-          <StreakFreezeCard streak={data.streak} xp={data.xp} />
-        </motion.div>
-
-        <Separator className="my-6 bg-border" />
-
-        {/* Badges */}
-        <BadgesSection
-          badges={data.badges}
-          earnedCount={data.earnedCount}
-          sharedBadge={sharedBadge}
-          onShareBadge={handleShareBadge}
-          earnedSecretAchievements={data.earnedSecretAchievements}
-          totalSecretAchievements={data.totalSecretAchievements}
-        />
-
-        <Separator className="my-6 bg-border" />
-
-        {/* Course progress by world */}
-        <CourseProgressSection
-          courses={data.courses}
-          allWorlds={data.allWorlds}
-          completedModules={data.completedModules}
-        />
-
-        {/* Edit Profile — logged-in users only */}
-        {user && <EditProfileSection edit={edit} authProfile={authProfile} />}
-
-        <Separator className="my-6 bg-border" />
-
-        {/* Profile selector */}
-        <ProfileStyleSelector
-          currentProfile={data.currentProfile}
-          onSelect={handleSelectProfile}
-        />
-
-        <Separator className="my-6 bg-border" />
-
-        {/* Fiches */}
-        <FichesCard xp={data.xp} />
-
+        {vista === "premi" && (<>
+          <div className="mt-5"><StreakFreezeCard streak={data.streak} xp={data.xp} /></div>
+          {!nascosti.has("/negozio") && <div className="mt-4"><FichesCard xp={data.xp} /></div>}
+          <CollegamentiSezione
+            titolo="Al tavolo e in vetrina"
+            voci={[
+              { href: "/negozio", icona: ShoppingBag, etichetta: "Negozio", descrizione: "Dorsi, panni, cornici e titoli" },
+              { href: "/collezione", icona: Layers, etichetta: "Collezione", descrizione: "Le carte che hai raccolto" },
+            ]}
+          />
+          <div className="mt-6">
         {/* Invita un Amico */}
         <InviteFriendSection
           referralCode={referralCode}
@@ -299,7 +289,22 @@ export default function ProfiloPage() {
           onWhatsApp={handleWhatsApp}
           onInvite={handleInvite}
         />
+          </div>
+        </>)}
 
+        {vista === "account" && (<>
+        {/* Edit Profile — logged-in users only */}
+        {user && <EditProfileSection edit={edit} authProfile={authProfile} />}
+          <CollegamentiSezione
+            titolo="Il tuo account"
+            voci={[
+              { href: "/impostazioni", icona: Settings, etichetta: "Impostazioni", descrizione: "Tavolo, lingua, aspetto, notifiche" },
+              { href: "/corsi", icona: GraduationCap, etichetta: "Corsi di bridge", descrizione: "I corsi vicino a te, 5.0 e tradizionali" },
+              { href: "/trova-circolo", icona: MapPin, etichetta: "Trova un circolo", descrizione: "Le ASD vicino a te" },
+              { href: "/scopri", icona: Globe, etichetta: "Scopri la FIGB", descrizione: "Tornei, federazione, bridge vero" },
+            ]}
+          />
+          <div className="mt-8">
         {/* Logout / Login */}
         <AccountActions
           user={user}
@@ -312,6 +317,8 @@ export default function ProfiloPage() {
           deleting={deleting}
           onDeleteAccount={handleDeleteAccount}
         />
+          </div>
+        </>)}
       </div>
 
       {/* Secret Achievement Popup */}
@@ -321,22 +328,6 @@ export default function ProfiloPage() {
           onClose={() => data.setPendingAchievement(null)}
         />
       )}
-
-      {/* Premi, acquisti e impostazioni: le cose che riguardano te e non il
-          gioco né lo studio. */}
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 sm:px-6">
-        <CollegamentiSezione
-          titolo="Il tuo account"
-          voci={[
-            { href: "/collezione", icona: Layers, etichetta: "Collezione", descrizione: "Le carte che hai raccolto" },
-            { href: "/negozio", icona: ShoppingBag, etichetta: "Negozio", descrizione: "Spendi le monete guadagnate" },
-            { href: "/corsi", icona: GraduationCap, etichetta: "Corsi di bridge", descrizione: "I corsi vicino a te, 5.0 e tradizionali" },
-            { href: "/trova-circolo", icona: MapPin, etichetta: "Trova un circolo", descrizione: "Le ASD vicino a te" },
-            { href: "/scopri", icona: Globe, etichetta: "Scopri la FIGB", descrizione: "Tornei, federazione, bridge vero" },
-            { href: "/impostazioni", icona: Settings, etichetta: "Impostazioni", descrizione: "Lingua, aspetto, notifiche, account" },
-          ]}
-        />
-      </div>
     </div>
   );
 }

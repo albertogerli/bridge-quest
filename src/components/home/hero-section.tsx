@@ -3,7 +3,12 @@
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import Link from "@/components/link";
+import { Ventaglio } from "@/components/bridge/ventaglio";
+import type { Card } from "@/lib/bridge-engine";
 import { BookOpen, ChevronRight, Play } from "lucide-react";
+
+/** Il disegno di chi comincia: una sequenza che riconosce chiunque abbia tenuto in mano un mazzo. */
+const CARTE_DI_BENVENUTO: Card[] = (["A", "K", "Q", "J", "10"] as const).map((rank) => ({ suit: "spade", rank }));
 
 interface HeroStats {
   level: number;
@@ -49,7 +54,7 @@ export function RiprendiLezione({ hasStarted, nextModule }: { hasStarted: boolea
   const riprendi = hasStarted && nextModule;
   const href = riprendi ? `/lezioni/${nextModule.lessonId}/${nextModule.moduleId}` : "/lezioni";
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-6">
+    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-nowrap sm:p-6">
       <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-2xl text-primary" aria-hidden="true">
         {riprendi && nextModule.lessonIcon ? nextModule.lessonIcon : <BookOpen className="size-6" />}
       </span>
@@ -63,7 +68,7 @@ export function RiprendiLezione({ hasStarted, nextModule }: { hasStarted: boolea
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+        className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 sm:w-auto font-bold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Play className="size-4" aria-hidden="true" />
         {riprendi ? t("Riprendi") : t("Inizia")}
@@ -99,11 +104,12 @@ export function PrimoPasso({
       ? `/lezioni/${nextModule.lessonId}/${nextModule.moduleId}`
       : "/lezioni";
   return (
-    <section className="rounded-3xl bg-primary p-6 text-primary-foreground shadow-lg sm:p-8">
+    <section className="panno-bg rounded-3xl p-6 text-white shadow-lg sm:p-8">
+      <div className="-mx-4 -mt-3 mb-3"><Ventaglio carte={CARTE_DI_BENVENUTO} larghezza={76} etichetta={t("Cinque carte di picche, dall'Asso al 10")} /></div>
       <h2 className="font-display text-2xl font-bold text-balance sm:text-3xl">
         {primaManoDaFare ? t("Comincia da una mano vera") : t("Il tuo prossimo passo")}
       </h2>
-      <p className="mt-2 max-w-prose text-base text-primary-foreground/90 text-pretty">
+      <p className="mt-2 max-w-prose text-base text-white/90 text-pretty">
         {primaManoDaFare
           ? t("In cinque minuti impari cos'è una presa e giochi la tua prima mano. Niente da studiare prima.")
           : nextModule?.lessonTitle
@@ -112,12 +118,12 @@ export function PrimoPasso({
       </p>
       <Link
         href={href}
-        className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-background px-8 text-lg font-bold text-foreground shadow-md transition-transform active:scale-[0.98] sm:w-auto"
+        className="mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white px-8 text-lg font-bold text-[#0a4630] shadow-md transition-transform active:scale-[0.98] sm:w-auto"
       >
         <Play className="size-5" aria-hidden="true" />
         {primaManoDaFare ? t("Gioca la tua prima mano") : t("Comincia la lezione")}
       </Link>
-      <p className="mt-4 text-sm text-primary-foreground/85">
+      <p className="mt-4 text-sm text-white/85">
         <Link href="/lezioni" className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4">
           {t("Guarda tutto il percorso")}
           <ChevronRight className="size-4" aria-hidden="true" />

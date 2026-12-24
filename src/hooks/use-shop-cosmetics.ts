@@ -16,7 +16,7 @@ export interface ShopCosmetics {
 }
 
 // Card back gradient mappings
-const CARD_BACK_STYLES: Record<string, { gradient: string; overlay: string }> = {
+export const CARD_BACK_STYLES: Record<string, { gradient: string; overlay: string }> = {
   "classico-blu": {
     gradient: "from-[#003DA5] to-[#0052CC]",
     overlay: "rgba(255,255,255,0.05)",
@@ -58,7 +58,7 @@ const AVATAR_FRAME_STYLES: Record<string, string> = {
 };
 
 // Table background CSS mappings
-const TABLE_BG_STYLES: Record<string, string> = {
+export const TABLE_BG_STYLES: Record<string, string> = {
   "verde-classico": "radial-gradient(90% 65% at 50% 46%, #1b6b54 0%, #10503f 55%, #0a3529 100%)",
   "blu-notte": "radial-gradient(ellipse at 50% 40%, #312e81 0%, #1e1b4b 40%, #0f172a 100%)",
   "mogano": "radial-gradient(ellipse at 50% 40%, #92400e 0%, #78350f 40%, #451a03 100%)",

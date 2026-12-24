@@ -17,10 +17,10 @@ const chestMilestoneIcons = {
 } as Record<number, (size: string) => React.ReactNode>;
 
 const chestMilestones = [
-  { modules: 3, label: "Chest Bronzo", reward: "50 XP + Badge" },
-  { modules: 10, label: "Chest Argento", reward: "150 XP + Badge" },
-  { modules: 25, label: "Chest Oro", reward: "300 XP + Dorso carte" },
-  { modules: 50, label: "Chest Diamante", reward: "500 XP + Feltro esclusivo" },
+  { modules: 3, label: "Baule Bronzo", reward: "50 XP + Badge" },
+  { modules: 10, label: "Baule Argento", reward: "150 XP + Badge" },
+  { modules: 25, label: "Baule Oro", reward: "300 XP + Dorso carte" },
+  { modules: 50, label: "Baule Diamante", reward: "500 XP + Feltro esclusivo" },
 ];
 
 export function TreasureChests({ modulesCompleted }: { modulesCompleted: number }) {

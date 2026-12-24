@@ -24,6 +24,10 @@ export function CourseProgressSection({
     const testo = String(icona);
     return testo === "NT" ? testoSA("1NT").slice(1) : testoSA(testo);
   };
+  // Solo i corsi cominciati (o il primo): sedici barre a zero dicono quanto
+  // manca, non quanto si è fatto. Il resto è nel Percorso.
+  const cominciati = courses.filter((c) => c.worlds.some((w) => worldProgress(w, completedModules).completed > 0));
+  const daMostrare = cominciati.length > 0 ? cominciati : courses.slice(0, 1);
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -34,7 +38,7 @@ export function CourseProgressSection({
         {t("Progresso per Corso")}
       </h2>
       <div className="space-y-4">
-        {courses.map((course) => {
+        {daMostrare.map((course) => {
           const courseWorldsData = allWorlds.filter(w => course.worlds.some(cw => cw.id === w.id));
           if (courseWorldsData.length === 0) return null;
           return (

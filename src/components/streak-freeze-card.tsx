@@ -153,7 +153,7 @@ export function StreakFreezeCard({ streak, xp, onFreeze }: StreakFreezeCardProps
             <div>
               <h3 className="font-bold text-lg text-foreground">{t("Streak Attuale")}</h3>
               <p className="text-2xl font-bold text-figb dark:text-primary">
-                {streak} {streak === 1 ? "giorno" : "giorni"} 🔥
+                {streak === 1 ? t("1 giorno") : t("{n} giorni", { n: streak })}
               </p>
             </div>
           </div>
@@ -225,14 +225,13 @@ export function StreakFreezeCard({ streak, xp, onFreeze }: StreakFreezeCardProps
                     canAfford ? "text-figb dark:text-primary" : "text-red-500 dark:text-red-400"
                   }`}
                 >
-                  {availableFiches} 🪙
+                  {availableFiches}
                 </span>
               </div>
 
               {!canAfford && hasFreezesLeft && (
-                <p className="text-sm text-red-600 dark:text-red-400 text-center">
-                  Fiches insufficienti! Ti servono ancora{" "}
-                  {FREEZE_COST - availableFiches} fiches.
+                <p className="text-sm text-muted-foreground text-center">
+                  {t("Ti servono ancora {n} fiches.", { n: FREEZE_COST - availableFiches })}
                 </p>
               )}
             </motion.div>
