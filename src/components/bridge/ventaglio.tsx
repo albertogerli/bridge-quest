@@ -30,15 +30,18 @@ export function Ventaglio({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const misura = () => setSpazio(el.clientWidth - 48);
+    const misura = () => setSpazio(el.clientWidth - 48 - larghezza * 0.2);
     misura();
     const ro = new ResizeObserver(misura);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [larghezza]);
   const n = carte?.length ?? 0;
   const passoIdeale = larghezza * 0.4;
   const passo = spazio && n > 1 ? Math.min(passoIdeale, (spazio - larghezza) / (n - 1)) : passoIdeale;
+  // Girando attorno al polso le carte ai lati escono: quando lo spazio è
+  // poco il ventaglio si apre meno, altrimenti la prima finiva tagliata.
+  const gradi = passo < passoIdeale ? 1.4 : 2.5;
   const sovrapposizione = Math.round(larghezza - passo);
   return (
     <div
@@ -57,7 +60,7 @@ export function Ventaglio({
           key={`${c.suit}${c.rank}`}
           inert
           className="origin-[50%_150%]"
-          style={{ marginLeft: i === 0 ? 0 : -sovrapposizione, transform: `rotate(${(i - (carte.length - 1) / 2) * 2.5}deg)` }}
+          style={{ marginLeft: i === 0 ? 0 : -sovrapposizione, transform: `rotate(${(i - (carte.length - 1) / 2) * gradi}deg)` }}
         >
           <PlayingCard card={c} cardWidth={larghezza} angolo noHover />
         </div>

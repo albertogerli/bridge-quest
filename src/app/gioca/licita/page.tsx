@@ -2,19 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
-import { motion, AnimatePresence } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { reportError } from "@/lib/report-error";
-import type { Card, Position, Suit } from "@/lib/bridge-engine";
-import { DEAL_TEMPLATES, generateDeals, handHcp } from "@/lib/deal-generator";
+import type { Card, Position } from "@/lib/bridge-engine";
+import { DEAL_TEMPLATES, generateDeals } from "@/lib/deal-generator";
 import { calcTableAndPar, type DdsTable } from "@/lib/dds-table";
 import type { Strain } from "@/lib/minibridge";
 import { contestoDaEsito, valutaLicita, type EsitoLicita, type Metro } from "@/lib/stelle-licita";
 import { benBid } from "@/lib/ben-client";
-import { Asta } from "@/components/bridge/asta";
+import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
+import { useRouter } from "@/hooks/use-router-lingua";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
 import { astaChiusa, esitoAsta, frenaLaFuga, ordineDa, ZONE_PER_BOARD } from "@/lib/licita-mano";
 import { ConfrontoCampoPannello } from "@/components/bridge/confronto-campo";
@@ -29,8 +27,6 @@ import type { Vulnerability } from "@/lib/catalog";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useGameResults } from "@/hooks/use-game-results";
 
-const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
-const RANK_ORDER = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
 const ROUNDS = 6;
 
 const ETICHETTA: Record<Position, string> = {
@@ -84,6 +80,7 @@ interface Mano {
  */
 export default function LicitaPage() {
   const t = useT();
+  const router = useRouter();
   const [seed] = useState(() => Math.floor(Date.now() % 1_000_000));
   const [round, setRound] = useState(0);
   const { saveGameResult } = useGameResults();
@@ -431,121 +428,60 @@ export default function LicitaPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-      <header className="flex items-center justify-between mb-4">
-        <span className="text-sm font-bold text-muted-foreground">
-          Mano {round + 1} di {ROUNDS}
-        </span>
-        <span className="text-sm font-bold text-figb flex items-center gap-1">
-          {stelleTotali}
-          <Stelle quante={1} su={1} />
-        </span>
-      </header>
-
-      <h1 className="sr-only">{t("Licita e vediamo")}</h1>
-      <p className="text-xs text-muted-foreground mb-4">
-        {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}
-      </p>
-
-      {!mano && <p className="py-16 text-center text-sm text-muted-foreground">{t("Preparo la mano…")}</p>}
-
-      {mano && (
-        <>
-          <div className="rounded-2xl border border-border bg-card p-5 mb-4">
-            <div className="flex items-center justify-between mb-3">
-              <Badge variant="secondary">
-                {/* Due frasi INTERE, non un pezzo più un altro: chi traduce
-                    deve poter cambiare l'ordine delle parole, e «Sei Sud ·» +
-                    «apre Nord» in inglese non si monta allo stesso modo. */}
-                {mano.dealer === "south"
-                  ? t("Sei Sud, apri tu")
-                  : t("Sei Sud, apre {posto}", { posto: t(ETICHETTA[mano.dealer]) })}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {handHcp(mano.deal.south)} PO · {ZONA[mano.vulnerability]}
-              </span>
-            </div>
-            {mano.scenario && (
-              <p className="text-xs text-muted-foreground mb-2">{mano.scenario}</p>
-            )}
-            {SUITS.map((suit) => (
-              <p key={suit} className="text-lg font-mono flex items-center gap-2">
-                <SuitSymbol suit={suit} size="sm" />
-                {formatSuit(mano.deal.south, suit)}
-              </p>
-            ))}
-          </div>
-
-          {/* La griglia d'asta vera: quattro colonne, mazziere segnato, e
-              solo le dichiarazioni lecite premibili. Vedi components/bridge/asta. */}
-          <div className="mb-4">
-            <Asta
-              robot
-              // Il mazziere è quello della mano, non sempre Sud: le mani della
-              // scorta lo ruotano. Con «south» fisso la griglia attribuiva
-              // ogni dichiarazione al posto sbagliato — tre volte su quattro —
-              // e l'asta mostrata non era quella giocata.
-              dealer={mano.dealer}
-              zona={mano.vulnerability}
-              bids={licita}
-              ioSono="south"
-              onDichiara={dichiara}
-              disabilitato={attesa || !!esito || annullata}
-            />
-            <AttesaDichiarazione chi={attesaDi} />
-          </div>
-
-          {avversarioMuto && !annullata && (
-            <p className="text-xs text-muted-foreground mb-3">
-              {t("Un avversario non ha risposto in tempo e ha passato d'ufficio: la sua dichiarazione non c'è, non è che abbia scelto di passare. Il voto non ne risente — dipende dalla tua linea.")}
+    <TavoloLicita
+      indietro={() => router.push("/gioca")}
+      etichettaIndietro={t("Torna ai giochi")}
+      occhiello={[t("Mano {n} di {di}", { n: round + 1, di: ROUNDS }), mano && t(ZONA[mano.vulnerability]), t("Stelle: {n}", { n: stelleTotali })].filter(Boolean).join(" · ")}
+      titolo={
+        // Due frasi INTERE, non un pezzo più un altro: chi traduce deve poter
+        // cambiare l'ordine delle parole.
+        !mano ? t("Licita e vediamo")
+          : mano.dealer === "south" ? t("Sei Sud, apri tu")
+            : t("Sei Sud, apre {posto}", { posto: t(ETICHETTA[mano.dealer]) })
+      }
+      mano={mano?.deal.south ?? null}
+      // Il mazziere è quello della mano, non sempre Sud: le mani della scorta
+      // lo ruotano. Con «south» fisso la griglia attribuiva ogni dichiarazione
+      // al posto sbagliato — tre volte su quattro — e l'asta mostrata non era
+      // quella giocata.
+      dealer={mano?.dealer ?? "south"}
+      zona={mano?.vulnerability ?? "none"}
+      bids={licita}
+      ioSono="south"
+      robot
+      onDichiara={dichiara}
+      occupato={attesa || !!esito || annullata}
+      stato={!mano ? <p>{t("Preparo la mano…")}</p> : attesaDi && <AttesaDichiarazione chi={attesaDi} />}
+      avviso={annullata && (
+        <AvvisoLicita
+          titolo={t("Mano annullata")}
+          testo={t("Il motore che dichiara per gli altri non ha risposto. Questa mano non viene contata: non sarebbe giusto darti un voto per un problema nostro.")}
+          azione={{ etichetta: t("Prossima mano"), onClick: prossima }}
+        />
+      )}
+      finita={!!esito}
+      esito={esito && <EsitoAsta stelle={esito.stelle} contratto={contrattoFinale} commento={esito.commento} />}
+      azioniFine={[{ etichetta: round + 1 >= ROUNDS ? t("Vedi il risultato") : t("Prossima mano"), onClick: prossima }]}
+    >
+      {mano && esito && (
+        <div className="grid gap-4">
+          {campo && <ConfrontoCampoPannello campo={campo} manoId={mano.id} />}
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="mb-3 text-base">
+              {mano.metro === "atteso"
+                ? t("Il tuo contratto rende in media {punti}, il migliore {par}.", { punti: esito.punteggio, par: esito.punteggioPar })
+                : t("Il tuo contratto vale {punti}, il par della smazzata {par}.", { punti: esito.punteggio, par: esito.punteggioPar })}
             </p>
-          )}
-
-          {annullata && (
-            <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 mb-4">
-              <p className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-1">
-                {t("Mano annullata")}
+            {mano.metro === "atteso" && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t("Le stelle giudicano la scelta del contratto — quanto rende in media — non il risultato di questa smazzata.")}
               </p>
-              <p className="text-xs text-amber-900/80 dark:text-amber-200/80 mb-3">
-                {t("Il motore che dichiara per gli altri non ha risposto. Questa mano non viene contata: non sarebbe giusto darti un voto per un problema nostro.")}
+            )}
+            {avversarioMuto && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t("Un avversario non ha risposto in tempo e ha passato d'ufficio: la sua dichiarazione non c'è, non è che abbia scelto di passare. Il voto non ne risente — dipende dalla tua linea.")}
               </p>
-              <Button onClick={prossima}>{t("Prossima mano")}</Button>
-            </div>
-          )}
-
-          <AnimatePresence>
-            {esito && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-border bg-card p-4 mt-4"
-              >
-                <div className="flex justify-center mb-2">
-                  <Stelle quante={esito.stelle} className="[&_svg]:w-8 [&_svg]:h-8" />
-                </div>
-                <p className="text-center font-semibold mb-1">{contrattoFinale}</p>
-                {mano.metro === "atteso" && (
-                  <p className="mb-1 text-xs text-muted-foreground">
-                    {t("Le stelle giudicano la scelta del contratto — quanto rende in media — non il risultato di questa smazzata.")}
-                  </p>
-                )}
-                <p className="text-sm text-muted-foreground mb-2">{esito.commento}</p>
-                <p className="text-xs text-muted-foreground mb-3">
-                  {mano.metro === "atteso" ? (
-                    <>
-                      Il tuo contratto rende in media {esito.punteggio}, il
-                      migliore {esito.punteggioPar}.
-                    </>
-                  ) : (
-                    <>
-                      Il tuo contratto vale {esito.punteggio}, il par della
-                      smazzata {esito.punteggioPar}.
-                    </>
-                  )}
-                </p>
-                {/* A mano finita le carte si aprono tutte: durante la licita
-                    vedi solo le tue, dopo nascondere il resto non insegna più
-                    niente — anzi, toglie la spiegazione. */}
+            )}
                 <RiepilogoMano
                   deal={mano.deal}
                   vulnerability={mano.vulnerability}
@@ -603,27 +539,13 @@ export default function LicitaPage() {
                     bids={licita}
                   />
                 </div>
-                {campo && <ConfrontoCampoPannello campo={campo} manoId={mano.id} />}
-                <Button className="mt-4" onClick={prossima}>
-                  {round + 1 >= ROUNDS ? t("Vedi il risultato") : t("Prossima mano")}
-                </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <p className="text-xs text-muted-foreground mt-5">
-            {t("Il compagno e gli avversari dichiarano tutti: al tavolo l'interferenza c'è quasi sempre, e imparare a reggerla fa parte del gioco.")}
+          </div>
+          {mano.scenario && <p className="px-1 text-sm text-muted-foreground">{t("Tema della mano: {tema}", { tema: t(mano.scenario) })}</p>}
+          <p className="px-1 text-sm text-muted-foreground">
+            {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}
           </p>
-        </>
+        </div>
       )}
-    </div>
+    </TavoloLicita>
   );
-}
-
-function formatSuit(hand: readonly Card[], suit: Suit): string {
-  const cards = hand
-    .filter((c) => c.suit === suit)
-    .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank))
-    .map((c) => c.rank);
-  return cards.length ? cards.join(" ") : "—";
 }

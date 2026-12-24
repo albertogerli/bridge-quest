@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/contexts/traduzioni-provider";
 import type { Position } from "@/lib/bridge-engine";
 
 const ETICHETTA: Record<Position, string> = {
-  north: "Il tuo compagno", east: "Est", south: "Sud", west: "Ovest",
+  north: "Il compagno", east: "Est", south: "Sud", west: "Ovest",
 };
 
 /**
@@ -28,6 +29,7 @@ const ETICHETTA: Record<Position, string> = {
  * la velocità con cui la mette.
  */
 export function AttesaDichiarazione({ chi }: { chi: Position | null }) {
+  const tr = useT();
   const [secondi, setSecondi] = useState(0);
 
   useEffect(() => {
@@ -41,14 +43,13 @@ export function AttesaDichiarazione({ chi }: { chi: Position | null }) {
 
   return (
     <p className="text-sm text-muted-foreground mt-2 text-center" aria-live="polite">
-      {ETICHETTA[chi]} sta dichiarando
+      {tr("{chi} sta dichiarando", { chi: tr(ETICHETTA[chi]) })}
       <span className="inline-flex w-6 justify-start">
         {".".repeat((secondi % 3) + 1)}
       </span>
       {secondi >= 4 && (
-        <span className="block text-xs mt-1">
-          Su questa asta ci vuole qualche secondo in più: la rete neurale sta
-          cercando le mani che stanno in piedi con quello che è già stato detto.
+        <span className="block text-sm mt-1">
+          {tr("Su questa asta serve qualche secondo in più.")}
         </span>
       )}
     </p>

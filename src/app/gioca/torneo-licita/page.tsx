@@ -4,18 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "@/components/link";
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
-import { Asta } from "@/components/bridge/asta";
+import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
+import { Ventaglio } from "@/components/bridge/ventaglio";
+import { ordinaManoAlternata } from "@/lib/ordine-semi";
+import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
-import { Stelle } from "@/components/bridge/stelle";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
 import { AsteTorneoConcluso } from "@/components/bridge/aste-torneo-concluso";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { reportError } from "@/lib/report-error";
-import type { Card, Position, Suit } from "@/lib/bridge-engine";
-import { handHcp } from "@/lib/deal-generator";
+import type { Position } from "@/lib/bridge-engine";
 import type { DdsTable } from "@/lib/dds-table";
 import { riprovareServe, type MotivoBen } from "@/lib/ben-client";
 import { tabelleFineMano } from "@/lib/riepilogo-mano";
@@ -30,8 +29,7 @@ import { CondizioniAsta } from "@/components/bridge/condizioni-asta";
 import { chiamaTorneo, manoParziale, type RispostaTorneo } from "@/lib/torneo-licita-client";
 import { votoMano, type ManoTorneo } from "@/lib/torneo-licita-server";
 
-const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
-const RANK_ORDER = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
+const NOME: Record<Position, string> = { north: "Nord", east: "Est", south: "Sud", west: "Ovest" };
 type Tipo = "giornaliero" | "settimanale";
 
 /**
@@ -94,6 +92,8 @@ export default function TorneoLicitaPage() {
   const [torneo, setTorneo] = useState<TorneoCorrente | null>(null);
   const [mano, setMano] = useState<(ManoCondivisa & { numero: number }) | null>(null);
   const [tabella, setTabella] = useState<DdsTable | null>(null);
+  /** La mano è aperta sul suo tavolo; altrimenti si guarda il torneo. */
+  const [aperto, setAperto] = useState(false);
   const [bids, setBids] = useState<string[]>([]);
   const [attesa, setAttesa] = useState(false);
   /** Il posto da cui si aspetta una dichiarazione: serve a dirlo in schermata. */
@@ -311,147 +311,84 @@ export default function TorneoLicitaPage() {
     );
   }
 
-  return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold font-display mb-1 flex items-center gap-2">
-        <Trophy className="w-6 h-6 text-gold" aria-hidden="true" />
-        {t("Tornei di licita")}
-      </h1>
-      <p className="text-sm text-muted-foreground mb-4">
-        {t("Le stesse smazzate per tutti. Si dichiara, si prendono le stelle, si finisce in classifica.")}
-      </p>
-      <p className="text-xs text-muted-foreground mb-4">
-        {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}
-      </p>
-
-      <div className="flex gap-2 mb-5" role="group" aria-label={t("Quale torneo")}>
-        {([["giornaliero", "Oggi · 8 mani"], ["settimanale", "Settimana · 24 mani"]] as [Tipo, string][])
-          .map(([t, etichetta]) => (
-            <button
-              key={t}
-              onClick={() => setTipo(t)}
-              aria-pressed={tipo === t}
-              className={`text-sm rounded-full px-4 py-2 border transition-colors ${
-                tipo === t
-                  ? "bg-figb text-white border-figb"
-                  : "border-border text-muted-foreground hover:border-figb"
-              }`}
-            >
-              {etichetta}
-            </button>
-          ))}
-      </div>
-
-      {torneo && (
-        <p className="text-sm mb-4">
-          <strong>{torneo.fatte}</strong> mani su {torneo.quante}
-          {torneo.quante > 0 && torneo.fatte >= torneo.quante && t(" — finito")}
-        </p>
-      )}
-
-      {/* ── La mano ─────────────────────────────────────────────────────── */}
-      {torneo && !mano && (
-        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
-          <p className="text-sm">
-            {torneo.quante === 0
-              ? t("Le mani di questo torneo non sono ancora disponibili. Riprova più tardi: non hai completato né perso alcuna mano.")
-              : torneo.fatte >= torneo.quante
-                ? t("Hai finito questo torneo. La classifica qui sotto continua ad aggiornarsi finché non chiude.")
-                : t("Non ci sono altre mani da dichiarare: il torneo è chiuso.")}
-          </p>
-        </div>
-      )}
-
-      {erroreServer && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 mb-4">
-          <p className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-1">
-            {registrazione === "sessione-scaduta" ? t("Il tuo accesso è scaduto") : t("Il server non ha risposto")}
-          </p>
-          <p className="text-xs text-amber-900/80 dark:text-amber-200/80 mb-3">
-            {registrazione === "sessione-scaduta"
+  if (mano && aperto) {
+    const daSalvare = !!registrazione && !manoArchiviata(registrazione);
+    const scaduta = registrazione === "sessione-scaduta";
+    return (
+      <TavoloLicita
+        indietro={() => setAperto(false)}
+        etichettaIndietro={t("Torna al torneo")}
+        occhiello={`${tipo === "giornaliero" ? t("Torneo di oggi") : t("Torneo della settimana")} · ${t("Mano {n} di {di}", { n: mano.numero, di: torneo?.quante ?? 8 })}`}
+        titolo={mano.dealer === "south" ? t("Sei Sud, apri tu") : t("Sei Sud, apre {posto}", { posto: t(NOME[mano.dealer]) })}
+        mano={mano.hands.south}
+        dealer={mano.dealer}
+        zona={mano.vulnerability}
+        bids={bids}
+        ioSono="south"
+        robot
+        onDichiara={(b) => { void dichiaraServer(b); }}
+        occupato={attesa || !!esito}
+        stato={(attesaDi || !esito) && (
+          <>
+            {!attesaDi && <CondizioniAsta io="south" dealer={mano.dealer} vulnerability={mano.vulnerability} />}
+            <AttesaDichiarazione chi={attesaDi} />
+          </>
+        )}
+        avviso={erroreServer ? (
+          <AvvisoLicita
+            titolo={scaduta ? t("Il tuo accesso è scaduto") : t("Il server non ha risposto")}
+            testo={scaduta
               ? t("Rientra e riapri il torneo: l'asta riprende da dove si è fermata.")
               : t("La mano non è persa: l'asta è salvata sul server e riprende da dove si è fermata.")}
-          </p>
-          <Button onClick={() => { void riprendiServer("stato"); }} disabled={attesa}>
-            {t("Riprova")}
-          </Button>
-        </div>
-      )}
-
-      {mano && (
-        <>
-          <div className="rounded-2xl border border-border bg-card p-5 mb-4">
-            <div className="flex items-center justify-between mb-3">
-              <Badge variant="secondary">
-                {t("Mano {n} · sei Sud", { n: mano.numero })}
-              </Badge>
-              {/* La zona e la posizione: senza, la mano non si può
-                  dichiarare. Vedi `CondizioniAsta`. */}
-              <CondizioniAsta
-                io="south"
-                dealer={mano.dealer}
-                vulnerability={mano.vulnerability}
-                punti={handHcp(mano.hands.south)}
-              />
-            </div>
-            {SUITS.map((s) => (
-              <p key={s} className="text-lg font-mono flex items-center gap-2">
-                <SuitSymbol suit={s} size="sm" />
-                {formatta(mano.hands.south, s)}
+            azione={{ etichetta: t("Riprova"), onClick: () => { void riprendiServer("stato"); }, disabilitato: attesa }}
+          />
+        ) : compagnoMuto && !esito ? (
+          <AvvisoLicita
+            titolo={t("Il compagno non ha risposto")}
+            testo={riprovareServe(motivoMuto ?? "attesa")
+              ? spiegazioneMuto(motivoMuto, t)
+              : `${spiegazioneMuto(motivoMuto, t)} ${t("Riprovare adesso darebbe lo stesso errore. La mano resta dov'è: puoi tornare più tardi e l'asta riparte da qui.")}`}
+            azione={riprovareServe(motivoMuto ?? "attesa") ? { etichetta: t("Riprova"), onClick: () => { void riprendiServer("robot"); } } : undefined}
+          />
+        ) : esito && daSalvare ? (
+          // IL RISULTATO NON È ARRIVATO AL DATABASE. Non si passa avanti: la
+          // mano sembrerebbe fatta e non esisterebbe da nessuna parte. Il voto
+          // resta a schermo e si offre di risalvare. `stato` su un'asta chiusa
+          // e non registrata la fa registrare dal server, senza ricalcolare.
+          <AvvisoLicita
+            titolo={t("Il risultato non è stato salvato")}
+            testo={scaduta
+              ? t("Il tuo accesso è scaduto mentre giocavi. Rientra e premi Salva: la mano non va rigiocata, il voto è già calcolato.")
+              : t("Non siamo riusciti a scrivere il risultato. Il voto è già calcolato: premi Salva per riprovare, la mano non va rigiocata.")}
+            azione={{ etichetta: t("Salva il risultato"), onClick: () => { void riprendiServer("stato"); }, disabilitato: attesa }}
+          />
+        ) : undefined}
+        finita={!!esito}
+        esito={esito && (
+          <EsitoAsta
+            stelle={esito.stelle}
+            contratto={giocato ? t("{contratto} di {posto}", { contratto: `${giocato.level}${contrattoLeggibile(`1${giocato.strain}`).slice(1)}${giocato.doppio === 1 ? "" : giocato.doppio === 2 ? "X" : "XX"}`, posto: t(NOME[giocato.declarer]) }) : t("Passo generale")}
+            commento={esito.commento}
+          />
+        )}
+        azioniFine={daSalvare ? undefined : [
+          torneo && torneo.fatte >= torneo.quante
+            ? { etichetta: t("Vedi la classifica"), onClick: () => { setAperto(false); void prossima(); } }
+            : { etichetta: t("Prossima mano"), onClick: () => { void prossima(); } },
+        ]}
+      >
+        {esito && tabella && (
+          <div className="rounded-2xl border border-border bg-card p-4">
+            {riferimento(mano, "ns").metro === "atteso" && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t("Le stelle giudicano la scelta del contratto — quanto rende in media — non il risultato di questa smazzata.")}
               </p>
-            ))}
-          </div>
-
-          <div className="mb-4">
-            <Asta
-              robot
-              dealer={mano.dealer}
-              zona={mano.vulnerability}
-              bids={bids}
-              ioSono="south"
-              onDichiara={(b) => { void dichiaraServer(b); }}
-              disabilitato={attesa || !!esito}
-            />
-            <AttesaDichiarazione chi={attesaDi} />
-          </div>
-
-          {avversarioMuto && (
-            <p className="text-xs text-muted-foreground mb-3">
-              {t("Un avversario non ha dichiarato e ha passato d'ufficio: non è che abbia scelto di passare.")}
-            </p>
-          )}
-
-          {compagnoMuto && !esito && (
-            <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 mb-4">
-              <p className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-1">
-                {t("Il compagno non ha risposto")}
+            )}
+            {avversarioMuto && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t("Un avversario non ha dichiarato e ha passato d'ufficio: non è che abbia scelto di passare.")}
               </p>
-              <p className="text-xs text-amber-900/80 dark:text-amber-200/80 mb-3">
-                {spiegazioneMuto(motivoMuto, t)}
-              </p>
-              {riprovareServe(motivoMuto ?? "attesa") ? (
-                <Button onClick={() => { void riprendiServer("robot"); }}>
-                  {t("Riprova")}
-                </Button>
-              ) : (
-                <p className="text-xs text-amber-900/80 dark:text-amber-200/80">
-                  {t("Riprovare adesso darebbe lo stesso errore. La mano resta dov'è: puoi tornare più tardi e l'asta riparte da qui.")}
-                </p>
-              )}
-            </div>
-          )}
-
-          {esito && tabella && (
-            <div className="rounded-2xl border border-border bg-card p-4 mb-6">
-              <div className="flex justify-center mb-2">
-                <Stelle quante={esito.stelle} className="[&_svg]:w-8 [&_svg]:h-8" />
-              </div>
-              {riferimento(mano, "ns").metro === "atteso" && (
-                <p className="mb-1 text-xs text-muted-foreground">
-                  {t("Le stelle giudicano la scelta del contratto — quanto rende in media — non il risultato di questa smazzata.")}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground mb-3">{esito.commento}</p>
+            )}
               <RiepilogoMano
                 deal={mano.hands}
                 vulnerability={mano.vulnerability}
@@ -494,37 +431,85 @@ export default function TorneoLicitaPage() {
                     bids={bids}
                   />
                 </div>
-              {/* IL RISULTATO NON È ARRIVATO AL DATABASE. Non si passa avanti:
-                  la mano sembrerebbe fatta e non esisterebbe da nessuna parte.
-                  Il voto resta a schermo, l'asta non si ridichiara, e si offre
-                  di risalvare — che è l'unica cosa che manca. */}
-              {registrazione && !manoArchiviata(registrazione) ? (
-                <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4">
-                  <p className="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-1">
-                    {t("Il risultato non è stato salvato")}
-                  </p>
-                  <p className="text-xs text-amber-900/80 dark:text-amber-200/80 mb-3">
-                    {registrazione === "sessione-scaduta"
-                      ? t("Il tuo accesso è scaduto mentre giocavi. Rientra e premi Salva: la mano non va rigiocata, il voto è già calcolato.")
-                      : t("Non siamo riusciti a scrivere il risultato. Il voto è già calcolato: premi Salva per riprovare, la mano non va rigiocata.")}
-                  </p>
-                  <Button
-                    // `stato` su un'asta chiusa e non ancora registrata la
-                    // fa registrare dal server: il voto non si ricalcola.
-                    onClick={() => { void riprendiServer("stato"); }}
-                    disabled={attesa}
-                  >
-                    {t("Salva il risultato")}
-                  </Button>
-                </div>
-              ) : (
-                <Button className="mt-4" onClick={prossima}>
-                  {torneo && torneo.fatte >= torneo.quante ? "Vedi la classifica" : "Prossima mano"}
-                </Button>
-              )}
-            </div>
-          )}
-        </>
+          </div>
+        )}
+      </TavoloLicita>
+    );
+  }
+
+  return (
+    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
+      <h1 className="text-2xl font-bold font-display mb-1 flex items-center gap-2">
+        <Trophy className="w-6 h-6 text-gold" aria-hidden="true" />
+        {t("Tornei di licita")}
+      </h1>
+      <p className="text-sm text-muted-foreground mb-4">
+        {t("Le stesse smazzate per tutti. Si dichiara, si prendono le stelle, si finisce in classifica.")}
+      </p>
+      <p className="text-xs text-muted-foreground mb-4">
+        {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}
+      </p>
+
+      <div className="flex gap-2 mb-5" role="group" aria-label={t("Quale torneo")}>
+        {([["giornaliero", "Oggi · 8 mani"], ["settimanale", "Settimana · 24 mani"]] as [Tipo, string][])
+          .map(([quale, etichetta]) => (
+            <button
+              key={quale}
+              onClick={() => setTipo(quale)}
+              aria-pressed={tipo === quale}
+              className={`text-sm rounded-full px-4 py-2 border transition-colors ${
+                tipo === quale
+                  ? "bg-figb text-white border-figb"
+                  : "border-border text-muted-foreground hover:border-figb"
+              }`}
+            >
+              {t(etichetta)}
+            </button>
+          ))}
+      </div>
+
+      {torneo && (
+        <p className="text-sm mb-4">
+          {t("{n} mani su {m}", { n: torneo.fatte, m: torneo.quante })}
+          {torneo.quante > 0 && torneo.fatte >= torneo.quante && t(" — finito")}
+        </p>
+      )}
+
+      {/* ── La mano ─────────────────────────────────────────────────────── */}
+      {torneo && !mano && (
+        <div className="rounded-2xl border border-border bg-card p-5 mb-6">
+          <p className="text-sm">
+            {torneo.quante === 0
+              ? t("Le mani di questo torneo non sono ancora disponibili. Riprova più tardi: non hai completato né perso alcuna mano.")
+              : torneo.fatte >= torneo.quante
+                ? t("Hai finito questo torneo. La classifica qui sotto continua ad aggiornarsi finché non chiude.")
+                : t("Non ci sono altre mani da dichiarare: il torneo è chiuso.")}
+          </p>
+        </div>
+      )}
+
+      {/* Il server non ha dato nemmeno la mano: si dice qui, il tavolo non c'è. */}
+      {erroreServer && !mano && (
+        <div className="mb-6">
+          <AvvisoLicita
+            titolo={t("Il server non ha risposto")}
+            testo={t("La mano non è persa: l'asta è salvata sul server e riprende da dove si è fermata.")}
+            azione={{ etichetta: t("Riprova"), onClick: () => { void riprendiServer("stato"); }, disabilitato: attesa }}
+          />
+        </div>
+      )}
+
+      {/* La mano si apre sul suo tavolo; qui si vede a che punto è. */}
+      {mano && (
+        <section className="mb-6 rounded-2xl panno-bg p-4 text-white">
+          <p className="text-center text-base font-semibold">
+            {bids.length && !esito ? t("Hai una mano a metà") : t("Mano {n} di {di}", { n: mano.numero, di: torneo?.quante ?? 8 })}
+          </p>
+          <Ventaglio carte={ordinaManoAlternata(mano.hands.south)} larghezza={52} etichetta={t("Le tue carte")} />
+          <Button onClick={() => setAperto(true)} className="mt-3 h-14 w-full rounded-xl text-lg font-bold">
+            {bids.length && !esito ? t("Riprendi la mano") : t("Dichiara la mano")}
+          </Button>
+        </section>
       )}
 
       {/* ── La classifica ───────────────────────────────────────────────── */}
@@ -553,7 +538,7 @@ export default function TorneoLicitaPage() {
                   >
                     <td className="py-2">{r.posizione}</td>
                     <td className="py-2">
-                      {r.nome ?? "Un giocatore"}
+                      {r.nome ?? t("Un giocatore")}
                       {r.asd && (
                         <span className="block text-xs font-normal text-muted-foreground">
                           {r.asd}
@@ -588,10 +573,3 @@ export default function TorneoLicitaPage() {
   );
 }
 
-function formatta(hand: readonly Card[], suit: Suit): string {
-  const carte = hand
-    .filter((c) => c.suit === suit)
-    .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank))
-    .map((c) => c.rank);
-  return carte.length ? carte.join(" ") : "—";
-}

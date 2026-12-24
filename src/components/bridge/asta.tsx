@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
+import { SegnoSeme } from "@/components/bridge/faccia-carta";
 import type { Suit } from "@/lib/bridge-engine";
+import { bidAriaLabel } from "@/lib/card-labels";
 import {
   CONTRO, DENOMINAZIONI, PASSO, SURCONTRO,
-  dichiarazioniLecite, righeAsta, turno,
+  astaFinita, dichiarazioniLecite, righeAsta, turno,
   type Posto,
 } from "@/lib/asta";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -72,16 +73,7 @@ const SEME_DI: Record<string, Suit | null> = {
  * le due regole che si sbagliano più spesso, e mostrarle sempre insegnerebbe
  * che si può contrare il proprio compagno.
  */
-export function Asta({
-  dealer,
-  bids,
-  ioSono,
-  onDichiara,
-  disabilitato = false,
-  vulnerabilita,
-  zona,
-  robot = false,
-}: {
+export function Asta(p: {
   dealer: Posto;
   bids: string[];
   /** Il posto di chi guarda: la sua colonna viene evidenziata. */
@@ -96,26 +88,65 @@ export function Asta({
   robot?: boolean;
 }) {
   const t = useT();
-  const righe = righeAsta(dealer, bids);
-  const chiParla = turno(dealer, bids);
-  const lecite = dichiarazioniLecite(dealer, bids);
+  const chiParla = turno(p.dealer, p.bids);
+  const tocca = toccaA(p.dealer, p.bids, p.ioSono);
 
-  /**
-   * NON SI DICHIARA FUORI TURNO, e il controllo sta qui.
-   *
-   * Prima i pulsanti guardavano solo se la dichiarazione fosse LECITA, non se
-   * toccasse a chi guarda. Se l'asta si fermava con la parola a un altro — il
-   * compagno che non risponde, una chiamata ancora in volo — i pulsanti
-   * restavano premibili, e la dichiarazione finiva scritta nella casella di
-   * quell'altro: si dichiarava con le carte di un posto e il conto lo faceva
-   * un altro posto. Chi lo subiva vedeva la propria mano che non c'entrava
-   * niente con l'asta.
-   *
-   * Il componente sa già dealer, dichiarazioni e chi guarda: ha tutto per
-   * saperlo, e metterlo qui vale per ogni schermata invece che ricordarsene
-   * ogni volta.
-   */
-  const mioTurno = ioSono === undefined || chiParla === ioSono;
+  return (
+    <div>
+      <div className="mb-3">
+        <GrigliaAsta dealer={p.dealer} bids={p.bids} ioSono={p.ioSono} zona={p.zona} robot={p.robot} />
+      </div>
+      {p.vulnerabilita && (
+        <p className="mb-3 text-center text-sm text-muted-foreground">
+          {t("Vulnerabilità: {zona}", { zona: p.vulnerabilita })}
+        </p>
+      )}
+      {/* Fuori turno il cassetto sparisce, e sparire senza dire perché è la
+          metà sbagliata del rimedio: chi guarda deve sapere che sta aspettando
+          qualcuno, non credere che la pagina si sia rotta. */}
+      {Boolean(p.onDichiara) && !tocca && !astaFinita(p.bids) && (
+        <p className="mb-3 text-center text-sm text-muted-foreground">
+          {t("Tocca a {posto}.", { posto: t(ETICHETTA[chiParla]) })}
+        </p>
+      )}
+      {p.onDichiara && !p.disabilitato && tocca && (
+        <CassettoAsta dealer={p.dealer} bids={p.bids} onDichiara={p.onDichiara} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * NON SI DICHIARA FUORI TURNO, e il controllo sta qui.
+ *
+ * Prima i pulsanti guardavano solo se la dichiarazione fosse LECITA, non se
+ * toccasse a chi guarda. Se l'asta si fermava con la parola a un altro — il
+ * compagno che non risponde, una chiamata ancora in volo — i pulsanti
+ * restavano premibili, e la dichiarazione finiva scritta nella casella di
+ * quell'altro: si dichiarava con le carte di un posto e il conto lo faceva
+ * un altro posto. Chi lo subiva vedeva la propria mano che non c'entrava
+ * niente con l'asta.
+ */
+export function toccaA(dealer: Posto, bids: readonly string[], ioSono?: Posto): boolean {
+  return !astaFinita(bids) && (ioSono === undefined || turno(dealer, bids) === ioSono);
+}
+
+/** L'asta scritta come su carta, e il significato di una dichiarazione a chiederlo. */
+export function GrigliaAsta({
+  dealer,
+  bids,
+  ioSono,
+  zona,
+  robot = false,
+}: {
+  dealer: Posto;
+  bids: string[];
+  ioSono?: Posto;
+  zona?: Vulnerability;
+  robot?: boolean;
+}) {
+  const t = useT();
+  const righe = righeAsta(dealer, bids);
   /*
    * CHE COSA VUOL DIRE. Si tocca una dichiarazione e sotto la griglia compare
    * il significato: come sulle piattaforme di gioco, dove davanti a un 2♦ dei
@@ -127,84 +158,74 @@ export function Asta({
   const aperta = chiesta && chiesta.lunghezza === bids.length ? chiesta.i : null;
   const significato = aperta === null ? null : significatoDichiarazione(bids, aperta, t);
   const salto = COLONNE.indexOf(dealer);
-  const posso = Boolean(onDichiara) && !disabilitato && mioTurno && lecite.passo;
+  const finita = astaFinita(bids);
+  /** La casella dove cadrà la prossima dichiarazione. */
+  const prossima = salto + bids.length;
 
   return (
-    <div>
-      {/* ── La griglia ────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden mb-3">
-        <div className={`grid grid-cols-4 text-center text-xs font-bold bg-muted/60 ${zona ? "divide-x divide-white/40" : ""}`}>
-          {COLONNE.map((p) => (
-            <div
-              key={p}
-              className={`py-1.5 ${
-                zona
-                  ? inZona(p, zona)
-                    ? "bg-red-600 text-white"
-                    : "bg-emerald-700 text-white"
-                  : p === ioSono ? "text-figb" : "text-muted-foreground"
-              } ${zona && p === ioSono ? "underline decoration-2 underline-offset-4" : ""}`}
-            >
-              {t(ETICHETTA[p])}
-              {zona && <span className="sr-only"> {inZona(p, zona) ? t("in zona") : t("in prima")}</span>}
-              {p === dealer && (
-                <span className="block text-xs font-normal">{t("mazziere")}</span>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {righe.length === 0 && (
-          <p className="py-4 text-center text-xs text-muted-foreground">
-            L&apos;asta comincia da {ETICHETTA[dealer]}.
-          </p>
-        )}
-
-        {righe.map((r, i) => (
-          <div key={i} className="grid grid-cols-4 text-center border-t border-border">
-            {COLONNE.map((p) => {
-              const bid = r[p];
-              const ultimo =
-                i === righe.length - 1 &&
-                bid !== null &&
-                COLONNE.indexOf(p) === COLONNE.indexOf(chiParla) - 1;
-              const indice = i * 4 + COLONNE.indexOf(p) - salto;
-              const scelta = aperta === indice;
-              return (
-                <div
-                  key={p}
-                  className={`text-base font-mono ${
-                    p === ioSono ? "bg-figb/5" : ""
-                  } ${ultimo ? "font-bold" : ""}`}
-                >
-                  {bid === null ? (
-                    <span className="block py-2 text-muted-foreground/40">·</span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setChiesta(scelta ? null : { i: indice, lunghezza: bids.length })}
-                      aria-expanded={scelta}
-                      aria-label={t("Che cosa vuol dire {bid} di {posto}?", { bid, posto: t(ETICHETTA[p]) })}
-                      className={`flex min-h-10 w-full items-center justify-center py-2 transition-colors hover:bg-primary/5 ${
-                        scelta ? "bg-primary/10 ring-2 ring-inset ring-primary" : ""
-                      }`}
-                    >
-                      <Dichiarazione bid={bid} />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+    <div className="overflow-hidden rounded-2xl border border-border bg-card text-foreground">
+      <div className={`grid grid-cols-4 bg-muted/60 text-center text-sm font-bold ${zona ? "divide-x divide-white/40" : ""}`}>
+        {COLONNE.map((p) => (
+          <div
+            key={p}
+            className={`py-1.5 leading-tight ${
+              zona
+                ? inZona(p, zona)
+                  ? "bg-red-700 text-white"
+                  : "bg-emerald-700 text-white"
+                : p === ioSono ? "text-primary" : "text-muted-foreground"
+            } ${zona && p === ioSono ? "underline decoration-2 underline-offset-4" : ""}`}
+          >
+            {t(ETICHETTA[p])}
+            {zona && <span className="sr-only"> {inZona(p, zona) ? t("in zona") : t("in prima")}</span>}
           </div>
         ))}
       </div>
 
+      {(righe.length ? righe : righeAsta(dealer, [""])).map((r, i) => (
+        <div key={i} className="grid grid-cols-4 border-t border-border text-center first:border-t-0">
+          {COLONNE.map((p, c) => {
+            const bid = r[p] || null;
+            const casella = i * 4 + c;
+            const indice = casella - salto;
+            const scelta = aperta === indice;
+            return (
+              <div key={p} className={p === ioSono ? "bg-primary/5" : ""}>
+                {bid === null ? (
+                  // La casella che aspetta: dice di chi è la parola senza una riga di testo.
+                  <span className="flex min-h-10 items-center justify-center" aria-hidden="true">
+                    {!finita && casella === prossima && <span className="h-2 w-6 rounded-full bg-primary/40" />}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setChiesta(scelta ? null : { i: indice, lunghezza: bids.length })}
+                    aria-expanded={scelta}
+                    aria-label={t("Che cosa vuol dire {bid} di {posto}?", { bid: bidAriaLabel(bid), posto: t(ETICHETTA[p]) })}
+                    className={`flex min-h-10 w-full items-center justify-center text-lg font-extrabold hover:bg-primary/5 ${
+                      scelta ? "bg-primary/10 ring-2 ring-inset ring-primary" : ""
+                    }`}
+                  >
+                    <Dichiarazione bid={bid} />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {!finita && prossima > 0 && prossima % 4 === 0 && bids.length > 0 && (
+        <div className="grid grid-cols-4 border-t border-border" aria-hidden="true">
+          <span className="flex min-h-10 items-center justify-center"><span className="h-2 w-6 rounded-full bg-primary/40" /></span>
+        </div>
+      )}
+
       {significato ? (
-        <div role="status" className="mb-3 flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+        <div role="status" className="flex items-start gap-3 border-t border-primary/30 bg-primary/5 p-3 text-base">
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{significato.titolo}</p>
             <p className="mt-0.5 text-pretty">{significato.testo}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {robot
                 ? t("Così dichiarano di solito i robot; nel tuo corso gli accordi possono essere diversi.")
                 : t("È il significato più comune: gli accordi della coppia possono cambiarlo.")}
@@ -214,97 +235,105 @@ export function Asta({
             type="button"
             onClick={() => setChiesta(null)}
             aria-label={t("Chiudi")}
-            className="-m-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+            className="-m-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
           >
-            <X className="size-4" aria-hidden="true" />
+            <X className="size-5" aria-hidden="true" />
           </button>
         </div>
       ) : bids.some((b) => b !== PASSO) ? (
-        <p className="mb-3 text-center text-xs text-muted-foreground">{t("Tocca una dichiarazione per sapere che cosa vuol dire.")}</p>
+        <p className="border-t border-border px-2 py-1.5 text-center text-[13px] leading-tight text-muted-foreground">{t("Tocca una dichiarazione per sapere che cosa vuol dire.")}</p>
       ) : null}
+    </div>
+  );
+}
 
-      {vulnerabilita && (
-        <p className="text-xs text-muted-foreground mb-3 text-center">
-          Vulnerabilità: {vulnerabilita}
-        </p>
-      )}
+/**
+ * Il cassetto delle dichiarazioni.
+ *
+ * SUL TELEFONO IN DUE TOCCHI (24/12/2026): prima il livello, poi il seme.
+ * Trentacinque caselle da quaranta pixel coprivano mezza schermata e si
+ * sbagliava casella; così i tasti sono grandi e l'asta resta sempre a vista.
+ * Il livello più basso possibile è già scelto: la dichiarazione più comune
+ * resta di un tocco. Al computer c'è posto per la griglia intera.
+ */
+export function CassettoAsta({ dealer, bids, onDichiara, attivo = true }: { dealer: Posto; bids: string[]; onDichiara: (bid: string) => void; attivo?: boolean }) {
+  const t = useT();
+  const lecite = dichiarazioniLecite(dealer, bids);
+  const minimo = lecite.contratti.length ? Number(lecite.contratti[0][0]) : 7;
+  const [scelto, setScelto] = useState<{ livello: number; lunghezza: number } | null>(null);
+  const livello = scelto && scelto.lunghezza === bids.length ? scelto.livello : minimo;
 
-      {/* Fuori turno il cassetto sparisce, e sparire senza dire perché è la
-          metà sbagliata del rimedio: chi guarda deve sapere che sta aspettando
-          qualcuno, non credere che la pagina si sia rotta. */}
-      {Boolean(onDichiara) && !mioTurno && lecite.passo && (
-        <p className="text-sm text-muted-foreground mb-3 text-center">
-          Tocca a {ETICHETTA[chiParla]}.
-        </p>
-      )}
+  const tasto = (bid: string, classe: string) => {
+    const ok = attivo && lecite.contratti.includes(bid);
+    const d = bid.slice(1);
+    return (
+      <button
+        key={bid}
+        type="button"
+        disabled={!ok}
+        onClick={() => onDichiara(bid)}
+        aria-label={t("Dichiara {bid}", { bid: bidAriaLabel(bid) })}
+        className={`flex items-center justify-center rounded-xl border font-extrabold transition-transform active:scale-95 ${classe} ${
+          ok ? `bg-card ${TONO[d]} text-foreground` : "border-transparent bg-muted text-muted-foreground opacity-45"
+        }`}
+      >
+        <Dichiarazione bid={bid} />
+      </button>
+    );
+  };
 
-      {/* ── Il cassetto ───────────────────────────────────────────────── */}
-      {posso && (
-        <div>
-          <div className="grid grid-cols-5 gap-1 mb-2">
-            {[1, 2, 3, 4, 5, 6, 7].map((lvl) =>
-              DENOMINAZIONI.map((d) => {
-                const bid = `${lvl}${d}`;
-                const ok = lecite.contratti.includes(bid);
-                return (
-                  <button
-                    key={bid}
-                    disabled={!ok || !posso}
-                    onClick={() => onDichiara?.(bid)}
-                    aria-label={`Dichiara ${bid}`}
-                    className={`h-11 rounded-lg border text-sm font-bold transition-colors ${
-                      ok && posso
-                        ? TONO[d]
-                        : "border-transparent bg-muted/30 text-muted-foreground/30"
-                    }`}
-                  >
-                    {lvl}
-                    {d === "SA" ? "SA" : <SemeInline d={d} />}
-                  </button>
-                );
-              })
-            )}
-          </div>
-
-          <div className="flex gap-1">
-            <button
-              disabled={!posso}
-              onClick={() => onDichiara?.(PASSO)}
-              className={`flex-1 h-11 rounded-lg border text-sm font-bold uppercase tracking-wide ${
-                posso
-                  ? "border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-700"
-                  : "border-transparent bg-muted/30 text-muted-foreground/30"
-              }`}
-            >
-              {t("Passo")}
-            </button>
-            <button
-              disabled={!lecite.contro || !posso}
-              onClick={() => onDichiara?.(CONTRO)}
-              aria-label={t("Contro")}
-              className={`w-20 h-11 rounded-lg border text-sm font-bold ${
-                lecite.contro && posso
-                  ? "border-red-400 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
-                  : "border-transparent bg-muted/30 text-muted-foreground/30"
-              }`}
-            >
-              {t("Contro")}
-            </button>
-            <button
-              disabled={!lecite.surcontro || !posso}
-              onClick={() => onDichiara?.(SURCONTRO)}
-              aria-label={t("Surcontro")}
-              className={`w-20 h-11 rounded-lg border text-sm font-bold ${
-                lecite.surcontro && posso
-                  ? "border-blue-400 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40"
-                  : "border-transparent bg-muted/30 text-muted-foreground/30"
-              }`}
-            >
-              {t("Surcontro")}
-            </button>
-          </div>
+  return (
+    <div className="mx-auto w-full max-w-md text-foreground">
+      <div className="lg:hidden">
+        <div className="mb-2 grid grid-cols-7 gap-1.5" role="radiogroup" aria-label={t("Livello")}>
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => {
+            const ok = attivo && n >= minimo && lecite.contratti.length > 0;
+            return (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={n === livello}
+                disabled={!ok}
+                onClick={() => setScelto({ livello: n, lunghezza: bids.length })}
+                className={`h-12 rounded-xl text-xl font-extrabold ${
+                  !ok ? "bg-muted text-muted-foreground opacity-45" : n === livello ? "bg-primary text-primary-foreground ring-2 ring-white/70" : "bg-card"
+                }`}
+              >
+                {n}
+              </button>
+            );
+          })}
         </div>
-      )}
+        <div className="mb-2 grid grid-cols-5 gap-1.5">
+          {DENOMINAZIONI.map((d) => tasto(`${livello}${d}`, "h-14 text-xl"))}
+        </div>
+      </div>
+      <div className="mb-2 hidden grid-cols-5 gap-1.5 lg:grid">
+        {[1, 2, 3, 4, 5, 6, 7].map((n) => DENOMINAZIONI.map((d) => tasto(`${n}${d}`, "h-11 text-lg")))}
+      </div>
+
+      {/* Contro e surcontro solo quando si possono dire davvero. */}
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          disabled={!attivo}
+          onClick={() => onDichiara(PASSO)}
+          className="h-12 flex-[2] rounded-xl bg-emerald-700 text-lg font-bold text-white hover:bg-emerald-800 disabled:opacity-45"
+        >
+          {t("Passo")}
+        </button>
+        {lecite.contro && (
+          <button type="button" disabled={!attivo} onClick={() => onDichiara(CONTRO)} className="h-12 flex-1 rounded-xl bg-red-700 text-lg font-bold text-white hover:bg-red-800 disabled:opacity-45">
+            {t("Contro")}
+          </button>
+        )}
+        {lecite.surcontro && (
+          <button type="button" disabled={!attivo} onClick={() => onDichiara(SURCONTRO)} className="h-12 flex-1 rounded-xl bg-blue-700 text-lg font-bold text-white hover:bg-blue-800 disabled:opacity-45">
+            {t("Surcontro")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -312,19 +341,16 @@ export function Asta({
 /** Una dichiarazione con il simbolo del seme al posto della lettera. */
 function Dichiarazione({ bid }: { bid: string }) {
   const t = useT();
-  if (bid === PASSO) return <span className="text-muted-foreground">{t("Passo")}</span>;
-  if (bid === CONTRO) return <span className="text-red-600 font-bold">X</span>;
-  if (bid === SURCONTRO) return <span className="text-blue-600 font-bold">XX</span>;
-  const d = bid.slice(1);
+  if (bid === PASSO) return <span className="text-base font-semibold text-muted-foreground">{t("Passo")}</span>;
+  if (bid === CONTRO) return <span className="text-red-700 dark:text-red-300">X</span>;
+  if (bid === SURCONTRO) return <span className="text-blue-700 dark:text-blue-300">XX</span>;
+  const seme = SEME_DI[bid.slice(1)];
   return (
-    <span className="inline-flex items-center gap-0.5">
+    <span className="inline-flex items-center gap-px leading-none">
       {bid[0]}
-      {d === "SA" ? "SA" : <SemeInline d={d} />}
+      {seme
+        ? <span style={{ color: `var(--seme-${seme})` }}><SegnoSeme seme={seme} className="h-[0.95em] w-[0.95em]" /></span>
+        : <span className="text-[0.85em]">{t("SA")}</span>}
     </span>
   );
-}
-
-function SemeInline({ d }: { d: string }) {
-  const suit = SEME_DI[d];
-  return suit ? <SuitSymbol suit={suit} size="xs" /> : <span>SA</span>;
 }

@@ -880,7 +880,6 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
   const t = useT();
   const contratto = dopoLicita?.contract ?? smazzata.contract;
   const bidding = dopoLicita?.bidding ?? smazzata.bidding;
-  const { tricksNeeded } = parseContract(contratto);
   /**
    * Lezioni del gioco della carta (Fiori 1–6): il contratto non è ancora stato
    * spiegato. Si dice solo l'obiettivo in prese, e l'esito è «obiettivo

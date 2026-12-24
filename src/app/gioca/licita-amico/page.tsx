@@ -6,16 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useFriends } from "@/hooks/use-friends";
 import { calcTableAndPar } from "@/lib/dds-table";
 import { votoLicitaChiusa } from "@/lib/voto-licita-chiusa";
 import { Stelle } from "@/components/bridge/stelle";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
-import { Asta } from "@/components/bridge/asta";
+import { EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
+import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { reportError , segnalaSalvoRete } from "@/lib/report-error";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import { generateDeals, handHcp } from "@/lib/deal-generator";
@@ -205,49 +204,33 @@ function LicitaAmico() {
       setAttesa(false);
     };
 
+    const elenco = () => router.push("/gioca/licita-amico");
+    const prossima = sessione.prossima;
     return (
-      <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-        <Link href="/gioca/licita-amico" className="text-sm text-muted-foreground hover:underline">
-          ← Le tue licite
-        </Link>
-
-        <div className="rounded-2xl border border-border bg-card p-5 my-4">
-          <div className="flex items-center justify-between mb-3">
-            <Badge variant="secondary">Sei {ETICHETTA[sessione.seat]}</Badge>
-            {sessione.di && sessione.di > 1 && (
-              <Badge variant="outline">{t("Mano {n} di {di}", { n: sessione.numero ?? 1, di: sessione.di })}</Badge>
-            )}
-            <span className="text-xs text-muted-foreground">{handHcp(mia)} PO</span>
-          </div>
-          {SUITS.map((suit) => (
-            <p key={suit} className="text-lg font-mono flex items-center gap-2">
-              <SuitSymbol suit={suit} size="sm" />
-              {formatSuit(mia, suit)}
-            </p>
-          ))}
-        </div>
-
-        <div className="mb-4">
-          <Asta
-            dealer={sessione.dealer}
-            zona="none"
-            bids={sessione.bids}
-            ioSono={sessione.seat}
-            onDichiara={tocca ? invia : undefined}
-            disabilitato={attesa}
-          />
-        </div>
-
-        {errore && <p className="text-sm text-destructive mb-3">{errore}</p>}
-
-        {sessione.chiusa ? (
-          <div className="rounded-2xl border border-figb/30 bg-figb/5 p-4">
-            <p className="font-semibold mb-2">
-              {contratto ? `Contratto: ${contratto}` : "Passo generale"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("Ora si vedono tutte le mani: guardate insieme se il contratto era quello giusto.")}
-            </p>
+      <TavoloLicita
+        indietro={elenco}
+        etichettaIndietro={t("Le tue licite")}
+        occhiello={sessione.di && sessione.di > 1 ? t("Mano {n} di {di}", { n: sessione.numero ?? 1, di: sessione.di }) : t("Licita con un amico")}
+        titolo={sessione.chiusa ? t("Licita finita") : tocca ? t("Tocca a te") : t("Tocca a {posto}.", { posto: t(ETICHETTA[sessione.turno]) })}
+        mano={mia}
+        dealer={sessione.dealer}
+        zona="none"
+        bids={sessione.bids}
+        ioSono={sessione.seat}
+        onDichiara={invia}
+        occupato={attesa || !tocca}
+        stato={errore
+          ? <p role="alert">{errore}</p>
+          : !tocca && !sessione.chiusa && <p>{t("La pagina si aggiorna da sola. Se la chiudi, ritrovi la mano qui quando l'altro avrà dichiarato.")}</p>}
+        finita={sessione.chiusa}
+        esito={sessione.chiusa && <EsitoAsta stelle={null} contratto={contratto ? contrattoLeggibile(contratto) : t("Passo generale")} commento={t("Ora si vedono tutte le mani: guardate insieme se il contratto era quello giusto.")} />}
+        azioniFine={[
+          ...(prossima ? [{ etichetta: t("Mano successiva"), onClick: () => router.push(`/gioca/licita-amico?s=${prossima}`) }] : []),
+          { etichetta: t("Le tue licite"), onClick: elenco },
+        ]}
+      >
+        {sessione.chiusa && (
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="grid grid-cols-2 gap-3 mt-3">
               {(["north", "east", "south", "west"] as Position[]).map((p) => (
                 <div key={p}>
@@ -255,7 +238,7 @@ function LicitaAmico() {
                     {ETICHETTA[p]} <span className="font-normal">{handHcp(sessione.hands[p] ?? [])} PO</span>
                   </p>
                   {SUITS.map((suit) => (
-                    <p key={suit} className="text-xs font-mono flex items-center gap-1">
+                    <p key={suit} className="text-base flex items-center gap-1">
                       <SuitSymbol suit={suit} size="xs" />
                       {formatSuit(sessione.hands[p] ?? [], suit)}
                     </p>
@@ -277,24 +260,12 @@ function LicitaAmico() {
                 />
               </div>
             )}
-            {sessione.prossima && (
-              <Button className="mt-4 w-full" onClick={() => router.push(`/gioca/licita-amico?s=${sessione.prossima}`)}>
-                {t("Mano successiva")} →
-              </Button>
-            )}
             {sessione.serie && sessione.di && sessione.di > 1 && (
               <RiepilogoSerie serie={sessione.serie} attuale={sessione.id} />
             )}
           </div>
-        ) : tocca ? (
-          <p className="text-sm font-semibold text-center py-2">{t("Tocca a te")}</p>
-        ) : (
-          <p className="text-sm text-muted-foreground text-center py-6">
-            Tocca a {ETICHETTA[sessione.turno]}. La pagina si aggiorna da sola; se
-            la chiudi, la ritrovi qui quando il tuo compagno avrà dichiarato.
-          </p>
         )}
-      </div>
+      </TavoloLicita>
     );
   }
 

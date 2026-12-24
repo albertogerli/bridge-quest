@@ -1,19 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Play, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Ventaglio } from "@/components/bridge/ventaglio";
-import { ordinaManoAlternata } from "@/lib/ordine-semi";
-import { Asta } from "@/components/bridge/asta";
+import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
-import { Stelle } from "@/components/bridge/stelle";
 import { partnershipOf, type Position } from "@/lib/bridge-engine";
 import type { Smazzata, Vulnerability } from "@/lib/catalog";
-import { handHcp } from "@/lib/deal-generator";
 import { calcTableAndPar, type DdsTable } from "@/lib/dds-table";
 import { benBid } from "@/lib/ben-client";
 import { astaChiusa, esitoAsta, ordineDa } from "@/lib/licita-mano";
@@ -244,155 +237,95 @@ export function CompitoLicitaMano({
     setGiro((g) => g + 1);
   };
 
+  const inDifesa = !!daGiocare && partnershipOf(daGiocare.declarer) === "ew";
+  const salvando = salvataggio === "in-corso";
+
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-6">
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <Button variant="ghost" size="sm" onClick={onEsci}>
-          <ArrowLeft className="mr-1 h-4 w-4" aria-hidden="true" />
-          {t("Torna al compito")}
-        </Button>
-        <span className="text-sm font-bold text-muted-foreground">
-          {t("Mano {n} di {tot}", { n: handNumber, tot: totalHands })}
-        </span>
-      </header>
-
-      <h1 className="sr-only">{t("Dichiara la mano")}</h1>
-
-      <div className="mb-4 rounded-2xl border border-border bg-card p-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <Badge variant="secondary">
-            {dealer === "south"
-              ? t("Sei Sud, apri tu")
-              : t("Sei Sud, apre {posto}", { posto: t(ETICHETTA[dealer]) })}
-          </Badge>
-          <span className="text-xs text-muted-foreground">
-            {handHcp(deal.south)} PO · {t(ZONA[vulnerability])}
-          </span>
-        </div>
-        {/* Le carte vere sul panno, non «♠ K Q J 7» scritto (18/11/2026):
-            è la mano da cui si dichiara, ed è l'unica cosa da guardare. */}
-        <div className="-mx-5 -mb-5 rounded-b-2xl panno-bg px-2 pb-3">
-          <Ventaglio carte={ordinaManoAlternata(deal.south)} larghezza={48} etichetta={t("La tua mano (Sud)")} />
-        </div>
-      </div>
-
-      {erroreCalcolo && (
-        <p className="mb-4 text-sm text-destructive">
-          {t("Non riesco a preparare la mano su questo dispositivo. Ricarica la pagina e riprova.")}
-        </p>
-      )}
-
-      <div className="mb-4">
-        <Asta
-          robot
-          dealer={dealer}
-          zona={vulnerability}
-          bids={licita}
-          ioSono="south"
-          onDichiara={dichiara}
-          disabilitato={!calcolo || attesa || !!esito || annullata}
+    <TavoloLicita
+      indietro={onEsci}
+      etichettaIndietro={t("Torna al compito")}
+      occhiello={`${t("Mano {n} di {tot}", { n: handNumber, tot: totalHands })} · ${t(ZONA[vulnerability])}`}
+      titolo={dealer === "south" ? t("Sei Sud, apri tu") : t("Sei Sud, apre {posto}", { posto: t(ETICHETTA[dealer]) })}
+      mano={deal.south}
+      dealer={dealer}
+      zona={vulnerability}
+      bids={licita}
+      ioSono="south"
+      robot
+      onDichiara={dichiara}
+      occupato={!calcolo || attesa || !!esito || annullata}
+      stato={erroreCalcolo
+        ? <p>{t("Non riesco a preparare la mano su questo dispositivo. Ricarica la pagina e riprova.")}</p>
+        : attesaDi && <AttesaDichiarazione chi={attesaDi} />}
+      avviso={annullata && (
+        <AvvisoLicita
+          titolo={t("Il compagno non ha risposto")}
+          testo={t("Il motore che dichiara per Nord non ha risposto. La mano non è stata contata: puoi riprovarla adesso o più tardi.")}
+          azione={{ etichetta: t("Riprova la mano"), onClick: riprova }}
         />
-        <AttesaDichiarazione chi={attesaDi} />
-      </div>
-
-      {avversarioMuto && !annullata && (
-        <p className="mb-3 text-xs text-muted-foreground">
-          {t("Un avversario non ha risposto in tempo e ha passato d'ufficio: la sua dichiarazione non c'è, non è che abbia scelto di passare. Il voto non ne risente — dipende dalla tua linea.")}
-        </p>
       )}
-
-      {annullata && (
-        <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:bg-amber-950/30">
-          <p className="mb-1 text-sm font-semibold text-amber-900 dark:text-amber-200">
-            {t("Il compagno non ha risposto")}
-          </p>
-          <p className="mb-3 text-xs text-amber-900/80 dark:text-amber-200/80">
-            {t("Il motore che dichiara per Nord non ha risposto. La mano non è stata contata: puoi riprovarla adesso o più tardi.")}
-          </p>
-          <Button onClick={riprova}>
-            <RotateCcw className="mr-1 h-4 w-4" aria-hidden="true" />
-            {t("Riprova la mano")}
-          </Button>
-        </div>
+      finita={!!esito}
+      esito={esito && (
+        <EsitoAsta
+          stelle={stelleDallInsegnante ? null : esito.stelle}
+          contratto={contrattoFinale}
+          commento={stelleDallInsegnante
+            ? t("Le stelle di questo compito te le dà il tuo insegnante, quando corregge: le trovi nell'elenco delle mani.")
+            : esito.commento}
+        />
       )}
-
+      azioniFine={[
+        ...(onGioca && daGiocare
+          ? [{ etichetta: inDifesa ? t("Gioca in difesa") : t("Gioca il contratto"), onClick: () => onGioca(daGiocare), disabilitato: salvando }]
+          : []),
+        // Un'asta registrata resta quella: l'insegnante la corregge e l'allievo
+        // ci torna a guardare l'errore (27/10/2026). Si rifà solo se non è
+        // arrivata all'insegnante.
+        ...(salvataggio === "errore" ? [{ etichetta: t("Ridichiarala"), onClick: riprova }] : []),
+        { etichetta: t("Torna al compito"), onClick: onEsci, disabilitato: salvando },
+      ]}
+    >
       {esito && calcolo && (
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4">
-          {!stelleDallInsegnante && (
-            <div className="mb-2 flex justify-center">
-              <Stelle quante={esito.stelle} className="[&_svg]:h-8 [&_svg]:w-8" />
-            </div>
-          )}
-          <p className="mb-1 text-center font-semibold">{contrattoFinale}</p>
-          {stelleDallInsegnante ? (
-            <p className="mb-2 text-center text-sm text-muted-foreground">
-              {t("Le stelle di questo compito te le dà il tuo insegnante, quando corregge: le trovi nell'elenco delle mani.")}
-            </p>
-          ) : (
-            <p className="mb-2 text-sm text-muted-foreground">{esito.commento}</p>
-          )}
-          <p className="mb-3 text-xs text-muted-foreground">
-            {t("Il tuo contratto vale {punti}, il par della smazzata {par}.", {
-              punti: esito.punteggio,
-              par: esito.punteggioPar,
-            })}
-          </p>
-          <RiepilogoMano
-            deal={deal}
-            vulnerability={vulnerability}
-            {...tabelleFineMano({
-              table: calcolo.table,
-              vulnerability,
-              giocato,
-              stelleDelVoto: esito.stelle,
-              noi: { riferimento: calcolo.par, metro: "esatto" },
-              loro: { riferimento: Math.max(calcolo.par, -calcolo.par), metro: "esatto" },
-            })}
-          />
-          <div className="mt-4">
-            <RisultatoDoppioMorto mani={deal} dealer={dealer} vulnerability={vulnerability} bids={licita} />
-          </div>
+        <div className="grid gap-4">
           {salvataggio === "errore" && (
-            <p className="mt-3 text-xs text-destructive">
+            <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-base font-semibold text-destructive">
               {t("Il risultato non è arrivato all'insegnante. Controlla la connessione e ridichiara la mano.")}
             </p>
           )}
-          {onGioca && daGiocare && partnershipOf(daGiocare.declarer) === "ew" && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {t("Il contratto è degli avversari: lo giochi in difesa, da Sud.")}
+          <div className="rounded-2xl border border-border bg-card p-4">
+            {onGioca && inDifesa && (
+              <p className="mb-3 text-base">{t("Il contratto è degli avversari: lo giochi in difesa, da Sud.")}</p>
+            )}
+            <p className="mb-3 text-base">
+              {t("Il tuo contratto vale {punti}, il par della smazzata {par}.", { punti: esito.punteggio, par: esito.punteggioPar })}
             </p>
-          )}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {onGioca && daGiocare && (
-              <Button onClick={() => onGioca(daGiocare)} disabled={salvataggio === "in-corso"}>
-                <Play className="mr-1 h-4 w-4" aria-hidden="true" />
-                {partnershipOf(daGiocare.declarer) === "ew" ? t("Gioca in difesa") : t("Gioca il contratto")}
-              </Button>
+            {avversarioMuto && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {t("Un avversario non ha risposto in tempo e ha passato d'ufficio: la sua dichiarazione non c'è, non è che abbia scelto di passare. Il voto non ne risente — dipende dalla tua linea.")}
+              </p>
             )}
-            <Button
-              variant={onGioca && daGiocare ? "outline" : "default"}
-              onClick={onEsci}
-              disabled={salvataggio === "in-corso"}
-            >
-              {t("Torna al compito")}
-            </Button>
-            {/* Un'asta registrata resta quella: l'insegnante la corregge e
-                l'allievo ci torna a guardare l'errore (27/10/2026). Si rifà
-                solo se non è arrivata all'insegnante. */}
-            {salvataggio === "errore" && (
-              <Button variant="outline" onClick={riprova}>
-                <RotateCcw className="mr-1 h-4 w-4" aria-hidden="true" />
-                {t("Ridichiarala")}
-              </Button>
-            )}
+            <RiepilogoMano
+              deal={deal}
+              vulnerability={vulnerability}
+              {...tabelleFineMano({
+                table: calcolo.table,
+                vulnerability,
+                giocato,
+                stelleDelVoto: esito.stelle,
+                noi: { riferimento: calcolo.par, metro: "esatto" },
+                loro: { riferimento: Math.max(calcolo.par, -calcolo.par), metro: "esatto" },
+              })}
+            />
+            <div className="mt-4">
+              <RisultatoDoppioMorto mani={deal} dealer={dealer} vulnerability={vulnerability} bids={licita} />
+            </div>
           </div>
+          <p className="px-1 text-sm text-muted-foreground">
+            {t("Il compagno e gli avversari li fa il computer, e a volte dichiarano in modo diverso da come avete imparato al corso. Il voto guarda il contratto a cui arrivi, non se hai seguito il sistema alla lettera.")}
+          </p>
         </div>
       )}
-
-      <p className="mt-5 text-xs text-muted-foreground">
-        {t("Il compagno e gli avversari li fa il computer, e a volte dichiarano in modo diverso da come avete imparato al corso. Il voto guarda il contratto a cui arrivi, non se hai seguito il sistema alla lettera.")}
-      </p>
-    </div>
+    </TavoloLicita>
   );
 }
 
