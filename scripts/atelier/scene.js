@@ -34,7 +34,7 @@ export const scene = {
     const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 4.9); return { scena: s, camera: c };
   },
 
-  /** Il tavolo di notte: una mano a ventaglio, il mazzo, i quattro semi scolpiti. `opz.taglio`: "largo" o "alto". */
+  /** Il tavolo di notte: una mano a ventaglio, il mazzo, i quattro semi scolpiti. `opz.taglio`: "largo" o "alto"; `opz.vuoto`: solo panno, semi e lampade, visti da chi è seduto. */
   async tavolo({ THREE, PhysicalCamera, SVGLoader, M, tex, opz, rapporto }) {
     const s = new THREE.Scene(); s.environment = ambiente(THREE, 0.42, ["#141d1a", "#050807"]); s.background = new THREE.Color("#04100b");
     const p = M.panno(THREE, "#0c5237", 30); p.rotation.x = -Math.PI / 2; s.add(p);
@@ -42,11 +42,11 @@ export const scene = {
     // La mano: in piedi, tenuta come la tiene chi gioca, appoggiata all'indietro.
     const mano = new THREE.Group(), giri = [], scolpiti = [], carte = opz.mano ?? ["AS", "QC", "JD", "TS", "KH"], n = carte.length;
     for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, k = M.carta(THREE, await tex(carte[i]), retro, (x, y) => 0.09 * x * x); k.position.set(0, 0.86, 0); const g = new THREE.Group(); g.add(k); g.userData.u = u; giri.push(g); g.position.z = i * 0.021; mano.add(g); }
-    mano.rotation.set(-0.3, -0.12, 0.03); mano.position.set(0, -0.06, 0); mano.scale.setScalar(1.12); s.add(mano);
+    mano.rotation.set(-0.3, -0.12, 0.03); mano.position.set(0, -0.06, 0); mano.scale.setScalar(1.12); if (!opz.vuoto) s.add(mano);
     // Il mazzo, un po' scomposto.
     const mazzo = new THREE.Group(); for (let i = 0; i < 30; i++) { const k = M.carta(THREE, retro, retro); k.rotation.set(-Math.PI / 2, 0, Math.sin(i * 7.3) * 0.03 + i * 0.006); k.position.set(Math.sin(i * 3.1) * 0.008, 0.004 + i * 0.0072, Math.cos(i * 5.7) * 0.008); mazzo.add(k); }
-    mazzo.position.set(-0.75, 0, -1.5); mazzo.rotation.y = -0.6; s.add(mazzo);
-    const semi = [["heart", -1.22, 0.86, 0.4, 0.44], ["club", 1.05, 0.62, -0.35, 0.42], ["diamond", -1.75, -0.35, 0.6, 0.46], ["spade", 0.1, 1.15, 0.15, 0.34]];
+    mazzo.position.set(-0.75, 0, -1.5); mazzo.rotation.y = -0.6; if (!opz.vuoto) s.add(mazzo);
+    const semi = opz.vuoto ? (alto ? [["heart", -1.2, -3.0, 0.4, 0.66], ["spade", 1.22, -2.9, -0.35, 0.66], ["club", 0.46, -4.0, -0.2, 0.66], ["diamond", -0.5, -4.2, 0.35, 0.66]] : [["heart", -2.35, -0.9, 0.4, 0.5], ["spade", 2.3, -0.7, -0.4, 0.5], ["club", 1.55, -2.1, -0.3, 0.5], ["diamond", -1.5, -2.3, 0.5, 0.5]]) : [["heart", -1.22, 0.86, 0.4, 0.44], ["club", 1.05, 0.62, -0.35, 0.42], ["diamond", -1.75, -0.35, 0.6, 0.46], ["spade", 0.1, 1.15, 0.15, 0.34]];
     for (const [q, x, z, ry, l] of semi) { const m = new THREE.Mesh(M.scolpisci(THREE, SVGLoader, M.TRACCIATI[q], { lato: l * 1.15, mezzo: 2.1, raggio: 1.7, cupola: 1.1, n: 96 }), new THREE.MeshPhysicalMaterial({ color: SMALTO[q], roughness: 0.1, ior: 1.6 })); m.geometry.computeBoundingBox(); m.rotation.set(-0.12, ry, 0); m.position.set(x, -m.geometry.boundingBox.min.y - 0.012, z); m.userData.ry = ry; scolpiti.push(m); s.add(m); }
     // Le lampade degli altri tavoli, lontane e fuori fuoco.
     let r = 11; const caso = () => ((r = (r * 16807) % 2147483647) / 2147483647);
@@ -54,6 +54,7 @@ export const scene = {
     s.add(luce(THREE, 1.3, 1.3, "#ffdfae", 36, [-0.9, 3.7, 1.5], [0.1, 0.4, 0.1]), luce(THREE, 0.5, 2.2, "#9cc4ff", 9, [3.4, 1.3, -1.6], [0, 0.7, 0]), luce(THREE, 2.2, 0.4, "#ff9d45", 13, [-3.0, 1.1, -2.2], [0, 0.6, 0]));
     const c = new PhysicalCamera(alto ? 33 : 26, rapporto, 0.1, 60); c.fStop = 0.55; c.apertureBlades = 0;
     if (alto) { c.position.set(0.25, 1.2, 6.3); c.lookAt(0, 1.0, 0); } else { c.position.set(-0.45, 0.92, 5.2); c.lookAt(-0.72, 0.84, 0); }
+    if (opz.vuoto) { c.position.set(0, 2.0, alto ? 5.6 : 5.0); c.fov = alto ? 40 : 34; c.fStop = 0.9; c.lookAt(0, alto ? 1.12 : 0.62, -1); s.add(luce(THREE, 2.2, 2.2, "#ffe6bd", 15, [0, 4.4, 1.6], [0, 0, 0.6])); }
     c.focusDistance = c.position.distanceTo(new THREE.Vector3(0, 0.9, 0.05)); c.updateProjectionMatrix();
     const p0 = c.position.clone(), mira = alto ? new THREE.Vector3(0, 1.0, 0) : new THREE.Vector3(-0.72, 0.84, 0), y0 = mano.position.y;
     const liscia = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * k * (k * (k * 6 - 15) + 10); };
@@ -65,6 +66,7 @@ export const scene = {
       scolpiti.forEach((m, i) => { m.rotation.y = m.userData.ry + 0.16 * Math.sin(a + i * 1.7); });
       c.position.set(p0.x + 0.22 * Math.sin(a), p0.y + 0.05 * Math.cos(a), p0.z); c.lookAt(mira);
     };
+    if (opz.vuoto) return { scena: s, camera: c, esposizione: 0.98 };
     muovi(0); return { scena: s, camera: c, esposizione: 0.98, muovi };
   },
 };

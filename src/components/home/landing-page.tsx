@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { ChevronRight, GraduationCap, Spade, Brain, Trophy, BarChart3, Flame } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "@/components/link";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
+import { VideoScena } from "@/components/tre/video-scena";
+import { immagineMedaglia } from "@/components/tre/medaglia-viva";
+import { facciaTre } from "@/lib/carta-livello";
+import { immagineSeme } from "@/lib/seme-corso";
 import { useT } from "@/contexts/traduzioni-provider";
 
 interface LandingPageProps {
@@ -20,258 +23,206 @@ const PRESA = [
   { posto: "Est", carta: "7", nome: "Sette di picche", vince: false },
   { posto: "Sud", carta: "10", nome: "Dieci di picche", vince: false },
 ] as const;
+const VINCENTE = PRESA.findIndex((p) => p.vince);
 
 export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
   const t = useT();
   const [toccata, setToccata] = useState<string | null>(null);
   const indovinato = toccata === "A";
-  const features = [
-    // Titoli e descrizioni in parole di chi legge, non nostre. Prima c'erano
-    // «Analisi DDS» e «Gamification»: la prima non dice nulla a chi non
-    // conosce il termine tecnico, la seconda è gergo di chi fa software.
-    { icon: <GraduationCap className="w-6 h-6 text-figb" />, title: "I 4 corsi ufficiali FIGB", desc: "49 lezioni, dalle prime prese alla dichiarazione avanzata" },
-    { icon: <Spade className="w-6 h-6 text-figb" />, title: "Un tavolo sempre pronto", desc: "Gioca mani vere quando vuoi, contro un avversario che gioca sul serio" },
-    { icon: <Brain className="w-6 h-6 text-figb" />, title: "Esercizi e quiz", desc: "Metti alla prova quello che hai studiato, dieci minuti alla volta" },
-    { icon: <Trophy className="w-6 h-6 text-figb" />, title: "Tornei e sfide", desc: "Il torneo della settimana, le sfide con gli amici, la classifica" },
-    { icon: <BarChart3 className="w-6 h-6 text-figb" />, title: "Rivedi le tue mani", desc: "A fine partita ti mostriamo in quale presa la mano è cambiata" },
-    { icon: <Flame className="w-6 h-6 text-figb" />, title: "I tuoi progressi", desc: "Quanto hai studiato, quanto hai giocato, quanto sei migliorato" },
+  // Titoli e descrizioni in parole di chi legge, non nostre.
+  const ancora = [
+    { titolo: "Esercizi e quiz", testo: "Metti alla prova quello che hai studiato, dieci minuti alla volta" },
+    { titolo: "Tornei e sfide", testo: "Il torneo della settimana, le sfide con gli amici, la classifica" },
+    { titolo: "Rivedi le tue mani", testo: "A fine partita ti mostriamo in quale presa la mano è cambiata" },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-      {/* Sticky top bar: keeps "Accedi" reachable at any scroll position */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-foreground/5 bg-background/90 px-4 py-2.5 backdrop-blur-sm">
-        <span className="font-display text-lg font-bold tracking-tight text-figb dark:text-primary">{t("BridgeLab")}</span>
-        <div className="flex items-center gap-2">
-          <a
-            href="/login?mode=login"
-            className="rounded-xl px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-foreground/5"
-          >
+      {/*
+        LA PRIMA SCHERMATA FA GIOCARE (10/12/2026), E DAL 24/12/2026 LO FA AL
+        TAVOLO. Quattro carte sul panno, di notte, in un circolo: quale vince?
+        Chi tocca l'Asso ha imparato la prima regola del bridge prima di
+        leggere una riga — le altre tre gli vanno sotto, come una presa vera —
+        e prosegue dal passo dopo (`segnaPresaFatta`). Chi non vuole rispondere
+        ha comunque il pulsante.
+      */}
+      <section className="relative isolate flex min-h-[100svh] shrink-0 flex-col overflow-hidden bg-[#04100b] text-white">
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/3d/panno-largo.webp" />
+          <img src="/3d/panno-alto.webp" alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        </picture>
+        <div className="absolute inset-x-0 top-0 -z-10 h-[46%] bg-gradient-to-b from-black/80 via-black/60 to-transparent" aria-hidden="true" />
+
+        <header className="flex items-center justify-between gap-3 px-5 py-3 sm:px-8">
+          <span className="font-display text-xl font-bold tracking-tight">{t("BridgeLab")}</span>
+          <a href="/login?mode=login" className="flex h-11 items-center rounded-full px-4 text-base font-bold transition-colors hover:bg-white/10">
             {t("Ho già un account")}
           </a>
-        </div>
-      </header>
+        </header>
 
-      {/*
-        LA PRIMA SCHERMATA FA GIOCARE (10/12/2026). Prima era una fascia con una
-        sfumatura dal verde al blu, un titolo e un pulsante: una promessa, in
-        uno stile che non tornava in nessun'altra pagina. Adesso è lo stesso
-        avorio dell'avvio guidato e fa la sua prima domanda — quattro carte,
-        quale vince? Chi tocca l'Asso ha imparato la prima regola del bridge
-        prima di leggere una riga, e prosegue dal passo dopo
-        (`segnaPresaFatta`). Chi non vuole rispondere ha comunque il pulsante.
-      */}
-      <section className="shrink-0 px-5 pb-12 pt-10 sm:pt-16">
-        <div className="mx-auto max-w-lg">
-          <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance sm:text-5xl">
+        <div className="mx-auto w-full max-w-3xl px-5 pt-3 text-center sm:pt-6">
+          <h1 className="font-display text-[2.1rem] font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl">
             {t("Quattro carte sul tavolo. Quale vince?")}
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground text-pretty">
+          <p className="mx-auto mt-3 max-w-xl text-base text-white/90 text-pretty sm:text-lg">
             {t("A bridge si gioca in quattro, una carta a testa. Tocca quella che secondo te vince.")}
           </p>
+        </div>
 
-          <div className="mt-8 grid grid-cols-4 gap-2.5 sm:gap-4" role="group" aria-label={t("Scegli la carta che vince")}>
-            {PRESA.map(({ posto, carta, nome, vince }) => {
-              const scelta = toccata === carta;
+        <div className="mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-24">
+          <div className="mx-auto grid max-w-2xl grid-cols-4 gap-2 px-4 perspective-[900px] sm:gap-6" role="group" aria-label={t("Scegli la carta che vince")}>
+            {PRESA.map(({ posto, carta, nome, vince }, i) => {
+              const spenta = toccata === carta && !vince;
               return (
-                <div key={carta} className="grid justify-items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setToccata(carta)}
-                    aria-label={t(nome)}
-                    aria-pressed={scelta}
-                    className={`flex aspect-[5/7] w-full max-w-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-card shadow-md transition-[transform,opacity,border-color] duration-200 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
-                      indovinato
-                        ? vince
-                          ? "border-emerald-600 ring-4 ring-emerald-600/25"
-                          : "border-border opacity-45"
-                        : scelta
-                          ? "border-border opacity-45"
-                          : "border-border"
-                    }`}
+                <div key={carta} className={`grid justify-items-center gap-2 ${vince ? "z-10" : ""}`}>
+                  <motion.div
+                    className="w-full"
+                    initial={false}
+                    animate={
+                      !indovinato
+                        ? { x: 0, y: 0, rotate: [-5, 2, -2, 5][i], scale: 1 }
+                        : vince
+                          ? { x: 0, y: -26, rotate: 0, scale: 1.14 }
+                          // Le altre vanno sotto a quella che ha vinto.
+                          : { x: `${(VINCENTE - i) * 88}%`, y: 6, rotate: (i - VINCENTE) * 9, scale: 0.94 }
+                    }
+                    transition={{ type: "spring", stiffness: 210, damping: 22 }}
                   >
-                    <span className="font-display text-3xl font-bold text-foreground">{carta}</span>
-                    <SuitSymbol suit="spade" size="lg" />
-                  </button>
-                  <span className="text-sm font-semibold text-muted-foreground">{t(posto)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setToccata(carta)}
+                      aria-label={t(nome)}
+                      aria-pressed={toccata === carta}
+                      className={`carta-servita block w-full rounded-[7%] shadow-[0_18px_30px_-10px_rgb(0_0_0/0.75)] transition-[translate,filter] duration-200 ease-out hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/80 motion-reduce:transition-none ${spenta ? "brightness-[0.45]" : ""}`}
+                      style={{ animationDelay: `${i * 90}ms` }}
+                    >
+                      <Image src={facciaTre("spade", carta)} alt="" width={480} height={690} priority unoptimized className="h-auto w-full rounded-[7%]" />
+                    </button>
+                  </motion.div>
+                  <span className={`text-sm font-semibold text-white/90 transition-opacity ${indovinato && !vince ? "opacity-0" : ""}`}>{t(posto)}</span>
                 </div>
               );
             })}
           </div>
 
-          <p className="mt-5 min-h-14 text-base font-semibold text-foreground text-pretty" aria-live="polite">
-            {indovinato
-              ? t("Giusto. Vince la carta più alta del seme giocato: hai appena imparato la prima regola del bridge.")
-              : toccata
-                ? t("Quasi. È alta, ma sul tavolo ce n'è una più alta. Riprova.")
-                : ""}
-          </p>
-
-          <div className="mt-2 grid gap-2 sm:max-w-xs">
+          <div className="mx-auto max-w-md px-5 text-center">
+            <p className="mt-3 flex min-h-14 items-center justify-center text-base font-semibold text-pretty" aria-live="polite">
+              {indovinato
+                ? t("Giusto. Vince la carta più alta del seme giocato: hai appena imparato la prima regola del bridge.")
+                : toccata
+                  ? t("Quasi. È alta, ma sul tavolo ce n'è una più alta. Riprova.")
+                  : ""}
+            </p>
             <button
               type="button"
               onClick={() => onContinueAsGuest(indovinato)}
-              className="flex h-14 w-full items-center justify-center rounded-2xl bg-primary text-base font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98]"
+              className="mt-2 flex h-15 w-full items-center justify-center rounded-full bg-white text-lg font-bold text-[#0a3f2b] shadow-2xl transition-transform active:scale-[0.98]"
             >
               {indovinato ? t("Continua a giocare") : t("Gioca la tua prima mano")}
             </button>
-            <p className="text-center text-sm text-muted-foreground">{t("Cinque minuti, gratis, senza registrarti")}</p>
+            <p className="mt-2 text-sm text-white/85">{t("Cinque minuti, gratis, senza registrarti")}</p>
           </div>
-
-          <p className="mt-8 border-t border-border pt-4 text-sm font-semibold text-muted-foreground text-pretty">
-            {t("Il corso ufficiale della Federazione Italiana Gioco Bridge.")}{" "}
-            {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
-          </p>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="shrink-0 px-5 pb-8">
-        <div className="mx-auto max-w-lg lg:max-w-4xl">
-          <motion.h2
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="font-display text-lg font-bold text-foreground mb-4 text-center"
-          >
-            {t("Tutto quello che serve per imparare il bridge")}
-          </motion.h2>
-
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-            {features.map((feat, i) => (
-              <motion.div
-                key={feat.title}
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 + i * 0.07 }}
-                className="rounded-2xl bg-card p-4 border border-border shadow-sm"
-              >
-                <div className="mb-2">{feat.icon}</div>
-                <p className="text-sm font-semibold text-foreground">{feat.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{feat.desc}</p>
-              </motion.div>
+      {/* I corsi: i quattro semi, che nei corsi ci sono davvero. */}
+      <section className="shrink-0 px-5 py-16 sm:py-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance sm:text-5xl">{t("I 4 corsi ufficiali FIGB")}</h2>
+          <p className="mt-3 max-w-xl text-lg text-muted-foreground text-pretty">{t("49 lezioni, dalle prime prese alla dichiarazione avanzata")}</p>
+          <div className="mt-8 grid grid-cols-4 gap-1 sm:gap-8" aria-hidden="true">
+            {(["club", "diamond", "heart", "spade"] as const).map((seme) => (
+              <Image key={seme} src={immagineSeme(seme)} alt="" width={400} height={400} unoptimized loading="lazy" className="h-auto w-full transition-transform duration-300 ease-out hover:-translate-y-2 hover:-rotate-6 motion-reduce:transition-none" />
             ))}
           </div>
-
+          <p className="mt-8 max-w-xl text-base text-foreground text-pretty">
+            {t("Il corso ufficiale della Federazione Italiana Gioco Bridge.")}{" "}
+            {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
+          </p>
           {/* I corsi nei circoli (24/11/2026): chi arriva qui spesso cerca
               un maestro, non solo un'app. */}
-          <Link
-            href="/corsi"
-            className="mt-4 flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <GraduationCap className="size-5" aria-hidden="true" />
-            </span>
+          <Link href="/corsi" className="mt-6 flex max-w-xl items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40">
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-foreground">{t("Corsi di bridge vicino a te")}</span>
-              <span className="block text-sm text-muted-foreground">{t("Con un maestro, in un circolo: Bridge 5.0 e tradizionali.")}</span>
+              <span className="block text-lg font-semibold text-foreground">{t("Corsi di bridge vicino a te")}</span>
+              <span className="block text-base text-muted-foreground">{t("Con un maestro, in un circolo: Bridge 5.0 e tradizionali.")}</span>
             </span>
-            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ChevronRight className="size-6 shrink-0 text-muted-foreground" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
-      {/* Suit divider */}
-      {/* pointer-events-none: è decorativo e, essendo dentro un <main>
-          che si estende, intercettava i clic sui comandi del footer
-          sottostante — fra cui «Preferenze cookie». */}
-      <div className="flex items-center justify-center gap-3 py-2 pointer-events-none" aria-hidden="true">
-        <div className="h-px w-12 bg-foreground/10" />
-        <span className="text-xs tracking-[0.3em] text-foreground/20 select-none">♠ ♥ ♦ ♣</span>
-        <div className="h-px w-12 bg-foreground/10" />
-      </div>
-
-      {/* Stats */}
-      <section className="shrink-0 px-5 pb-8">
-        <div className="mx-auto max-w-lg">
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.2 }}
-            className="rounded-2xl bg-figb/5 dark:bg-primary/10 border border-figb/15 dark:border-primary/20 p-6 text-center"
-          >
-            <div className="grid grid-cols-3 gap-4 mb-4">
-              <div>
-                <p className="text-2xl font-bold text-figb dark:text-primary">49</p>
-                <p className="text-xs font-bold text-figb/80 dark:text-primary/80 uppercase">{t("Lezioni")}</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-figb dark:text-primary">4</p>
-                <p className="text-xs font-bold text-figb dark:text-primary uppercase">{t("Corsi")}</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-figb dark:text-primary">200+</p>
-                <p className="text-xs font-bold text-figb dark:text-primary uppercase">{t("Mani")}</p>
-              </div>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG: next/image non ottimizza gli SVG */}
-            <img src="/logo-bridgelab.svg" alt={t("Logo BridgeLab")} className="h-10 mx-auto mb-4" />
-            <div className="flex items-center justify-center gap-5 mb-3">
-              <Image src="/icons/logo-figb.png" alt={t("Logo FIGB - Federazione Italiana Gioco Bridge")} width={400} height={355} className="h-12 w-auto" />
-              <Image src="/icons/logo-coni.png" alt={t("Logo CONI - Comitato Olimpico Nazionale Italiano")} width={400} height={146} className="h-9 w-auto" />
-            </div>
-            <p className="text-xs font-bold text-figb/80 dark:text-primary/80 uppercase tracking-wider mb-1">
-              {t("Un progetto della")}
-            </p>
-            <p className="text-lg font-bold text-figb dark:text-primary">
-              {t("Federazione Italiana Gioco Bridge")}
-            </p>
-            <p className="mt-2 text-sm font-semibold text-figb dark:text-primary">
-              {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento")}
-            </p>
-          </motion.div>
+      {/* Il tavolo: la scena in movimento. */}
+      <section className="relative isolate flex min-h-[88svh] shrink-0 flex-col justify-end overflow-hidden bg-[#04100b] text-white md:min-h-[80svh] md:justify-center">
+        <VideoScena nome="tavolo" className="absolute inset-x-0 -top-36 bottom-36 -z-10 md:inset-y-0" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#04100b] from-25% via-[#04100b]/40 via-45% to-transparent md:bg-gradient-to-r md:from-black/70 md:via-black/20" aria-hidden="true" />
+        <div className="mx-auto w-full max-w-6xl px-5 pb-12 md:pb-0">
+          <h2 className="max-w-md font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl">{t("Un tavolo sempre pronto")}</h2>
+          <p className="mt-3 max-w-sm text-lg text-white/90 text-pretty">{t("Gioca mani vere quando vuoi, contro un avversario che gioca sul serio")}</p>
+          <button type="button" onClick={() => onContinueAsGuest(indovinato)} className="mt-6 flex h-14 items-center rounded-full bg-white px-8 text-lg font-bold text-[#0a3f2b] transition-transform active:scale-[0.98]">
+            {t("Gioca la tua prima mano")}
+          </button>
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="shrink-0 px-5 pb-12">
-        <div className="mx-auto max-w-xs">
-          <motion.div
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3 }}
-            className="flex flex-col gap-3"
-          >
-            <button
-              type="button"
-              onClick={() => onContinueAsGuest(indovinato)}
-              className="flex items-center justify-center w-full h-12 rounded-2xl bg-gradient-to-r from-figb to-figb-light text-white font-semibold text-sm shadow-lg shadow-figb/20 hover:opacity-90 transition-opacity"
-            >
-              {t("Gioca la tua prima mano")}
-            </button>
-            <p className="text-center text-xs text-muted-foreground -mt-1">{t("Cinque minuti, gratis, senza registrarti")}</p>
-            <a
-              href="/login?mode=login"
-              className="flex items-center justify-center w-full h-12 rounded-2xl bg-card text-primary font-semibold text-sm border-2 border-primary/20 hover:border-primary/40 transition-all"
-            >
-              {t("Ho già un account")}
-            </a>
-            <button
-              onClick={() => onContinueAsGuest(indovinato)}
-              className="w-full text-center text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors py-2"
-            >
-              {t("Continua senza account")}
-            </button>
-          </motion.div>
+      {/* Le medaglie, e quello che si fa tra una mano e l'altra. */}
+      <section className="velluto-bg shrink-0 px-5 py-16 text-white sm:py-24">
+        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 md:items-center">
+          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+            {["prima-presa", "grande-slam", "praticante", "piccolo-slam", "streak", "mondo"].map((m) => (
+              <Image key={m} src={immagineMedaglia(m, true)} alt="" width={320} height={320} unoptimized loading="lazy" className="h-auto w-full" />
+            ))}
+          </div>
+          <div>
+            <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-5xl">{t("I tuoi progressi")}</h2>
+            <p className="mt-3 text-lg text-white/90 text-pretty">{t("Quanto hai studiato, quanto hai giocato, quanto sei migliorato")}</p>
+            <dl className="mt-8 space-y-5">
+              {ancora.map((a) => (
+                <div key={a.titolo}>
+                  <dt className="text-lg font-semibold">{t(a.titolo)}</dt>
+                  <dd className="text-base text-white/85 text-pretty">{t(a.testo)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* Chi c'è dietro, e l'ultima porta. */}
+      <section className="shrink-0 px-5 py-16 text-center">
+        <div className="mx-auto max-w-md">
+          <div className="flex items-center justify-center gap-6">
+            <Image src="/icons/logo-figb.png" alt={t("Logo FIGB - Federazione Italiana Gioco Bridge")} width={400} height={355} className="h-14 w-auto" />
+            <Image src="/icons/logo-coni.png" alt={t("Logo CONI - Comitato Olimpico Nazionale Italiano")} width={400} height={146} className="h-10 w-auto" />
+          </div>
+          <p className="mt-5 text-lg font-bold text-foreground">{t("Un progetto della")} {t("Federazione Italiana Gioco Bridge")}</p>
+          <button type="button" onClick={() => onContinueAsGuest(indovinato)} className="mt-8 flex h-15 w-full items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98]">
+            {t("Gioca la tua prima mano")}
+          </button>
+          <a href="/login?mode=login" className="mt-3 flex h-14 w-full items-center justify-center rounded-full border-2 border-primary/25 text-lg font-bold text-primary transition-colors hover:border-primary/50">
+            {t("Ho già un account")}
+          </a>
+          <button type="button" onClick={() => onContinueAsGuest(indovinato)} className="mt-2 h-12 w-full text-base font-semibold text-muted-foreground transition-colors hover:text-foreground">
+            {t("Continua senza account")}
+          </button>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="px-5 pb-8 text-center space-y-1">
-        <p className="text-xs font-semibold text-foreground/80">
+      <footer className="px-5 pb-8 text-center space-y-2">
+        <p className="text-sm font-semibold text-foreground/80">
           {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("Sviluppo e hosting: Alberto Giovanni Gerli / Tourbillon Tech S.r.l.")}
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <Link href="/corsi" className="underline hover:text-foreground transition-colors">{t("Corsi di bridge")}</Link>
           {" · "}
           <a href="/guida-allievi" target="_blank" rel="noopener" className="underline hover:text-foreground transition-colors">{t("Guida per l'allievo")}</a>
           {" · "}
           <a href="/guida-insegnanti" target="_blank" rel="noopener" className="underline hover:text-foreground transition-colors">{t("Guida per l'insegnante")}</a>
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           <a href="/privacy" className="underline hover:text-foreground transition-colors">{t("Privacy e Cookie Policy")}</a>
         </p>
       </footer>

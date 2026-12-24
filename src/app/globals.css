@@ -277,6 +277,18 @@
   background: radial-gradient(120% 100% at 50% 0%, #13704B 0%, #0E5A3C 50%, #0A4630 100%);
 }
 
+/* Una carta servita al tavolo: arriva dall'alto e si posa. */
+@keyframes carta-servita {
+  from { opacity: 0; transform: translateY(-46vh) rotate(-28deg) scale(1.12); }
+  60% { opacity: 1; }
+}
+.carta-servita {
+  animation: carta-servita 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .carta-servita { animation: none; }
+}
+
 /* Il velluto della bacheca: medaglie e premi. */
 .velluto-bg {
   background: radial-gradient(110% 90% at 50% 0%, #17408f 0%, #0d2a66 50%, #081a42 100%);

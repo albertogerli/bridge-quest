@@ -17,6 +17,7 @@ const cose = {
     m("medaglia-segreta-da", { icona: ["M8.600 9a3.500 3.500 0 0 1 6.800 1c0 2.300-3.400 2.800-3.400 5", "M12 18.900v.01"], tratto: 1.2, metallo: "grezza" }), m("medaglia-segreta", { icona: await lucide("sparkles"), tratto: 0.9, metallo: "oro", campo: VIOLA })],
   semi: Object.keys(TRACCIATI).map((seme) => ({ scena: "seme", w: 600, h: 600, campioni: 400, out: `finali/seme-${seme}`, opz: { seme } })),
   copertina: [{ scena: "tavolo", w: 1920, h: 1080, campioni: 500, out: "finali/tavolo-largo" }, { scena: "tavolo", w: 900, h: 1500, campioni: 500, out: "finali/tavolo-alto", opz: { taglio: "alto" } }],
+  vuoto: [{ scena: "tavolo", w: 1920, h: 1080, campioni: 300, out: "finali/panno-largo", opz: { vuoto: true } }, { scena: "tavolo", w: 900, h: 1600, campioni: 300, out: "finali/panno-alto", opz: { vuoto: true, taglio: "alto" } }],
   video: [{ scena: "tavolo", w: 1280, h: 720, campioni: 48, fotogrammi: 168, out: "video/largo" }, { scena: "tavolo", w: 576, h: 960, campioni: 48, fotogrammi: 168, out: "video/alto", opz: { taglio: "alto" } }],
 };
 if (process.argv[1] === decodeURIComponent(new URL(import.meta.url).pathname)) console.log(JSON.stringify(cose[process.argv[2]]));

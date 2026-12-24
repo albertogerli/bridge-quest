@@ -5,7 +5,6 @@
  "src/app/admin/_components/user-detail-modal.tsx": 1,
  "src/app/amici/page.tsx": 1,
  "src/app/circolo/[slug]/page.tsx": 16,
- "src/app/classifica/page.tsx": 35,
  "src/app/dispense/page.tsx": 4,
  "src/app/gioca/mano-guidata/page.tsx": 1,
  "src/app/lezioni/[lessonId]/[moduleId]/_components/card-select-block.tsx": 4,
