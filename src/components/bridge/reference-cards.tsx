@@ -23,7 +23,7 @@ export function ReferenceCardsButton({ className }: { className?: string }) {
   return (
     <>
       <Button variant="outline" size="sm" className={className} onClick={() => setOpen(true)}>
-        📋 Tabelle
+        {t("Tabelle")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">

@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
-import Link from "@/components/link";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ScenaPanno } from "@/components/bridge/scena-panno";
+import { TestoSemi } from "@/components/bridge/testo-semi";
+import { Ventaglio } from "@/components/bridge/ventaglio";
 import { ReferenceCardsButton } from "@/components/bridge/reference-cards";
 import { useBridgeGame } from "@/hooks/use-bridge-game";
 import { WBF_DEALS, type WbfDeal } from "@/data/wbf-deals";
@@ -15,31 +14,27 @@ import {
   suggestStrain,
   strainChoices,
   buildContract,
-  STRAIN_LABEL,
   type Strain,
   type DealAnalysis,
 } from "@/lib/minibridge";
 import { scoreContract } from "@/lib/scoring";
-import { parseContract, getDummy, rankValue, type Position, type Card } from "@/lib/bridge-engine";
+import { parseContract, getDummy, type Position } from "@/lib/bridge-engine";
 import { useSound } from "@/hooks/use-sound";
 import { awardPracticeXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
-import { ArrowLeft, Play } from "lucide-react";
+import { useSchermoPieno } from "@/hooks/use-schermo-pieno";
+import { ordinaManoAlternata } from "@/lib/ordine-semi";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 
 type Role = "declare" | "defend";
-type Step = "reveal" | "decide" | "play";
+type Step = "annuncio" | "play";
 
 const POS_LABEL: Record<Position, string> = {
-  north: "Nord", south: "Sud (tu)", east: "Est", west: "Ovest",
+  north: "Nord", south: "Tu", east: "Est", west: "Ovest",
 };
-const SUIT_SYMBOL: Record<string, string> = { spade: "♠", heart: "♥", diamond: "♦", club: "♣" };
-const SUIT_COLOR: Record<string, string> = {
-  spade: "text-[#1a1a2e]", heart: "text-[#B91C1C]", diamond: "text-[#B91C1C]", club: "text-[#1a1a2e]",
-};
-const SUIT_ORDER: Card["suit"][] = ["spade", "heart", "diamond", "club"];
+const SIMBOLO: Record<string, string> = { spade: "♠", heart: "♥", diamond: "♦", club: "♣" };
 
 interface Prepared {
   deal: WbfDeal;
@@ -61,9 +56,8 @@ function prepare(deal: WbfDeal): Prepared {
 
 export default function MiniBridgePage() {
   const router = useRouter();
-  const t = useT();
   const [prepared, setPrepared] = useState<Prepared | null>(null);
-  const [step, setStep] = useState<Step>("reveal");
+  const [step, setStep] = useState<Step>("annuncio");
   const [chosenContract, setChosenContract] = useState<string | null>(null);
   const [chosenStrain, setChosenStrain] = useState<Strain | null>(null);
   const [round, setRound] = useState(0);
@@ -73,7 +67,7 @@ export default function MiniBridgePage() {
     setPrepared(prepare(deal));
     setChosenContract(null);
     setChosenStrain(null);
-    setStep("reveal");
+    setStep("annuncio");
     setRound((r) => r + 1);
   }
 
@@ -90,7 +84,7 @@ export default function MiniBridgePage() {
     );
   }
 
-  const { analysis, role, deal } = prepared;
+  const { analysis, deal } = prepared;
 
   function startAsDefender() {
     const strain = suggestStrain(analysis.fits, analysis.expectedTricks);
@@ -104,177 +98,98 @@ export default function MiniBridgePage() {
     setStep("play");
   }
 
-  return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-      <div className="mb-4 flex items-center justify-between">
-        <Link href="/gioca" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:underline">
-          <ArrowLeft className="h-4 w-4" /> {t("Gioca")}
-        </Link>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline">{t("MiniBridge")}</Badge>
-          <ReferenceCardsButton />
-        </div>
-      </div>
+  const esci = () => router.push("/gioca");
 
-      {/*
-        NIENTE DISSOLVENZA FRA UN PASSO E L'ALTRO. Con `AnimatePresence
-        mode="wait"` il passo vecchio spariva del tutto prima che comparisse il
-        nuovo: a ogni comando lo schermo si svuotava e si riempiva, e su un
-        telefono si vedeva come uno sfarfallio (segnalato nel forum il
-        28/09/2026; misurato: opacità a zero e pagina vuota a ogni tocco). Ora
-        il passo nuovo sostituisce subito il vecchio, con un piccolo scorrimento.
-      */}
-      <>
-        {step === "reveal" && (
-          <motion.div key={`reveal-${round}`} initial={{ y: 6 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
-            <RevealStep analysis={analysis} southHand={deal.hands.south} onNext={() => setStep("decide")} />
-          </motion.div>
-        )}
-        {step === "decide" && (
-          <motion.div key={`decide-${round}`} initial={{ y: 6 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
-            <DecideStep analysis={analysis} role={role} southHand={deal.hands.south} onDeclare={chooseStrain} onDefend={startAsDefender} />
-          </motion.div>
-        )}
-        {step === "play" && chosenContract && chosenStrain && (
-          <motion.div key={`play-${round}`}>
-            <PlayStep prepared={prepared} contract={chosenContract} strain={chosenStrain} review={deal.review} onNext={newDeal} onExit={() => router.push("/gioca")} />
-          </motion.div>
-        )}
-      </>
-    </div>
+  return step === "play" && chosenContract && chosenStrain ? (
+    <PlayStep key={round} prepared={prepared} contract={chosenContract} strain={chosenStrain} review={deal.review} onNext={newDeal} onExit={esci} />
+  ) : (
+    <Annuncio key={round} prepared={prepared} onDeclare={chooseStrain} onDefend={startAsDefender} onExit={esci} />
   );
 }
 
-// ─── A static, read-only hand grouped by suit (rows) ────────────────────────
-
-function HandBySuit({ hand }: { hand: Card[] }) {
-  return (
-    <div className="mx-auto inline-block rounded-xl border border-border bg-card px-4 py-3 text-left">
-      {SUIT_ORDER.map((suit) => {
-        const cards = hand
-          .filter((c) => c.suit === suit)
-          .sort((a, b) => rankValue(b.rank) - rankValue(a.rank));
-        return (
-          <div key={suit} className="flex items-center gap-2 py-0.5">
-            <span className={`w-4 text-base ${SUIT_COLOR[suit]}`}>{SUIT_SYMBOL[suit]}</span>
-            <span className="font-mono text-base font-semibold tracking-wide">
-              {cards.length ? cards.map((c) => c.rank).join(" ") : "—"}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// ─── Step 1: reveal the points (and show your hand) ─────────────────────────
-
-function RevealStep({ analysis, southHand, onNext }: { analysis: DealAnalysis; southHand: Card[]; onNext: () => void }) {
-  const t = useT();
-  const seats: Position[] = ["north", "east", "south", "west"];
-  return (
-    <div className="mx-auto max-w-6xl text-center">
-      <h1 className="font-display text-2xl font-bold">{t("Conta i punti")}</h1>
-      <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        {t("Ogni giocatore annuncia i suoi punti onori (A=4, K=3, Q=2, J=1).")}
-      </p>
-
-      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("La tua mano")}</p>
-      <HandBySuit hand={southHand} />
-
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        {seats.map((pos, i) => (
-          <motion.div
-            key={pos}
-            initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.06, duration: 0.15 }}
-            className={`rounded-xl border p-3 ${pos === "south" ? "border-primary bg-primary/5" : "border-border bg-card"}`}
-          >
-            <p className="text-xs text-muted-foreground">{POS_LABEL[pos]}</p>
-            <p className="font-display text-3xl font-bold">{analysis.hcp[pos]}</p>
-          </motion.div>
-        ))}
-      </div>
-      {/* Il pulsante c'è subito: prima compariva dopo quasi un secondo. */}
-      <Button className="mt-6" onClick={onNext}>{t("Continua →")}</Button>
-    </div>
-  );
-}
-
-// ─── Step 2: who declares + (if declaring) choose the contract ──────────────
-
-function DecideStep({
-  analysis, role, southHand, onDeclare, onDefend,
-}: {
-  analysis: DealAnalysis; role: Role; southHand: Card[];
-  onDeclare: (s: Strain) => void; onDefend: () => void;
+/**
+ * I punti annunciati, chi gioca e quale contratto: tutto su un panno solo.
+ *
+ * Erano due schermate con quattro riquadri di numeri e la mano scritta a
+ * righe. I passi del metodo ci sono ancora tutti e nell'ordine giusto — ogni
+ * posto dice i suoi punti, la linea che ne ha di più gioca, la tabella delle
+ * decisioni dice quante prese — ma si leggono insieme, dall'alto in basso.
+ */
+function Annuncio({ prepared, onDeclare, onDefend, onExit }: {
+  prepared: Prepared;
+  onDeclare: (s: Strain) => void;
+  onDefend: () => void;
+  onExit: () => void;
 }) {
   const t = useT();
-  const youDeclare = role === "declare";
-  const yourHcp = analysis.partnershipHcp.ns; // human is always South (N/S)
-  const oppHcp = analysis.partnershipHcp.ew;
-  const suggested = suggestStrain(analysis.fits, analysis.expectedTricks);
-  const choices = strainChoices(analysis.fits);
+  const pieno = useSchermoPieno();
+  const { analysis, role, deal, declarer } = prepared;
+  const giochiTu = role === "declare";
+  const consigliato = suggestStrain(analysis.fits, analysis.expectedTricks);
+  const punti = (posto: Position) => (
+    <div className={`min-w-20 justify-self-center rounded-xl px-3 py-1.5 text-center ${posto === declarer ? "bg-[#ffd873] text-[#17212b]" : "bg-black/25"}`}>
+      <p className="text-sm font-semibold">{t(POS_LABEL[posto])}</p>
+      <p className="font-display text-2xl font-bold leading-tight tabular-nums">{analysis.hcp[posto]}</p>
+    </div>
+  );
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="rounded-xl border border-border bg-card p-5 text-center">
-        <p className="text-sm text-muted-foreground">{t("La tua coppia (Nord-Sud) ha")}</p>
-        <p className="font-display text-4xl font-bold text-primary">{yourHcp} punti</p>
-        <p className="mt-1 text-sm text-muted-foreground">avversari (Est-Ovest): {oppHcp}</p>
-        <p className="mt-3 font-semibold">
-          {youDeclare
-            ? "La tua coppia ha la maggioranza: giochi tu il contratto! 🎯"
-            : "Gli avversari hanno la maggioranza: tu difendi! 🛡️"}
-        </p>
-      </div>
-
-      {youDeclare ? (
-        <div className="mt-5">
-          <div className="rounded-xl border border-border bg-muted/30 p-4 text-center">
-            <p className="text-sm text-muted-foreground">{t("La Decision Table dice che potete puntare a")}</p>
-            <p className="font-display text-3xl font-bold">{analysis.expectedTricks} prese</p>
-          </div>
-          {analysis.fits.length > 0 && (
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              Fit (8+ carte): {analysis.fits.map((f) => `${STRAIN_LABEL[f.suit]} (${f.count})`).join(", ")}
+    <ScenaPanno
+      indietro={onExit}
+      etichettaIndietro={t("Torna ai giochi")}
+      etichetta={t("MiniBridge")}
+      occhiello={t("MiniBridge")}
+      titolo={giochiTu ? t("Scegli il contratto") : t("Tocca a te difendere")}
+      destra={<ReferenceCardsButton className="min-h-11 shrink-0 border-current/40 bg-transparent text-current" />}
+      panno={
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden py-3">
+          <div className="my-auto grid grid-cols-[minmax(0,1fr)] gap-3 text-center">
+            <p className="px-4 text-base text-white/85">{t("Ognuno dice i suoi punti: Asso 4, Re 3, Donna 2, Fante 1.")}</p>
+            <div className="mx-auto grid w-full max-w-xs grid-cols-3 items-center gap-y-1">
+              <span />{punti("north")}<span />
+              {punti("west")}<span />{punti("east")}
+              <span />{punti("south")}<span />
+            </div>
+            <Ventaglio carte={ordinaManoAlternata(deal.hands.south)} larghezza={pieno ? 68 : 84} etichetta={t("Le tue carte")} />
+            <h2 className="text-balance px-4 font-display text-xl font-bold leading-snug">
+              {giochiTu
+                ? t("Voi {n} punti, loro {m}: giochi tu", { n: analysis.partnershipHcp.ns, m: analysis.partnershipHcp.ew })
+                : t("Loro {m} punti, voi {n}: giocano loro", { n: analysis.partnershipHcp.ns, m: analysis.partnershipHcp.ew })}
+            </h2>
+            <p className="text-balance px-4 text-base text-white/90">
+              {giochiTu ? (
+                <>
+                  {t("Con questi punti si puntano {n} prese.", { n: analysis.expectedTricks })}{" "}
+                  {analysis.fits.length > 0 && (
+                    <TestoSemi panno testo={t("Insieme avete {colori}.", { colori: analysis.fits.map((f) => `${f.count} ${SIMBOLO[f.suit]}`).join(", ") })} />
+                  )}
+                </>
+              ) : (
+                <TestoSemi panno testo={t("Giocano {contratto}. Il tuo obiettivo: farli cadere.", { contratto: contrattoLeggibile(buildContract(analysis.expectedTricks, consigliato)) })} />
+              )}
             </p>
-          )}
-          <p className="mt-4 mb-2 text-sm font-medium">{t("Scegli il contratto:")}</p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {choices.map((strain) => {
-              const contract = buildContract(analysis.expectedTricks, strain);
-              const isSuggested = strain === suggested;
-              return (
-                <button
-                  key={strain}
-                  onClick={() => onDeclare(strain)}
-                  className={`rounded-lg border p-3 text-center transition-colors ${
-                    isSuggested ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:bg-muted/50"
-                  }`}
-                >
-                  <p className="font-display text-xl font-bold">{contrattoLeggibile(contract)}</p>
-                  <p className="text-xs text-muted-foreground">{STRAIN_LABEL[strain]}</p>
-                  {isSuggested && <p className="mt-0.5 text-xs font-semibold text-primary">consigliato</p>}
-                </button>
-              );
-            })}
           </div>
         </div>
-      ) : (
-        <div className="mt-5 text-center">
-          <p className="mb-4 text-sm text-muted-foreground">
-            Gli avversari giocheranno{" "}
-            <span className="font-semibold text-foreground">{contrattoLeggibile(buildContract(analysis.expectedTricks, suggested))}</span>.
-            Il tuo obiettivo: farli cadere!
-          </p>
-          <div className="mb-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("La tua mano")}</p>
-            <HandBySuit hand={southHand} />
-          </div>
-          <Button onClick={onDefend}><Play className="mr-2 h-4 w-4" /> {t("Inizia a difendere")}</Button>
+      }
+      piede={giochiTu && (
+        <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2">
+          {strainChoices(analysis.fits).map((strain, _, tutte) => (
+            <button
+              key={strain}
+              type="button"
+              onClick={() => onDeclare(strain)}
+              className={`flex min-h-14 items-center justify-center gap-2 rounded-xl border px-3 text-lg font-bold active:scale-[0.97] ${
+                strain === consigliato ? "border-transparent bg-primary text-primary-foreground [&_span]:!text-primary-foreground" : "border-border bg-card text-foreground"
+              } ${tutte.length % 2 && strain === tutte[tutte.length - 1] ? "col-span-2" : ""}`}
+            >
+              <TestoSemi testo={contrattoLeggibile(buildContract(analysis.expectedTricks, strain))} />
+              {strain === consigliato && <span className="text-sm font-semibold">{t("consigliato")}</span>}
+            </button>
+          ))}
         </div>
       )}
-    </div>
+      azioni={!giochiTu && [{ etichetta: t("Inizia a difendere"), onClick: onDefend }]}
+    />
   );
 }
 
@@ -301,6 +216,15 @@ function PlayStep({
   const game = useBridgeGame({
     hands: deal.hands, contract, declarer, playerPositions, vulnerability: "none",
   });
+
+  // Il contratto è appena stato scelto: la mano comincia, senza un altro tasto.
+  const { startGame } = game;
+  const cominciata = useRef(false);
+  useEffect(() => {
+    if (cominciata.current) return;
+    cominciata.current = true;
+    startGame();
+  }, [startGame]);
 
   const contractLevel = parseContract(contract).level;
 
@@ -352,7 +276,6 @@ function PlayStep({
       etichettaIndietro={t("Torna ai giochi")}
       occhiello={t("MiniBridge")}
       titolo={isDeclarer ? t("Giochi tu il contratto") : t("Difendi: fai cadere il contratto")}
-      inizio={isDeclarer ? t("Gioca il contratto") : t("Inizia la difesa")}
       azioniFine={[
         { etichetta: t("Nuova mano"), onClick: onNext },
         { etichetta: t("Altri giochi"), onClick: onExit },

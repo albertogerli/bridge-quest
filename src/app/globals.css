@@ -239,6 +239,9 @@
 @keyframes carta-distribuita {
   from { transform: var(--centro); opacity: 0; }
 }
+@keyframes bq-domanda {
+  from { opacity: 0; transform: translateX(18px); }
+}
 @keyframes carta-rifiutata {
   25% { transform: translateX(-4px); }
   60% { transform: translateX(4px); }
