@@ -6,12 +6,8 @@ import { FONDO_CORSO, immagineSeme, semeDelCorso } from "@/lib/seme-corso";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import Link from "@/components/link";
-import { Ventaglio } from "@/components/bridge/ventaglio";
-import type { Card } from "@/lib/bridge-engine";
+import { MANO_ESEMPIO, Ventaglio } from "@/components/bridge/ventaglio";
 import { ChevronRight, Play } from "lucide-react";
-
-/** Il disegno di chi comincia: una sequenza che riconosce chiunque abbia tenuto in mano un mazzo. */
-const CARTE_DI_BENVENUTO: Card[] = (["A", "K", "Q", "J", "10"] as const).map((rank) => ({ suit: "spade", rank }));
 
 interface HeroStats {
   level: number;
@@ -104,7 +100,7 @@ export function PrimoPasso({
       : "/lezioni";
   return (
     <section className="panno-bg rounded-3xl p-6 text-white shadow-lg sm:p-8">
-      <div className="-mx-4 -mt-3 mb-3"><Ventaglio carte={CARTE_DI_BENVENUTO} larghezza={76} etichetta={t("Cinque carte di picche, dall'Asso al 10")} /></div>
+      <div className="-mx-4 -mt-3 mb-3"><Ventaglio carte={MANO_ESEMPIO} larghezza={64} etichetta={t("Una mano di bridge: tredici carte")} /></div>
       <h2 className="font-display text-2xl font-bold text-balance sm:text-3xl">
         {primaManoDaFare ? t("Comincia da una mano vera") : t("Il tuo prossimo passo")}
       </h2>

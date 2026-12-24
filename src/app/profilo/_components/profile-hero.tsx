@@ -12,14 +12,14 @@ import { useLingua } from "@/hooks/use-lingua";
 import type { ShopCosmetics } from "@/hooks/use-shop-cosmetics";
 import { asdNameToSlug } from "@/lib/asd-utils";
 import { rankAriaLabel, suitAriaLabel } from "@/lib/card-labels";
-import { cartaDelLivello, ventaglioDelLivello } from "@/lib/carta-livello";
+import { cartaDelLivello, facciaTre } from "@/lib/carta-livello";
 
 /** Quante prese ha un livello: tredici, come una mano. */
 const PRESE = 13;
 
 /**
  * CHI SEI AL TAVOLO (24/12/2026). Il livello è una carta vera, in mano,
- * davanti a quelle dei livelli prima; il ventaglio si gira col dito: si parte dal 6 di fiori e si arriva all'Asso di picche.
+ * da sola: poche carte a ventaglio sembrano una mano di poker, e a bridge sono tredici. Si gira col dito: si parte dal 6 di fiori e si arriva all'Asso di picche.
  * Sotto, la strada verso la prossima carta è fatta di tredici prese.
  * Prima c'erano un anello con una percentuale e quattro riquadri di numeri.
  *
@@ -46,7 +46,6 @@ export function ProfileHero({ user, authProfile, cosmetics, level, levelName, ne
   const { lingua } = useLingua();
   const n = (v: number) => v.toLocaleString(lingua === "en" ? "en-US" : "it-IT");
   const carta = cartaDelLivello(level);
-  const ventaglio = ventaglioDelLivello(level);
   const nome = (user && authProfile?.display_name) || t("Bridgista");
   const prese = levelProgress >= 100 ? PRESE : Math.floor((levelProgress / 100) * PRESE);
   const ultimo = xpMancanti <= 0;
@@ -61,7 +60,7 @@ export function ProfileHero({ user, authProfile, cosmetics, level, levelName, ne
         {conCarta && (
           <VentaglioVivo
             key={level}
-            facce={ventaglio}
+            facce={[facciaTre(carta.seme, carta.rango)]}
             etichetta={t("La tua carta: {carta}. Trascinala o toccala per girarla.", { carta: t("{rango} di {seme}", { rango: t(rankAriaLabel(carta.rango)), seme: t(suitAriaLabel(carta.seme)) }) })}
             className="mx-auto -mb-2 -mt-1 h-72 w-full max-w-88 md:h-92"
           />

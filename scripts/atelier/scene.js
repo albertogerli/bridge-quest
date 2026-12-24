@@ -45,15 +45,15 @@ export const scene = {
     const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 4.9); return { scena: s, camera: c };
   },
 
-  /** Il tavolo di notte: una mano a ventaglio, il mazzo, i quattro semi scolpiti. `opz.taglio`: "largo" o "alto"; `opz.vuoto`: solo panno, semi e lampade, visti da chi è seduto. */
+  /** Il tavolo di notte: una mano di tredici carte a ventaglio (sempre tredici: è bridge), il mazzo, i quattro semi scolpiti. `opz.taglio`: "largo" o "alto"; `opz.vuoto`: solo panno, semi e lampade, visti da chi è seduto. */
   async tavolo({ THREE, PhysicalCamera, SVGLoader, M, tex, opz, rapporto }) {
     const s = new THREE.Scene(); s.environment = ambiente(THREE, 0.42, ["#141d1a", "#050807"]); s.background = new THREE.Color("#04100b");
     const p = M.panno(THREE, "#0c5237", 30); p.rotation.x = -Math.PI / 2; s.add(p);
     const retro = await tex("dorso"), alto = opz.taglio === "alto";
     // La mano: in piedi, tenuta come la tiene chi gioca, appoggiata all'indietro.
-    const mano = new THREE.Group(), giri = [], scolpiti = [], carte = opz.mano ?? ["AS", "QC", "JD", "TS", "KH"], n = carte.length;
-    for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, k = M.carta(THREE, await tex(carte[i]), retro, (x, y) => 0.09 * x * x); k.position.set(0, 0.86, 0); const g = new THREE.Group(); g.add(k); g.userData.u = u; giri.push(g); g.position.z = i * 0.021; mano.add(g); }
-    mano.rotation.set(-0.3, -0.12, 0.03); mano.position.set(0, -0.06, 0); mano.scale.setScalar(1.12); if (!opz.vuoto) s.add(mano);
+    const mano = new THREE.Group(), giri = [], scolpiti = [], carte = opz.mano ?? ["AS", "QS", "JS", "TS", "4S", "KH", "9H", "8H", "AC", "QC", "7C", "5C", "KD"], n = carte.length;
+    for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, k = M.carta(THREE, await tex(carte[i]), retro, (x, y) => 0.09 * x * x); k.position.set(0, 1.45, 0); const g = new THREE.Group(); g.add(k); g.userData.u = u; giri.push(g); g.position.z = (i - (n - 1) / 2) * 0.019; mano.add(g); }
+    mano.rotation.set(-0.3, -0.12, 0.03); const grande = alto ? 0.76 : 0.94; mano.position.set(0, 1.0 - 1.45 * grande, 0); mano.scale.setScalar(grande); if (!opz.vuoto) s.add(mano);
     // Il mazzo, un po' scomposto.
     const mazzo = new THREE.Group(); for (let i = 0; i < 30; i++) { const k = M.carta(THREE, retro, retro); k.rotation.set(-Math.PI / 2, 0, Math.sin(i * 7.3) * 0.03 + i * 0.006); k.position.set(Math.sin(i * 3.1) * 0.008, 0.004 + i * 0.0072, Math.cos(i * 5.7) * 0.008); mazzo.add(k); }
     mazzo.position.set(-0.75, 0, -1.5); mazzo.rotation.y = -0.6; if (!opz.vuoto) s.add(mazzo);
@@ -72,7 +72,7 @@ export const scene = {
     /** Un giro che si richiude: il ventaglio respira, a due terzi si chiude e si riapre. */
     const muovi = (t) => {
       const a = t * Math.PI * 2, chiuso = liscia(0.58, 0.7, t) * (1 - liscia(0.74, 0.92, t));
-      giri.forEach((g) => { g.rotation.z = -g.userData.u * (0.3 + 0.012 * Math.sin(a) - 0.27 * chiuso); });
+      giri.forEach((g) => { g.rotation.z = -g.userData.u * (0.112 + 0.004 * Math.sin(a) - 0.102 * chiuso); });
       mano.position.y = y0 + 0.022 * Math.sin(a) + 0.05 * chiuso; mano.rotation.set(-0.3 + 0.02 * Math.cos(a), -0.12 + 0.09 * Math.sin(a) + 0.16 * chiuso, 0.03);
       scolpiti.forEach((m, i) => { m.rotation.y = m.userData.ry + 0.16 * Math.sin(a + i * 1.7); });
       c.position.set(p0.x + 0.22 * Math.sin(a), p0.y + 0.05 * Math.cos(a), p0.z); c.lookAt(mira);

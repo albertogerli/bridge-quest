@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import Link from "@/components/link";
-import { Ventaglio } from "@/components/bridge/ventaglio";
+import { MANO_ESEMPIO, Ventaglio } from "@/components/bridge/ventaglio";
 import { UtentiBloccati } from "@/components/moderazione/utenti-bloccati";
 import { SelettoreLingua } from "@/components/selettore-lingua";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ import {
   setAILevel as saveAILevel,
   type AILevel,
 } from "@/lib/ai-difficulty";
-import type { Card } from "@/lib/bridge-engine";
 import { homeDi } from "@/lib/lingua";
 import { hapticTap } from "@/lib/native-bridge";
 import { scriviPreferenza, usePreferenza } from "@/lib/preferenze-gioco";
@@ -37,10 +36,6 @@ const PROFILI: [string, string, string][] = [
   ["senior", "55+ anni", "Testo grande, ritmo calmo, interfaccia semplificata"],
 ];
 /** Quattro semi, per far vedere subito cosa cambia scegliendo il mazzo. */
-const CARTE_DI_PROVA: Card[] = [
-  { suit: "spade", rank: "A" }, { suit: "heart", rank: "K" }, { suit: "club", rank: "Q" }, { suit: "diamond", rank: "J" },
-];
-
 /** I dati del portale su questo dispositivo: chiavi `bq_…` e l'archivio `bq-game-store`. */
 function cancellaDatiLocali() {
   try {
@@ -125,7 +120,7 @@ export default function ImpostazioniPage() {
           <Scelta nome={t("Per giocare una carta")} valore={tocco} voci={[["due", t("Due tocchi")], ["uno", t("Un tocco")]]} onScegli={(v) => scriviPreferenza("tocco", v)} />
         </Riga>
         <Riga nome={t("Colori dei semi")} nota={t("Con quattro colori fiori e quadri non si confondono con picche e cuori.")} sotto>
-          <div className="panno-bg mb-2 overflow-hidden rounded-xl"><Ventaglio carte={CARTE_DI_PROVA} larghezza={60} etichetta={t("Esempio di carte")} /></div>
+          <div className="panno-bg mb-2 overflow-hidden rounded-xl"><Ventaglio carte={MANO_ESEMPIO} larghezza={60} etichetta={t("Esempio di carte")} /></div>
           <Scelta nome={t("Colori dei semi")} valore={mazzo} voci={[["quattro", t("Quattro colori")], ["due", t("Due colori")]]} onScegli={(v) => scriviPreferenza("mazzo", v)} />
         </Riga>
         <Riga nome={t("Ritmo degli avversari")} nota={t("Quanto aspettano fra una carta e l'altra.")} sotto>

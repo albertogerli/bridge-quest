@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { PlayingCard } from "@/components/bridge/playing-card";
 import type { Card } from "@/lib/bridge-engine";
 
+/** La mano d'esempio, dove non c'è una mano vera da mostrare. Tredici carte: cinque sono una mano di poker. */
+export const MANO_ESEMPIO: Card[] = ([["spade", "AQJ", "10", "4"], ["heart", "K98"], ["club", "AQ75"], ["diamond", "K"]] as const).flatMap(
+  ([suit, ...pezzi]) => pezzi.flatMap((p) => (p === "10" ? [p] : [...p])).map((rank) => ({ suit, rank }) as Card),
+);
+
 /**
  * Una mano a ventaglio, sul panno. Il componente unico per «mostrare le carte»
  * fuori dal tavolo (home, Gioca, Mano del giorno): dove c'è una mano si

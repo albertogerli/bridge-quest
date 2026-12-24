@@ -3621,7 +3621,6 @@
   "Carta coperta {n}": "Face-down card {n}",
   "Che cosa dichiari?": "What do you bid?",
   "Ci sei quasi": "Almost there",
-  "Cinque carte di picche, dall'Asso al 10": "Five spades, from the Ace to the 10",
   "Colori dei semi": "Suit colors",
   "Con quattro colori fiori e quadri non si confondono con picche e cuori.": "With four colors, clubs and diamonds don't get mixed up with spades and hearts.",
   "Con questi punti si puntano {n} prese.": "With these points you aim for {n} tricks.",
@@ -4014,5 +4013,6 @@
   "Sei al {n}º posto": "You're number {n}",
   "{n} associazioni FIGB con scuola bridge": "{n} FIGB clubs with a bridge school",
   "{n} associazioni FIGB in tutta Italia": "{n} FIGB clubs across Italy",
-  "Con scuola": "With a school"
+  "Con scuola": "With a school",
+  "Una mano di bridge: tredici carte": "A bridge hand: thirteen cards"
 }

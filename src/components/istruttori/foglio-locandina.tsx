@@ -1,5 +1,6 @@
 "use client";
 
+import { MANO_ESEMPIO } from "@/components/bridge/ventaglio";
 import { forwardRef } from "react";
 import type { Facoltativi, TestiLocandina } from "@/lib/locandina";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -160,36 +161,35 @@ export const FoglioLocandina = forwardRef<
 });
 
 /**
- * Quattro carte a ventaglio, disegnate e non fotografate: si stampano nitide a
- * 300 dpi e non hanno diritti di nessuno. Asso, re, donna e fante, un seme
- * ciascuno, con i colori dei semi del resto del portale.
+ * Una mano di bridge a ventaglio, tredici carte: disegnate e non fotografate,
+ * si stampano nitide a 300 dpi e non hanno diritti di nessuno.
  */
-const CARTE = [
-  { valore: "A", seme: "♠", rosso: false },
-  { valore: "K", seme: "♥", rosso: true },
-  { valore: "Q", seme: "♦", rosso: true },
-  { valore: "J", seme: "♣", rosso: false },
-];
+const SEGNO = { spade: "♠", heart: "♥", club: "♣", diamond: "♦" } as const;
+const CARTE = MANO_ESEMPIO.map((c) => ({
+  valore: c.rank,
+  seme: SEGNO[c.suit],
+  rosso: c.suit === "heart" || c.suit === "diamond",
+}));
 
 function Ventaglio() {
   return (
-    <div aria-hidden="true" style={{ position: "absolute", right: 22, bottom: 30, width: 220, height: 300 }}>
+    <div aria-hidden="true" style={{ position: "absolute", right: 26, bottom: 34, width: 220, height: 300, transform: "scale(0.7)", transformOrigin: "52% 70%" }}>
       {CARTE.map((c, i) => {
         const colore = c.rosso ? "#B91C1C" : "#1a1a2e";
         return (
           <div
-            key={c.valore}
+            key={c.seme + c.valore}
             style={{
               position: "absolute", left: 40, bottom: 0, width: 150, height: 214,
               background: "#fff", borderRadius: 14,
-              boxShadow: "0 10px 24px rgba(0,0,0,0.28)",
-              transform: `rotate(${(i - 1.5) * 14}deg)`, transformOrigin: "50% 120%",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+              transform: `rotate(${(i - (CARTE.length - 1) / 2) * 6}deg)`, transformOrigin: "50% 135%",
               color: colore, fontWeight: 800,
             }}
           >
-            <div style={{ position: "absolute", left: 12, top: 8, fontSize: 30, lineHeight: 1, textAlign: "center" }}>
+            <div style={{ position: "absolute", left: 6, top: 8, width: 24, fontSize: 22, letterSpacing: "-0.08em", lineHeight: 1, textAlign: "center" }}>
               {c.valore}
-              <div style={{ fontSize: 26 }}>{c.seme}</div>
+              <div style={{ fontSize: 22 }}>{c.seme}</div>
             </div>
             <div style={{
               position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",

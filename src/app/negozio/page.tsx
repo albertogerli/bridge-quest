@@ -6,9 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Coins, Crown, Diamond, Frame, Palette, Image as ImageIcon, Check, Flame, Rainbow, Award, Heart, Trophy, Gem, Type } from "lucide-react";
 import { DorsoCarta } from "@/components/bridge/faccia-carta";
-import { Ventaglio } from "@/components/bridge/ventaglio";
+import { MANO_ESEMPIO, Ventaglio } from "@/components/bridge/ventaglio";
 import { CARD_BACK_STYLES, TABLE_BG_STYLES } from "@/hooks/use-shop-cosmetics";
-import type { Card } from "@/lib/bridge-engine";
 import { useGameStore } from "@/store/use-game-store";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { TestataPagina } from "@/components/testata-pagina";
@@ -769,11 +768,6 @@ export default function NegozioPage() {
   );
 }
 
-const MANO_DI_PROVA: Card[] = [
-  { suit: "spade", rank: "A" }, { suit: "spade", rank: "K" }, { suit: "heart", rank: "Q" }, { suit: "heart", rank: "7" },
-  { suit: "club", rank: "J" }, { suit: "club", rank: "4" }, { suit: "diamond", rank: "A" }, { suit: "diamond", rank: "9" },
-];
-
 function ProvaAlTavolo({ dorso, panno }: { dorso: string; panno: string }) {
   const t = useT();
   return (
@@ -790,7 +784,7 @@ function ProvaAlTavolo({ dorso, panno }: { dorso: string; panno: string }) {
           </div>
         ))}
       </div>
-      <Ventaglio carte={MANO_DI_PROVA} larghezza={64} />
+      <Ventaglio carte={MANO_ESEMPIO} larghezza={64} />
     </div>
   );
 }

@@ -20,9 +20,3 @@ const SIGLA: Record<CardSuit, string> = { spade: "S", heart: "H", diamond: "D", 
 
 /** L'immagine di una faccia per le carte in 3D (la produce `scripts/atelier/facce.tsx`). */
 export const facciaTre = (seme: CardSuit, rango: string) => `/3d/carte/${rango === "10" ? "T" : rango}${SIGLA[seme]}.webp`;
-
-/** La carta di oggi e quelle prese prima, al massimo cinque: l'ultima è davanti. */
-export const ventaglioDelLivello = (livello: number, quante = 5): string[] => {
-  const n = Math.min(Math.max(1, Math.floor(livello) || 1), MAX_LEVEL), da = Math.max(1, n - quante + 1);
-  return Array.from({ length: n - da + 1 }, (_, i) => cartaDelLivello(da + i)).map((c) => facciaTre(c.seme, c.rango));
-};
