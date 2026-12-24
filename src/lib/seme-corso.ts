@@ -10,3 +10,6 @@ export function semeDelCorso(id: string): CardSuit {
 
 /** Il seme scolpito nello studio (`scripts/atelier`). */
 export const immagineSeme = (seme: CardSuit) => `/3d/semi/${seme}.webp`;
+
+/** Il panno tinto del seme (classi in `globals.css`). */
+export const FONDO_CORSO: Record<CardSuit, string> = { club: "corso-fiori", diamond: "corso-quadri", heart: "corso-cuori", spade: "corso-picche" };

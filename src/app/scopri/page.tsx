@@ -7,6 +7,7 @@ import {
   Globe, ExternalLink, BookOpen, Trophy, Users, Brain,
   Landmark, Heart, Lightbulb, ArrowLeft, Award
 } from "lucide-react";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 
 const fadeUp = {
@@ -30,26 +31,7 @@ export default function ScopriPage() {
           </div>
         </motion.div>
 
-        {/* ===== HEADER ===== */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary shadow-lg">
-              <Globe className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground font-display">
-                {t("Scopri il Bridge")}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {t("Storia, curiosità e link utili")}
-              </p>
-            </div>
-          </div>
-        </motion.div>
+        <TestataPagina className="mb-8" titolo={t("Scopri il Bridge")} sotto={t("Storia, curiosità e link utili")} gettone="scopri" fondo="velluto" />
 
         {/* ===== LA FIGB ===== */}
         <motion.section

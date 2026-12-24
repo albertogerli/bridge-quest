@@ -25,7 +25,7 @@ import { LogOut } from "lucide-react";
  */
 const areaInsegnante: { href: string; label: string; Icona: LucideIcon }[] = [
   { href: "/istruttori", label: "Le tue classi", Icona: GraduationCap },
-  ...STRUMENTI_LEZIONE.map((s) => ({ href: s.href, label: s.titolo, Icona: s.icona })),
+  ...STRUMENTI_LEZIONE.map((s) => ({ href: s.href, label: s.titolo, Icona: s.IconaMenu })),
 ];
 
 const primaryNav = [

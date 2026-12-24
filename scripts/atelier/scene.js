@@ -24,6 +24,17 @@ export const scene = {
     const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 4.6); return { scena: s, camera: c };
   },
 
+  /** Un gettone: tessera di smalto con l'icona color avorio in rilievo. `opz.icona`, `opz.tratto`, `opz.colore`; `opz.nuda`: solo l'icona. */
+  async gettone({ THREE, SVGLoader, M, opz }) {
+    const s = new THREE.Scene(); s.environment = ambiente(THREE, 1.35); const k = new THREE.Group();
+    const smalto = new THREE.MeshPhysicalMaterial({ color: opz.colore, roughness: 0.14, ior: 1.55 });
+    const segno = new THREE.Mesh(M.scolpisci(THREE, SVGLoader, opz.icona, { lato: opz.nuda ? 1.6 : 1.12, mezzo: opz.nuda ? 1.9 : 1.5, raggio: 0.9, cupola: opz.nuda ? 0.9 : 0.6, tratto: opz.tratto ?? 0, n: 130 }), opz.nuda ? smalto : new THREE.MeshPhysicalMaterial({ color: "#fff6e2", roughness: 0.22, ior: 1.5 }));
+    if (!opz.nuda) { segno.position.z = 0.17; k.add(new THREE.Mesh(M.scolpisci(THREE, SVGLoader, "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z", { lato: 1.9, mezzo: 1.9, raggio: 1.5, cupola: 0.25, n: 120 }), smalto)); }
+    k.add(segno); k.rotation.set(-0.16, -0.36, 0.03);
+    s.add(k, luce(THREE, 2.2, 2.2, "#fff1dc", 9, [-2.4, 2.8, 2.8]), luce(THREE, 0.5, 2.4, "#ffd9a0", 12, [2.7, 0.3, 0.8]));
+    const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 5); return { scena: s, camera: c };
+  },
+
   /**
    * Una medaglia: bordo zigrinato, campo di smalto, rilievo dell'icona.
    * `opz.icona`: tracciati (`d`), `tratto` se è un disegno a linee; `opz.metallo`.

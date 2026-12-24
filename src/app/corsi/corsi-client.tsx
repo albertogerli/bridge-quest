@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigation, Plus, Search } from "lucide-react";
 import Link from "@/components/link";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useAsdClubs } from "@/store/use-asd-store";
 import { ordinaCorsi, posizioneDaCitta, type CorsoPubblico, type TipoCorso } from "@/lib/corsi";
@@ -78,12 +79,7 @@ export function CorsiClient({ corsi }: { corsi: CorsoPubblico[] }) {
 
   return (
     <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-      <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-bold text-balance lg:text-4xl">{t("Corsi di bridge")}</h1>
-        <p className="mt-2 text-pretty text-muted-foreground">
-          {t("I corsi dei circoli FIGB, i più vicini per primi. Chiama il circolo per iscriverti: la prima lezione di solito è gratuita.")}
-        </p>
-      </header>
+      <TestataPagina titolo={t("Corsi di bridge")} sotto={t("I corsi dei circoli FIGB, i più vicini per primi. Chiama il circolo per iscriverti: la prima lezione di solito è gratuita.")} gettone="corsi" fondo="quadri" />
 
       <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col gap-2 sm:flex-row">

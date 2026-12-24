@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "@/components/link";
 import { tServer } from "@/lib/traduzioni-server";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
+import { facciaTre } from "@/lib/carta-livello";
 
 /**
  * La pagina che non c'è.
@@ -14,58 +15,28 @@ import { SuitSymbol } from "@/components/bridge/suit-symbol";
 export default async function NotFound() {
   const t = await tServer();
   return (
-    <div className="min-h-screen bg-card flex flex-col items-center justify-center px-6 text-center">
-      {/* Flipped card illustration */}
-      <div className="relative mb-8">
-        <div className="w-28 h-40 rounded-2xl bg-primary shadow-xl flex items-center justify-center rotate-6">
-          <div className="absolute inset-2 rounded-xl border-2 border-white/10" />
-          <span className="text-5xl text-white/60 font-bold">?</span>
-        </div>
-        <div className="absolute -bottom-2 -left-3 w-28 h-40 rounded-2xl bg-card shadow-lg -rotate-12 -z-10" />
+    <div className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden px-6 py-12 text-center text-white">
+      <picture>
+        <source media="(min-width: 900px)" srcSet="/3d/panno-largo.webp" />
+        <img src="/3d/panno-alto.webp" alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+      </picture>
+      <div className="absolute inset-0 -z-10 bg-black/45" />
+      {/* 4, 0, 4: due quattro e una carta coperta nel mezzo, quella che manca. */}
+      <div className="mb-8 flex items-center" aria-hidden="true">
+        <Image src={facciaTre("spade", "4")} alt="" width={480} height={690} unoptimized className="h-auto w-28 -rotate-12 rounded-[7%] shadow-2xl sm:w-36" />
+        <Image src="/3d/carte/dorso.webp" alt="" width={480} height={690} unoptimized className="z-10 -mx-5 h-auto w-28 -translate-y-4 rounded-[7%] shadow-2xl sm:w-36" />
+        <Image src={facciaTre("heart", "4")} alt="" width={480} height={690} unoptimized className="h-auto w-28 rotate-12 rounded-[7%] shadow-2xl sm:w-36" />
       </div>
-
-      <h1 className="text-4xl font-black text-foreground font-display mb-2">404</h1>
-      <p className="text-lg font-bold text-foreground/80 mb-1">{t("Pagina non trovata")}</p>
-      <p className="text-sm text-muted-foreground max-w-xs mb-8">
+      <h1 className="font-display text-4xl font-bold text-balance sm:text-5xl">{t("Pagina non trovata")}</h1>
+      <p className="mt-3 max-w-md text-lg text-white/90 text-pretty">
         {t("Questa carta non è nel mazzo! La pagina che cerchi non esiste o è stata spostata.")}
       </p>
-
-      {/* Navigation links */}
-      <div className="flex flex-wrap justify-center gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-figb text-white font-semibold text-sm shadow-lg hover:bg-figb-dark transition-colors"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
-          </svg>
-          {t("Home")}
-        </Link>
-        <Link
-          href="/lezioni"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-card text-foreground/80 font-semibold text-sm border-2 border-border hover:border-figb/30 dark:hover:border-primary/40 transition-colors"
-        >
-          {t("Lezioni")}
-        </Link>
-        <Link
-          href="/gioca"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-card text-foreground/80 font-semibold text-sm border-2 border-border hover:border-figb/30 dark:hover:border-primary/40 transition-colors"
-        >
-          {t("Gioca")}
-        </Link>
-        <Link
-          href="/forum"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-card text-foreground/80 font-semibold text-sm border-2 border-border hover:border-figb/30 dark:hover:border-primary/40 transition-colors"
-        >
-          {t("Forum")}
-        </Link>
-      </div>
-
-      {/* Suit decorations */}
-      <div className="flex gap-3 mt-10 opacity-20">
-        {(["club", "diamond", "heart", "spade"] as const).map((suit) => (
-          <SuitSymbol key={suit} suit={suit} size="lg" />
-        ))}
+      <Link href="/" className="mt-8 flex h-14 w-full max-w-xs items-center justify-center rounded-full bg-white text-lg font-bold text-[#0a3f2b] shadow-2xl transition-transform active:scale-[0.98]">
+        {t("Home")}
+      </Link>
+      <div className="mt-4 flex gap-6 text-lg font-semibold">
+        <Link href="/lezioni" className="flex min-h-11 items-center underline underline-offset-4">{t("Lezioni")}</Link>
+        <Link href="/gioca" className="flex min-h-11 items-center underline underline-offset-4">{t("Gioca")}</Link>
       </div>
     </div>
   );

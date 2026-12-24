@@ -17,11 +17,18 @@ import {
 import { reportError } from "@/lib/report-error";
 import { DorsoCarta } from "@/components/bridge/faccia-carta";
 import { useShopCosmetics } from "@/hooks/use-shop-cosmetics";
+import { TestataPagina } from "@/components/testata-pagina";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /* ────────────────────────────────────────────── */
 /*  Types                                         */
 /* ────────────────────────────────────────────── */
+
+/** Il gettone di ogni categoria: le carte del mazzo si riconoscono da lontano. */
+const GETTONE_CATEGORIA: Record<CollectibleCard["category"], NomeGettone> = {
+  tecnica: "impasse", convenzione: "dichiara", strategia: "memory", storia: "scopri", mossa: "scegli",
+};
 
 type CategoryFilter = "tutte" | CollectibleCard["category"];
 
@@ -174,64 +181,19 @@ export default function CollezionePage() {
   return (
     <div className="px-4 pb-28 pt-6 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        {/* ── Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between"
-        >
-          <div>
-            <h1 className="text-2xl font-bold text-foreground font-display">
-              {t("Collezione")}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {t("Ogni traguardo gira una carta")}
-            </p>
+        <TestataPagina titolo={t("Collezione")} sotto={t("Ogni traguardo gira una carta")} gettone="collezione" fondo="picche">
+          <p className="text-base font-semibold tabular-nums">{t("{fatto} di {soglia}", { fatto: unlockedCount, soglia: totalCards })}</p>
+          <div className="mt-2 h-2 max-w-sm overflow-hidden rounded-full bg-black/35">
+            <div className="h-full rounded-full bg-gold" style={{ width: `${totalCards > 0 ? (unlockedCount / totalCards) * 100 : 0}%` }} />
           </div>
-          <div className="flex items-center gap-1.5 bg-card card-clean rounded-xl px-3 py-2">
-            
-            <span className="text-sm font-bold text-foreground">
-              {unlockedCount}
-            </span>
-            <span className="text-sm text-muted-foreground font-bold">
-              /{totalCards}
-            </span>
-          </div>
-        </motion.div>
-
-        {/* ── Overall progress bar ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="mt-4 card-clean rounded-xl bg-card p-4"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-bold text-foreground/80">
-              {t("Progresso collezione")}
-            </p>
-            <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              {totalCards > 0 ? Math.round((unlockedCount / totalCards) * 100) : 0}%
-            </p>
-          </div>
-          <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-emerald-700"
-              initial={{ width: 0 }}
-              animate={{
-                width: `${totalCards > 0 ? (unlockedCount / totalCards) * 100 : 0}%`,
-              }}
-              transition={{ delay: 0.3, duration: 0.8 }}
-            />
-          </div>
-        </motion.div>
+        </TestataPagina>
 
         {/* ── Category filters ── */}
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="mt-3"
+          className="mt-5"
         >
           <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide" role="group" aria-label={t("Categoria")}>
             <Button
@@ -269,7 +231,6 @@ export default function CollezionePage() {
           {filteredCards.map((card, i) => {
             const isUnlocked = unlockedIds.has(card.id);
             const isNew = isUnlocked && !seenCards.has(card.id);
-            const rarityConf = RARITY_CONFIG[card.rarity];
 
             return (
               <motion.button
@@ -304,24 +265,12 @@ export default function CollezionePage() {
                 <div
                   className={`relative z-10 aspect-[3/4] rounded-2xl overflow-hidden flex flex-col items-center justify-center transition-all ${
                     isUnlocked
-                      ? `bg-gradient-to-br ${card.gradient} card-clean-lg`
-                      : "opacity-55"
+                      ? "border border-black/10 bg-[#fffdf6] shadow-lg"
+                      : "opacity-70"
                   }`}
                 >
                   {isUnlocked ? (
                     <>
-                      {/* Subtle shine overlay */}
-                      <div className="absolute inset-0  pointer-events-none" />
-
-                      {/* Rarity badge top-right */}
-                      <div className="absolute top-2 right-2">
-                        <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wide ${rarityConf.bg} ${rarityConf.color} ${rarityConf.border} border`}
-                        >
-                          {rarityConf.label[0]}
-                        </span>
-                      </div>
-
                       {/* New sparkle badge */}
                       {isNew && (
                         <motion.div
@@ -333,29 +282,15 @@ export default function CollezionePage() {
                         </motion.div>
                       )}
 
-                      {/* Emoji */}
                       <motion.span
-                        className="text-4xl mb-1.5 text-[#17212b] drop-shadow-sm relative z-10"
                         initial={false}
-                        animate={isNew ? { scale: [1, 1.15, 1] } : {}}
-                        transition={
-                          isNew
-                            ? { duration: 1.2, repeat: Infinity, ease: "easeInOut" }
-                            : {}
-                        }
+                        animate={isNew ? { scale: [1, 1.12, 1] } : {}}
+                        transition={isNew ? { duration: 1.2, repeat: Infinity, ease: "easeInOut" } : {}}
                       >
-                        {card.emoji}
+                        <Gettone nome={GETTONE_CATEGORIA[card.category]} className="size-15 sm:size-20" />
                       </motion.span>
-
-                      {/* Name */}
-                      <p className="text-xs font-semibold text-gray-800 text-center px-2 leading-tight relative z-10">
-                        {card.name}
-                      </p>
-
-                      {/* Category */}
-                      <p className="text-xs text-gray-500/80 font-semibold mt-1 relative z-10">
-                        {t(CATEGORY_CONFIG[card.category].label)}
-                      </p>
+                      <p className="mt-1.5 px-1.5 text-center text-sm font-bold leading-tight text-[#1a1a2e] text-balance sm:text-base">{card.name}</p>
+                      <p className="mt-0.5 text-[13px] text-[#4b5563]">{t(RARITY_CONFIG[card.rarity].label)}</p>
                     </>
                   ) : (
                     <>
@@ -444,7 +379,7 @@ export default function CollezionePage() {
                   <div
                     className={`rounded-3xl overflow-hidden ${
                       isUnlocked
-                        ? `bg-gradient-to-br ${selectedCard.gradient}`
+                        ? "velluto-bg"
                         : "bg-muted"
                     }`}
                     style={{
@@ -505,7 +440,7 @@ export default function CollezionePage() {
                       {/* Emoji or lock */}
                       {isUnlocked ? (
                         <motion.span
-                          className="text-7xl drop-shadow-md relative z-10"
+                          className="relative z-10"
                           animate={
                             revealingNew
                               ? { scale: [0.5, 1.2, 1], rotate: [0, 10, -10, 0] }
@@ -513,7 +448,7 @@ export default function CollezionePage() {
                           }
                           transition={{ duration: 0.6, delay: 0.2 }}
                         >
-                          {selectedCard.emoji}
+                          <Gettone nome={GETTONE_CATEGORIA[selectedCard.category]} className="size-32 drop-shadow-2xl" />
                         </motion.span>
                       ) : (
                         <div className="relative z-10">
@@ -534,8 +469,8 @@ export default function CollezionePage() {
 
                       {/* Name */}
                       <h2
-                        className={`text-xl font-semibold mt-3 relative z-10 ${
-                          isUnlocked ? "text-gray-800" : "text-muted-foreground"
+                        className={`font-display text-2xl font-bold mt-3 text-balance px-4 text-center relative z-10 ${
+                          isUnlocked ? "text-white" : "text-muted-foreground"
                         }`}
                       >
                         {isUnlocked ? selectedCard.name : "???"}
@@ -546,7 +481,7 @@ export default function CollezionePage() {
                     <div className="bg-card rounded-t-3xl px-5 pt-5 pb-6">
                       {isUnlocked ? (
                         <>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
+                          <p className="text-base text-muted-foreground leading-relaxed">
                             {selectedCard.description}
                           </p>
 
@@ -569,7 +504,7 @@ export default function CollezionePage() {
                         </>
                       ) : (
                         <>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
+                          <p className="text-base text-muted-foreground leading-relaxed">
                             {t("Questa carta non è ancora stata sbloccata.")}
                           </p>
 

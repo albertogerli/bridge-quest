@@ -14,9 +14,10 @@ import { reportError, segnalaSalvoRete } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase/client";
 import { novitaDeiCompiti } from "@/lib/novita-insegnante";
 import { BenvenutoCorso } from "@/components/classi/benvenuto-corso";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
-import { BookOpen, ChevronRight, FileText, MessageSquareText, Users } from "lucide-react";
+import { ChevronRight, MessageSquareText } from "lucide-react";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
 import { useNascosti } from "@/hooks/use-permessi";
 import { useSmazzate } from "@/store/use-smazzate-store";
@@ -294,19 +295,19 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
               {attivi.map((c) => (
                 // La classe viaggia nell'indirizzo: chi ci torna da un link non deve
                 // trovarsi «le dispense del sito» invece dei materiali del suo corso.
-                <RigaLink key={`d-${c.id}`} href={`/dispense?classe=${c.id}`} icona={<FileText className="h-5 w-5" aria-hidden="true" />}>
+                <RigaLink key={`d-${c.id}`} href={`/dispense?classe=${c.id}`} icona="dispense">
                   {piuCorsi ? `${t("Dispense")} — ${c.name}` : t("Dispense del corso")}
                 </RigaLink>
               ))}
               {attivi.map((c) => (
-                <RigaLink key={`c-${c.id}`} href={`/classi/${c.id}`} icona={<Users className="h-5 w-5" aria-hidden="true" />}>
+                <RigaLink key={`c-${c.id}`} href={`/classi/${c.id}`} icona="licita-amico">
                   {piuCorsi ? c.name : t("La tua classe")}
                 </RigaLink>
               ))}
               {/* Pagina statica in `public/`: `<a>`, non `Link`. */}
               <li>
-                <a href="/guida-allievi" target="_blank" rel="noopener" className="flex min-h-14 items-center gap-3 py-3 font-medium">
-                  <span className="text-muted-foreground"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
+                <a href="/guida-allievi" target="_blank" rel="noopener" className="flex min-h-14 items-center gap-3 py-2 text-lg font-medium">
+                  <Gettone nome="guida" className="size-12" />
                   <span className="min-w-0 flex-1 truncate">{t("Guida per l'allievo")}</span>
                   <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </a>
@@ -386,11 +387,11 @@ function AvvisoInsegnante({
   );
 }
 
-function RigaLink({ href, icona, children }: { href: string; icona: React.ReactNode; children: React.ReactNode }) {
+function RigaLink({ href, icona, children }: { href: string; icona: NomeGettone; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-14 items-center gap-3 py-3 font-medium">
-        <span className="text-muted-foreground">{icona}</span>
+      <Link href={href} className="flex min-h-14 items-center gap-3 py-2 text-lg font-medium">
+        <Gettone nome={icona} className="size-12" />
         <span className="min-w-0 flex-1 truncate">{children}</span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>

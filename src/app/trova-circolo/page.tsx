@@ -3,10 +3,11 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "@/components/link";
-import { MapPin, Navigation, School, Filter, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { MapPin, Navigation, School, Filter, ChevronDown, ExternalLink } from "lucide-react";
 import { useAsdClubs } from "@/store/use-asd-store";
 import type { AsdClub } from "@/lib/catalog";
 import { asdNameToSlug } from "@/lib/asd-utils";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 
 type FilterMode = "tutti" | "scuola";
@@ -106,7 +107,7 @@ export default function TrovaCircoloPage() {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Hero */}
-      <div className="border-b border-border bg-card px-4 pt-8 pb-10">
+      <div className="px-4 pt-6 pb-8">
         <div className="mx-auto max-w-6xl">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
@@ -114,14 +115,16 @@ export default function TrovaCircoloPage() {
               <span>/</span>
               <span className="text-muted-foreground font-semibold">{t("Trova la tua ASD")}</span>
             </div>
-            <h1 className="text-3xl font-bold font-display mb-2">{t("Trova la tua ASD")}</h1>
-            <p className="text-muted-foreground text-base">
-              {filteredClubs.length} associazioni FIGB in tutta Italia{filter === "scuola" ? " con scuola bridge" : ""}
-            </p>
-            <Link href="/corsi" className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
-              {t("Cerchi un corso? Guarda i corsi in partenza")}
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
+            <TestataPagina
+              titolo={t("Trova la tua ASD")}
+              sotto={filter === "scuola" ? t("{n} associazioni FIGB con scuola bridge", { n: filteredClubs.length }) : t("{n} associazioni FIGB in tutta Italia", { n: filteredClubs.length })}
+              gettone="circolo"
+              fondo="cuori"
+            >
+              <Link href="/corsi" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold underline underline-offset-4">
+                {t("Cerchi un corso? Guarda i corsi in partenza")}
+              </Link>
+            </TestataPagina>
           </motion.div>
 
           {/* Location Status */}
@@ -132,17 +135,17 @@ export default function TrovaCircoloPage() {
             className="mt-5"
           >
             {geoLoading ? (
-              <div className="flex items-center gap-3 bg-primary/10 backdrop-blur-sm rounded-xl px-4 py-3">
-                <div className="w-5 h-5 border-2 border-border border-t-white rounded-full animate-spin" />
+              <div className="flex items-center gap-3 bg-primary/10 rounded-2xl px-4 py-3 text-foreground">
+                <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
                 <span className="text-sm">{t("Ricerca posizione...")}</span>
               </div>
             ) : userPos ? (
-              <div className="flex items-center gap-3 bg-primary/10 backdrop-blur-sm rounded-xl px-4 py-3">
-                <Navigation className="w-4 h-4 text-emerald-300 flex-shrink-0" />
+              <div className="flex items-center gap-3 bg-primary/10 rounded-2xl px-4 py-3 text-foreground">
+                <Navigation className="w-4 h-4 text-emerald-700 dark:text-emerald-300 flex-shrink-0" />
                 <span className="text-sm text-muted-foreground">{t("Posizione trovata! Associazioni ordinate per distanza.")}</span>
               </div>
             ) : geoError ? (
-              <div className="bg-primary/10 backdrop-blur-sm rounded-xl px-4 py-3">
+              <div className="bg-primary/10 rounded-2xl px-4 py-3 text-foreground">
                 <p className="text-sm text-muted-foreground mb-2">
                   {geoError === "non-supportata" && t("Il tuo browser non supporta la geolocalizzazione")}
                   {geoError === "negata" && t("Permesso di geolocalizzazione negato. Abilita la posizione nelle impostazioni del browser.")}
@@ -151,7 +154,7 @@ export default function TrovaCircoloPage() {
                 </p>
                 <button
                   onClick={requestLocation}
-                  className="text-sm font-bold text-foreground bg-primary/10 px-4 py-2 rounded-lg hover:bg-white/30 transition-colors"
+                  className="text-sm font-bold text-foreground bg-primary/10 px-4 py-2 rounded-lg hover:bg-primary/15 transition-colors"
                 >
                   {t("Riprova")}
                 </button>
@@ -159,7 +162,7 @@ export default function TrovaCircoloPage() {
             ) : (
               <button
                 onClick={requestLocation}
-                className="flex items-center gap-2 bg-primary/10 backdrop-blur-sm rounded-xl px-4 py-3 text-sm font-bold hover:bg-white/30 transition-colors w-full"
+                className="flex items-center gap-2 bg-primary/10 rounded-2xl px-4 py-3 text-foreground text-sm font-bold hover:bg-primary/15 transition-colors w-full"
               >
                 <MapPin className="w-4 h-4" />
                 {t("Condividi posizione per trovare le ASD vicine")}
@@ -205,7 +208,7 @@ export default function TrovaCircoloPage() {
                 }`}
               >
                 <MapPin className="w-4 h-4" />
-                Tutti ({filteredClubs.length})
+                {t("Tutti")} ({filteredClubs.length})
               </button>
               <button
                 onClick={() => setFilter("scuola")}
@@ -216,7 +219,7 @@ export default function TrovaCircoloPage() {
                 }`}
               >
                 <School className="w-4 h-4" />
-                Con Scuola ({schoolCount})
+                {t("Con scuola")} ({schoolCount})
               </button>
             </div>
 
@@ -302,7 +305,7 @@ export default function TrovaCircoloPage() {
                           )}
                           {club.active && (
                             <span className="text-xs font-bold text-figb dark:text-primary bg-figb/5 dark:bg-primary/15 px-1.5 py-0.5 rounded">
-                              ATTIVO
+                              {t("Attivo")}
                             </span>
                           )}
                         </div>

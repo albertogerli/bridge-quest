@@ -330,7 +330,7 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
             </div>
           </main>
           <div className="hidden lg:block">
-            <SiteFooter />
+            <SiteFooter conLingua={modalitaCorso || !(user || ospite)} />
           </div>
           {/* Dentro un modulo la barra di navigazione non c'è: sotto «Avanti»
               offriva quattro uscite a chi sta facendo una lezione. Si esce con

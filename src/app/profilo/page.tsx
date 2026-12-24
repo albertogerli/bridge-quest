@@ -34,7 +34,6 @@ import { Linguette } from "@/components/linguette";
 import { useNascosti } from "@/hooks/use-permessi";
 import { useT } from "@/contexts/traduzioni-provider";
 import { CollegamentiSezione } from "@/components/collegamenti-sezione";
-import { Globe, GraduationCap, Layers, MapPin, Settings, ShoppingBag } from "lucide-react";
 import { AvvisoRichiesteAmicizia } from "@/components/avviso-richieste-amicizia";
 import { homeDi } from "@/lib/lingua";
 
@@ -259,8 +258,8 @@ export default function ProfiloPage() {
           <CollegamentiSezione
             titolo="Al tavolo e in vetrina"
             voci={[
-              { href: "/negozio", icona: ShoppingBag, etichetta: "Negozio", descrizione: "Dorsi, panni, cornici e titoli" },
-              { href: "/collezione", icona: Layers, etichetta: "Collezione", descrizione: "Le carte che hai raccolto" },
+              { href: "/negozio", icona: "negozio", etichetta: "Negozio", descrizione: "Dorsi, panni, cornici e titoli" },
+              { href: "/collezione", icona: "collezione", etichetta: "Collezione", descrizione: "Le carte che hai raccolto" },
             ]}
           />
           <div className="mt-6">
@@ -284,10 +283,10 @@ export default function ProfiloPage() {
           <CollegamentiSezione
             titolo="Il tuo account"
             voci={[
-              { href: "/impostazioni", icona: Settings, etichetta: "Impostazioni", descrizione: "Tavolo, lingua, aspetto, notifiche" },
-              { href: "/corsi", icona: GraduationCap, etichetta: "Corsi di bridge", descrizione: "I corsi vicino a te, 5.0 e tradizionali" },
-              { href: "/trova-circolo", icona: MapPin, etichetta: "Trova un circolo", descrizione: "Le ASD vicino a te" },
-              { href: "/scopri", icona: Globe, etichetta: "Scopri la FIGB", descrizione: "Tornei, federazione, bridge vero" },
+              { href: "/impostazioni", icona: "impostazioni", etichetta: "Impostazioni", descrizione: "Tavolo, lingua, aspetto, notifiche" },
+              { href: "/corsi", icona: "corsi", etichetta: "Corsi di bridge", descrizione: "I corsi vicino a te, 5.0 e tradizionali" },
+              { href: "/trova-circolo", icona: "circolo", etichetta: "Trova un circolo", descrizione: "Le ASD vicino a te" },
+              { href: "/scopri", icona: "scopri", etichetta: "Scopri la FIGB", descrizione: "Tornei, federazione, bridge vero" },
             ]}
           />
           <div className="mt-8">

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "@/components/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "@/hooks/use-router-lingua";
-import { Users, MapPin, Clock, UserPlus, Check, Search } from "lucide-react";
+import { MapPin, Clock, UserPlus, Check, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -26,6 +26,8 @@ import {
   type AvailabilitySlot,
   type PartnerLevel,
 } from "@/lib/partner-matching";
+import { Gettone } from "@/components/tre/gettone";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /**
@@ -101,7 +103,7 @@ export default function TrovaCompagnoPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
-          <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" aria-hidden="true" />
+          <Gettone nome="compagno" className="mx-auto mb-4 size-28" />
           <h1 className="text-xl font-bold font-display mb-2">{t("Trova un compagno")}</h1>
           <p className="text-sm text-muted-foreground mb-5">
             {t("Per cercare un compagno di gioco serve un account: è gratuito e ci vuole un minuto.")}
@@ -118,12 +120,7 @@ export default function TrovaCompagnoPage() {
 
   return (
     <div className="min-h-screen px-4 py-6 max-w-3xl mx-auto">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold font-display">{t("Trova un compagno")}</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Il bridge si gioca in due. Qui trovi altri iscritti che stanno cercando qualcuno con cui giocare.")}
-        </p>
-      </header>
+      <TestataPagina className="mb-6" titolo={t("Trova un compagno")} sotto={t("Il bridge si gioca in due. Qui trovi altri iscritti che stanno cercando qualcuno con cui giocare.")} gettone="compagno" fondo="quadri" />
 
       {/* ─── Scheda personale ─────────────────────────────────────────────── */}
       {!inDirectory && !editing && (

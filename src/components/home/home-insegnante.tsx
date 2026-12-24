@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
 import { motion } from "motion/react";
-import { GraduationCap, Users, ArrowRight, Sparkles, BookOpen, BookOpenCheck } from "lucide-react";
+import { Users, ArrowRight, Sparkles } from "lucide-react";
 import { RigaLink } from "@/components/home/riga-link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { STRUMENTI_LEZIONE } from "@/components/istruttori/strumenti-lezione";
+import { StrumentiLezione } from "@/components/istruttori/strumenti-lezione";
 import { getMyClasses, getClassDetail, ClasseNonTrovata, ETICHETTE_STATO, type ClassRoom } from "@/lib/instructors";
 import { reportError } from "@/lib/report-error";
+import { Gettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
 
@@ -133,8 +134,8 @@ export function HomeInsegnante({
 
       {/* Le classi */}
       <section className="mb-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold">{t("Le tue classi")}</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2 className="font-display text-2xl font-bold">{t("Le tue classi")}</h2>
           <div className="flex items-center gap-3 text-sm">
             <Link href="/istruttori?nuova=1" className="font-semibold text-primary hover:underline">
               + {t("Nuova classe")}
@@ -152,7 +153,7 @@ export function HomeInsegnante({
           <div className="h-24 animate-pulse rounded-xl bg-muted" />
         ) : attive.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-6 text-center">
-            <GraduationCap className="mx-auto mb-2 h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <Gettone nome="corsi" className="mx-auto mb-3 size-24" />
             <p className="text-sm text-muted-foreground">
               {t("Non hai ancora classi. Creane una e avrai un codice da dare agli allievi.")}
             </p>
@@ -168,10 +169,10 @@ export function HomeInsegnante({
               <Link
                 key={c.id}
                 href={`/istruttori/${c.id}`}
-                className="rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md"
+                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/40"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-display text-base font-semibold">{c.name}</span>
+                  <span className="font-display text-xl font-bold">{c.name}</span>
                   {inAttesa[c.id] ? (
                     <Badge className="shrink-0">{inAttesa[c.id]} in attesa</Badge>
                   ) : (
@@ -182,7 +183,7 @@ export function HomeInsegnante({
                     )
                   )}
                 </div>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="mt-1 flex items-center gap-1.5 text-base text-muted-foreground">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("Codice")} <span className="font-mono tracking-widest">{c.invite_code}</span>
                 </p>
@@ -194,45 +195,31 @@ export function HomeInsegnante({
 
       {/* Gli strumenti della lezione */}
       <section className="mb-8">
-        <h2 className="mb-3 font-display text-lg font-semibold">{t("Per la lezione")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {STRUMENTI_LEZIONE.map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              className="flex gap-3 rounded-xl border border-border bg-card p-4 transition-shadow hover:shadow-md"
-            >
-              <s.icona className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold">{s.titolo}</span>
-                <span className="block text-xs text-muted-foreground">{s.descrizione}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
+        <h2 className="mb-3 font-display text-2xl font-bold">{t("Per la lezione")}</h2>
+        <StrumentiLezione className="lg:grid-cols-3" />
       </section>
 
       {/* Le guide in home: prima stavano solo in /istruttori e /classi (utente, 20/11/2026). */}
       <section className="mb-8">
-        <h2 className="mb-3 font-display text-lg font-semibold">{t("Le guide")}</h2>
+        <h2 className="mb-3 font-display text-2xl font-bold">{t("Le guide")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <RigaLink
             href="/guida-insegnanti"
             statica
-            Icona={BookOpenCheck}
+            icona="guida"
             titolo={t("Guida per l'insegnante")}
             testo={t("Classi, compiti, aula: passo passo, con le schermate.")}
           />
           <RigaLink
             href="/guida-allievi"
             statica
-            Icona={BookOpen}
+            icona="glossario"
             titolo={t("Guida per l'allievo")}
             testo={t("Da girare alla classe: come entrare, fare i compiti, rivedere le mani.")}
           />
           <RigaLink
             href="/corsi/nuovo"
-            Icona={GraduationCap}
+            icona="corsi"
             titolo={t("Pubblica il tuo corso")}
             testo={t("Nella pagina dei corsi di bridge, con locandina e telefono. Gratis.")}
           />

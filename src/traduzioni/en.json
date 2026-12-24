@@ -4011,5 +4011,8 @@
   "{n} giocatori": "{n} players",
   "{n} partite": "{n} games",
   "{n}º posto": "Number {n}",
-  "Sei al {n}º posto": "You're number {n}"
+  "Sei al {n}º posto": "You're number {n}",
+  "{n} associazioni FIGB con scuola bridge": "{n} FIGB clubs with a bridge school",
+  "{n} associazioni FIGB in tutta Italia": "{n} FIGB clubs across Italy",
+  "Con scuola": "With a school"
 }

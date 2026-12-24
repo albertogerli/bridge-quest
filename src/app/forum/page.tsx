@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import Link from "@/components/link";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useBloccati } from "@/components/moderazione/azioni-contenuto";
@@ -118,21 +119,9 @@ export default function ForumPage() {
   return (
     <div className="pt-6 px-4 sm:px-5 pb-24">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground font-display">{t("Forum")}</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">{t("La community dei bridgisti")}</p>
-          </div>
-          <Link href="/forum/nuovo">
-            <Button className="h-10 px-4 rounded-xl font-bold text-sm">
-              <svg className="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              {t("Nuovo post")}
-            </Button>
-          </Link>
-        </div>
+        <TestataPagina className="mb-6" titolo={t("Forum")} sotto={t("La community dei bridgisti")} gettone="forum" fondo="quadri">
+          <Link href="/forum/nuovo" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-base font-bold text-[#421c05] transition-transform active:scale-[0.98]">{t("Nuovo post")}</Link>
+        </TestataPagina>
 
         {/* Category Filter */}
         <div className="flex gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar">

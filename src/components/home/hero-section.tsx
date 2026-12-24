@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
+import { cartaDelLivello, facciaTre } from "@/lib/carta-livello";
+import { FONDO_CORSO, immagineSeme, semeDelCorso } from "@/lib/seme-corso";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import Link from "@/components/link";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import type { Card } from "@/lib/bridge-engine";
-import { BookOpen, ChevronRight, Play } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 
 /** Il disegno di chi comincia: una sequenza che riconosce chiunque abbia tenuto in mano un mazzo. */
 const CARTE_DI_BENVENUTO: Card[] = (["A", "K", "Q", "J", "10"] as const).map((rank) => ({ suit: "spade", rank }));
@@ -25,6 +28,7 @@ interface NextModule {
   moduleTitle: string;
   lessonTitle?: string;
   lessonIcon: string;
+  courseId?: string;
 }
 
 /**
@@ -52,25 +56,20 @@ export function Saluto({ nome }: { nome: string | null }) {
 export function RiprendiLezione({ hasStarted, nextModule }: { hasStarted: boolean; nextModule: NextModule | null }) {
   const t = useT();
   const riprendi = hasStarted && nextModule;
+  const seme = semeDelCorso(nextModule?.courseId ?? "fiori");
   const href = riprendi ? `/lezioni/${nextModule.lessonId}/${nextModule.moduleId}` : "/lezioni";
   return (
-    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-nowrap sm:p-6">
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-2xl text-primary" aria-hidden="true">
-        {riprendi && nextModule.lessonIcon ? nextModule.lessonIcon : <BookOpen className="size-6" />}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {riprendi ? t("Riprendi da qui") : t("Il percorso")}
-        </p>
-        <h2 className="mt-0.5 font-display text-xl font-bold text-balance">
-          {riprendi ? nextModule.moduleTitle : t("Comincia dalla prima lezione")}
-        </h2>
-      </div>
+    <section className={`relative overflow-hidden rounded-3xl p-5 pr-28 text-white shadow-xl sm:p-7 sm:pr-52 ${FONDO_CORSO[seme]}`}>
+      <Image src={immagineSeme(seme)} alt="" width={400} height={400} unoptimized className="pointer-events-none absolute -right-5 top-1/2 size-36 -translate-y-1/2 drop-shadow-2xl sm:right-4 sm:size-44" />
+      <p className="text-base font-semibold text-white/90">{riprendi ? t("Riprendi da qui") : t("Il percorso")}</p>
+      <h2 className="mt-0.5 font-display text-2xl font-bold text-balance sm:text-3xl">
+        {riprendi ? nextModule.moduleTitle : t("Comincia dalla prima lezione")}
+      </h2>
       <Link
         href={href}
-        className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 sm:w-auto font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+        className="mt-5 inline-flex h-13 items-center justify-center gap-2 rounded-full bg-white px-7 text-lg font-bold text-[#1a1a2e] transition-transform active:scale-[0.98]"
       >
-        <Play className="size-4" aria-hidden="true" />
+        <Play className="size-5 fill-current" aria-hidden="true" />
         {riprendi ? t("Riprendi") : t("Inizia")}
       </Link>
     </section>
@@ -145,7 +144,7 @@ export function IlTuoLivello({
   const t = useT();
   const { lingua } = useLingua();
   const locale = lingua === "en" ? "en-US" : "it-IT";
-  const giro = 2 * Math.PI * 26;
+  const carta = cartaDelLivello(stats.level);
   const numeri = [
     { valore: stats.xp.toLocaleString(locale), etichetta: t("Totale XP") },
     { valore: t("{n} gg", { n: stats.streak }), etichetta: t("Streak") },
@@ -155,29 +154,22 @@ export function IlTuoLivello({
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-4">
-        <div className="relative flex size-16 shrink-0 items-center justify-center">
-          <svg className="absolute inset-0 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
-            <circle cx="30" cy="30" r="26" fill="none" strokeWidth="5" className="stroke-muted" />
-            <circle
-              cx="30" cy="30" r="26" fill="none" strokeWidth="5" strokeLinecap="round"
-              className="stroke-primary"
-              strokeDasharray={`${(stats.levelProgress / 100) * giro} ${giro}`}
-            />
-          </svg>
-          <span className="font-display text-xl font-bold tabular-nums">{stats.level}</span>
-        </div>
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-bold">{t("Livello {n}", { n: stats.level })}</h2>
+        <Image src={facciaTre(carta.seme, carta.rango)} alt="" width={480} height={690} unoptimized className="h-auto w-18 shrink-0 -rotate-6 rounded-[7%] shadow-lg" />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-xl font-bold">{t("Livello {n}", { n: stats.level })}</h2>
           <p className="text-sm font-semibold">{t(stats.levelName)}</p>
           <p className="text-sm text-muted-foreground tabular-nums">
             {t("{p}% verso il livello {n}", { p: stats.levelProgress, n: stats.level + 1 })}
           </p>
+          <span className="mt-2 block h-2 overflow-hidden rounded-full bg-muted">
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${stats.levelProgress}%` }} />
+          </span>
         </div>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4">
         {numeri.map((n) => (
           <div key={n.etichetta}>
-            <dt className="text-xs text-muted-foreground">{n.etichetta}</dt>
+            <dt className="text-sm text-muted-foreground">{n.etichetta}</dt>
             <dd className="text-lg font-bold tabular-nums">{n.valore}</dd>
           </div>
         ))}

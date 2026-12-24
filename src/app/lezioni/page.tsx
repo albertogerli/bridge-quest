@@ -12,7 +12,10 @@ import { useSmazzate } from "@/store/use-smazzate-store";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
 import { isWorldLocked } from "@/lib/progression";
 import Link from "@/components/link";
-import { BookOpen, ChevronRight, Compass, Construction, FileText, Play, RefreshCw, Spade, Sprout, Target, Trophy } from "lucide-react";
+import Image from "next/image";
+import { ChevronRight, Construction, Play, Spade, Trophy } from "lucide-react";
+import { Gettone } from "@/components/tre/gettone";
+import { FONDO_CORSO, immagineSeme, semeDelCorso } from "@/lib/seme-corso";
 import { useGameStore } from "@/store/use-game-store";
 import { useT } from "@/contexts/traduzioni-provider";
 import { Linguette } from "@/components/linguette";
@@ -130,20 +133,33 @@ export default function LezioniPage() {
 
   return (
     <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-      <header className="mb-6">
-        <h1 className="font-display text-3xl font-bold text-balance lg:text-4xl">{t("Il Percorso")}</h1>
-        <p className="mt-1 text-muted-foreground tabular-nums">
-          {/* Del corso scelto: la colonna laterale conta tutti i corsi, e
-              «2/91» accanto a «2/199» sembrava un errore (28/09/2026). */}
+      {/* Il corso scelto è un seme scolpito sul suo colore: si cambia corso, cambia il tavolo. */}
+      <header className={`relative mb-5 overflow-hidden rounded-3xl p-5 pr-32 text-white shadow-xl sm:p-8 sm:pr-64 ${FONDO_CORSO[semeDelCorso(currentCourse.id)]}`}>
+        <Image key={currentCourse.id} src={immagineSeme(semeDelCorso(currentCourse.id))} alt="" width={400} height={400} unoptimized priority className="seme-entra pointer-events-none absolute -right-6 top-1/2 size-40 -translate-y-1/2 drop-shadow-2xl sm:right-4 sm:size-60" />
+        <h1 className="font-display text-3xl font-bold text-balance sm:text-5xl">{t("Il Percorso")}</h1>
+        <p className="mt-1 text-lg font-semibold text-white/95">{currentCourse.name}</p>
+        <p className="mt-2 max-w-md text-base text-white/90 text-pretty tabular-nums">
           {/* A zero il conto «0/91» scoraggia chi è appena arrivato: si dice
               da dove si parte, il conto compare dal primo modulo fatto. */}
           {totalCompleted === 0
             ? t("Si parte dalla prima lezione, qui sotto. Pochi minuti alla volta.")
-            : t("{fatti}/{totale} moduli completati in {corso}", { fatti: totalCompleted, totale: totalModules, corso: currentCourse.name })}
+            : t("{fatti} di {totale} moduli", { fatti: totalCompleted, totale: totalModules })}
         </p>
-        <p className="mt-1 text-sm font-semibold text-primary">
-          {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
-        </p>
+        {overallProgress > 0 && (
+          <span className="mt-3 block h-2 max-w-sm overflow-hidden rounded-full bg-black/30">
+            <span className="block h-full rounded-full bg-white" style={{ width: `${overallProgress}%` }} />
+          </span>
+        )}
+        {riprendi && totalCompleted > 0 && (
+          <Link
+            href={`/lezioni/${riprendi.lessonId}/${riprendi.moduleId}`}
+            aria-label={`${t("Riprendi")}: ${riprendi.moduleTitle}`}
+            className="mt-5 inline-flex min-h-13 max-w-full items-center gap-3 rounded-full bg-white py-2 pl-5 pr-6 font-bold text-foreground dark:text-background transition-transform active:scale-[0.98]"
+          >
+            <Play className="size-5 shrink-0 fill-current" aria-hidden="true" />
+            <span className="min-w-0 truncate">{t("Riprendi")}: {riprendi.moduleTitle}</span>
+          </Link>
+        )}
       </header>
 
       <Linguette
@@ -169,12 +185,12 @@ export default function LezioniPage() {
                 role="tab"
                 aria-selected={isActive}
                 aria-label={`${course.name}: ${progress}% completato`}
-                className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition-colors ${
+                className={`flex shrink-0 items-center gap-2 rounded-2xl border-2 py-1.5 pl-2 pr-4 text-base transition-colors ${
                   isActive ? "border-primary bg-primary/10 font-bold text-primary" : "border-border bg-card font-semibold text-foreground hover:border-primary/40"
                 }`}
               >
-                <span aria-hidden="true">{course.icon}</span>
-                <span>{course.name.replace(/^Corso\s+(di\s+)?/i, "").replace(/\s+Course$/i, "")}</span>
+                <Image src={immagineSeme(semeDelCorso(course.id))} alt="" width={400} height={400} unoptimized className="size-10" />
+                <span>{course.name.replace(/^(Corso\s+(di\s+)?|Course\s+)/i, "").replace(/\s+Course$/i, "")}</span>
                 {/* A zero la percentuale non dice niente e ripetuta su ogni corso scoraggia. */}
                 {progress > 0 && (
                   <span className={`tabular-nums ${isActive ? "text-primary" : "text-muted-foreground"}`}>{progress}%</span>
@@ -185,31 +201,11 @@ export default function LezioniPage() {
         </div>
       )}
 
-      {/* Riprendi in cima: chi torna doveva CERCARE dove si era fermato,
-          scorrendo quarantanove lezioni. */}
       <div className="mb-6 grid grid-cols-[minmax(0,1fr)] gap-3 empty:hidden sm:max-w-xl">
-        {riprendi && totalCompleted > 0 && (
-          <Link
-            href={`/lezioni/${riprendi.lessonId}/${riprendi.moduleId}`}
-            aria-label={`${t("Riprendi")}: ${riprendi.moduleTitle}`}
-            className="flex items-center gap-3 rounded-xl border border-primary bg-primary/5 p-4 transition-colors hover:bg-primary/10"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true">
-              <Play className="size-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-xs font-bold uppercase tracking-wider text-primary">{t("Riprendi")}</span>
-              <span className="block truncate font-semibold">{riprendi.moduleTitle}</span>
-              <span className="block truncate text-sm text-muted-foreground">{riprendi.lessonTitle}</span>
-            </span>
-          </Link>
-        )}
         {/* Chi l'ha già fatta la ritrova fra gli strumenti, con le dispense. */}
         {!onboarded && (
           <Link href="/prima-mano" aria-label={t("Prima Mano: lezione introduttiva")} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-              <BookOpen className="size-5" />
-            </span>
+            <Gettone nome="prima-mano" className="size-16" />
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
                 <span className="font-semibold">{t("Prima Mano")}</span>
@@ -228,14 +224,6 @@ export default function LezioniPage() {
           {levelInfo[currentCourse.level].label}
         </Badge>
         <span className="text-sm text-muted-foreground">{currentCourse.subtitle}</span>
-        {overallProgress > 0 && (
-          <span className="ml-auto flex min-w-40 flex-1 items-center gap-3 sm:max-w-xs">
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${overallProgress}%` }} />
-            </span>
-            <span className="text-sm font-bold tabular-nums text-muted-foreground">{overallProgress}%</span>
-          </span>
-        )}
       </div>
 
       {courseWorlds.length === 0 && (
@@ -437,12 +425,12 @@ export default function LezioniPage() {
         <CollegamentiSezione
           titolo="Strumenti di studio"
           voci={[
-            { href: "/ripasso", icona: RefreshCw, etichetta: "Ripasso", descrizione: "Rivedi quello che rischi di dimenticare" },
-            { href: "/obiettivi", icona: Target, etichetta: "Obiettivi", descrizione: "Cosa ti manca per il prossimo traguardo" },
-            { href: "/dispense", icona: FileText, etichetta: "Dispense", descrizione: "Il materiale da leggere e stampare" },
-            { href: "/glossario", icona: BookOpen, etichetta: "Glossario", descrizione: "I termini del bridge, spiegati" },
-            { href: "/guida", icona: Compass, etichetta: "Guida", descrizione: "Come funziona BridgeLab" },
-            { href: "/prima-mano", icona: Sprout, etichetta: "Prima mano", descrizione: "Non hai mai giocato? Si comincia da qui" },
+            { href: "/ripasso", icona: "ripasso", etichetta: "Ripasso", descrizione: "Rivedi quello che rischi di dimenticare" },
+            { href: "/obiettivi", icona: "obiettivi", etichetta: "Obiettivi", descrizione: "Cosa ti manca per il prossimo traguardo" },
+            { href: "/dispense", icona: "dispense", etichetta: "Dispense", descrizione: "Il materiale da leggere e stampare" },
+            { href: "/glossario", icona: "glossario", etichetta: "Glossario", descrizione: "I termini del bridge, spiegati" },
+            { href: "/guida", icona: "guida", etichetta: "Guida", descrizione: "Come funziona BridgeLab" },
+            { href: "/prima-mano", icona: "prima-mano", etichetta: "Prima mano", descrizione: "Non hai mai giocato? Si comincia da qui" },
           ]}
         />
       )}

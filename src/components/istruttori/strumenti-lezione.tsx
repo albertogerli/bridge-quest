@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "@/components/link";
-import { Archive, BookOpen, ChevronRight, FlaskConical, ListChecks, Presentation, Printer, Users, Wand2, Library, Layers } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Archive, BookOpen, ChevronRight, FlaskConical, Layers, Library, ListChecks, Presentation, Printer, Users, Wand2, type LucideIcon } from "lucide-react";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /**
@@ -17,7 +17,9 @@ export interface Strumento {
   href: string;
   titolo: string;
   descrizione: string;
-  icona: LucideIcon;
+  icona: NomeGettone;
+  /** Nel menù laterale, dove lo spazio è una riga. */
+  IconaMenu: LucideIcon;
 }
 
 export const STRUMENTI_LEZIONE: Strumento[] = [
@@ -25,55 +27,64 @@ export const STRUMENTI_LEZIONE: Strumento[] = [
     href: "/istruttori/tavolo",
     titolo: "Tavolo condiviso",
     descrizione: "Tu vedi tutte le mani, gli allievi solo la propria",
-    icona: Users,
+    icona: "tavolo",
+    IconaMenu: Users,
   },
   {
     href: "/istruttori/genera-mani",
     titolo: "Genera mani",
     descrizione: "Mani su misura per l'argomento della lezione",
-    icona: Wand2,
+    icona: "genera",
+    IconaMenu: Wand2,
   },
   {
     href: "/istruttori/studio",
     titolo: "Tavolo di studio",
     descrizione: "Cambia una carta e vedi quanto costa, presa per presa",
-    icona: FlaskConical,
+    icona: "studio",
+    IconaMenu: FlaskConical,
   },
   {
     href: "/istruttori/lavagna",
     titolo: "Lavagna",
     descrizione: "Da proiettare in aula: si scopre una mano per volta",
-    icona: Presentation,
+    icona: "lavagna",
+    IconaMenu: Presentation,
   },
   {
     href: "/istruttori/archivio",
     titolo: "Le tue mani",
     descrizione: "Riapri una posizione salvata, esattamente dov'era",
-    icona: Archive,
+    icona: "archivio",
+    IconaMenu: Archive,
   },
   {
     href: "/istruttori/combinazione",
     titolo: "Combinazioni",
     descrizione: "Poche carte per posto: l'impasse senza il resto della smazzata",
-    icona: Layers,
+    icona: "combinazioni",
+    IconaMenu: Layers,
   },
   {
     href: "/istruttori/libreria",
     titolo: "Libreria",
     descrizione: "Materiale già pronto, preparato dagli altri insegnanti",
-    icona: Library,
+    icona: "libreria",
+    IconaMenu: Library,
   },
   {
     href: "/istruttori/materiali",
     titolo: "Materiali del corso",
     descrizione: "Slide e dispense ufficiali, da proiettare o da stampare",
-    icona: BookOpen,
+    icona: "materiali",
+    IconaMenu: BookOpen,
   },
   {
     href: "/istruttori/domande",
     titolo: "Esercizi",
     descrizione: "Gli esercizi della Commissione per lezione: da assegnare online o stampare",
-    icona: ListChecks,
+    icona: "esercizi",
+    IconaMenu: ListChecks,
   },
   {
     href: "/istruttori/dispensa",
@@ -82,7 +93,8 @@ export const STRUMENTI_LEZIONE: Strumento[] = [
     // trovava questa (02/11/2026).
     titolo: "Foglio delle mani",
     descrizione: "Le mani da consegnare, con le soluzioni in fondo",
-    icona: Printer,
+    icona: "foglio",
+    IconaMenu: Printer,
   },
 ];
 
@@ -90,18 +102,16 @@ export function StrumentiLezione({ className = "" }: { className?: string }) {
   const t = useT();
   return (
     <div className={`grid gap-3 sm:grid-cols-2 ${className}`}>
-      {STRUMENTI_LEZIONE.map(({ href, titolo, descrizione, icona: Icona }) => (
+      {STRUMENTI_LEZIONE.map(({ href, titolo, descrizione, icona }) => (
         <Link
           key={href}
           href={href}
-          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:bg-muted transition-colors"
+          className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-sm transition-colors hover:border-primary/40"
         >
-          <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
-            <Icona className="w-5 h-5" aria-hidden="true" />
-          </div>
+          <Gettone nome={icona} className="size-15" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-sm">{t(titolo)}</p>
-            <p className="text-xs text-muted-foreground">{t(descrizione)}</p>
+            <p className="text-lg font-semibold leading-tight">{t(titolo)}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground text-pretty">{t(descrizione)}</p>
           </div>
           <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
         </Link>

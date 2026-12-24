@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronRight, Gavel, Trophy, Users } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
+import { Gettone } from "@/components/tre/gettone";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
 
@@ -25,21 +26,21 @@ import { useT } from "@/contexts/traduzioni-provider";
 const PORTE = [
   {
     href: "/gioca/licita",
-    Icona: Gavel,
+    icona: "licita" as const,
     titolo: "Licita e vediamo",
     desc: "Vedi solo la tua mano: dichiara col compagno e prendi le stelle",
     nuovo: true,
   },
   {
     href: "/gioca/licita-amico",
-    Icona: Users,
+    icona: "licita-amico" as const,
     titolo: "Licita con un amico",
     desc: "Ognuno vede la sua mano e dichiara quando può",
     nuovo: true,
   },
   {
     href: "/gioca/torneo-licita",
-    Icona: Trophy,
+    icona: "torneo-licita" as const,
     titolo: "Tornei di licita",
     desc: "8 mani al giorno, 24 a settimana: stesse smazzate per tutti",
     nuovo: false,
@@ -51,7 +52,7 @@ export function LicitaSection() {
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex items-baseline justify-between gap-3 px-5 pt-5">
-        <h2 className="font-display text-lg font-bold">{t("Dichiara con gli altri")}</h2>
+        <h2 className="font-display text-xl font-bold">{t("Dichiara con gli altri")}</h2>
         <Link href="/gioca" className="text-sm font-semibold text-primary hover:underline">
           {t("Tutti i giochi")}
         </Link>
@@ -59,13 +60,11 @@ export function LicitaSection() {
       <ul className="mt-3 divide-y divide-border border-t border-border">
         {PORTE.map((p) => (
           <li key={p.href}>
-            <Link href={p.href} className="flex min-h-16 items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/40">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-                <p.Icona className="size-5" />
-              </span>
+            <Link href={p.href} className="flex min-h-16 items-center gap-4 px-4 py-2.5 transition-colors hover:bg-muted/40">
+              <Gettone nome={p.icona} className="size-14" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="font-semibold">{t(p.titolo)}</span>
+                  <span className="text-lg font-semibold leading-tight">{t(p.titolo)}</span>
                   {p.nuovo && (
                     <span className="rounded-full bg-gold/25 px-2 py-0.5 text-xs font-bold text-foreground">{t("Nuovo")}</span>
                   )}

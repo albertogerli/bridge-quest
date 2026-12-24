@@ -231,7 +231,12 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
+    <div className="relative isolate flex min-h-svh items-center justify-center overflow-hidden px-4 py-8">
+      {/* Lo stesso tavolo di notte dell'ingresso: ci si siede, non si compila un modulo. */}
+      <picture>
+        <source media="(min-width: 900px)" srcSet="/3d/panno-largo.webp" />
+        <img src="/3d/panno-alto.webp" alt="" className="fixed inset-0 -z-10 size-full object-cover" />
+      </picture>
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -242,11 +247,12 @@ function LoginContent() {
           {/* Lo stesso aspetto dell'ingresso e dell'avvio guidato: avorio e il
               nome, senza i quattro quadrati blu che c'erano solo qui. */}
           <Link href="/" className="inline-block rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-figb dark:text-primary">{t("BridgeLab")}</h1>
+            <h1 className="font-display text-5xl font-bold tracking-tight text-white">{t("BridgeLab")}</h1>
           </Link>
-          <p className="text-sm text-muted-foreground mt-1">{t("Impara il bridge giocando")}</p>
+          <p className="mt-1 text-lg text-white/90">{t("Impara il bridge giocando")}</p>
         </div>
 
+        <div className="rounded-3xl bg-background p-5 shadow-2xl sm:p-7">
         {/* Tabs */}
         <div className="flex bg-muted rounded-xl p-1 mb-6">
           <button
@@ -275,7 +281,7 @@ function LoginContent() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+              <label className="block mb-1.5 text-base font-semibold text-foreground">
                 {t("Ti registri per")}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -309,7 +315,7 @@ function LoginContent() {
 
           {/* Email */}
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+            <label className="block mb-1.5 text-base font-semibold text-foreground">
               {t("Email")}
             </label>
             <input
@@ -319,7 +325,7 @@ function LoginContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
               placeholder="la-tua@email.com"
             />
             {/* Suggerimento, mai un blocco: i domini rari e legittimi qui sono
@@ -356,7 +362,7 @@ function LoginContent() {
 
           {/* Password */}
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+            <label className="block mb-1.5 text-base font-semibold text-foreground">
               {t("Password")}
             </label>
             {/* `name` e `autoComplete` dicono al browser che cos'è il campo: senza,
@@ -370,7 +376,7 @@ function LoginContent() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full h-12 px-4 pr-12 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                className="w-full h-12 px-4 pr-12 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 placeholder={mode === "signup" ? t("Minimo 6 caratteri") : t("La tua password")}
               />
               <button
@@ -393,7 +399,7 @@ function LoginContent() {
 
           {mode === "signup" && (
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+              <label className="block mb-1.5 text-base font-semibold text-foreground">
                 {t("Ripeti la password")}
               </label>
               <input
@@ -403,7 +409,7 @@ function LoginContent() {
                 value={confermaPassword}
                 onChange={(e) => setConfermaPassword(e.target.value)}
                 required
-                className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 placeholder={t("Scrivila di nuovo")}
               />
               {confermaPassword.length > 0 && confermaPassword !== password && (
@@ -431,7 +437,7 @@ function LoginContent() {
                     setSuccess(t("Ti abbiamo mandato un'email con il link per scegliere una password nuova. Guarda nella posta, anche tra lo spam."));
                   }
                 }}
-                className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                className="min-h-11 text-base font-semibold text-primary hover:text-primary/80 transition-colors"
               >
                 {t("Password dimenticata?")}
               </button>
@@ -449,14 +455,14 @@ function LoginContent() {
               >
                 {/* Display Name */}
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
                     {t("Nome visualizzato *")}
                   </label>
                   <input
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                     placeholder={t("Come vuoi essere chiamato")}
                   />
                 </div>
@@ -464,15 +470,15 @@ function LoginContent() {
                 {/* Codice della classe: è dell'allievo, l'insegnante le classi le crea */}
                 {ruolo === "allievo" && (
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
-                    {t("Codice della tua classe")} <span className="text-muted-foreground/50 normal-case">({t("se te l'ha dato l'insegnante")})</span>
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
+                    {t("Codice della tua classe")} <span className="font-normal text-muted-foreground">({t("se te l'ha dato l'insegnante")})</span>
                   </label>
                   <input
                     type="text"
                     value={codiceClasse}
                     onChange={(e) => setCodiceClasse(e.target.value.trim().toUpperCase().slice(0, 6))}
                     autoComplete="off"
-                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm font-mono tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base font-mono tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                     placeholder="A7B9XZ"
                   />
                 </div>
@@ -480,29 +486,29 @@ function LoginContent() {
 
                 {/* BBO Username */}
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
-                    {t("Username BBO")} <span className="text-muted-foreground/50 normal-case">(opzionale)</span>
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
+                    {t("Username BBO")} <span className="font-normal text-muted-foreground">(opzionale)</span>
                   </label>
                   <input
                     type="text"
                     value={bboUsername}
                     onChange={(e) => setBboUsername(e.target.value)}
-                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                     placeholder={t("Il tuo username su BridgeBase Online")}
                   />
                 </div>
 
                 {/* Profile Type */}
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
                     {t("Profilo")}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {([
-                      { key: "junior" as ProfileType, label: "13–17 anni", icon: <Gamepad2 className="w-6 h-6 text-pink-500" />, desc: "Stile Explorer" },
-                      { key: "giovane" as ProfileType, label: "18–35 anni", icon: <Zap className="w-6 h-6 text-emerald-500" />, desc: "Stile Dinamico" },
-                      { key: "adulto" as ProfileType, label: "36–55 anni", icon: <Spade className="w-6 h-6 text-blue-500" />, desc: "Stile Classico" },
-                      { key: "senior" as ProfileType, label: "55+ anni", icon: <Coffee className="w-6 h-6 text-amber-500" />, desc: "Stile Rilassato" },
+                      { key: "junior" as ProfileType, label: "13–17 anni", icon: <Gamepad2 className="w-6 h-6 text-primary" />, desc: "Stile Explorer" },
+                      { key: "giovane" as ProfileType, label: "18–35 anni", icon: <Zap className="w-6 h-6 text-primary" />, desc: "Stile Dinamico" },
+                      { key: "adulto" as ProfileType, label: "36–55 anni", icon: <Spade className="w-6 h-6 text-primary" />, desc: "Stile Classico" },
+                      { key: "senior" as ProfileType, label: "55+ anni", icon: <Coffee className="w-6 h-6 text-primary" />, desc: "Stile Rilassato" },
                     ] as { key: ProfileType; label: string; icon: ReactNode; desc: string }[]).map(({ key, label, icon, desc }) => (
                       <button
                         key={key}
@@ -524,8 +530,8 @@ function LoginContent() {
 
                 {/* ASD Selection */}
                 <div className="relative">
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
-                    {t("Associazione (ASD)")} <span className="text-muted-foreground/50 normal-case">(opzionale)</span>
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
+                    {t("Associazione (ASD)")} <span className="font-normal text-muted-foreground">(opzionale)</span>
                   </label>
                   <input
                     type="text"
@@ -536,7 +542,7 @@ function LoginContent() {
                       setShowAsdDropdown(true);
                     }}
                     onFocus={() => setShowAsdDropdown(true)}
-                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                    className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                     placeholder={t("Cerca la tua associazione...")}
                   />
                   {selectedAsdCode && (
@@ -589,8 +595,8 @@ function LoginContent() {
 
                 {/* Avatar Upload */}
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
-                    {t("Foto profilo")} <span className="text-muted-foreground/50 normal-case">(opzionale)</span>
+                  <label className="block mb-1.5 text-base font-semibold text-foreground">
+                    {t("Foto profilo")} <span className="font-normal text-muted-foreground">(opzionale)</span>
                   </label>
                   <div className="flex items-center gap-4">
                     <div className="relative h-16 w-16 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -677,7 +683,7 @@ function LoginContent() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full h-12 rounded-xl bg-primary text-white font-semibold text-sm shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50"
+            className="w-full h-14 rounded-full bg-primary text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {loading ? (
               <div className="flex items-center gap-2">
@@ -713,10 +719,12 @@ function LoginContent() {
                
               window.location.href = homeDi(window.location.pathname);
             }}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="min-h-11 text-base text-muted-foreground hover:text-foreground transition-colors"
           >
             {t("Continua senza account")}
           </button>
+        </div>
+
         </div>
 
         {/* Close ASD dropdown on outside click */}

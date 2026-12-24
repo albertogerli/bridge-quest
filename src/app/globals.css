@@ -289,6 +289,15 @@
   .carta-servita { animation: none; }
 }
 
+/* Il colore del corso: lo stesso panno, tinto del suo seme. */
+.corso-fiori { background: radial-gradient(70% 130% at 88% 40%, #3f9f6f 0%, #12633f 48%, #073524 100%); }
+.corso-quadri { background: radial-gradient(70% 130% at 88% 40%, #c07232 0%, #7c390c 48%, #421c05 100%); }
+.corso-cuori { background: radial-gradient(70% 130% at 88% 40%, #b8404c 0%, #75121f 48%, #3d0810 100%); }
+.corso-picche { background: radial-gradient(70% 130% at 88% 40%, #66789a 0%, #28344a 48%, #121924 100%); }
+@keyframes seme-entra { from { opacity: 0; transform: translateX(40%) rotate(35deg) scale(0.7); } }
+.seme-entra { animation: seme-entra 480ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .seme-entra { animation: none; } }
+
 /* Il velluto della bacheca: medaglie e premi. */
 .velluto-bg {
   background: radial-gradient(110% 90% at 50% 0%, #17408f 0%, #0d2a66 50%, #081a42 100%);

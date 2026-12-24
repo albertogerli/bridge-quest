@@ -38,7 +38,7 @@ import { SuggestedNextStep } from "@/components/home/banners/suggested-next-step
 import { FindAsdBanner } from "@/components/home/banners/find-asd-banner";
 import { useLocalStats } from "@/hooks/use-local-stats";
 import { useGameStore, useHasHydrated } from "@/store/use-game-store";
-import { BookOpen, GraduationCap, Hourglass, MapPin, Ticket, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { reportError, segnalaSalvoRete } from "@/lib/report-error";
 import {
   CHIAVE_VUOLE_INSEGNARE,
@@ -281,6 +281,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
                 moduleTitle: mod.title,
                 lessonTitle: lesson.title,
                 lessonIcon: lesson.icon,
+                courseId: course.id,
               };
             }
           }
@@ -440,7 +441,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       {!insegna && classiIscritte.length === 0 && richiesteInAttesa && richiesteInAttesa.length > 0 && (
         <RigaLink
           href={`/classi/${richiesteInAttesa[0].class_id}`}
-          Icona={Hourglass}
+          icona="corsi"
           titolo={t("La tua richiesta per «{nome}» è in attesa dell'insegnante", { nome: richiesteInAttesa[0].nome })}
           testo={t("Appena ti accetta, trovi qui la tua classe con i compiti.")}
         />
@@ -453,7 +454,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       {user && !insegna && vaVersoIlPortale && (
         <RigaLink
           href="/diventa-istruttore"
-          Icona={GraduationCap}
+          icona="corsi"
           titolo={statoRichiestaInsegnante === "pending"
             ? t("La tua richiesta per il Portale Insegnanti è in attesa di approvazione.")
             : t("Hai scelto di insegnare: manca solo la richiesta per il Portale Insegnanti.")}
@@ -535,7 +536,6 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             }}
             className="min-h-10"
           >
-            <GraduationCap className="size-4" aria-hidden="true" />
             {insegna ? t("Torna all'area insegnanti") : t("Torna al tuo corso")}
           </Button>
         )}
@@ -571,7 +571,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             <aside className="grid gap-4">
               <RigaLink
                 href="/classi"
-                Icona={Ticket}
+                icona="minibridge"
                 titolo={t("Segui un corso? Hai un codice")}
                 testo={t("Il tuo insegnante te l'ha dato: qui entri nella tua classe.")}
               />
@@ -590,7 +590,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
           {user && classiIscritte.length === 0 && (
             <RigaLink
               href="/classi"
-              Icona={Ticket}
+              icona="minibridge"
               titolo={t("Segui un corso? Hai un codice")}
               testo={t("Il tuo insegnante te l'ha dato: qui entri nella tua classe.")}
             />
@@ -602,7 +602,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
           {user && classiIscritte.length > 0 && corsiIscritti.length === 0 && (
             <RigaLink
               href="/trova-circolo"
-              Icona={MapPin}
+              icona="circolo"
               titolo={t("Il tuo corso è finito")}
               testo={t("Adesso viene il bello: trova un circolo vicino a te e gioca con altri.")}
             />
@@ -612,7 +612,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
           {classiIscritte.length === 0 && (
             <RigaLink
               href="/corsi"
-              Icona={GraduationCap}
+              icona="corsi"
               titolo={t("Corsi di bridge vicino a te")}
               testo={t("Con un maestro, in un circolo: Bridge 5.0 e tradizionali.")}
             />
@@ -622,7 +622,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
           <RigaLink
             href="/guida-allievi"
             statica
-            Icona={BookOpen}
+            icona="guida"
             titolo={t("Guida per l'allievo")}
             testo={t("Come funziona, passo passo, con le schermate.")}
           />

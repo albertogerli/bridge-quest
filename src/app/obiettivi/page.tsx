@@ -7,22 +7,15 @@ import { Button } from "@/components/ui/button";
 import Link from "@/components/link";
 import { ChevronLeft } from "lucide-react";
 import { useWeeklyObjectives } from "@/hooks/use-weekly-objectives";
-import {
-  Trophy, Gift, Sparkles, FileText, Spade, Star, BookOpen,
-  Flame, Gamepad2, CalendarDays, Target as TargetIcon
-} from "lucide-react";
+import { Gift, Sparkles, Trophy } from "lucide-react";
+import { TestataPagina } from "@/components/testata-pagina";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 
 // Map weekly objective IDs to Lucide icons
-const objectiveIcons: Record<string, React.ReactNode> = {
-  quiz: <FileText className="w-6 h-6 text-primary" />,
-  hands: <Spade className="w-6 h-6 text-foreground/80" />,
-  xp: <Star className="w-6 h-6 text-amber-500" />,
-  modules: <BookOpen className="w-6 h-6 text-blue-500" />,
-  streak: <Flame className="w-6 h-6 text-orange-500" />,
-  minigames: <Gamepad2 className="w-6 h-6 text-primary" />,
-  daily: <CalendarDays className="w-6 h-6 text-teal-500" />,
-  perfect: <TargetIcon className="w-6 h-6 text-rose-500" />,
+const GETTONE_OBIETTIVO: Record<string, NomeGettone> = {
+  quiz: "lampo", hands: "scegli", xp: "obiettivi", modules: "glossario",
+  streak: "sfida", minigames: "memory", daily: "licita", perfect: "contratto",
 };
 
 // Sparkle particle for confetti effect
@@ -149,13 +142,9 @@ export default function ObiettiviPage() {
           <ChevronLeft className="size-4" aria-hidden="true" />
           {t("Indietro")}
         </Link>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-balance lg:text-4xl">{t("Obiettivi Settimanali")}</h1>
-            <p className="mt-1 text-muted-foreground">{t("Completa tutti e 3 per il bonus")}</p>
-          </div>
-          <span className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold tabular-nums">{weekDisplay}</span>
-        </div>
+        <TestataPagina className="mt-2" titolo={t("Obiettivi Settimanali")} sotto={t("Completa tutti e 3 per il bonus")} gettone="obiettivi" fondo="cuori">
+          <span className="rounded-full bg-black/25 px-4 py-2 text-base font-semibold tabular-nums">{weekDisplay}</span>
+        </TestataPagina>
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <span>
             {t("Tempo rimasto:")}{" "}
@@ -220,15 +209,7 @@ export default function ObiettiviPage() {
               <div className="flex items-start gap-4">
                 {/* Emoji + completion indicator */}
                 <div className="relative flex-shrink-0">
-                  <div
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl transition-all duration-300 ${
-                      obj.completed
-                        ? "bg-emerald-100 dark:bg-emerald-900/40 shadow-sm"
-                        : "bg-muted/50"
-                    }`}
-                  >
-                    {objectiveIcons[obj.id] || obj.emoji}
-                  </div>
+                  <Gettone nome={GETTONE_OBIETTIVO[obj.id] ?? "obiettivi"} className="size-16" />
                   {obj.completed && (
                     <motion.div
                       initial={{ scale: 0 }}

@@ -17,6 +17,7 @@ import { useEnrolledClasses } from "@/store/use-classes-store";
 import { CodiceClasseNonValido, getStudentAssignments, joinClass, mieRichiesteInAttesa, statoMiaIscrizione, type MemberStatus, type RichiestaInAttesa } from "@/lib/instructors";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
 import { segnalaSalvoRete } from "@/lib/report-error";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { BookOpen } from "lucide-react";
@@ -139,20 +140,7 @@ function ClassiContent() {
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <Briciole percorso={[{ etichetta: t("Home"), href: "/" }, { etichetta: t("Le mie classi") }]} />
       <div className="mb-6">
-        <div className="flex items-center gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#7a5a0f] dark:text-[#c8a44e]">
-            {t("Le mie classi")}
-          </p>
-          <span className="rounded-full bg-[#c8a44e]/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#7a5a0f] dark:text-[#c8a44e]">
-            {t("Beta")}
-          </span>
-        </div>
-        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-          {t("Corsi e compiti")}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("Iscriviti con il codice del tuo insegnante e gioca le smazzate assegnate.")}
-        </p>
+        <TestataPagina titolo={t("Corsi e compiti")} sotto={t("Iscriviti con il codice del tuo insegnante e gioca le smazzate assegnate.")} gettone="corsi" fondo="panno" />
         {/* Una pagina statica in `public/`, non una rotta: `<a>` e non
             `Link`, come per la guida dell'insegnante. */}
         <a

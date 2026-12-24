@@ -4,13 +4,14 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Coins, ShoppingBag, Sparkles, Crown, Diamond, Frame, Palette, Image as ImageIcon, Check, Star, Flame, Rainbow, Award, Heart, Trophy, Gem, Type } from "lucide-react";
-import Link from "@/components/link";
+import { Coins, Crown, Diamond, Frame, Palette, Image as ImageIcon, Check, Flame, Rainbow, Award, Heart, Trophy, Gem, Type } from "lucide-react";
 import { DorsoCarta } from "@/components/bridge/faccia-carta";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import { CARD_BACK_STYLES, TABLE_BG_STYLES } from "@/hooks/use-shop-cosmetics";
 import type { Card } from "@/lib/bridge-engine";
 import { useGameStore } from "@/store/use-game-store";
+import { useSharedAuth } from "@/contexts/auth-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /* ────────────────────────────────────────────── */
@@ -404,6 +405,8 @@ function ConfettiParticle({ index }: { index: number }) {
 
 export default function NegozioPage() {
   const t = useT();
+  const { profile } = useSharedAuth();
+  const iniziale = (profile?.display_name?.[0] ?? "♠").toUpperCase();
   const [fiches, setFichesState] = useState(0);
   const [owned, setOwned] = useState<string[]>([]);
   const [activeItems, setActiveItems] = useState<Record<CategoryId, string>>({ ...defaultActives });
@@ -492,28 +495,12 @@ export default function NegozioPage() {
   return (
     <div className="px-4 pb-24 pt-6 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between mb-6"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-dark text-white shadow-lg">
-              <ShoppingBag className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground font-display">{t("Negozio")}</h1>
-              <p className="text-xs text-muted-foreground">{t("Personalizza il tuo stile")}</p>
-            </div>
-          </div>
-          <Link href="/profilo">
-            <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800 rounded-2xl px-4 py-2.5 shadow-sm hover:shadow-md transition-shadow">
-              <Coins className="w-5 h-5 text-amber-600" />
-              <span className="text-lg font-bold text-amber-700 dark:text-amber-300">{fiches}</span>
-            </div>
-          </Link>
-        </motion.div>
+        <TestataPagina className="mb-6" titolo={t("Negozio")} sotto={t("Personalizza il tuo stile")} gettone="negozio" fondo="cuori">
+          <p className="inline-flex items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-lg font-bold tabular-nums">
+            <Coins className="size-5 text-gold" aria-hidden="true" />
+            {fiches} <span className="text-base font-normal text-white/90">{t("Fiches")}</span>
+          </p>
+        </TestataPagina>
 
         {/* Category Tabs */}
         <motion.div
@@ -528,7 +515,7 @@ export default function NegozioPage() {
               <button
                 key={cat.id}
                 onClick={() => { setSelectedCategory(cat.id); setProvato(null); }}
-                className={`flex-1 flex items-center justify-center gap-1 py-3 rounded-xl text-xs font-bold transition-all active:scale-95 whitespace-nowrap ${
+                className={`flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-base font-bold sm:flex-1 transition-all active:scale-95 whitespace-nowrap ${
                   isSelected
                     ? "bg-figb text-white shadow-md"
                     : "bg-card text-muted-foreground border-2 border-border shadow-sm hover:border-figb/30 dark:hover:border-primary/40"
@@ -600,28 +587,21 @@ export default function NegozioPage() {
                       onClick={() => setProvato(item.id)}
                     >
                       <div
-                        className={`h-28 flex items-center justify-center ${item.category === "temi-carta" ? "panno-bg" : `bg-gradient-to-br ${item.preview.gradient}`}`}
+                        className={`flex h-32 items-center justify-center ${item.category === "temi-carta" ? "panno-bg" : "velluto-bg"}`}
                         // Il panno vero, quello del tavolo: non una sua imitazione.
                         style={item.category === "sfondi-tavolo" ? { background: TABLE_BG_STYLES[item.id] } : undefined}
                       >
                         {/* Category-specific preview content */}
                         {item.category === "avatari" && (
-                          <div className={`w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center ${item.preview.border || ""}`}>
-                            {item.preview.icon || (
-                              <Sparkles className="w-6 h-6 text-white/90" />
-                            )}
+                          <div className={`flex size-20 items-center justify-center rounded-full bg-gradient-to-br p-1.5 shadow-xl ${item.preview.gradient}`}>
+                            <span className="flex size-full items-center justify-center rounded-full bg-figb font-display text-2xl font-bold text-white">{iniziale}</span>
                           </div>
                         )}
                         {item.category === "temi-carta" && (
                           <div className="h-24 w-16"><DorsoCarta gradiente={CARD_BACK_STYLES[item.id].gradient} /></div>
                         )}
                         {item.category === "titoli" && (
-                          <div className="flex flex-col items-center gap-1.5">
-                            {item.preview.icon || <Star className="w-6 h-6 text-white/90" />}
-                            <div className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/30">
-                              <span className="text-white text-xs font-bold tracking-wide">{t(item.name)}</span>
-                            </div>
-                          </div>
+                          <span className="px-3 text-center font-display text-xl font-bold leading-tight text-gold text-balance">{t(item.name)}</span>
                         )}
 
                         {/* Owned badge */}
@@ -665,10 +645,10 @@ export default function NegozioPage() {
 
                     {/* Info & Action */}
                     <div className="p-3">
-                      <h3 className="text-sm font-bold text-foreground leading-snug">
+                      <h3 className="text-base font-bold text-foreground leading-snug">
                         {t(item.name)}
                       </h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-sm text-muted-foreground mt-0.5">
                         {t(item.description)}
                       </p>
 
@@ -681,18 +661,11 @@ export default function NegozioPage() {
                             </Badge>
                           ) : (
                             <div className="flex items-center gap-1">
-                              <Coins className={`w-3.5 h-3.5 ${!isOwned && fiches < item.price ? "text-rose-400" : "text-amber-500"}`} />
-                              <span className={`text-sm font-bold ${!isOwned && fiches < item.price ? "text-rose-600" : "text-amber-700"}`}>
+                              <Coins className={`w-3.5 h-3.5 text-gold`} />
+                              <span className={`text-sm font-bold text-foreground`}>
                                 {item.price}
                               </span>
                             </div>
-                          )}
-                          {/* XP tier badge for premium items */}
-                          {!item.isFree && item.price >= 200 && (
-                            <Badge className="bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-300 text-xs font-bold border-purple-200 dark:border-purple-900 border px-1.5 py-0 ml-auto">
-                              <Star className="w-2.5 h-2.5 mr-0.5" />
-                              {t("Premium")}
-                            </Badge>
                           )}
                         </div>
                       </div>
@@ -758,7 +731,7 @@ export default function NegozioPage() {
             </div>
             <div>
               <p className="text-xs font-bold text-foreground">{t("Come guadagnare fiches?")}</p>
-              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+              <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">
                 {t("Guadagni fiches completando lezioni, giocando mani e mantenendo la tua streak giornaliera. Ogni 10 XP = 1 fiche.")}
               </p>
             </div>

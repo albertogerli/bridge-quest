@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, Clock, FileText, GraduationCap, MapPin, MessageCircle, Phone, User } from "lucide-react";
+import { Gettone } from "@/components/tre/gettone";
+import { CalendarDays, Clock, FileText, MapPin, MessageCircle, Phone, User } from "lucide-react";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
@@ -54,8 +55,8 @@ export function Locandina({ corso, grande = false }: { corso: CorsoPubblico; gra
   if (!grande) {
     // In piccolo, accanto al titolo che dice già il circolo: solo un segno.
     return (
-      <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 rounded-xl border border-border bg-muted text-muted-foreground">
-        {corso.locandinaPdf ? <FileText className="size-7" aria-hidden="true" /> : <GraduationCap className="size-7" aria-hidden="true" />}
+      <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-1 rounded-xl corso-quadri text-white">
+        {corso.locandinaPdf ? <Gettone nome="dispense" className="size-16" /> : <Gettone nome="corsi" className="size-16" />}
         {corso.locandinaPdf && <span className="text-xs font-bold">PDF</span>}
         <span className="sr-only">{corso.locandinaPdf ? t("Locandina in PDF") : t("Corso di bridge")}</span>
       </div>

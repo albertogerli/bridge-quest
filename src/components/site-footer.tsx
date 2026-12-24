@@ -6,7 +6,7 @@ import Image from "next/image";
 import { openConsentPreferences } from "@/lib/consent-client";
 import { useT } from "@/contexts/traduzioni-provider";
 
-export function SiteFooter() {
+export function SiteFooter({ conLingua = true }: { conLingua?: boolean }) {
   const t = useT();
   return (
     <footer className="border-t border-border/60 bg-background/80 backdrop-blur-sm">
@@ -63,11 +63,13 @@ export function SiteFooter() {
           </Link>
         </div>
 
-        {/* La lingua sta qui perché questo footer è nel layout: da qualunque
-            pagina si può cambiare, e si resta sulla pagina in cui si era. */}
-        <div className="mt-3 flex justify-center">
-          <SelettoreLingua />
-        </div>
+        {/* La lingua sta qui dove non c'è la colonna a sinistra, che la
+            porta già: due selettori nella stessa schermata erano uno di troppo. */}
+        {conLingua && (
+          <div className="mt-3 flex justify-center">
+            <SelettoreLingua />
+          </div>
+        )}
 
         {/* Bottom line */}
         <p className="text-center text-xs font-semibold text-foreground/80 mt-3">

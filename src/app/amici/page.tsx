@@ -12,6 +12,8 @@ import { useSharedAuth } from "@/contexts/auth-provider";
 import { useRouter } from "@/hooks/use-router-lingua";
 import Link from "@/components/link";
 import { Search, UserPlus, Users, Bell, Swords, X, Check } from "lucide-react";
+import { TestataPagina } from "@/components/testata-pagina";
+import { Gettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 
 type Tab = "amici" | "richieste" | "cerca";
@@ -200,17 +202,7 @@ export default function AmiciPage() {
   return (
     <div className="min-h-screen bg-background px-4 py-6 pb-28 lg:pb-6">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <h1 className="text-2xl font-bold text-foreground font-display">{t("Amici")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("Cerca giocatori e sfidali a bridge")}
-          </p>
-        </motion.div>
+        <TestataPagina className="mb-6" titolo={t("Amici")} sotto={t("Cerca giocatori e sfidali a bridge")} gettone="amici" fondo="quadri" />
 
         {/* La ricerca per nome funziona solo se sai già chi cercare: chi non
             conosce nessuno arriva qui e non ha nulla da fare. */}
@@ -218,9 +210,7 @@ export default function AmiciPage() {
           href="/trova-compagno"
           className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 mb-5 hover:bg-muted transition-colors"
         >
-          <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5" aria-hidden="true" />
-          </div>
+          <Gettone nome="compagno" className="size-16" />
           <div className="min-w-0">
             <p className="font-semibold text-sm">{t("Non conosci nessuno con cui giocare?")}</p>
             <p className="text-xs text-muted-foreground">

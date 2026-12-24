@@ -9,16 +9,9 @@ import { useGlossary } from "@/store/use-glossary-store";
 import type { GlossaryEntry } from "@/lib/catalog";
 import Link from "@/components/link";
 import { useGameStore } from "@/store/use-game-store";
-import {
-  Search,
-  ChevronRight,
-  CheckCircle2,
-  BookOpen,
-  Zap,
-  Trophy,
-  ArrowLeft,
-  Shuffle,
-} from "lucide-react";
+import { Search, ChevronRight, CheckCircle2, Zap, Trophy, ArrowLeft, Shuffle } from "lucide-react";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { localizeGlossary } from "@/lib/glossary-language";
@@ -37,13 +30,13 @@ interface QuizAnswer {
 }
 
 // ── Constants ───────────────────────────────────────────
-const CATEGORY_LABELS: Record<Category, { label: string; emoji: string }> = {
-  tutti: { label: "Tutti", emoji: "📖" },
-  base: { label: "Base", emoji: "📚" },
-  licita: { label: "Licita", emoji: "🗣️" },
-  gioco: { label: "Gioco", emoji: "🃏" },
-  difesa: { label: "Difesa", emoji: "🛡️" },
-  punteggio: { label: "Punteggio", emoji: "🔢" },
+const CATEGORY_LABELS: Record<Category, { label: string; gettone: NomeGettone }> = {
+  tutti: { label: "Tutti", gettone: "glossario" },
+  base: { label: "Base", gettone: "minibridge" },
+  licita: { label: "Licita", gettone: "dichiara" },
+  gioco: { label: "Gioco", gettone: "scegli" },
+  difesa: { label: "Difesa", gettone: "sfida-amico" },
+  punteggio: { label: "Punteggio", gettone: "prese" },
 };
 
 const CATEGORY_BADGE_CLASSES: Record<GlossaryEntry["category"], string> = {
@@ -749,7 +742,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                 className="rounded-2xl border border-border bg-card p-6 mb-6"
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-2xl">{currentTerm.emoji}</span>
+                  <Gettone nome={CATEGORY_LABELS[currentTerm.category].gettone} className="size-10" />
                   <span
                     className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full ${
                       CATEGORY_BADGE_CLASSES[currentTerm.category]
@@ -869,41 +862,9 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
               <ArrowLeft className="w-4 h-4" />
               {t("Home")}
             </Link>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-figb/10 dark:bg-primary/15">
-                <BookOpen className="w-6 h-6 text-figb dark:text-primary" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-foreground font-display tracking-tight">
-                  {t("Glossario del Bridge")}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  {t("Impara i termini fondamentali")}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Progress bar */}
-          <div className="rounded-2xl border border-border bg-card p-4 mb-5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                {t("Termini completati")}
-              </span>
-              <span className="text-sm font-bold text-figb dark:text-primary">
-                {completedCount}/{totalCount}
-              </span>
-            </div>
-            <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${totalCount > 0 ? (completedCount / totalCount) * 100 : 0}%`,
-                }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="h-full bg-figb dark:bg-primary rounded-full"
-              />
-            </div>
+            <TestataPagina titolo={t("Glossario del Bridge")} sotto={t("Impara i termini fondamentali")} gettone="glossario" fondo="quadri">
+              {completedCount > 0 && <p className="text-base font-semibold tabular-nums">{t("{fatto} di {soglia}", { fatto: completedCount, soglia: totalCount })}</p>}
+            </TestataPagina>
           </div>
 
           {/* Search + Quiz Globale */}
@@ -931,7 +892,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
           {/* Category tabs */}
           <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-none -mx-1 px-1">
             {(Object.keys(CATEGORY_LABELS) as Category[]).map((cat) => {
-              const { label, emoji } = CATEGORY_LABELS[cat];
+              const { label } = CATEGORY_LABELS[cat];
               const isActive = activeCategory === cat;
               return (
                 <button
@@ -943,7 +904,6 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                       : "bg-card border border-border text-foreground/80 hover:bg-muted/50"
                   }`}
                 >
-                  <span className="text-xs">{emoji}</span>
                   {t(label)}
                 </button>
               );
@@ -976,7 +936,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
           )}
 
           {/* Term cards grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredTerms.map((entry) => {
               const isExpanded = expandedKey === entry.key;
               const isCompleted = !!completed[entry.key];
@@ -989,7 +949,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                     cardRefs.current[entry.key] = el;
                   }}
                   className={`${
-                    isExpanded ? "col-span-2 sm:col-span-3" : ""
+                    isExpanded ? "sm:col-span-2 lg:col-span-3" : ""
                   }`}
                 >
                   <motion.div
@@ -1017,14 +977,14 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                       }}
                       className="w-full text-left p-4"
                     >
-                      <div className="flex items-start gap-2">
-                        <span className="text-xl shrink-0">{entry.emoji}</span>
+                      <div className="flex items-start gap-3">
+                        <Gettone nome={CATEGORY_LABELS[entry.category].gettone} className="size-13" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 mb-1">
                             {/* h2: sono le sezioni di primo livello sotto il
                                 titolo di pagina. Con h3 il salto h1→h3
                                 violava `heading-order` (axe, /glossario). */}
-                            <h2 className="text-sm font-bold text-foreground truncate">
+                            <h2 className="text-lg font-bold leading-tight text-foreground text-balance">
                               {entry.term}
                             </h2>
                             {isCompleted && (
@@ -1032,14 +992,14 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                             )}
                           </div>
                           <span
-                            className={`inline-block text-xs font-bold uppercase px-1.5 py-0.5 rounded-full mb-1.5 ${
+                            className={`inline-block text-[13px] font-bold px-2 py-0.5 rounded-full mb-1.5 ${
                               CATEGORY_BADGE_CLASSES[entry.category]
                             }`}
                           >
                             {t(CATEGORY_LABELS[entry.category].label)}
                           </span>
                           {!isExpanded && (
-                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                            <p className="text-base text-muted-foreground line-clamp-2 leading-snug">
                               {entry.definition}
                             </p>
                           )}
@@ -1059,7 +1019,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                         >
                           <div className="px-4 pb-4 space-y-4">
                             {/* Full definition */}
-                            <p className="text-sm text-foreground/80 leading-relaxed">
+                            <p className="text-base text-foreground/90 leading-relaxed">
                               {entry.definition}
                             </p>
 
@@ -1104,7 +1064,6 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                                           }}
                                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-muted hover:bg-muted/70 text-xs font-medium text-foreground/80 transition-colors"
                                         >
-                                          <span>{related.emoji}</span>
                                           {related.term}
                                         </button>
                                       );

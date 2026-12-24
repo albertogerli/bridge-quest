@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gamepad2 } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useCatalog } from "@/store/use-catalog-store";
 import { usePlayableSmazzate } from "@/store/use-smazzate-store";
@@ -39,7 +38,7 @@ export function SuggestedNextStep() {
   return (
     <RigaLink
       href={`/gioca/smazzata?lesson=${lezione.lessonId}`}
-      Icona={Gamepad2}
+      icona="scegli"
       titolo={t("Prossimo passo: {lezione}", { lezione: lezione.lessonTitle })}
       testo={t("Gioca una mano su quello che hai appena studiato")}
     />

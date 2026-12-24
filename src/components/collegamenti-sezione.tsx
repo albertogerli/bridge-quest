@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
-import type { LucideIcon } from "lucide-react";
+import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useNascosti } from "@/hooks/use-permessi";
 
@@ -26,17 +26,8 @@ import { useNascosti } from "@/hooks/use-permessi";
  */
 export interface Collegamento {
   href: string;
-  /**
-   * Un'icona di lucide, non un'emoji.
-   *
-   * L'avevo fatto con le emoji: si scrivono in fretta e sembrano allegre.
-   * Ma il resto del sito usa lucide dentro un riquadro colorato, e un
-   * elenco di emoji accanto a quelle schede sembra di un altro sito. Le
-   * emoji per di più le disegna il sistema operativo: la stessa pagina è
-   * grafica diversa su Android, iPhone e Windows, e non si può allineare
-   * niente perché non si sa quanto sono larghe.
-   */
-  icona: LucideIcon;
+  /** Una tessera dello studio, mai un'emoji: quelle le disegna il telefono, diverse su ognuno. */
+  icona: NomeGettone;
   /** In italiano: la traduzione la fa il componente. */
   etichetta: string;
   /** Una riga che dice cosa ci si trova. Senza, è un elenco di parole. */
@@ -72,30 +63,21 @@ export function CollegamentiSezione({
 
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        {t(titolo)}
-      </h2>
-      {/* Stessa griglia, stesse misure e stesse utility delle schede di
-          `/gioca`: card-clean + card-interactive, angoli 2xl, riquadro
-          dell'icona 10×10 su `bg-figb/10`. Non è pigrizia — una pagina che
-          usa due linguaggi grafici si legge come due pagine incollate. */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <h2 className="mb-3 font-display text-2xl font-bold text-foreground">{t(titolo)}</h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {visibili.map((v) => {
-          const Icona = v.icona;
           return (
             <Link
               key={v.href}
               href={v.href}
-              className="card-clean card-interactive flex items-center gap-3 rounded-2xl bg-card p-4"
+              className="flex items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-sm transition-colors hover:border-primary/40"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-figb/10 dark:bg-primary/15">
-                <Icona className="h-5 w-5 text-figb dark:text-primary" aria-hidden="true" />
-              </span>
+              <Gettone nome={v.icona} className="size-16" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-foreground">
+                <span className="block text-lg font-semibold leading-tight text-foreground">
                   {t(v.etichetta)}
                 </span>
-                <span className="block text-xs leading-snug text-muted-foreground">
+                <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
                   {t(v.descrizione)}
                 </span>
               </span>

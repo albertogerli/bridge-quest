@@ -13,6 +13,7 @@ import { getLessonDisplayNumber } from "@/data/lesson-meta";
 import { getInfographicForLesson } from "@/components/maestro-video";
 import Link from "@/components/link";
 import { useGameStore } from "@/store/use-game-store";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { materialiPubblicati } from "@/lib/materiali-lezione-db";
@@ -147,14 +148,9 @@ function Dispense() {
           {/* Chi arriva da un link WhatsApp deve capire che è roba del suo
               corso, non «le dispense del sito»: la briciola torna alla classe. */}
           <BricioleMateriale classe={classeDiProvenienza} passi={[{ etichetta: t("Dispense") }]} />
-          <h1 className="text-2xl font-bold text-foreground font-display">
-            {/* Dalla classe è il materiale del corso, e basta: «infografiche» non
-                dice niente all'allievo (Trevissoi, 29/10/2026). */}
-            {diClasse ? t("Dispense del corso") : t("Dispense & Infografiche")}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {t("Materiale didattico per ogni lezione")}
-          </p>
+          {/* Dalla classe è il materiale del corso, e basta: «infografiche» non
+              dice niente all'allievo (Trevissoi, 29/10/2026). */}
+          <TestataPagina titolo={diClasse ? t("Dispense del corso") : t("Dispense & Infografiche")} sotto={t("Materiale didattico per ogni lezione")} gettone="dispense" fondo="velluto" />
         </motion.div>
 
         {/* Course selector tabs */}

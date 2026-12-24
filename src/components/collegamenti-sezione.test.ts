@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { Trophy, Users, MessagesSquare } from "lucide-react";
 import { vociVisibili, type Collegamento } from "./collegamenti-sezione";
 
 const voci: Collegamento[] = [
-  { href: "/classifica", icona: Trophy, etichetta: "Classifica", descrizione: "x" },
-  { href: "/amici", icona: Users, etichetta: "Amici", descrizione: "y" },
-  { href: "/forum", icona: MessagesSquare, etichetta: "Forum", descrizione: "z" },
+  { href: "/classifica", icona: "classifica", etichetta: "Classifica", descrizione: "x" },
+  { href: "/amici", icona: "amici", etichetta: "Amici", descrizione: "y" },
+  { href: "/forum", icona: "forum", etichetta: "Forum", descrizione: "z" },
 ];
 
 describe("i collegamenti che l'insegnante ha nascosto", () => {

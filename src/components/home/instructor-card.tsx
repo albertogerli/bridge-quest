@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
-import { ChevronRight, GraduationCap } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { getMyClasses } from "@/lib/instructors";
 import { reportError } from "@/lib/report-error";
 import { StrumentiLezione } from "@/components/istruttori/strumenti-lezione";
+import { Gettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /**
@@ -76,9 +77,7 @@ export function InstructorCard() {
           href="/istruttori"
           className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:bg-muted transition-colors"
         >
-          <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
-            <GraduationCap className="w-5 h-5" aria-hidden="true" />
-          </div>
+          <Gettone nome="corsi" className="size-14" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-sm">{t("Le tue classi")}</p>
             <p className="text-xs text-muted-foreground">
