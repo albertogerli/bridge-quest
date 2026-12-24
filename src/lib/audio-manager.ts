@@ -1,397 +1,121 @@
 /**
- * AudioManager - Singleton per la gestione degli effetti sonori
- * Sintetizza tutti i suoni programmaticamente usando Web Audio API
+ * Tutti i suoni del sito, da un posto solo.
+ *
+ * PERCHÉ UNO SOLO. Ce n'erano due in parallelo, questo e `use-sounds.ts`, con
+ * due chiavi diverse: «Suoni» nelle impostazioni ne spegneva uno e l'altro
+ * continuava (24/12/2026). Adesso la chiave è `bq_sound` per tutti.
+ *
+ * I suoni sono sintetizzati: niente file da scaricare. La carta è un soffio di
+ * rumore filtrato con un colpo basso sotto, che somiglia al cartoncino sul
+ * panno più di un tono puro.
  */
+import { leggiPreferenza, scriviPreferenza } from "@/lib/preferenze-gioco";
 
 export type SoundName =
-  | 'cardPlay'
-  | 'trickWon'
-  | 'contractMade'
-  | 'contractFailed'
-  | 'levelUp'
-  | 'badgeUnlock'
-  | 'buttonClick'
-  | 'error'
-  | 'countdown'
-  | 'success';
+  | "cardPlay"
+  | "deal"
+  | "trickWon"
+  | "trickLost"
+  | "contractMade"
+  | "contractFailed"
+  | "levelUp"
+  | "badgeUnlock"
+  | "chestOpen"
+  | "buttonClick"
+  | "error"
+  | "countdown"
+  | "success";
+
+/** Una nota: frequenza, quando parte, quanto dura, quanto forte. */
+type Nota = [hz: number, da: number, durata: number, forza: number];
+
+const NOTE: Partial<Record<SoundName, Nota[]>> = {
+  trickWon: [[523, 0, 0.22, 0.16], [659, 0.08, 0.3, 0.16]],
+  trickLost: [[330, 0, 0.2, 0.12], [262, 0.08, 0.28, 0.12]],
+  contractMade: [[392, 0, 0.3, 0.16], [523, 0.09, 0.32, 0.16], [659, 0.18, 0.36, 0.16], [784, 0.27, 0.6, 0.18]],
+  // Una nota sola e quieta: un contratto caduto è una mano da rivedere, non
+  // una colpa da sottolineare.
+  contractFailed: [[294, 0, 0.55, 0.12]],
+  levelUp: [[523, 0, 0.25, 0.14], [659, 0.12, 0.25, 0.14], [784, 0.24, 0.25, 0.14], [1047, 0.36, 0.5, 0.16]],
+  badgeUnlock: [[1319, 0, 0.4, 0.1], [1976, 0.06, 0.45, 0.06]],
+  chestOpen: [[1200, 0, 0.18, 0.08], [1600, 0.06, 0.18, 0.08], [2000, 0.12, 0.3, 0.08]],
+  error: [[196, 0, 0.18, 0.18]],
+  countdown: [[1000, 0, 0.05, 0.1]],
+  success: [[523, 0, 0.18, 0.14], [659, 0.08, 0.18, 0.14], [784, 0.16, 0.3, 0.14]],
+};
 
 class AudioManager {
-  private static instance: AudioManager;
   private ctx: AudioContext | null = null;
-  private enabled: boolean = true;
-  private volume: number = 0.5;
-
-  private constructor() {
-    // Carica le preferenze da localStorage (solo lato client)
-    if (typeof window !== 'undefined') {
-      try {
-        const savedEnabled = localStorage.getItem('bq_sound_enabled');
-        const savedVolume = localStorage.getItem('bq_sound_volume');
-        this.enabled = savedEnabled !== null ? savedEnabled === 'true' : true;
-        this.volume = savedVolume !== null ? parseFloat(savedVolume) : 0.5;
-      } catch {}
-    }
-  }
-
-  static getInstance(): AudioManager {
-    if (!AudioManager.instance) {
-      AudioManager.instance = new AudioManager();
-    }
-    return AudioManager.instance;
-  }
 
   private getContext(): AudioContext | null {
-    if (typeof window === 'undefined') return null;
-
-    if (!this.ctx) {
-      try {
-        this.ctx = new (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext!)();
-      } catch (e) {
-        console.warn('Web Audio API non supportata:', e);
-        return null;
-      }
-    }
-
-    // Riprendi il context se è sospeso (richiesto dai browser)
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(e => console.warn('Impossibile riprendere AudioContext:', e));
-    }
-
-    return this.ctx;
-  }
-
-  play(sound: SoundName): void {
-    if (!this.enabled) return;
-
-    const ctx = this.getContext();
-    if (!ctx) return;
-
+    if (typeof window === "undefined") return null;
     try {
-      switch (sound) {
-        case 'cardPlay':
-          this.playCardPlay(ctx);
-          break;
-        case 'trickWon':
-          this.playTrickWon(ctx);
-          break;
-        case 'contractMade':
-          this.playContractMade(ctx);
-          break;
-        case 'contractFailed':
-          this.playContractFailed(ctx);
-          break;
-        case 'levelUp':
-          this.playLevelUp(ctx);
-          break;
-        case 'badgeUnlock':
-          this.playBadgeUnlock(ctx);
-          break;
-        case 'buttonClick':
-          this.playButtonClick(ctx);
-          break;
-        case 'error':
-          this.playError(ctx);
-          break;
-        case 'countdown':
-          this.playCountdown(ctx);
-          break;
-        case 'success':
-          this.playSuccess(ctx);
-          break;
-      }
-    } catch (e) {
-      console.warn('Errore durante la riproduzione del suono:', e);
+      this.ctx ??= new (window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+      return this.ctx;
+    } catch {
+      return null;
     }
-  }
-
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
-    try {
-      localStorage.setItem('bq_sound_enabled', String(enabled));
-    } catch {}
   }
 
   isEnabled(): boolean {
-    return this.enabled;
+    return leggiPreferenza("suono") === "on";
   }
 
-  setVolume(vol: number): void {
-    this.volume = Math.max(0, Math.min(1, vol));
+  setEnabled(enabled: boolean): void {
+    scriviPreferenza("suono", enabled ? "on" : "off");
+  }
+
+  play(sound: SoundName): void {
+    if (typeof window === "undefined" || !this.isEnabled()) return;
+    const ctx = this.getContext();
+    if (!ctx) return;
     try {
-      localStorage.setItem('bq_sound_volume', String(this.volume));
-    } catch {}
-  }
-
-  getVolume(): number {
-    return this.volume;
-  }
-
-  // Suoni sintetizzati
-
-  private playCardPlay(ctx: AudioContext): void {
-    // Quick snap/click - short noise burst (50ms)
-    const now = ctx.currentTime;
-    const duration = 0.05;
-
-    // Noise buffer
-    const bufferSize = ctx.sampleRate * duration;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.3;
+      if (sound === "cardPlay") {
+        this.fruscio(ctx, 0, 0.07, 1500, 0.5);
+        this.nota(ctx, [140, 0, 0.07, 0.16]);
+      } else if (sound === "deal") {
+        for (let i = 0; i < 6; i++) this.fruscio(ctx, i * 0.07, 0.05, 2400, 0.16);
+      } else if (sound === "buttonClick") {
+        this.fruscio(ctx, 0, 0.03, 3000, 0.14);
+      } else {
+        NOTE[sound]?.forEach((n) => this.nota(ctx, n));
+      }
+    } catch {
+      // Un suono che non parte non deve fermare la partita.
     }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 2000;
-    filter.Q.value = 1;
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * 0.4, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    noise.start(now);
-    noise.stop(now + duration);
   }
 
-  private playTrickWon(ctx: AudioContext): void {
-    // Pleasant ding - sine wave at 880Hz, quick decay (200ms)
-    const now = ctx.currentTime;
-    const duration = 0.2;
-
+  private nota(ctx: AudioContext, [hz, da, durata, forza]: Nota) {
+    const t = ctx.currentTime + da;
     const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 880;
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * 0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + duration);
+    const vol = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = hz;
+    vol.gain.setValueAtTime(0, t);
+    vol.gain.linearRampToValueAtTime(forza, t + 0.01);
+    vol.gain.exponentialRampToValueAtTime(0.0008, t + durata);
+    osc.connect(vol).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + durata + 0.02);
   }
 
-  private playContractMade(ctx: AudioContext): void {
-    // Triumphant short fanfare - ascending notes C5-E5-G5 (300ms total)
-    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
-    const now = ctx.currentTime;
-    const noteLength = 0.1;
-
-    notes.forEach((freq, i) => {
-      const startTime = now + i * noteLength;
-
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(this.volume * 0.25, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + noteLength);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + noteLength);
-    });
-  }
-
-  private playContractFailed(ctx: AudioContext): void {
-    // Sad descend - descending notes G4-E4-C4 (300ms total)
-    const notes = [392.00, 329.63, 261.63]; // G4, E4, C4
-    const now = ctx.currentTime;
-    const noteLength = 0.1;
-
-    notes.forEach((freq, i) => {
-      const startTime = now + i * noteLength;
-
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(this.volume * 0.25, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + noteLength);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + noteLength);
-    });
-  }
-
-  private playLevelUp(ctx: AudioContext): void {
-    // Ascending sparkle melody - C5-E5-G5-C6 with shimmer (500ms)
-    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-    const now = ctx.currentTime;
-    const noteLength = 0.125;
-
-    notes.forEach((freq, i) => {
-      const startTime = now + i * noteLength;
-
-      // Oscillatore principale
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-
-      // Oscillatore armonico per shimmer
-      const osc2 = ctx.createOscillator();
-      osc2.type = 'sine';
-      osc2.frequency.value = freq * 2;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(this.volume * 0.2, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + noteLength * 2);
-
-      const gain2 = ctx.createGain();
-      gain2.gain.setValueAtTime(this.volume * 0.1, startTime);
-      gain2.gain.exponentialRampToValueAtTime(0.01, startTime + noteLength * 2);
-
-      osc.connect(gain);
-      osc2.connect(gain2);
-      gain.connect(ctx.destination);
-      gain2.connect(ctx.destination);
-
-      osc.start(startTime);
-      osc2.start(startTime);
-      osc.stop(startTime + noteLength * 2);
-      osc2.stop(startTime + noteLength * 2);
-    });
-  }
-
-  private playBadgeUnlock(ctx: AudioContext): void {
-    // Sparkle/chime - high sine + harmonics with reverb-like decay (400ms)
-    const now = ctx.currentTime;
-    const duration = 0.4;
-    const baseFreq = 1318.51; // E6
-
-    [1, 2, 3].forEach((harmonic) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = baseFreq * harmonic;
-
-      const gain = ctx.createGain();
-      const vol = this.volume * (0.25 / harmonic);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + duration);
-    });
-  }
-
-  private playButtonClick(ctx: AudioContext): void {
-    // Subtle soft click - very short noise burst (30ms)
-    const now = ctx.currentTime;
-    const duration = 0.03;
-
-    const bufferSize = ctx.sampleRate * duration;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.2;
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 1000;
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * 0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    noise.start(now);
-    noise.stop(now + duration);
-  }
-
-  private playError(ctx: AudioContext): void {
-    // Soft low bonk - low sine 200Hz, quick decay (150ms)
-    const now = ctx.currentTime;
-    const duration = 0.15;
-
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 200;
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * 0.3, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + duration);
-  }
-
-  private playCountdown(ctx: AudioContext): void {
-    // Tick - short click at 1000Hz (50ms)
-    const now = ctx.currentTime;
-    const duration = 0.05;
-
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 1000;
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * 0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + duration);
-  }
-
-  private playSuccess(ctx: AudioContext): void {
-    // Happy arpeggio - C5-E5-G5 staccato (250ms)
-    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
-    const now = ctx.currentTime;
-    const noteLength = 0.08;
-
-    notes.forEach((freq, i) => {
-      const startTime = now + i * noteLength;
-
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(this.volume * 0.25, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + noteLength);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(startTime);
-      osc.stop(startTime + noteLength);
-    });
+  private fruscio(ctx: AudioContext, da: number, durata: number, hz: number, forza: number) {
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * durata), ctx.sampleRate);
+    const dati = buffer.getChannelData(0);
+    for (let i = 0; i < dati.length; i++) dati[i] = (Math.random() * 2 - 1) * (1 - i / dati.length) ** 4;
+    const sorgente = ctx.createBufferSource();
+    const filtro = ctx.createBiquadFilter();
+    const vol = ctx.createGain();
+    sorgente.buffer = buffer;
+    filtro.type = "bandpass";
+    // Mai due carte identiche: un filo di variazione toglie l'effetto macchina.
+    filtro.frequency.value = hz * (0.92 + Math.random() * 0.16);
+    vol.gain.value = forza;
+    sorgente.connect(filtro).connect(vol).connect(ctx.destination);
+    sorgente.start(ctx.currentTime + da);
   }
 }
 
-// Export singleton instance
-export const audioManager = AudioManager.getInstance();
+export const audioManager = new AudioManager();

@@ -6,6 +6,8 @@
  * npm imports so the web build doesn't need Capacitor dependencies.
  */
 
+import { leggiPreferenza } from "@/lib/preferenze-gioco";
+
 type CapacitorGlobal = {
   isNativePlatform?: () => boolean;
   getPlatform?: () => string;
@@ -57,32 +59,34 @@ export function getPlatform(): Platform {
   return "web";
 }
 
-/** Light haptic feedback on tap */
-export async function hapticTap() {
-  if (!isNativeApp()) return;
+/**
+ * La vibrazione. Nell'app usa il motorino vero; nel browser Android
+ * `navigator.vibrate`; su iPhone nel browser non esiste e non succede niente.
+ * Si spegne dalle impostazioni.
+ */
+async function vibra(nativa: (h: NonNullable<NonNullable<CapacitorGlobal["Plugins"]>["Haptics"]>) => Promise<void> | undefined, web: number | number[]) {
+  if (typeof window === "undefined" || leggiPreferenza("vibrazione") === "off") return;
   try {
-    const Haptics = getCapacitor()?.Plugins?.Haptics;
-    await Haptics?.impact?.({ style: "Light" });
+    if (isNativeApp()) {
+      const Haptics = getCapacitor()?.Plugins?.Haptics;
+      if (Haptics) await nativa(Haptics);
+    } else {
+      navigator.vibrate?.(web);
+    }
   } catch {}
 }
+
+/** Light haptic feedback on tap */
+export const hapticTap = () => vibra((h) => h.impact?.({ style: "Light" }), 8);
+
+/** Una carta posata sul panno: un po' più decisa del tocco. */
+export const hapticCarta = () => vibra((h) => h.impact?.({ style: "Medium" }), 14);
 
 /** Medium haptic on success */
-export async function hapticSuccess() {
-  if (!isNativeApp()) return;
-  try {
-    const Haptics = getCapacitor()?.Plugins?.Haptics;
-    await Haptics?.notification?.({ type: "SUCCESS" });
-  } catch {}
-}
+export const hapticSuccess = () => vibra((h) => h.notification?.({ type: "SUCCESS" }), [12, 60, 20]);
 
 /** Heavy haptic on error */
-export async function hapticError() {
-  if (!isNativeApp()) return;
-  try {
-    const Haptics = getCapacitor()?.Plugins?.Haptics;
-    await Haptics?.notification?.({ type: "ERROR" });
-  } catch {}
-}
+export const hapticError = () => vibra((h) => h.notification?.({ type: "ERROR" }), [20, 40, 20]);
 
 /** Configure iOS status bar */
 export async function configureStatusBar() {

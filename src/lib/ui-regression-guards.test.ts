@@ -143,7 +143,6 @@ describe("mano del giorno: fine partita e tema scuro", () => {
   });
 
   const resultCards = [
-    "src/app/gioca/mano-del-giorno/_components/daily-game-result.tsx",
     "src/app/gioca/mano-del-giorno/_components/daily-result-card.tsx",
   ];
 
@@ -329,8 +328,13 @@ describe("l'ancora di rotazione è una sola", () => {
    * d'asta non ruota, il replay usa i nomi veri.
    */
   it("tavolo, griglia d'asta e replay usano gli stessi nomi: quelli veri", () => {
-    expect(smazzata).toMatch(/<BridgeTable ancora=\{anchor\}/);
-    expect(smazzata).toContain("<BiddingPanel bidding={smazzata.bidding} />");
+    // Dal 24/12/2026 tavolo e licita li disegna `PartitaAlTavolo`, una volta
+    // per tutti i giochi: la pagina gli dà l'ancora, lui la passa al tavolo.
+    expect(smazzata).toMatch(/<PartitaAlTavolo[\s\S]{0,400}?inBasso=\{anchor\}/);
+    const partita = readFileSync(join(ROOT, "src/components/bridge/partita-al-tavolo.tsx"), "utf8");
+    expect(partita).toMatch(/<BridgeTable\s+ancora=\{inBasso\}/);
+    const schermata = readFileSync(join(ROOT, "src/components/bridge/schermata-tavolo.tsx"), "utf8");
+    expect(schermata).toContain("<BiddingPanel compact bidding={p.licita} />");
     expect(smazzata).toMatch(/<HandReplay[\s\S]{0,400}?inBasso=\{anchor\}/);
     const replay = readFileSync(join(ROOT, "src/components/bridge/hand-replay.tsx"), "utf8");
     expect(replay).not.toMatch(/displayLabel\(/);

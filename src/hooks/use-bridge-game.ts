@@ -19,6 +19,8 @@ import { useSounds } from "@/hooks/use-sounds";
 import type { Vulnerability, BiddingData } from "@/lib/catalog";
 import { checkBenHealth, benPlay } from "@/lib/ben-client";
 import { reportError } from "@/lib/report-error";
+import { leggiManoInCorso, salvaManoInCorso, scordaManoInCorso, firmaMano } from "@/lib/mano-in-corso";
+import { leggiPreferenza } from "@/lib/preferenze-gioco";
 import { useT } from "@/contexts/traduzioni-provider";
 import {
   getAILevel,
@@ -63,6 +65,9 @@ export interface BridgeGameHook {
   /** Undo (didactic): take back the last card played by the human */
   canUndo: boolean;
   undoLastPlay: () => void;
+  /** C'è questa stessa mano lasciata a metà su questo dispositivo. */
+  ripresa: boolean;
+  riprendi: () => void;
 }
 
 interface GameConfig {
@@ -91,6 +96,9 @@ const CLAIM_MAX_REMAINING = 13;
 const AI_DELAY = 600; // ms delay for AI plays (used when BEN not available)
 const BEN_DELAY = 100; // ms delay before BEN call (BEN adds its own latency)
 const TRICK_CLEAR_DELAY = 1000; // ms to show completed trick
+
+/** «Velocità animazioni» delle impostazioni, applicata alle attese del tavolo. */
+const aTempo = (ms: number) => ms * { veloce: 0.55, normale: 1, lento: 1.6 }[leggiPreferenza("ritmo")];
 
 export function useBridgeGame(config: GameConfig): BridgeGameHook {
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -177,6 +185,8 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
 
         const newState = playCard(state, position, card);
         historyRef.current = [...historyRef.current, { position, card }];
+        if (newState.phase === "finished") scordaManoInCorso();
+        else salvaManoInCorso(firmaMano(configRef.current), historyRef.current);
         gameStateRef.current = newState;
         setGameState(newState);
 
@@ -218,13 +228,13 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
                 );
               }
               setPhase("finished");
-            }, TRICK_CLEAR_DELAY);
+            }, aTempo(TRICK_CLEAR_DELAY));
             return;
           }
 
           // Brief pause to show trick, then clear
           setPhase("trick-complete");
-          setMessage(tradFrase("Presa completata..."));
+          setMessage(tradFrase("Presa a {seat}", { seat: positionName(completedTrick.winner ?? newState.currentPlayer) }));
           trickTimerRef.current = setTimeout(() => {
             setLastTrick(null);
             setPhase("playing");
@@ -235,13 +245,13 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
             if (isPlayerPosition(leader)) {
               const isDummyTurn = leader === partnerOf(configRef.current.declarer);
               setMessage(isDummyTurn
-                ? tradFrase("Gioca dal morto ({seat}). Tocca le carte evidenziate.", { seat: positionName(leader) })
+                ? tradFrase("Gioca dal morto ({seat}).", { seat: positionName(leader) })
                 : tradFrase("È il tuo turno. Scegli una carta da giocare.")
               );
             } else {
               setMessage(tradFrase("{seat} sta giocando...", { seat: positionName(leader) }));
             }
-          }, TRICK_CLEAR_DELAY);
+          }, aTempo(TRICK_CLEAR_DELAY));
         } else {
           // Trick ongoing
           const next = newState.currentPlayer;
@@ -253,7 +263,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
             setHighlightedCards(valid);
             const isDummyTurn = next === partnerOf(configRef.current.declarer);
             setMessage(isDummyTurn
-              ? tradFrase("Gioca dal morto ({seat}). Tocca le carte evidenziate.", { seat: positionName(next) })
+              ? tradFrase("Gioca dal morto ({seat}).", { seat: positionName(next) })
               : tradFrase("Scegli una carta da giocare.")
             );
           } else {
@@ -292,7 +302,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
       if (hasCard) {
         aiTimerRef.current = setTimeout(() => {
           executePlay(currentState, currentPlayer, cfg.openingLead!);
-        }, AI_DELAY);
+        }, aTempo(AI_DELAY));
         return () => {
           if (aiTimerRef.current) clearTimeout(aiTimerRef.current);
         };
@@ -301,7 +311,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
     }
 
     // AI's turn
-    const delay = useBen ? BEN_DELAY : AI_DELAY;
+    const delay = useBen ? BEN_DELAY : aTempo(AI_DELAY);
     aiTimerRef.current = setTimeout(async () => {
       try {
         let aiCard: Card;
@@ -397,6 +407,8 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
     );
 
     historyRef.current = [];
+    scordaManoInCorso();
+    setRipresa(null);
     gameStateRef.current = state;
     setClaimStatus(null);
     setGameState(state);
@@ -422,6 +434,41 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
       setMessage(tradFrase("{seat} attacca...", { seat: positionName(leader) }));
     }
   }, [config, isPlayerPosition]);
+
+  /**
+   * Chi esce a metà mano — una telefonata, l'uscita toccata per sbaglio —
+   * ritrova la mano dov'era. Si rigioca la storia salvata, come fa l'annulla;
+   * se non torna, la si scorda e si parte da capo.
+   */
+  const [ripresa, setRipresa] = useState<TrickPlay[] | null>(null);
+  const firma = firmaMano(config);
+  useEffect(() => {
+    setRipresa(leggiManoInCorso(firma));
+  }, [firma]);
+  const riprendi = useCallback(() => {
+    const cfg = configRef.current;
+    if (!ripresa) return startGame();
+    let state: GameState;
+    try {
+      state = createGame(cfg.hands, cfg.contract, cfg.declarer, cfg.openingLead);
+      for (const play of ripresa) state = playCard(state, play.position, play.card);
+    } catch (err) {
+      reportError("bridge-game:riprendi", err);
+      return startGame();
+    }
+    historyRef.current = ripresa;
+    gameStateRef.current = state;
+    setRipresa(null);
+    setClaimStatus(null);
+    setGameState(state);
+    setLastTrick(null);
+    setPhase("playing");
+    setAiLevel(getAILevel());
+    const next = state.currentPlayer;
+    const tocca = isPlayerPosition(next);
+    setHighlightedCards(tocca ? getValidCards(state.hands[next], state.currentTrick) : []);
+    setMessage(tocca ? tradFrase("Scegli una carta da giocare.") : tradFrase("{seat} sta giocando...", { seat: positionName(next) }));
+  }, [ripresa, startGame, isPlayerPosition]);
 
   const handleCardPlay = useCallback(
     (card: Card) => {
@@ -483,6 +530,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
       if (aiTimerRef.current) clearTimeout(aiTimerRef.current);
       if (trickTimerRef.current) clearTimeout(trickTimerRef.current);
 
+      scordaManoInCorso();
       const claimed = claimTricks(state, partnershipOf(state.declarer));
       setGameState(claimed);
       setLastTrick(null);
@@ -602,6 +650,8 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
     requestClaim,
     canUndo,
     undoLastPlay,
+    ripresa: ripresa !== null,
+    riprendi,
   };
 }
 

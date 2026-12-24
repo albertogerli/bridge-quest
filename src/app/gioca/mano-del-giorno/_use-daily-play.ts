@@ -6,34 +6,17 @@ import { useSound } from "@/hooks/use-sound";
 import { updateLastActivity } from "@/hooks/use-notifications";
 import type { GameResult } from "@/hooks/use-game-results";
 import {
+  getDummy,
   parseContract,
-  toDisplayPosition,
-  toGamePosition,
-  type Position,
 } from "@/lib/bridge-engine";
 import type { Smazzata } from "@/lib/catalog";
-import type { CardData } from "@/components/bridge/playing-card";
 import { computeHandXp } from "@/lib/daily-hand";
 import { saveGameForAnalysis } from "@/lib/save-analysis-data";
 import { awardGameXp } from "@/lib/xp-utils";
 
-/** Le quattro mani nell'orientamento di schermo (dichiarante sempre a sud). */
-export interface DisplayHands {
-  north: CardData[];
-  south: CardData[];
-  east: CardData[];
-  west: CardData[];
-}
-
 export interface DailyPlay {
   game: BridgeGameHook;
-  tricksNeeded: number;
-  declarer: Position;
-  hands: DisplayHands | null;
-  displayTrick: { position: string; card: CardData }[];
-  activeDisplayPos: string | undefined;
   showCelebration: boolean;
-  handlePlayCard: (displayPosition: string, cardIndex: number) => void;
   /** "Rigioca": riapre la mano riabilitando il salvataggio XP. */
   replay: () => void;
 }
@@ -56,9 +39,8 @@ export function useDailyPlay({
   onFinish: (tricks: number, result: number, made: boolean) => void;
   saveGameResult: (result: GameResult) => void;
 }): DailyPlay {
-  const { tricksNeeded } = parseContract(smazzata.contract);
   const declarer = smazzata.declarer;
-  const dummyGamePos = toGamePosition("north", declarer);
+  const dummyGamePos = getDummy(declarer);
   const xpSaved = useRef(false);
   const { play } = useSound();
   const [showCelebration, setShowCelebration] = useState(false);
@@ -73,48 +55,6 @@ export function useDailyPlay({
     vulnerability: smazzata.vulnerability,
     bidding: smazzata.bidding,
   });
-
-  const handlePlayCard = (displayPosition: string, cardIndex: number) => {
-    if (!game.gameState) return;
-    const gamePos = toGamePosition(displayPosition as Position, declarer);
-    const hand = game.gameState.hands[gamePos];
-    if (!hand || cardIndex >= hand.length) return;
-    game.handleCardPlay(hand[cardIndex]);
-  };
-
-  const mapTrickToDisplay = (
-    plays: { position: string; card: CardData }[]
-  ) =>
-    plays.map((tp) => ({
-      position: toDisplayPosition(tp.position as Position, declarer),
-      card: tp.card,
-    }));
-
-  const trickDisplay =
-    game.gameState?.currentTrick.map((tp) => ({
-      position: tp.position as string,
-      card: tp.card as CardData,
-    })) ?? [];
-
-  const displayTrick =
-    game.phase === "trick-complete" && game.lastTrick
-      ? mapTrickToDisplay(
-          game.lastTrick.map((tp) => ({
-            position: tp.position,
-            card: tp.card as CardData,
-          }))
-        )
-      : mapTrickToDisplay(trickDisplay);
-
-  const displayHands = (gs: typeof game.gameState): DisplayHands | null => {
-    if (!gs) return null;
-    return {
-      north: gs.hands[toGamePosition("north", declarer)] as CardData[],
-      south: gs.hands[toGamePosition("south", declarer)] as CardData[],
-      east: gs.hands[toGamePosition("east", declarer)] as CardData[],
-      west: gs.hands[toGamePosition("west", declarer)] as CardData[],
-    };
-  };
 
   // Report result when game finishes
   useEffect(() => {
@@ -154,12 +94,6 @@ export function useDailyPlay({
     }
   }, [game.phase, game.result, game.gameState?.tricks, isDaily, onFinish, play, saveGameResult, smazzata.contract, smazzata.declarer, smazzata.hands, smazzata.id, smazzata.bidding, smazzata.vulnerability]);
 
-  const hands = displayHands(game.gameState);
-  const activeDisplayPos =
-    game.isPlayerTurn && game.gameState
-      ? toDisplayPosition(game.gameState.currentPlayer, declarer)
-      : undefined;
-
   const replay = () => {
     xpSaved.current = false;
     // `CelebrationCombo` fa partire l'effetto sul fronte di salita di `trigger`:
@@ -168,15 +102,5 @@ export function useDailyPlay({
     game.startGame();
   };
 
-  return {
-    game,
-    tricksNeeded,
-    declarer,
-    hands,
-    displayTrick,
-    activeDisplayPos,
-    showCelebration,
-    handlePlayCard,
-    replay,
-  };
+  return { game, showCelebration, replay };
 }

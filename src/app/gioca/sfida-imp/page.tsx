@@ -3,11 +3,11 @@
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BridgeTable } from "@/components/bridge/bridge-table";
-import { FoglioMano, PannelloMano } from "@/components/bridge/pannello-mano";
+import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
+import { useRouter } from "@/hooks/use-router-lingua";
 import { useBridgeGame } from "@/hooks/use-bridge-game";
 import { useChallenges, type ChallengeData, type BoardResult } from "@/hooks/use-challenges";
 import { dealFromSeed } from "@/lib/hand-encoder";
@@ -20,21 +20,11 @@ import {
   calculateMatchIMP,
   getIMPVerdict,
 } from "@/lib/bridge-scoring";
-import {
-  parseContract,
-  toDisplayPosition,
-  toGamePosition,
-  partnershipOf,
-  type Card,
-  type GameState,
-  type Position,
-} from "@/lib/bridge-engine";
-import type { CardData } from "@/components/bridge/playing-card";
+import { parseContract, toGamePosition, partnershipOf, type Card, type Position } from "@/lib/bridge-engine";
 import { createClient } from "@/lib/supabase/client";
 import { useSharedAuth } from "@/contexts/auth-provider";
-import { ArrowLeft, Trophy, Clock, Swords, ChevronRight, CheckCircle2, XCircle, Minus } from "lucide-react";
+import { ArrowLeft, Trophy, Clock, Swords, XCircle, Minus } from "lucide-react";
 import Link from "@/components/link";
-import { useMobile } from "@/hooks/use-mobile";
 import { useT } from "@/contexts/traduzioni-provider";
 
 // ---------------------------------------------------------------------------
@@ -98,8 +88,8 @@ type MatchPhase =
 function SfidaIMPContent() {
   const t = useT();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const challengeIdParam = searchParams.get("challengeId");
-  const isMobile = useMobile();
   const auth = useSharedAuth();
   const supabase = createClient();
   // Solo `submitResults`: questa pagina si gioca, non guarda le altre sfide.
@@ -388,57 +378,6 @@ function SfidaIMPContent() {
     })();
   }, [matchPhase, challenge, boardResults, isChallenger, submitResults, supabase]);
 
-  // ---------------------------------------------------------------------------
-  // Display helpers
-  // ---------------------------------------------------------------------------
-  const displayHands = useCallback((gs: GameState | null) => {
-    if (!gs) return null;
-    return {
-      north: gs.hands[toGamePosition("north" as Position, declarer)] as CardData[],
-      south: gs.hands[toGamePosition("south" as Position, declarer)] as CardData[],
-      east: gs.hands[toGamePosition("east" as Position, declarer)] as CardData[],
-      west: gs.hands[toGamePosition("west" as Position, declarer)] as CardData[],
-    };
-  }, [declarer]);
-
-  const handlePlayCard = useCallback((displayPosition: string, cardIndex: number) => {
-    if (!game.gameState) return;
-    const gamePos = toGamePosition(displayPosition as Position, declarer);
-    const hand = game.gameState.hands[gamePos];
-    if (!hand || cardIndex >= hand.length) return;
-    game.handleCardPlay(hand[cardIndex]);
-  }, [game, declarer]);
-
-  const mapTrickToDisplay = useCallback((plays: { position: string; card: CardData }[]) =>
-    plays.map((tp) => ({
-      position: toDisplayPosition(tp.position as Position, declarer),
-      card: tp.card,
-    })), [declarer]);
-
-  const trickDisplay = useMemo(() =>
-    game.gameState?.currentTrick.map((tp) => ({
-      position: tp.position as string,
-      card: tp.card as CardData,
-    })) ?? [], [game.gameState?.currentTrick]);
-
-  const displayTrick = useMemo(() =>
-    game.phase === "trick-complete" && game.lastTrick
-      ? mapTrickToDisplay(
-          game.lastTrick.map((tp) => ({
-            position: tp.position,
-            card: tp.card as CardData,
-          }))
-        )
-      : mapTrickToDisplay(trickDisplay),
-    [game.phase, game.lastTrick, mapTrickToDisplay, trickDisplay]);
-
-  const activeDisplayPos =
-    game.isPlayerTurn && game.gameState
-      ? toDisplayPosition(game.gameState.currentPlayer, declarer)
-      : undefined;
-
-  const hands = game.gameState ? displayHands(game.gameState) : null;
-
   // Opponent info
   const opponentName = useMemo(() => {
     if (!challenge) return "Avversario";
@@ -655,248 +594,40 @@ function SfidaIMPContent() {
     );
   }
 
-  // ── PLAYING ──
-  if (matchPhase === "playing" && challenge && boardContract && gameHands) {
-    const { tricksNeeded } = parseContract(boardContract.contract);
-
-    const preseDich = partnershipOf(declarer) === "ew"
-      ? `${game.gameState?.trickCount.ew ?? 0} / ${game.gameState?.trickCount.ns ?? 0}`
-      : `${game.gameState?.trickCount.ns ?? 0} / ${game.gameState?.trickCount.ew ?? 0}`;
-    const pannello = (
-      <PannelloMano
+  // ── PLAYING e BOARD RESULT ── lo stesso tavolo: a mano finita ci si conta sopra
+  if ((matchPhase === "playing" || matchPhase === "board-result") && challenge && boardContract && gameHands) {
+    const finita = matchPhase === "board-result" ? currentBoardResult : null;
+    return (
+      <PartitaAlTavolo
+        game={game}
+        mano={{
+          hands: gameHands,
+          contract: boardContract.contract,
+          declarer,
+          vulnerability: boardContract.vulnerable ? partnershipOf(declarer) : "none",
+        }}
         soloUltima
-        prese={game.gameState?.tricks ?? []}
-        presaInCorso={game.gameState?.currentTrick ?? []}
-        licita={null}
-        intestazione={
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Contratto")}</p>
-              <p className="font-display text-2xl font-extrabold text-primary">{contractDisplay(boardContract.contract)}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Obiettivo")}</p>
-              <p className="text-lg font-bold">{t("{n} prese", { n: tricksNeeded })}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Dich. / Dif.")}</p>
-              <p className="text-lg font-bold tabular-nums">{preseDich}</p>
-            </div>
-          </div>
+        reclamo={false}
+        indietro={() => router.push("/gioca")}
+        etichettaIndietro={t("Torna ai giochi")}
+        occhiello={`${t("Sfida IMP")}${boardContract.vulnerable ? ` · ${t("Vuln.")}` : ""}`}
+        titolo={t("Mano {n} di {m}", { n: currentBoard + 1, m: totalBoards })}
+        inizio={t("Gioca questa mano")}
+        azioniFine={[
+          {
+            etichetta: currentBoard >= totalBoards - 1 ? t("Vedi risultato finale") : t("Prossima mano"),
+            onClick: goNextBoard,
+            disabilitato: !finita,
+          },
+        ]}
+        notaFine={
+          finita && (
+            <span className="font-semibold">
+              {t("Punteggio grezzo")}: {finita.rawScore > 0 ? "+" : ""}{finita.rawScore}
+            </span>
+          )
         }
       />
-    );
-
-    return (
-      <div className="pt-4 px-4 pb-24">
-        <div className="mx-auto max-w-6xl">
-          {/* DIREZIONE «IBRIDO» (02/11/2026): una riga sola, la pillola del contratto apre prese e licita. */}
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center gap-3">
-            <Link
-              href="/gioca"
-              aria-label={t("Torna ai giochi")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:bg-muted/70"
-            >
-              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t("Sfida IMP")}{boardContract.vulnerable ? ` · ${t("Vuln.")}` : ""}
-              </p>
-              <h1 className="truncate font-display text-base font-bold sm:text-lg">{t("Mano {n} di {m}", { n: currentBoard + 1, m: totalBoards })}</h1>
-              <div className="mt-1 flex items-center gap-1.5" aria-hidden="true">
-                {Array.from({ length: totalBoards }, (_, i) => (
-                  <div
-                    key={i}
-                    className={`h-1.5 w-1.5 rounded-full ${i < currentBoard ? "bg-emerald-500" : i === currentBoard ? "bg-primary" : "bg-muted"}`}
-                  />
-                ))}
-              </div>
-            </div>
-            <FoglioMano
-              daSchermo="xl"
-              etichetta={
-                <span className="tabular-nums">
-                  {contractDisplay(boardContract.contract)}
-                  <span className="font-normal text-muted-foreground"> · {preseDich}</span>
-                </span>
-              }
-            >
-              {pannello}
-            </FoglioMano>
-          </motion.div>
-
-          {/*
-            Il tavolo e il pannello con prese e licita: a lato solo sugli
-            schermi larghi (la pagina ha anche la colonna destra del portale),
-            prima lo apre la pillola. Nelle sfide solo l'ultima presa, come al tavolo.
-          */}
-          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="relative w-full min-w-0">
-            {hands ? (
-              <BridgeTable ancora={declarer}
-                north={hands.north}
-                south={hands.south}
-                east={hands.east}
-                west={hands.west}
-                northFaceDown={false}
-                southFaceDown={false}
-                eastFaceDown={true}
-                westFaceDown={true}
-                currentTrick={displayTrick}
-                contract={boardContract.contract}
-                declarer="S"
-                trickCount={game.gameState!.trickCount}
-                onPlayCard={handlePlayCard}
-                highlightedCards={game.validCards as CardData[]}
-                activePosition={activeDisplayPos}
-                disabled={!game.isPlayerTurn}
-                compact={isMobile}
-                trumpSuit={game.gameState?.trumpSuit}
-              />
-            ) : (
-              <div className="flex items-center justify-center h-64 text-muted-foreground">
-                <p className="text-sm">{t("Preparazione della mano...")}</p>
-              </div>
-            )}
-            </motion.div>
-
-            <aside className="grid gap-4 xl:sticky xl:top-4">
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-card xl:block">{pannello}</div>
-            </aside>
-          </div>
-
-          {/* Message */}
-          <div className="mt-4 text-center">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={game.message}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                className={`text-sm font-semibold ${
-                  game.phase === "finished"
-                    ? game.result && game.result.result >= 0
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-red-500 dark:text-red-400"
-                    : game.isPlayerTurn
-                      ? "text-amber-600 dark:text-amber-400"
-                      : "text-muted-foreground"
-                }`}
-              >
-                {game.message}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-
-          {/* Start button (before game starts) */}
-          {game.phase === "ready" && (
-            <div className="mt-4 flex justify-center">
-              <Button
-                onClick={game.startGame}
-                className="rounded-xl bg-figb hover:bg-figb-dark text-sm font-bold h-12 px-8 shadow-lg"
-              >
-                {t("Gioca questa mano")}
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // ── BOARD RESULT ──
-  if (matchPhase === "board-result" && currentBoardResult && boardContract) {
-    const { tricksNeeded } = parseContract(boardContract.contract);
-    const trickDiff = currentBoardResult.tricksMade - tricksNeeded;
-    const isLastBoard = currentBoard >= totalBoards - 1;
-
-    return (
-      <div className="pt-6 px-5 pb-24">
-        <div className="mx-auto max-w-6xl">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center"
-          >
-            {/* Result Icon */}
-            <div className={`flex h-20 w-20 items-center justify-center rounded-full mx-auto mb-4 ${
-              trickDiff >= 0 ? "bg-emerald-50 dark:bg-emerald-950/40" : "bg-red-50 dark:bg-red-950/40"
-            }`}>
-              {trickDiff >= 0 ? (
-                <CheckCircle2 className="w-10 h-10 text-emerald-500" />
-              ) : (
-                <XCircle className="w-10 h-10 text-red-500" />
-              )}
-            </div>
-
-            <h2 className="text-xl font-bold text-foreground mb-1">
-              Mano {currentBoard + 1} di {totalBoards}
-            </h2>
-            <p className={`text-lg font-bold ${trickDiff >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
-              {trickDiff >= 0
-                ? trickDiff === 0 ? "Contratto mantenuto!" : `Contratto fatto con ${trickDiff} extra!`
-                : `Contratto caduto di ${Math.abs(trickDiff)}`}
-            </p>
-
-            {/* Stats */}
-            <div className="mt-6 rounded-2xl bg-card p-5 border-2 border-border">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t("Contratto")}</p>
-                  <p className="text-xl font-bold text-foreground">{contractDisplay(boardContract.contract)}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t("Prese")}</p>
-                  <p className="text-xl font-bold text-foreground">{currentBoardResult.tricksMade}/{tricksNeeded}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t("Risultato")}</p>
-                  <p className={`text-xl font-bold ${trickDiff >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
-                    {formatResult(trickDiff)}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 pt-3 border-t border-border text-center">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t("Punteggio grezzo")}</p>
-                <p className={`text-lg font-bold ${currentBoardResult.rawScore >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
-                  {currentBoardResult.rawScore > 0 ? "+" : ""}{currentBoardResult.rawScore}
-                </p>
-              </div>
-            </div>
-
-            {/* Progress */}
-            <div className="flex items-center justify-center gap-1.5 mt-5">
-              {Array.from({ length: totalBoards }, (_, i) => (
-                <div
-                  key={i}
-                  className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                    i <= currentBoard ? "bg-figb dark:bg-primary" : "bg-muted"
-                  }`}
-                />
-              ))}
-            </div>
-
-            {/* Action */}
-            <button
-              onClick={goNextBoard}
-              className="mt-6 w-full py-4 rounded-2xl bg-figb text-white font-bold text-base shadow-lg hover:bg-figb-dark transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-            >
-              {isLastBoard ? (
-                <>
-                  <Trophy className="w-5 h-5" />
-                  {t("Vedi risultato finale")}
-                </>
-              ) : (
-                <>
-                  {t("Prossima mano")}
-                  <ChevronRight className="w-5 h-5" />
-                </>
-              )}
-            </button>
-          </motion.div>
-        </div>
-      </div>
     );
   }
 

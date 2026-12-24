@@ -153,10 +153,13 @@ export function FoglioMano({
   etichetta,
   children,
   daSchermo = "lg",
+  classe = "",
 }: {
   etichetta: ReactNode;
   children: ReactNode;
   daSchermo?: keyof typeof CLASSI;
+  /** Classi in più per la pillola, dove sta sul panno. */
+  classe?: string;
 }) {
   const c = CLASSI[daSchermo];
   const t = useT();
@@ -177,7 +180,7 @@ export function FoglioMano({
         type="button"
         onClick={() => setAperto(true)}
         aria-expanded={aperto}
-        className={`flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold shadow-sm ${c.pillola}`}
+        className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold shadow-sm ${c.pillola} ${classe}`}
       >
         {etichetta}
         <ChevronDown className={`h-4 w-4 text-muted-foreground ${c.nascosto}`} aria-hidden="true" />
@@ -186,7 +189,7 @@ export function FoglioMano({
       {aperto && (
         <div className={`fixed inset-0 z-[70] ${c.nascosto}`} role="dialog" aria-modal="true" aria-label={t("Prese e licita")}>
           <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("Chiudi")} onClick={() => setAperto(false)} />
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card pb-[var(--margine-basso)] shadow-lg">
+          <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card text-foreground pb-[var(--margine-basso)] shadow-lg">
             <button
               ref={chiudi}
               type="button"

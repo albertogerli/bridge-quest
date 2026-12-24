@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 import Link from "@/components/link";
-import { useMobile } from "@/hooks/use-mobile";
 import { useProfile } from "@/hooks/use-profile";
 import { parseContract } from "@/lib/bridge-engine";
 import { useDailyHand } from "./_use-daily-hand";
@@ -17,7 +16,6 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 export default function ManoDelGiornoPage() {
   const t = useT();
-  const isMobile = useMobile();
   const profile = useProfile();
   const daily = useDailyHand();
 
@@ -39,7 +37,6 @@ export default function ManoDelGiornoPage() {
         alreadyPlayed={daily.alreadyPlayed}
         onFinish={daily.onGameFinished}
         onBack={() => daily.setIsPlaying(false)}
-        isMobile={isMobile}
         profile={profile}
         saveGameResult={daily.saveGameResult}
       />
@@ -54,7 +51,6 @@ export default function ManoDelGiornoPage() {
         alreadyPlayed={false}
         onFinish={() => {}}
         onBack={() => daily.setPlayingYesterday(false)}
-        isMobile={isMobile}
         profile={profile}
         saveGameResult={daily.saveGameResult}
       />

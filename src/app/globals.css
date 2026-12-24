@@ -177,12 +177,72 @@
 }
 
 /* Suit colors - high contrast for readability */
-.suit-spade { color: #0f172a; }
-.suit-heart { color: #e11d48; }
-.suit-diamond { color: #ea580c; }
-.suit-club { color: #059669; }
+/* I COLORI DEI SEMI, in un posto solo. Le carte sono sempre avorio, anche al
+   buio, quindi `--carta-*` non cambia con il tema; `--seme-*` è il seme scritto
+   sulla pagina. `data-mazzo="due"` è il mazzo classico a due colori. */
+:root {
+  --carta-fondo: #fffdf6;
+  --carta-spade: #17212b;
+  --carta-heart: #cf2a2a;
+  --carta-diamond: #c4530a;
+  --carta-club: #1f7a3d;
+  --seme-spade: #17212b;
+  --seme-heart: #cf2a2a;
+  --seme-diamond: #c4530a;
+  --seme-club: #1f7a3d;
+}
+.dark {
+  --seme-spade: #e2e8f0;
+  --seme-heart: #ff8080;
+  --seme-diamond: #ff9d57;
+  --seme-club: #5fd08a;
+}
+:root[data-mazzo="due"] {
+  --carta-diamond: var(--carta-heart);
+  --carta-club: var(--carta-spade);
+  --seme-diamond: var(--seme-heart);
+  --seme-club: var(--seme-spade);
+}
+.suit-spade { color: var(--seme-spade); }
+.suit-heart { color: var(--seme-heart); }
+.suit-diamond { color: var(--seme-diamond); }
+.suit-club { color: var(--seme-club); }
 
-.dark .suit-spade { color: #e2e8f0; }
+/* ─── Le carte sul tavolo (`bridge-table.tsx`) ───
+   Si muovono solo `transform`, `opacity` e `filter`: il resto costringerebbe
+   il telefono a ridisegnare la pagina a ogni fotogramma. */
+.carta-tavolo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--carta-w);
+  min-height: 0;
+  aspect-ratio: 64 / 92;
+  padding: 0;
+  border-radius: calc(var(--carta-w) * 0.11);
+  box-shadow: 0 1px 0 #cfc6b0, 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 260ms ease-in 60ms, filter 160ms;
+  animation: carta-distribuita 300ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.carta-tavolo[data-stato="via"] { transition-duration: 340ms; transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); }
+.carta-tavolo.carta-giocabile { cursor: pointer; }
+.carta-tavolo.carta-spenta { filter: brightness(0.8) saturate(0.85); }
+.carta-tavolo.carta-alzata { box-shadow: 0 0 0 3px #ffd873, 0 14px 24px rgb(0 0 0 / 0.45); transition-duration: 130ms; }
+.carta-tavolo.carta-vincente { box-shadow: 0 0 0 3px #ffd873, 0 4px 12px rgb(0 0 0 / 0.4); z-index: 110 !important; }
+.carta-tavolo:focus-visible { outline: 3px solid #ffd873; outline-offset: 2px; }
+.carta-tavolo.carta-rifiutata > svg { animation: carta-rifiutata 260ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .carta-tavolo.carta-giocabile:hover { box-shadow: 0 0 0 3px #ffd873, 0 8px 16px rgb(0 0 0 / 0.4); }
+}
+@keyframes carta-distribuita {
+  from { transform: var(--centro); opacity: 0; }
+}
+@keyframes carta-rifiutata {
+  25% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+}
 
 /* FIGB gradient backgrounds */
 .hero-gradient {
@@ -196,14 +256,14 @@
 /* Scatola delle dichiarazioni: il tono chiaro di ogni seme (28/09/2026, sul
    modello di BridgeChamp). Sono i colori dei semi qui sopra, diluiti: stessi
    colori in tutto il sito, e il simbolo resta leggibile anche in modalità scura. */
-.tono-seme-club    { background: color-mix(in srgb, #059669 10%, transparent); border-color: color-mix(in srgb, #059669 35%, transparent); }
-.tono-seme-diamond { background: color-mix(in srgb, #ea580c 10%, transparent); border-color: color-mix(in srgb, #ea580c 35%, transparent); }
-.tono-seme-heart   { background: color-mix(in srgb, #e11d48 10%, transparent); border-color: color-mix(in srgb, #e11d48 35%, transparent); }
+.tono-seme-club    { background: color-mix(in srgb, var(--seme-club) 10%, transparent); border-color: color-mix(in srgb, var(--seme-club) 35%, transparent); }
+.tono-seme-diamond { background: color-mix(in srgb, var(--seme-diamond) 10%, transparent); border-color: color-mix(in srgb, var(--seme-diamond) 35%, transparent); }
+.tono-seme-heart   { background: color-mix(in srgb, var(--seme-heart) 10%, transparent); border-color: color-mix(in srgb, var(--seme-heart) 35%, transparent); }
 .tono-seme-spade   { background: color-mix(in srgb, #64748b 14%, transparent); border-color: color-mix(in srgb, #64748b 40%, transparent); }
 .tono-seme-sa      { background: color-mix(in srgb, #003DA5 10%, transparent); border-color: color-mix(in srgb, #003DA5 35%, transparent); }
-.tono-seme-club:hover    { background: color-mix(in srgb, #059669 18%, transparent); }
-.tono-seme-diamond:hover { background: color-mix(in srgb, #ea580c 18%, transparent); }
-.tono-seme-heart:hover   { background: color-mix(in srgb, #e11d48 18%, transparent); }
+.tono-seme-club:hover    { background: color-mix(in srgb, var(--seme-club) 18%, transparent); }
+.tono-seme-diamond:hover { background: color-mix(in srgb, var(--seme-diamond) 18%, transparent); }
+.tono-seme-heart:hover   { background: color-mix(in srgb, var(--seme-heart) 18%, transparent); }
 .tono-seme-spade:hover   { background: color-mix(in srgb, #64748b 24%, transparent); }
 .tono-seme-sa:hover      { background: color-mix(in srgb, #003DA5 18%, transparent); }
 

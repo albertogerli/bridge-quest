@@ -1,26 +1,35 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Hand } from "./hand";
-import { DummyHand } from "./dummy-hand";
-import { RanghiSeme } from "./ranghi-seme";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import type { CardData } from "./playing-card";
+import { DorsoCarta, FacciaCarta, type VarianteCarta } from "./faccia-carta";
 import { useShopCosmetics } from "@/hooks/use-shop-cosmetics";
-import {
-  handAriaLabel,
-  suitAriaLabel,
-  trickCardAriaLabel,
-} from "@/lib/card-labels";
+import { usePreferenza } from "@/lib/preferenze-gioco";
+import { hapticCarta, hapticError, hapticTap } from "@/lib/native-bridge";
+import { cardAriaLabel, handAriaLabel, suitAriaLabel, trickCardAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
+import { toGamePosition, type Position, type Suit } from "@/lib/bridge-engine";
+import { ordinaManoAlternata, ordineSemiAlternato } from "@/lib/ordine-semi";
+import { disposizioneTavolo, RAPPORTO, type ManoDaDisporre, type PostoCarta } from "@/lib/tavolo-disposizione";
+
+/**
+ * IL TAVOLO (rifatto il 24/12/2026).
+ *
+ * Ogni carta è UN elemento con la sua identità, posato con una trasformazione
+ * alle coordinate di `tavolo-disposizione.ts`. Quando si gioca una carta non
+ * se ne spegne una nella mano per accenderne un'altra al centro: è la stessa
+ * che cambia posto, e vola. A presa finita le quattro carte vanno da chi l'ha
+ * vinta, e chi ha vinto si vede senza leggere un numero.
+ *
+ * L'ORDINE NEL DOM È FISSO (seme e valore), non quello a video: spostare un
+ * nodo in un altro punto del DOM interrompe la sua transizione a metà.
+ */
 
 export interface TrickPlayDisplay {
   position: string;
   card: CardData;
 }
 
-import { toGamePosition, type Position, type Suit } from "@/lib/bridge-engine";
-import { ordineSemiAlternato } from "@/lib/ordine-semi";
 export interface BridgeTableProps {
   /**
    * Il posto VERO di chi sta in basso, quando il tavolo è ruotato.
@@ -52,105 +61,49 @@ export interface BridgeTableProps {
   activePosition?: string;
   disabled?: boolean;
   compact?: boolean;
-  /**
-   * Tavolo orizzontale (4:3) invece che quadrato, per le pagine dove sopra e
-   * sotto c'è poco. Il quadrato è limitato dall'ALTEZZA dello schermo: su un
-   * portatile scendeva sotto i 500 px, passava al formato compatto e le carte
-   * diventavano minuscole con metà della larghezza vuota ai lati (Trevissoi,
-   * feedback 5, pagina dell'esercizio).
-   */
+  /** Tavolo orizzontale (4:3) invece che quadrato, per le pagine larghe. */
   largo?: boolean;
   trumpSuit?: string | null;
+  /** Riempie il contenitore invece di darsi una proporzione: la scena a tutto schermo. */
+  pieno?: boolean;
+  /** Una riga sopra la mano: di chi è il turno, cosa fare. */
+  messaggio?: ReactNode;
+  /** Quello che sta al centro quando non c'è una presa: la licita, l'esito. */
+  centro?: ReactNode;
+  /** Il conto delle prese in un angolo. Nella scena sta già nella riga in alto. */
+  conto?: boolean;
 }
 
-const suitSymbol: Record<string, string> = {
-  spade: "♠",
-  heart: "♥",
-  diamond: "♦",
-  club: "♣",
-};
+const POSTI: Position[] = ["north", "east", "south", "west"];
+const LETTERA: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
+const NOMI: Record<Position, string> = { north: "Nord", south: "Sud", east: "Est", west: "Ovest" };
+const SEMI: Suit[] = ["spade", "heart", "diamond", "club"];
+const RANGHI = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
+const chiave = (c: CardData) => `${c.suit}-${c.rank}`;
+const ordineFisso = (c: CardData) => SEMI.indexOf(c.suit) * 13 + RANGHI.indexOf(c.rank);
+const firma = (presa: TrickPlayDisplay[]) => presa.map((p) => p.position + chiave(p.card)).join("|");
 
-const suitColorClass: Record<string, string> = {
-  spade: "text-[#1B2631]",
-  heart: "text-[#D32F2F]",
-  diamond: "text-[#C2410C]",
-  club: "text-[#2E7D32]",
-};
-
-/** Side dummy (E/W): suits as rows, ranks laid horizontally within each suit.
- *  Read-only — the dummy on a side is always controlled by the (AI) declarer. */
-function SideDummy({ cards, trumpSuit }: { cards: CardData[]; trumpSuit?: string | null }) {
-  // L'atout per primo, poi nero e rosso alternati, come la mano di chi gioca.
-  const order: string[] = ordineSemiAlternato(["spade", "heart", "diamond", "club"], trumpSuit as Suit | null | undefined);
-  const rankVal: Record<string, number> = { A: 14, K: 13, Q: 12, J: 11, "10": 10, "9": 9, "8": 8, "7": 7, "6": 6, "5": 5, "4": 4, "3": 3, "2": 2 };
-  return (
-    <div
-      className="rounded-xl bg-white/95 px-2 py-2 shadow-md ring-1 ring-black/5"
-      role="img"
-      aria-label={`Carte del morto. ${handAriaLabel(cards)}`}
-    >
-      {order.map((suit) => {
-        const sc = cards
-          .filter((c) => c.suit === suit)
-          .sort((a, b) => (rankVal[b.rank] ?? 0) - (rankVal[a.rank] ?? 0));
-        return (
-          // I RANGHI SONO UNA RIGA DI TESTO, non una fila di scatolette.
-          //
-          // Prima ogni carta era un riquadro con bordo, riempimento e spazio: a
-          // parità di posto il carattere doveva restare a 14px, e su un
-          // portatile da 1366 il diagramma non ci stava. Giuseppe Trevissoi l'ha
-          // detto così: «il rapporto fra spazi pieni e vuoti è molto basso, si
-          // potrà aumentare le dimensioni dei caratteri e accorpare i diagrammi».
-          //
-          // Misurato sulla mano 5-3-2-3: da 146×128 px a 112×126, con il
-          // carattere da 14 a 22px. Ventitré per cento più stretto E più
-          // leggibile, che sembra una contraddizione e non lo è — lo spazio se
-          // lo prendevano i bordi.
-          //
-          // È anche la forma che la lavagna e la dispensa usano già, e che lui
-          // indica come il riferimento buono. Il «10» resta scritto per esteso e
-          // attaccato agli altri: non esistono ranghi «1» e «0», quindi non c'è
-          // ambiguità — ed è così che il portale lo scrive da sempre altrove.
-          <div key={suit} className="flex items-baseline gap-2 py-px leading-tight" aria-hidden="true">
-            <span className={`w-[18px] shrink-0 text-xl ${suitColorClass[suit]}`}>{suitSymbol[suit]}</span>
-            <RanghiSeme
-              ranghi={sc.map((c) => c.rank)}
-              className={`font-mono text-[22px] font-bold ${suitColorClass[suit]}`}
-            />
-          </div>
-        );
-      })}
-    </div>
-  );
+/** Chi vince la presa, con le regole di sempre: atout più alto, o seme d'attacco più alto. */
+function vincitore(presa: TrickPlayDisplay[], atout: string | null | undefined): TrickPlayDisplay {
+  return presa.reduce((v, p) => {
+    if (p.card.suit === v.card.suit) return RANGHI.indexOf(p.card.rank) < RANGHI.indexOf(v.card.rank) ? p : v;
+    return p.card.suit === atout ? p : v;
+  });
 }
 
-/** Compact face-down card stack for mobile E/W positions */
-function CompactFaceDown({ count, gradient }: { count: number; gradient: string }) {
-  return (
-    <div
-      className="relative w-8 h-14 flex items-center justify-center"
-      role="img"
-      aria-label={`${count} carte coperte`}
-    >
-      {/* Stacked card backs */}
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className={`absolute w-8 h-[44px] rounded bg-gradient-to-br ${gradient} border border-white/20 shadow-sm`}
-          style={{ top: i * 2, left: i * 1 }}
-        />
-      ))}
-      {/* Count badge */}
-      <div
-        className="absolute -bottom-1 -right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-white/90 text-xs font-black text-gray-700 shadow-sm"
-        aria-hidden="true"
-      >
-        {count}
-      </div>
-    </div>
-  );
+interface CartaInScena {
+  carta: CardData;
+  posto: Position;
+  /** Indice nella mano ricevuta: è quello che vuole il motore. */
+  indice: number;
+  dove: PostoCarta;
+  stato: "mano" | "presa" | "via";
+  coperta: boolean;
+  variante: VarianteCarta;
 }
 
+const posa = (p: PostoCarta, carta: number, dy = 0, scala = p.scala, rot = p.rot) =>
+  `translate3d(${p.x - carta / 2}px, ${p.y + dy - (carta * RAPPORTO) / 2}px, 0) rotate(${rot}deg) scale(${scala})`;
 
 export function BridgeTable({
   north,
@@ -170,308 +123,344 @@ export function BridgeTable({
   highlightedCards = [],
   activePosition,
   disabled = false,
-  compact = false,
   largo = false,
   trumpSuit,
   ancora,
+  pieno = false,
+  messaggio,
+  centro,
+  conto = !pieno,
 }: BridgeTableProps) {
   const t = useT();
   const cosmetics = useShopCosmetics();
-
-  // ── Self-measuring: adapt to actual rendered width ──
-  const tableRef = useRef<HTMLDivElement>(null);
-  const [tableWidth, setTableWidth] = useState(0);
+  const tocco = usePreferenza("tocco");
+  const ref = useRef<HTMLDivElement>(null);
+  const [misura, setMisura] = useState({ L: 0, A: 0 });
 
   useEffect(() => {
-    const el = tableRef.current;
+    const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver((entries) => {
-      for (const e of entries) setTableWidth(Math.round(e.contentRect.width));
-    });
+    const ro = new ResizeObserver(() => setMisura({ L: el.clientWidth, A: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  // Auto-detect compact when table is narrow (< 500px)
-  const isCompact = compact || (tableWidth > 0 && tableWidth < 500);
+  const postoMorto = dummy?.toUpperCase() ?? { N: "S", S: "N", E: "W", W: "E" }[declarer ?? ""] ?? null;
 
-  // Available width for South (inset-x-3 = 24px total) and North (inset-x-4 = 32px total)
-  const southAvailable = tableWidth > 0 ? tableWidth - 24 : 600;
-  const northAvailable = tableWidth > 0 ? tableWidth - 32 : 500;
+  // ── La presa appena finita resta in scena il tempo di andare dal vincitore ──
+  const [presaPrima, setPresaPrima] = useState(currentTrick);
+  const [raccolta, setRaccolta] = useState<{ carte: TrickPlayDisplay[]; a: Position } | null>(null);
+  if (firma(presaPrima) !== firma(currentTrick)) {
+    setPresaPrima(currentTrick);
+    if (presaPrima.length === 4 && !currentTrick.some((p) => firma(presaPrima).includes(chiave(p.card))))
+      setRaccolta({ carte: presaPrima, a: vincitore(presaPrima, trumpSuit).position as Position });
+  }
+  useEffect(() => {
+    if (!raccolta) return;
+    const id = setTimeout(() => setRaccolta(null), 420);
+    return () => clearTimeout(id);
+  }, [raccolta]);
 
-  const vulColor = {
-    none: "border-white/10",
-    ns: "border-y-red-400/50 border-x-white/10",
-    ew: "border-x-red-400/50 border-y-white/10",
-    both: "border-red-400/50",
+  const { disposizione, scena } = useMemo(() => {
+    const atout = (trumpSuit ?? null) as Suit | null;
+    const grezze = { north, south, east, west };
+    const coperte = { north: northFaceDown, south: southFaceDown, east: eastFaceDown, west: westFaceDown };
+    const ordinate = {} as Record<Position, CardData[]>;
+    const daDisporre = {} as Record<Position, ManoDaDisporre>;
+    for (const p of POSTI) {
+      ordinate[p] = ordinaManoAlternata(grezze[p], atout);
+      const semi = ordineSemiAlternato([...new Set(grezze[p].map((c) => c.suit))], atout);
+      daDisporre[p] = {
+        coperta: coperte[p],
+        morto: postoMorto === LETTERA[p] || p === "east" || p === "west",
+        semi: semi.map((s) => grezze[p].filter((c) => c.suit === s).length),
+      };
+    }
+    const d = disposizioneTavolo(misura.L, misura.A, daDisporre);
+    const carte: CartaInScena[] = [];
+    const viste = new Set<string>();
+    const aggiungi = (c: CartaInScena) => {
+      if (viste.has(chiave(c.carta))) return;
+      viste.add(chiave(c.carta));
+      carte.push(c);
+    };
+    for (const p of currentTrick) {
+      const posto = p.position as Position;
+      aggiungi({ carta: p.card, posto, indice: -1, dove: d.presa[posto], stato: "presa", coperta: false, variante: "angolo" });
+    }
+    for (const p of POSTI)
+      ordinate[p].forEach((carta, i) =>
+        aggiungi({
+          carta,
+          posto: p,
+          indice: grezze[p].findIndex((c) => chiave(c) === chiave(carta)),
+          dove: d.mani[p][i],
+          stato: "mano",
+          coperta: coperte[p],
+          variante: daDisporre[p].morto && (p === "north" || p === "south") ? "riga" : "angolo",
+        }),
+      );
+    if (raccolta)
+      for (const p of raccolta.carte)
+        aggiungi({ carta: p.card, posto: p.position as Position, indice: -1, dove: d.raccolta[raccolta.a], stato: "via", coperta: false, variante: "angolo" });
+    carte.sort((a, b) => ordineFisso(a.carta) - ordineFisso(b.carta));
+    return { disposizione: d, scena: carte };
+  }, [north, south, east, west, northFaceDown, southFaceDown, eastFaceDown, westFaceDown, currentTrick, raccolta, trumpSuit, postoMorto, misura]);
+
+  const giocabile = (c: CartaInScena) =>
+    c.stato === "mano" &&
+    !c.coperta &&
+    !disabled &&
+    activePosition === c.posto &&
+    (highlightedCards.length === 0 || highlightedCards.some((h) => chiave(h) === chiave(c.carta)));
+
+  // ── Il gesto ──
+  const [alzata, setAlzata] = useState<string | null>(null);
+  const [avviso, setAvviso] = useState<{ testo: string; carta: string } | null>(null);
+  const gesto = useRef<{ x: number; y: number; prima: string | null; trascina: boolean } | null>(null);
+  const inMano = scena.filter((c) => c.stato === "mano" && c.posto === activePosition);
+  const alzataVera = inMano.find((c) => chiave(c.carta) === alzata && giocabile(c)) ?? null;
+
+  useEffect(() => {
+    if (!avviso) return;
+    const id = setTimeout(() => setAvviso(null), 2200);
+    return () => clearTimeout(id);
+  }, [avviso]);
+
+  const gioca = (c: CartaInScena) => {
+    setAlzata(null);
+    setAvviso(null);
+    void hapticCarta();
+    onPlayCard?.(c.posto, c.indice);
+  };
+  const rifiuta = (c: CartaInScena) => {
+    void hapticError();
+    const seme = currentTrick[0]?.card.suit;
+    setAvviso({
+      carta: chiave(c.carta),
+      testo: seme ? t("Devi rispondere a {seme}", { seme: t(suitAriaLabel(seme)) }) : t("Questa carta non si può giocare ora"),
+    });
+  };
+  const elemento = (c: CartaInScena | null) =>
+    c ? ref.current?.querySelector<HTMLElement>(`[data-carta="${chiave(c.carta)}"]`) ?? null : null;
+
+  const giu = (e: PointerEvent, c: CartaInScena) => {
+    if (e.pointerType === "mouse" || c.posto !== activePosition || disabled || c.stato !== "mano") return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    gesto.current = { x: e.clientX, y: e.clientY, prima: alzata, trascina: false };
+    if (giocabile(c) && alzata !== chiave(c.carta)) {
+      void hapticTap();
+      setAlzata(chiave(c.carta));
+    }
+  };
+  const muovi = (e: PointerEvent) => {
+    const g = gesto.current;
+    const box = ref.current?.getBoundingClientRect();
+    if (!g || !box) return;
+    if (!g.trascina && alzataVera && Math.abs(e.clientY - g.y) > 30) g.trascina = true;
+    if (g.trascina && alzataVera) {
+      const el = elemento(alzataVera);
+      if (!el) return;
+      el.style.transition = "none";
+      el.style.zIndex = "170";
+      el.style.transform = posa({ ...alzataVera.dove, x: e.clientX - box.left, y: e.clientY - box.top - 40 }, disposizione.carta, 0, 1.15, 0);
+      return;
+    }
+    // Scorrere la mano col dito: la carta sotto il dito si alza. Le strisce
+    // sono strette, e così si corregge la mira prima di giocare.
+    if (activePosition !== "south" || Math.abs(e.clientX - g.x) < 8) return;
+    const x = e.clientX - box.left;
+    const vicina = inMano.reduce<CartaInScena | null>(
+      (m, c) => (!m || Math.abs(c.dove.x - disposizione.carta / 2 + disposizione.passo / 2 - x) < Math.abs(m.dove.x - disposizione.carta / 2 + disposizione.passo / 2 - x) ? c : m),
+      null,
+    );
+    if (vicina && giocabile(vicina) && chiave(vicina.carta) !== alzata) {
+      g.prima = null;
+      void hapticTap();
+      setAlzata(chiave(vicina.carta));
+    }
+  };
+  const su = (e: PointerEvent, c: CartaInScena) => {
+    const g = gesto.current;
+    gesto.current = null;
+    if (!g) return;
+    const mossa = alzataVera;
+    const el = elemento(mossa);
+    if (el) el.style.transition = "";
+    const rimetti = () => {
+      if (el && mossa) {
+        el.style.transform = posa(mossa.dove, disposizione.carta, -disposizione.carta * 0.5, 1.14, 0);
+        el.style.zIndex = "160";
+      }
+    };
+    if (e.type === "pointercancel") return rimetti();
+    if (g.trascina) {
+      const lontano = Math.hypot(e.clientX - g.x, e.clientY - g.y) > 60;
+      if (mossa && lontano) return gioca(mossa);
+      return rimetti();
+    }
+    if (!giocabile(c) && Math.abs(e.clientX - g.x) < 8) return rifiuta(c);
+    if (mossa && (g.prima === chiave(mossa.carta) || (tocco === "uno" && Math.abs(e.clientX - g.x) < 8))) gioca(mossa);
   };
 
-  // Determine dummy position from declarer
-  const dummyPos = dummy
-    ? dummy.toUpperCase()
-    : declarer === "N"
-      ? "S"
-      : declarer === "S"
-        ? "N"
-        : declarer === "E"
-          ? "W"
-          : declarer === "W"
-            ? "E"
-            : null;
+  // ── I nomi ──
+  const nomeVero = (pos: Position) => t(NOMI[ancora ? toGamePosition(pos, ancora) : pos]);
+  const ruolo = (pos: Position) =>
+    declarer === LETTERA[pos] ? t("Dich.") : postoMorto === LETTERA[pos] ? t("Morto") : null;
+  const inZona = (pos: Position) =>
+    vulnerability === "both" || (vulnerability === "ns" ? pos === "north" || pos === "south" : vulnerability === "ew" && (pos === "east" || pos === "west"));
 
-  const isDummy = (pos: string) => {
-    const map: Record<string, string> = { north: "N", south: "S", east: "E", west: "W" };
-    return dummyPos === map[pos];
+  const etichetta = (pos: Position, stile: CSSProperties, classe = "") => (
+    <span
+      className={`absolute z-[120] flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold ${
+        activePosition === pos ? "bg-[#ffd873] text-[#17212b]" : "bg-black/35 text-white"
+      } ${classe}`}
+      style={stile}
+    >
+      {nomeVero(pos)}
+      {ruolo(pos) && <span className="font-medium">· {ruolo(pos)}</span>}
+      {inZona(pos) && (
+        <span className="h-2 w-2 rounded-full bg-[#ff6b5e]" role="img" aria-label={t("In zona")} title={t("In zona")} />
+      )}
+    </span>
+  );
+
+  const { L, A } = misura;
+  const d = disposizione;
+  const pronta = L > 0 && A > 0;
+  const ultima = currentTrick.at(-1);
+  const vincente = currentTrick.length === 4 ? chiave(vincitore(currentTrick, trumpSuit).card) : null;
+  const latoY = (d.sopra + d.sotto) / 2;
+  const lato = (pos: Position) => {
+    const alta = Math.min(...d.mani[pos].map((p) => p.y - (d.carta * (p.rot ? 1 : RAPPORTO) * p.scala) / 2));
+    return Number.isFinite(alta) ? Math.max(d.sopra + 2, alta - 24) : latoY;
   };
-
-  const isActive = (pos: string) => activePosition === pos;
-
-  /** Il nome del posto VERO di uno spazio del tavolo (vedi `ancora`). */
-  const nomeVero = (pos: Position): string => {
-    const labels: Record<Position, string> = { north: "Nord", south: "Sud", east: "Est", west: "Ovest" };
-    return labels[ancora ? toGamePosition(pos, ancora) : pos];
-  };
-
-  /** L'iniziale del posto vero, per la bussola al centro. */
-  const inizialeVera = (pos: Position): string => t(nomeVero(pos)).charAt(0);
-
-  const posLabel = (pos: string, shortPos: string) => {
-    const labels: Record<string, string> = { north: "Nord", south: "Sud", east: "Est", west: "Ovest" };
-    const vero = ancora && pos in labels ? toGamePosition(pos as Position, ancora) : pos;
-    const isDcl = declarer === shortPos;
-    const isDum = isDummy(pos);
-    let extra = "";
-    if (isDcl) extra = ` · ${t("Dich.")}`;
-    else if (isDum) extra = ` · ${t("Morto")}`;
-    return t(labels[vero]) + extra;
-  };
+  const visibili = POSTI.filter((p) => !{ north: northFaceDown, south: southFaceDown, east: eastFaceDown, west: westFaceDown }[p]);
+  const mani = { north, south, east, west };
 
   return (
     <div
-      ref={tableRef}
+      ref={ref}
       role="group"
-      aria-label={`${t("Tavolo da bridge")}${trumpSuit ? `, ${t("atout")} ${suitAriaLabel(trumpSuit)}` : `, ${t("senza atout")}`}${activePosition ? `, ${t("di turno")} ${posLabel(activePosition, "")}` : ""}`}
-      className={`relative w-full ${largo && !isCompact ? "max-w-5xl" : "max-w-3xl"} mx-auto no-select ${isCompact ? "min-h-[340px]" : ""}`}
-      // IL TAVOLO STA NELLO SCHERMO. Quadrato e largo fino a 48rem, su un
-      // portatile con la finestra non a tutta altezza superava lo schermo e
-      // bisognava scorrere fra il morto e la propria mano (controllo esterno,
-      // 28/09/2026). Il lato non supera l'altezza disponibile meno la parte
-      // sopra il tavolo, e non scende sotto i 22rem, dove le carte non si
-      // leggerebbero più.
+      aria-label={`${t("Tavolo da bridge")}${trumpSuit ? `, ${t("atout")} ${suitAriaLabel(trumpSuit)}` : `, ${t("senza atout")}`}${
+        activePosition ? `, ${t("di turno")} ${nomeVero(activePosition as Position)}` : ""
+      }`}
+      className={`tavolo no-select relative overflow-hidden ${pieno ? "h-full w-full" : `mx-auto w-full rounded-3xl shadow-lg ${largo ? "max-w-5xl" : "max-w-4xl"}`}`}
       style={{
-        aspectRatio: isCompact ? "4 / 5" : largo ? "4 / 3" : "1 / 1",
-        touchAction: "manipulation",
-        // Il limite vale in ENTRAMBI i formati, con la proporzione di ciascuno:
-        // il tavolo decide da sé se essere compatto guardando la propria
-        // larghezza, e un limite solo sul formato quadrato lo farebbe
-        // oscillare fra i due (stretto → compatto → senza limite → largo…).
-        maxWidth: isCompact
-          ? "max(18rem, min(48rem, calc((100svh - 14rem) * 0.8)))"
-          : largo
-            ? "max(22rem, min(64rem, calc((100svh - 12rem) * 4 / 3)))"
-            : "max(22rem, min(48rem, calc(100svh - 14rem)))",
+        background: cosmetics.tableBg,
+        // IL TAVOLO STA NELLO SCHERMO, senza scorrere fra il morto e la mano
+        // (controllo esterno, 28/09/2026): l'altezza segue quella visibile.
+        ...(pieno ? {} : { height: "clamp(27rem, calc(100svh - 13rem), 54rem)" }),
+        ["--carta-w" as string]: `${d.carta}px`,
+        ["--centro" as string]: `translate3d(${L / 2 - d.carta / 2}px, ${latoY - (d.carta * RAPPORTO) / 2}px, 0) scale(.6)`,
       }}
     >
-      {/* Felt background — uses shop cosmetic if purchased */}
-      <div
-        className={`absolute inset-0 rounded-3xl border-4 ${vulColor[vulnerability]} shadow-2xl overflow-hidden`}
-        style={{ background: cosmetics.tableBg }}
-        aria-hidden="true"
-      >
-        <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IndoaXRlIiBmaWxsLW9wYWNpdHk9IjAuMSIvPjwvc3ZnPg==')]" />
+      {/* Le mani lette per intero, una volta: le singole carte a schermo sono
+          pulsanti solo quando si possono giocare. */}
+      <div className="sr-only">
+        {visibili.map((p) => (
+          <p key={p}>{handAriaLabel(mani[p], ancora ? toGamePosition(p, ancora) : p)}</p>
+        ))}
+        <p aria-live="polite">
+          {ultima ? trickCardAriaLabel(ancora ? toGamePosition(ultima.position as Position, ancora) : ultima.position, ultima.card) : ""}
+        </p>
       </div>
 
-      {/* Center: trick area + compass — z-20 so played cards appear above face-down hands, pointer-events-none so it doesn't block hand clicks */}
-      <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-        <div className={`relative ${isCompact ? "w-32 h-32" : "w-48 h-48"}`}>
-          {/* Compass */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div
-              className={`${isCompact ? "w-20 h-16" : "w-24 h-20"} rounded-xl bg-black/30 backdrop-blur-sm flex items-center justify-center`}
+      {pronta && (
+        <>
+          {etichetta("north", { top: 3, left: "50%" }, "-translate-x-1/2")}
+          {etichetta("south", { bottom: 3, left: "50%" }, "-translate-x-1/2")}
+          {!centro && etichetta("west", { left: 6, top: lato("west") })}
+          {!centro && etichetta("east", { right: 6, top: lato("east") })}
+          {conto && (
+            <span
+              className="absolute left-2 top-2 z-[15] rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold tabular-nums text-white"
               role="img"
               aria-label={`Prese: dichiarante ${trickCount.ns}, difesa ${trickCount.ew}`}
             >
-              {/* La colonna di mezzo prende lo spazio che resta: con tre colonne
-                  uguali «dich-dif» andava a capo in «dich- / dif» (guida
-                  allievi, 14/11/2026), sul telefono e sul computer. */}
-              <div className={`grid grid-cols-[auto_1fr_auto] grid-rows-3 gap-x-1 text-white/80 ${isCompact ? "text-xs" : "text-xs"} font-bold`} aria-hidden="true">
-                <div />
-                <div className={`flex items-center justify-center ${isActive("north") ? "text-amber" : ""}`}>{inizialeVera("north")}</div>
-                <div />
-                <div className={`flex items-center justify-center ${isActive("west") ? "text-amber" : ""}`}>{inizialeVera("west")}</div>
-                <div className="flex flex-col items-center justify-center leading-tight">
-                  <span className="text-amber text-xs font-black">{trickCount.ns}-{trickCount.ew}</span>
-                  {(trickCount.ns > 0 || trickCount.ew > 0) && (
-                    <span className="whitespace-nowrap text-xs text-white/60 font-medium">dich-dif</span>
-                  )}
-                </div>
-                <div className={`flex items-center justify-center ${isActive("east") ? "text-amber" : ""}`}>{inizialeVera("east")}</div>
-                <div />
-                <div className={`flex items-center justify-center ${isActive("south") ? "text-amber" : ""}`}>{inizialeVera("south")}</div>
-                <div />
-              </div>
+              {t("Prese")} {trickCount.ns} – {trickCount.ew}
+            </span>
+          )}
+
+          {scena.map((c) => {
+            const id = chiave(c.carta);
+            const puo = giocabile(c);
+            const diTurno = !disabled && c.stato === "mano" && c.posto === activePosition;
+            const su_ = alzataVera !== null && id === chiave(alzataVera.carta);
+            const spenta = diTurno && !puo;
+            const nome = puo
+              ? `${t("Gioca")} ${cardAriaLabel(c.carta)}${postoMorto === LETTERA[c.posto] ? ` ${t("dal morto")}` : ""}`
+              : cardAriaLabel(c.carta);
+            const giuMorto = c.variante === "riga";
+            return (
+              <button
+                key={id}
+                type="button"
+                data-carta={id}
+                data-stato={c.stato}
+                aria-label={nome}
+                aria-hidden={!puo}
+                tabIndex={puo ? 0 : -1}
+                onClick={(e) => {
+                  // Tastiera e mouse giocano subito; il dito passa dal gesto.
+                  if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "touch" || (e.nativeEvent as globalThis.PointerEvent).pointerType === "pen") return;
+                  if (puo) gioca(c);
+                  else if (diTurno) rifiuta(c);
+                }}
+                onPointerDown={(e) => giu(e, c)}
+                onPointerMove={muovi}
+                onPointerUp={(e) => su(e, c)}
+                onPointerCancel={(e) => su(e, c)}
+                className={`carta-tavolo ${puo ? "carta-giocabile" : ""} ${spenta ? "carta-spenta" : ""} ${su_ ? "carta-alzata" : ""} ${
+                  id === vincente ? "carta-vincente" : ""
+                } ${avviso?.carta === id ? "carta-rifiutata" : ""}`}
+                style={{
+                  transform: su_
+                    ? posa({ ...c.dove, x: Math.max(d.carta * 0.6, Math.min(L - d.carta * 0.6, c.dove.x)) }, d.carta, giuMorto ? d.carta * 0.1 : -d.carta * 0.5, giuMorto ? 0.95 : 1.14, 0)
+                    : posa(c.dove, d.carta, puo && !giuMorto && highlightedCards.length < inMano.length ? -d.carta * 0.12 : 0),
+                  zIndex: su_ ? 160 : c.dove.z,
+                  opacity: c.stato === "via" ? 0 : 1,
+                  pointerEvents: diTurno ? "auto" : "none",
+                  touchAction: diTurno ? "none" : undefined,
+                  // La distribuzione: una carta dopo l'altra, solo quando nasce.
+                  animationDelay: `${Math.max(0, d.mani[c.posto].indexOf(c.dove)) * 30}ms`,
+                }}
+              >
+                {c.coperta ? (
+                  <DorsoCarta gradiente={cosmetics.cardBackGradient} />
+                ) : (
+                  <FacciaCarta seme={c.carta.suit} rango={c.carta.rank} variante={c.variante} />
+                )}
+              </button>
+            );
+          })}
+
+          {(avviso || messaggio) && (
+            <div
+              className="pointer-events-none absolute inset-x-3 z-[150] flex justify-center"
+              style={{ bottom: A - d.sotto + (alzataVera?.posto === "south" ? d.carta * 0.62 : 0) + 4 }}
+            >
+              <p
+                className={`max-w-md rounded-2xl px-3.5 py-1 text-center text-[15px] font-semibold leading-snug ${
+                  avviso ? "bg-[#ffd873] text-[#17212b]" : "bg-[#0a2b22]/85 text-white"
+                }`}
+                role="status"
+              >
+                {avviso?.testo ?? (alzataVera && tocco === "due" ? t("Tocca ancora per giocarla") : messaggio)}
+              </p>
             </div>
-          </div>
-
-          {/* Current trick cards */}
-          <AnimatePresence>
-            {currentTrick.map((play) => {
-              const trickPositions: Record<string, string> = isCompact
-                ? {
-                    north: "-top-12 left-1/2 -translate-x-1/2",
-                    south: "-bottom-12 left-1/2 -translate-x-1/2",
-                    east: "top-1/2 -right-11 -translate-y-1/2",
-                    west: "top-1/2 -left-11 -translate-y-1/2",
-                  }
-                : {
-                    north: "-top-14 left-1/2 -translate-x-1/2",
-                    south: "-bottom-14 left-1/2 -translate-x-1/2",
-                    east: "top-1/2 -right-14 -translate-y-1/2",
-                    west: "top-1/2 -left-14 -translate-y-1/2",
-                  };
-              // Card flies in from the direction of the hand that played it
-              const flyFrom: Record<string, { x: number; y: number; rotate: number }> = {
-                north: { x: 0, y: -60, rotate: -10 },
-                south: { x: 0, y: 60, rotate: 10 },
-                east:  { x: 60, y: 0, rotate: 10 },
-                west:  { x: -60, y: 0, rotate: -10 },
-              };
-              const origin = flyFrom[play.position] ?? { x: 0, y: 0, rotate: 0 };
-              return (
-                <motion.div
-                  key={`trick-${play.position}`}
-                  className={`absolute ${trickPositions[play.position]}`}
-                  initial={{ opacity: 0, scale: 0.3, x: origin.x, y: origin.y, rotate: origin.rotate }}
-                  animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                >
-                  <div
-                    className={`${isCompact ? "w-10 h-[52px]" : "w-14 h-[76px]"} rounded bg-white border border-gray-200 shadow-lg flex flex-col items-center justify-center gap-0.5 ${suitColorClass[play.card.suit]}`}
-                    role="img"
-                    aria-label={trickCardAriaLabel(play.position, play.card)}
-                  >
-                    <span className={`${isCompact ? "text-base" : "text-lg"} font-black leading-none`} aria-hidden="true">
-                      {play.card.rank}
-                    </span>
-                    <span className={`${isCompact ? "text-base" : "text-lg"} leading-none`} aria-hidden="true">
-                      {suitSymbol[play.card.suit]}
-                    </span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* North hand */}
-      <div className="absolute top-2 inset-x-4 z-10">
-        <div className="text-center mb-1">
-          <span className={`text-xs font-bold uppercase tracking-wider ${isActive("north") ? "text-amber" : isDummy("north") ? "text-white/80" : "text-white/80"}`}>
-            {posLabel("north", "N")}
-          </span>
-        </div>
-        {isDummy("north") && !northFaceDown ? (
-          <DummyHand
-            cards={north}
-            onSelectCard={(i) => onPlayCard?.("north", i)}
-            highlightedCards={activePosition === "north" ? highlightedCards : []}
-            disabled={disabled || activePosition !== "north"}
-            compact={isCompact}
-            trumpSuit={trumpSuit}
-          />
-        ) : (
-          <Hand
-            cards={north}
-            faceDown={northFaceDown}
-            position="north"
-            onSelectCard={(i) => onPlayCard?.("north", i)}
-            highlightedCards={activePosition === "north" ? highlightedCards : []}
-            disabled={disabled || activePosition !== "north"}
-            noHover={isCompact}
-            containerWidth={northAvailable}
-            trumpSuit={trumpSuit}
-          />
-        )}
-      </div>
-
-      {/* South hand - player's main hand, bigger cards */}
-      <div className="absolute bottom-2 inset-x-3 z-10">
-        {isDummy("south") && !southFaceDown ? (
-          <DummyHand
-            cards={south}
-            onSelectCard={(i) => onPlayCard?.("south", i)}
-            highlightedCards={activePosition === "south" ? highlightedCards : []}
-            disabled={disabled || activePosition !== "south"}
-            compact={isCompact}
-            trumpSuit={trumpSuit}
-          />
-        ) : (
-          <Hand
-            cards={south}
-            faceDown={southFaceDown}
-            position="south"
-            onSelectCard={(i) => onPlayCard?.("south", i)}
-            highlightedCards={activePosition === "south" ? highlightedCards : []}
-            disabled={disabled || activePosition !== "south"}
-            noHover={isCompact}
-            containerWidth={southAvailable}
-            trumpSuit={trumpSuit}
-          />
-        )}
-        <div className="text-center mt-1">
-          <span className={`text-xs font-bold uppercase tracking-wider ${isActive("south") ? "text-amber" : isDummy("south") ? "text-white/80" : "text-white/80"}`}>
-            {posLabel("south", "S")}
-          </span>
-        </div>
-      </div>
-
-      {/* East hand */}
-      <div className="absolute right-2 top-1/2 -translate-y-1/2 z-[5]">
-        <div className="flex items-center gap-1">
-          {isDummy("east") && !eastFaceDown ? (
-            <SideDummy cards={east} trumpSuit={trumpSuit} />
-          ) : (isCompact || largo) && eastFaceDown ? (
-            <CompactFaceDown count={east.length} gradient={cosmetics.cardBackGradient} />
-          ) : (
-            <Hand
-              cards={east}
-              faceDown={eastFaceDown}
-              size={isCompact ? "xs" : "sm"}
-              position="east"
-              disabled={true}
-              trumpSuit={trumpSuit}
-            />
           )}
-          <span className={`text-xs font-bold uppercase tracking-wider [writing-mode:vertical-lr] ${isActive("east") ? "text-amber" : "text-white/80"}`}>
-            {t(nomeVero("east"))}
-          </span>
-        </div>
-      </div>
 
-      {/* West hand */}
-      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-[5]">
-        <div className="flex items-center gap-1">
-          <span className={`text-xs font-bold uppercase tracking-wider [writing-mode:vertical-lr] rotate-180 ${isActive("west") ? "text-amber" : "text-white/80"}`}>
-            {t(nomeVero("west"))}
-          </span>
-          {isDummy("west") && !westFaceDown ? (
-            <SideDummy cards={west} trumpSuit={trumpSuit} />
-          ) : (isCompact || largo) && westFaceDown ? (
-            <CompactFaceDown count={west.length} gradient={cosmetics.cardBackGradient} />
-          ) : (
-            <Hand
-              cards={west}
-              faceDown={westFaceDown}
-              size={isCompact ? "xs" : "sm"}
-              position="west"
-              disabled={true}
-              trumpSuit={trumpSuit}
-            />
+          {centro && (
+            <div
+              className="absolute z-[140] flex items-center justify-center"
+              style={{ top: d.sopra + 8, height: Math.max(120, d.sotto - d.sopra - 48), left: Math.min(52, L * 0.12), right: Math.min(52, L * 0.12) }}
+            >
+              <div className="max-h-full w-full max-w-md overflow-y-auto">{centro}</div>
+            </div>
           )}
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

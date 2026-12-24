@@ -19,7 +19,6 @@ export function TournamentPlayView({
   alreadyPlayed,
   onFinish,
   onBack,
-  isMobile,
   profile,
 }: {
   weekNum: number;
@@ -27,7 +26,6 @@ export function TournamentPlayView({
   alreadyPlayed: boolean;
   onFinish: (result: TournamentResult) => void;
   onBack: () => void;
-  isMobile: boolean;
   profile: ProfileConfig;
 }) {
   const {
@@ -76,7 +74,6 @@ export function TournamentPlayView({
       handResults={handResults}
       onFinish={handleHandFinished}
       onBack={onBack}
-      isMobile={isMobile}
     />
   );
 }

@@ -3,6 +3,7 @@ import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/googl
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { ToasterLazy } from "@/components/toaster-lazy";
+import { Movimento } from "@/components/movimento";
 import { LayoutShell } from "@/components/layout-shell";
 import { LinguaDelDocumento } from "@/components/lingua-del-documento";
 import { TraduzioniProvider } from "@/contexts/traduzioni-provider";
@@ -250,7 +251,9 @@ export default function RootLayout({
               Resta comunque il PRIMO elemento a fuoco della pagina, che è
               l'unica cosa che conta per la sua funzione. */}
           <SaltaAlContenuto />
-          <LayoutShell>{children}</LayoutShell>
+          <Movimento>
+            <LayoutShell>{children}</LayoutShell>
+          </Movimento>
           {/* Propone l'altra lingua a chi ha il browser configurato così. Non
               reindirizza: decide chi legge, e la scelta viene ricordata. */}
           <PropostaLingua />

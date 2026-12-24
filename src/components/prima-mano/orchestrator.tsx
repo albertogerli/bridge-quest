@@ -177,7 +177,7 @@ export function PrimaManoV2({
       case "mini-prese":
         return <StepMiniPrese {...props} />;
       case "mano-vera":
-        return <StepManoVera {...props} onHandResult={handleHandResult} />;
+        return <StepManoVera {...props} onHandResult={handleHandResult} onEsci={handleSkip} />;
       case "vittoria":
         return (
           <StepVittoria

@@ -59,7 +59,7 @@ const AVATAR_FRAME_STYLES: Record<string, string> = {
 
 // Table background CSS mappings
 const TABLE_BG_STYLES: Record<string, string> = {
-  "verde-classico": "radial-gradient(ellipse at 50% 40%, #16a34a 0%, #15803d 40%, #14532d 100%)",
+  "verde-classico": "radial-gradient(90% 65% at 50% 46%, #1b6b54 0%, #10503f 55%, #0a3529 100%)",
   "blu-notte": "radial-gradient(ellipse at 50% 40%, #312e81 0%, #1e1b4b 40%, #0f172a 100%)",
   "mogano": "radial-gradient(ellipse at 50% 40%, #92400e 0%, #78350f 40%, #451a03 100%)",
   "marmo-bianco": "radial-gradient(ellipse at 50% 40%, #f9fafb 0%, #e5e7eb 40%, #d1d5db 100%)",

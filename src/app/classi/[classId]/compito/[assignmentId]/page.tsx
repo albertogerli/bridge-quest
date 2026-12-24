@@ -8,26 +8,17 @@ import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { Button } from "@/components/ui/button";
-import { BridgeTable } from "@/components/bridge/bridge-table";
-import { GameActions } from "@/components/bridge/game-actions";
+import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
+import { ConsiglioPrima } from "@/components/bridge/fine-mano";
 import { useBridgeGame } from "@/hooks/use-bridge-game";
 import { useCommento } from "@/hooks/use-commento";
 import { useSmazzate, useValidatedSmazzate } from "@/store/use-smazzate-store";
 import type { BiddingData, Smazzata } from "@/lib/catalog";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
 import type { GameState, Position } from "@/lib/bridge-engine";
-import {
-  parseContract,
-  toDisplayPosition,
-  toGamePosition,
-  partnershipOf,
-  partnerOf,
-} from "@/lib/bridge-engine";
-import type { CardData } from "@/components/bridge/playing-card";
+import { parseContract, toGamePosition, partnershipOf, partnerOf } from "@/lib/bridge-engine";
 import { classifyPlayErrors, presePerse } from "@/lib/play-error-classifier";
 import { analyseReplay } from "@/lib/dds-replay";
-import { BiddingPanel } from "@/components/bridge/bidding-panel";
-import { FoglioMano, PannelloMano } from "@/components/bridge/pannello-mano";
 import { soloObiettivo } from "@/lib/gioco-della-carta";
 import { PannelloMinibridge } from "@/components/bridge/pannello-minibridge";
 import { PulsanteSegnalazione } from "@/components/pulsante-segnalazione";
@@ -37,13 +28,6 @@ import { createClient } from "@/lib/supabase/client";
 import { maniConNovita, scrittiPerAllievo, segnaVisto, vistoFinoA } from "@/lib/novita-insegnante";
 import { ConfrontoClasse } from "@/components/bridge/confronto-classe";
 import { ProvaDaQui } from "@/components/bridge/prova-da-qui";
-import { BenStatus } from "@/components/bridge/ben-status";
-// Overlay del tutorial: compare solo a partita avviata e resta chiuso finché
-// l'utente non lo apre → fuori dal first load della pagina di gioco.
-const GameTutorial = dynamic(
-  () => import("@/components/bridge/game-tutorial").then((m) => m.GameTutorial),
-  { ssr: false },
-);
 // Il gioco carta per carta di una mano finita: solo quando l'allievo lo chiede.
 const HandReplay = dynamic(
   () => import("@/components/bridge/hand-replay").then((m) => m.HandReplay),
@@ -51,7 +35,6 @@ const HandReplay = dynamic(
 );
 import { CelebrationCombo } from "@/components/celebration-effects";
 import { useSound } from "@/hooks/use-sound";
-import { useMobile } from "@/hooks/use-mobile";
 import { awardGameXp } from "@/lib/xp-utils";
 import {
   getAssignment,
@@ -61,7 +44,7 @@ import {
   type Assignment,
   type HandResult,
 } from "@/lib/instructors";
-import { ArrowLeft, Play, CheckCircle2, XCircle, Lightbulb, RotateCcw, MessageSquareText, Eye, EyeOff } from "lucide-react";
+import { Play, CheckCircle2, XCircle, Lightbulb, RotateCcw, MessageSquareText, Eye, EyeOff } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { CompitoLicitaMano, type ContrattoDaGiocare } from "@/components/classi/compito-licita-mano";
@@ -928,10 +911,8 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
    */
   // eslint-disable-next-line react-hooks/purity -- stesso motivo del ref qui sopra: istante di partenza catturato una volta sola
   const cronometro = useRef<Cronometro>(new Cronometro(Date.now()));
-  const isMobile = useMobile();
   const { play } = useSound();
   const [showCelebration, setShowCelebration] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   /**
    * Con `soluzioni = 'subito'` il commento arriva e il suggerimento c'è, come
    * prima. Negli altri casi il database non lo manda, `commento` resta vuoto e
@@ -950,42 +931,6 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
     vulnerability: smazzata.vulnerability,
     bidding,
   });
-
-  const handlePlayCard = (displayPosition: string, cardIndex: number) => {
-    if (!game.gameState) return;
-    cronometro.current.segna(Date.now());
-    const gamePos = toGamePosition(displayPosition as Position, vista);
-    const hand = game.gameState.hands[gamePos];
-    if (!hand || cardIndex >= hand.length) return;
-    game.handleCardPlay(hand[cardIndex]);
-  };
-
-  const mapTrickToDisplay = (plays: { position: string; card: CardData }[]) =>
-    plays.map((tp) => ({
-      position: toDisplayPosition(tp.position as Position, vista),
-      card: tp.card,
-    }));
-
-  const trickDisplay =
-    game.gameState?.currentTrick.map((tp) => ({
-      position: tp.position as string,
-      card: tp.card as CardData,
-    })) ?? [];
-
-  const displayTrick =
-    game.phase === "trick-complete" && game.lastTrick
-      ? mapTrickToDisplay(game.lastTrick.map((tp) => ({ position: tp.position, card: tp.card as CardData })))
-      : mapTrickToDisplay(trickDisplay);
-
-  const displayHands = (gs: typeof game.gameState) => {
-    if (!gs) return null;
-    return {
-      north: gs.hands[toGamePosition("north", vista)] as CardData[],
-      south: gs.hands[toGamePosition("south", vista)] as CardData[],
-      east: gs.hands[toGamePosition("east", vista)] as CardData[],
-      west: gs.hands[toGamePosition("west", vista)] as CardData[],
-    };
-  };
 
   // Record result + XP when the game finishes.
   useEffect(() => {
@@ -1080,296 +1025,40 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
     }
   }, [game.phase, game.result, game.gameState, declarer, difesa, giocatori, smazzata, contratto, onFinish, play]);
 
-  const hands = displayHands(game.gameState);
-  const activeDisplayPos =
-    game.isPlayerTurn && game.gameState
-      ? toDisplayPosition(game.gameState.currentPlayer, vista)
-      : undefined;
   /** In difesa il morto si scopre solo dopo l'attacco, come al tavolo. */
   const mortoScoperto =
     !!game.gameState && (game.gameState.tricks.length > 0 || game.gameState.currentTrick.length > 0);
-  const scoperta = (pos: Position) =>
-    difesa ? pos === "south" || (pos === mortoReale && mortoScoperto) : pos === "north" || pos === "south";
-  const lettera: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
-  const riuscita = (r: number) => (difesa ? r < 0 : r >= 0);
-
-  const preseDich = partnershipOf(declarer) === "ew" && !difesa
-    ? `${game.gameState?.trickCount.ew ?? 0} / ${game.gameState?.trickCount.ns ?? 0}`
-    : `${game.gameState?.trickCount.ns ?? 0} / ${game.gameState?.trickCount.ew ?? 0}`;
-  const obiettivo = difesa ? 14 - tricksNeeded : tricksNeeded;
   // Nel gioco della carta (Fiori 1–6) e nel minibridge la licita non si mostra.
   const licitaVisibile = !minibridge && !soloGioco ? bidding ?? null : null;
-  const intestazione = (
-    <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-      {!soloGioco && (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Contratto")}</p>
-          <p className="font-display text-2xl font-extrabold text-primary">{contrattoLeggibile(contratto)}</p>
-        </div>
-      )}
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Obiettivo")}</p>
-        <p className="text-lg font-bold">{t("{n} prese", { n: obiettivo })}</p>
-      </div>
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{soloGioco || difesa ? t("Prese: tue / avversari") : t("Dich. / Dif.")}</p>
-        <p className="text-lg font-bold tabular-nums">{preseDich}</p>
-      </div>
-    </div>
-  );
-  const pannello = (
-    <PannelloMano
-      prese={game.gameState?.tricks ?? []}
-      presaInCorso={game.gameState?.currentTrick ?? []}
-      licita={licitaVisibile}
-      intestazione={intestazione}
-    />
-  );
+  const esito = game.result;
+  const riuscita = !!esito && (difesa ? esito.result < 0 : esito.result >= 0);
 
-  /*
-   * DIREZIONE «IBRIDO» (02/11/2026). In alto una riga sola: indietro, quale
-   * mano, e la pillola del contratto che sul telefono apre il pannello dal
-   * basso. Il tavolo prende il resto dello schermo; sul computer il pannello
-   * con prese e licita sta sempre a destra.
-   */
   return (
-    <div className="min-h-screen bg-background px-4 pt-3">
-      <div className="mx-auto max-w-6xl">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:bg-muted/70"
-            aria-label={t("Torna al compito")}
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("Mano {n} di {m}", { n: handNumber, m: totalHands })}
-              <span className="hidden sm:inline">
-                {smazzata.lesson > 0 ? ` · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}` : ""}
-              </span>
-            </p>
-            <h1 className="truncate font-display text-base font-bold sm:text-lg">{smazzata.title}</h1>
-          </div>
-          <span className="hidden sm:block">
-            <BenStatus available={game.benAvailable} aiLevel={game.aiLevel} />
-          </span>
-          <FoglioMano
-            etichetta={
-              <span className="tabular-nums">
-                {soloGioco ? t("{n} prese", { n: obiettivo }) : contrattoLeggibile(contratto)}
-                <span className="font-normal text-muted-foreground"> · {preseDich}</span>
-              </span>
-            }
-          >
-            {pannello}
-          </FoglioMano>
-        </motion.div>
-
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 }} className="relative w-full min-w-0">
-            {hands ? (
-              <BridgeTable ancora={vista}
-                north={hands.north}
-                south={hands.south}
-                east={hands.east}
-                west={hands.west}
-                northFaceDown={!scoperta("north")}
-                southFaceDown={!scoperta("south")}
-                eastFaceDown={!scoperta("east")}
-                westFaceDown={!scoperta("west")}
-                currentTrick={displayTrick}
-                contract={contratto}
-                declarer={difesa ? lettera[declarer] : "S"}
-                vulnerability={smazzata.vulnerability}
-                trickCount={partnershipOf(declarer) === "ew" ? { ns: game.gameState!.trickCount.ew, ew: game.gameState!.trickCount.ns } : game.gameState!.trickCount}
-                onPlayCard={handlePlayCard}
-                highlightedCards={game.validCards as CardData[]}
-                activePosition={activeDisplayPos}
-                disabled={!game.isPlayerTurn}
-                compact={isMobile}
-                largo
-                trumpSuit={game.gameState?.trumpSuit}
-              />
-            ) : (
-              <BridgeTable ancora={vista}
-                north={smazzata.hands[toGamePosition("north", vista)] as CardData[]}
-                south={smazzata.hands[toGamePosition("south", vista)] as CardData[]}
-                east={smazzata.hands[toGamePosition("east", vista)] as CardData[]}
-                west={smazzata.hands[toGamePosition("west", vista)] as CardData[]}
-                northFaceDown={!scoperta("north")}
-                southFaceDown={!scoperta("south")}
-                eastFaceDown={!scoperta("east")}
-                westFaceDown={!scoperta("west")}
-                contract={contratto}
-                declarer={difesa ? lettera[declarer] : "S"}
-                vulnerability={smazzata.vulnerability}
-                trickCount={{ ns: 0, ew: 0 }}
-                disabled={true}
-                compact={isMobile}
-                largo
-                trumpSuit={parseContract(contratto).trumpSuit}
-              />
-            )}
-            {/* Il tutorial spiega il gioco da dichiarante: in difesa direbbe il falso. */}
-            {game.phase === "playing" && !difesa && <GameTutorial />}
-          </motion.div>
-
-          <aside className="grid gap-4 lg:sticky lg:top-4">
-            {/*
-              In minibridge la cassetta non si mostra: l'allievo della prima
-              lezione non l'ha ancora vista, e metterla lì — anche solo da
-              leggere — è la cosa che il minibridge esiste per evitare.
-            */}
-            {minibridge && game.phase === "ready" && (
-              <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 }}>
-                <PannelloMinibridge mani={smazzata.hands} compatto />
-              </motion.div>
-            )}
-            <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">{pannello}</div>
-            {/*
-              «GIOCA LA MANO» SOTTO L'OBIETTIVO, sullo schermo largo. Sotto il
-              tavolo bisognava scorrere per trovarlo (Trevissoi, 03/11/2026):
-              accanto al riquadro con l'obiettivo si legge quante prese servono
-              e si comincia, tutto in una schermata. Sotto lg la colonna va
-              sotto il tavolo, e il pulsante resta dov'era.
-            */}
-            {game.phase === "ready" && (
-              <Button onClick={game.startGame} className="hidden h-12 w-full text-sm font-bold lg:flex">
-                <Play className="mr-2 h-4 w-4" />
-                {t("Gioca la mano")}
-              </Button>
-            )}
-            {/* Prima di cominciare, finché il pannello non è affiancato (sotto lg), la licita si legge senza aprire il foglio. */}
-            {licitaVisibile && game.phase === "ready" && (
-              <div className="lg:hidden">
-                <BiddingPanel bidding={licitaVisibile} />
-              </div>
-            )}
-          </aside>
-        </div>
-
-        {/* Message */}
-        <div className="mt-4 text-center">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={game.message}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              className={`text-sm font-semibold ${
-                game.phase === "finished"
-                  ? game.result && riuscita(game.result.result)
-                    ? "text-emerald-600"
-                    : "text-red-500"
-                  : game.isPlayerTurn
-                    ? "text-amber-600"
-                    : "text-muted-foreground"
-              }`}
-            >
-              {soloGioco && game.phase === "finished" && game.result
-                ? game.result.result >= 0
-                  ? t("Obiettivo raggiunto! {n} prese.", { n: game.result.tricksMade })
-                  : t("Obiettivo mancato: {n} prese su {m}.", { n: game.result.tricksMade, m: game.result.tricksNeeded })
-                : game.message}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-
-        {/* In-game actions: claim */}
-        {(game.phase === "playing" || game.phase === "trick-complete") && (
-          <GameActions
-            canClaim={game.canClaim}
-            claimStatus={game.claimStatus}
-            messaggioRifiuto={game.message}
-            spiegazione={!difesa}
-            onClaim={game.requestClaim}
-            canUndo={game.canUndo}
-            onUndo={game.undoLastPlay}
-          />
-        )}
-
-        {/* Actions */}
-        <div className="mt-4 flex justify-center gap-3">
-          {game.phase === "ready" && (
-            <Button onClick={game.startGame} className="h-12 px-8 text-sm font-bold lg:hidden">
-              <Play className="mr-2 h-4 w-4" />
-              {t("Gioca la mano")}
-            </Button>
-          )}
-          {game.phase === "finished" && (
-            <Button onClick={onBack} className="h-12 px-6 text-sm font-bold">
-              {t("Continua →")}
-            </Button>
-          )}
-        </div>
-
-        {/* Result */}
-        <AnimatePresence>
-          {game.phase === "finished" && game.result && (
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="mx-auto mt-6 max-w-lg"
-            >
-              <CelebrationCombo trigger={showCelebration} type={riuscita(game.result.result) ? (Math.abs(game.result.result) >= 2 ? "epic" : "medium") : "small"} />
-              <div
-                className={`rounded-2xl border p-6 text-center ${
-                  riuscita(game.result.result)
-                    ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30"
-                    : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30"
-                }`}
-              >
-                <div className="mb-3 text-4xl">{riuscita(game.result.result) ? "🎉" : "😔"}</div>
-                <h3 className={`text-xl font-bold ${riuscita(game.result.result) ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-                  {soloGioco
-                    ? game.result.result >= 0
-                      ? t("Obiettivo raggiunto!")
-                      : t("Obiettivo mancato")
-                    : game.result.result >= 0
-                      ? game.result.result === 0
-                        ? "Contratto mantenuto!"
-                        : `Contratto +${game.result.result}!`
-                      : `Caduto di ${Math.abs(game.result.result)}`}
-                </h3>
-                {difesa && (
-                  <p className="mt-1 text-sm font-semibold">
-                    {game.result.result < 0 ? t("Bravo: l'avete battuto in difesa.") : t("In difesa non siete riusciti a batterlo.")}
-                  </p>
-                )}
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {difesa
-                    ? t("Il dichiarante ha fatto {n} prese su {m}.", { n: game.result.tricksMade, m: game.result.tricksNeeded })
-                    : `Prese: ${game.result.tricksMade} / ${game.result.tricksNeeded}`}
-                </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Hint */}
-        {game.phase === "ready" && commento && (
-          <div className="mx-auto mt-6 max-w-lg">
-            <button
-              onClick={() => setShowHint(!showHint)}
-              className="mx-auto mb-2 flex items-center gap-2 rounded-xl bg-muted px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted/70"
-            >
-              {showHint ? "Nascondi suggerimento" : "Mostra suggerimento"}
-            </button>
-            <AnimatePresence>
-              {showHint && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-                  <div className="rounded-2xl border border-border bg-card p-5">
-                    <p className="text-sm leading-relaxed text-muted-foreground">{commento}</p>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
-    </div>
+    <PartitaAlTavolo
+      game={{
+        ...game,
+        handleCardPlay: (carta) => {
+          cronometro.current.segna(Date.now());
+          game.handleCardPlay(carta);
+        },
+      }}
+      mano={{ hands: smazzata.hands, contract: contratto, declarer, vulnerability: smazzata.vulnerability }}
+      inBasso={vista}
+      coperta={(posto) => (difesa ? posto !== "south" && (posto !== mortoReale || !mortoScoperto) : posto !== declarer && posto !== dummyGamePos)}
+      licita={licitaVisibile}
+      soloObiettivo={soloGioco}
+      indietro={onBack}
+      etichettaIndietro={t("Torna al compito")}
+      occhiello={`${t("Mano {n} di {m}", { n: handNumber, m: totalHands })}${smazzata.lesson > 0 ? ` · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}` : ""}`}
+      titolo={smazzata.title}
+      inizio={t("Gioca la mano")}
+      prima={<ConsiglioPrima testo={commento} />}
+      // In minibridge la cassetta non si mostra: l'allievo della prima lezione
+      // non l'ha ancora vista, ed è la cosa che il minibridge serve a evitare.
+      alCentro={minibridge ? <PannelloMinibridge mani={smazzata.hands} compatto /> : undefined}
+      azioniFine={[{ etichetta: t("Continua →"), onClick: onBack }]}
+    >
+      <CelebrationCombo trigger={showCelebration} type={riuscita ? (Math.abs(esito?.result ?? 0) >= 2 ? "epic" : "medium") : "small"} />
+    </PartitaAlTavolo>
   );
 }

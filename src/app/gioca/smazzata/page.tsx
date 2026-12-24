@@ -6,9 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BridgeTable } from "@/components/bridge/bridge-table";
-import { GameActions } from "@/components/bridge/game-actions";
-import { HintPanel } from "@/components/bridge/hint-panel";
+import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
+import { DopoLaMano, PuntiMano } from "@/components/bridge/fine-mano";
+import { useSuggerimento } from "@/hooks/use-suggerimento";
 import { PlanningQuiz } from "@/components/bridge/planning-quiz";
 import { useBridgeGame } from "@/hooks/use-bridge-game";
 import { useCommento } from "@/hooks/use-commento";
@@ -21,32 +21,15 @@ import { updateLastActivity } from "@/hooks/use-notifications";
 import { awardGameXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
 import type { Position } from "@/lib/bridge-engine";
-import { parseContract, toDisplayPosition, toGamePosition, cardToString, partnershipOf, getDummy, nextPlayer } from "@/lib/bridge-engine";
+import { parseContract, cardToString, getDummy, nextPlayer } from "@/lib/bridge-engine";
 
-const DISPLAY_LETTER: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
 import { saveGameForAnalysis } from "@/lib/save-analysis-data";
-import type { CardData } from "@/components/bridge/playing-card";
-import { BiddingPanel } from "@/components/bridge/bidding-panel";
-import { BenStatus } from "@/components/bridge/ben-status";
-import { FoglioMano, PannelloMano } from "@/components/bridge/pannello-mano";
-import { ArrowLeft } from "lucide-react";
-// Overlay del tutorial: compare solo a partita avviata e resta chiuso finché
-// l'utente non lo apre → fuori dal first load della pagina di gioco.
-const GameTutorial = dynamic(
-  () => import("@/components/bridge/game-tutorial").then((m) => m.GameTutorial),
-  { ssr: false },
-);
+import { ChevronRight } from "lucide-react";
 // Replay della mano: si apre su richiesta a fine partita.
 const HandReplay = dynamic(
   () => import("@/components/bridge/hand-replay").then((m) => m.HandReplay),
   { ssr: false },
 );
-// Pannello di condivisione: esiste solo nella schermata di fine mano.
-const ShareResult = dynamic(
-  () => import("@/components/bridge/share-result").then((m) => m.ShareResult),
-  { ssr: false },
-);
-import { useMobile } from "@/hooks/use-mobile";
 import { useProfile } from "@/hooks/use-profile";
 import { useDDS, type DDSAnalysis } from "@/hooks/use-dds";
 import { addGameRecordDirect } from "@/hooks/use-game-history";
@@ -147,11 +130,15 @@ function SmazzataBrowserContent() {
   }));
   const selectedLessonNumber = getLessonDisplayNumber(selectedLesson);
 
+  const successiva = selectedSmazzata ? lessonSmazzate[lessonSmazzate.findIndex((s) => s.id === selectedSmazzata.id) + 1] : undefined;
+
   if (isPlaying && selectedSmazzata) {
     return (
       <PlayingView
+        key={selectedSmazzata.id}
         smazzata={selectedSmazzata}
         onBack={() => setIsPlaying(false)}
+        onNext={successiva && (() => setSelectedSmazzata(successiva))}
       />
     );
   }
@@ -352,9 +339,12 @@ function SmazzataBrowserContent() {
 function PlayingView({
   smazzata,
   onBack,
+  onNext,
 }: {
   smazzata: Smazzata;
   onBack: () => void;
+  /** La mano dopo, della stessa lezione. Manca sull'ultima. */
+  onNext?: () => void;
 }) {
   const t = useT();
   /**
@@ -373,10 +363,10 @@ function PlayingView({
     return fallbackLessonTitles[smazzata.lesson] ?? `Lezione ${getLessonDisplayNumber(smazzata.lesson)}`;
   })();
   const [xpSaved, setXpSaved] = useState(false);
+  const [xpFatti, setXpFatti] = useState(0);
   const [showReplay, setShowReplay] = useState(false);
   const [ddsResult, setDdsResult] = useState<DDSAnalysis | null>(null);
   const [ddsLoading, setDdsLoading] = useState(false);
-  const isMobile = useMobile();
   const profile = useProfile();
   const dds = useDDS();
   const { saveGameResult } = useGameResults();
@@ -438,58 +428,21 @@ function PlayingView({
     game.gameState.tricks.length === 0 &&
     game.gameState.currentTrick.length === 1;
 
+  /** Da capo davvero: anche analisi, aiuti e domanda sul piano sono di quella partita. */
+  const rigioca = () => {
+    setXpSaved(false);
+    setDdsResult(null);
+    setPlayErrors([]);
+    setPlanDismissed(false);
+    setShowReplay(false);
+    errorsLoggedRef.current = false;
+    hintPenaltyRef.current = 0;
+    planBonusRef.current = 0;
+    game.startGame();
+  };
+
   const leadDone =
     !!game.gameState && (game.gameState.tricks.length > 0 || game.gameState.currentTrick.length > 0);
-
-  const gameAt = (slot: Position) => toGamePosition(slot, anchor);
-  const faceDownFor = (slot: Position) => {
-    const gp = gameAt(slot);
-    if (gp === anchor) return false;     // your own hand: always visible
-    if (gp === dummy) return !leadDone;   // dummy: revealed after the opening lead
-    return true;                          // hidden hands
-  };
-
-  const handlePlayCard = (displayPosition: string, cardIndex: number) => {
-    if (!game.gameState) return;
-    const gamePos = toGamePosition(displayPosition as Position, anchor);
-    const hand = game.gameState.hands[gamePos];
-    if (!hand || cardIndex >= hand.length) return;
-    game.handleCardPlay(hand[cardIndex]);
-  };
-
-  // Map trick plays to display positions
-  const mapTrickToDisplay = (plays: { position: string; card: CardData }[]) =>
-    plays.map((tp) => ({
-      position: toDisplayPosition(tp.position as Position, anchor),
-      card: tp.card,
-    }));
-
-  const trickDisplay =
-    game.gameState?.currentTrick.map((tp) => ({
-      position: tp.position as string,
-      card: tp.card as CardData,
-    })) ?? [];
-
-  const displayTrick =
-    game.phase === "trick-complete" && game.lastTrick
-      ? mapTrickToDisplay(
-          game.lastTrick.map((tp) => ({
-            position: tp.position,
-            card: tp.card as CardData,
-          }))
-        )
-      : mapTrickToDisplay(trickDisplay);
-
-  // Map hands to display positions (anchor at the bottom = south)
-  const displayHands = (gs: typeof game.gameState) => {
-    if (!gs) return null;
-    return {
-      north: gs.hands[gameAt("north")] as CardData[],
-      south: gs.hands[gameAt("south")] as CardData[],
-      east: gs.hands[gameAt("east")] as CardData[],
-      west: gs.hands[gameAt("west")] as CardData[],
-    };
-  };
 
   // Save XP, track hands played, and record game history when game finishes
   useEffect(() => {
@@ -503,6 +456,7 @@ function PlayingView({
           : 30 + (r >= 0 ? 20 : 0) + Math.max(0, r) * 10;
       // Progressive hints reduce the reward; a correct pre-play plan adds a bonus
       const earned = Math.max(10, baseEarned - hintPenaltyRef.current + planBonusRef.current);
+      setXpFatti(earned);
       // Only award XP on first completion of this hand
       const gameId = `smazzata-${smazzata.id}`;
       awardGameXp(gameId, earned);
@@ -665,644 +619,161 @@ function PlayingView({
     if (diff === -3) return 2;     // DD - 3
     return 1;                      // Worse
   })();
-  // Success from the human's perspective: declarer makes / defender sets.
-  const success = game.result ? (declared ? game.result.result >= 0 : game.result.result < 0) : false;
 
-  const hands = displayHands(game.gameState);
-  const activeDisplayPos = game.isPlayerTurn && game.gameState
-    ? toDisplayPosition(game.gameState.currentPlayer, anchor)
-    : undefined;
-
-  const preseDich = partnershipOf(declarer) === "ew"
-    ? `${game.gameState?.trickCount.ew ?? 0} / ${game.gameState?.trickCount.ns ?? 0}`
-    : `${game.gameState?.trickCount.ns ?? 0} / ${game.gameState?.trickCount.ew ?? 0}`;
-  const pannello = (
-    <PannelloMano
-      prese={game.gameState?.tricks ?? []}
-      presaInCorso={game.gameState?.currentTrick ?? []}
-      licita={smazzata.bidding ?? null}
-      intestazione={
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Contratto")}</p>
-            <p className="font-display text-2xl font-extrabold text-primary">{contrattoLeggibile(smazzata.contract)}</p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Obiettivo")}</p>
-            <p className="text-lg font-bold">{t("{n} prese", { n: tricksNeeded })}</p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Dich. / Dif.")}</p>
-            <p className="text-lg font-bold tabular-nums">{preseDich}</p>
-          </div>
-        </div>
-      }
-    />
-  );
+  const suggerimento = useSuggerimento(game.gameState, game.phase === "playing" && game.isPlayerTurn && !showPlanQuiz, handleHintUsed);
+  const esito = game.result;
+  const raggiunte = !esito || ddTricks === null ? null
+    : declared
+      ? esito.tricksMade >= ddTricks
+        ? esito.tricksMade === ddTricks
+          ? t("Hai raggiunto il risultato ottimale!")
+          : t("Hai superato il risultato ottimale di {n}: la difesa non ha trovato il gioco migliore.", { n: esito.tricksMade - ddTricks })
+        : t("Ne hai fatte {n} su {m} possibili.", { n: esito.tricksMade, m: ddTricks })
+      : esito.tricksMade <= ddTricks
+        ? esito.tricksMade === ddTricks
+          ? t("Difesa ottimale: il dichiarante ha fatto solo quelle.")
+          : t("L'avete tenuto {n} sotto l'ottimale!", { n: ddTricks - esito.tricksMade })
+        : t("Il dichiarante ne ha fatte {n}.", { n: esito.tricksMade });
 
   return (
-    <div className={`pt-4 ${isMobile ? "px-2" : "px-4"}`}>
-      <div className="mx-auto max-w-6xl">
-        {/*
-          DIREZIONE «IBRIDO» (02/11/2026), come nel compito: in alto una riga
-          sola con la pillola del contratto, che sul telefono apre prese e
-          licita dal basso. Il tavolo prende il resto dello schermo.
-        */}
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:bg-muted/70"
-            aria-label={t("Torna alle smazzate")}
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("Lezione")} {getLessonDisplayNumber(smazzata.lesson)} · Board {smazzata.board}
-            </p>
-            <h1 className="truncate font-display text-base font-bold sm:text-lg">{smazzata.title}</h1>
-          </div>
-          <span className="hidden sm:block">
-            <BenStatus available={game.benAvailable} aiLevel={game.aiLevel} />
-          </span>
-          <FoglioMano
-            daSchermo="xl"
-            etichetta={
-              <span className="tabular-nums">
-                {contrattoLeggibile(smazzata.contract)}
-                <span className="font-normal text-muted-foreground"> · {preseDich}</span>
-              </span>
-            }
-          >
-            {pannello}
-          </FoglioMano>
-        </motion.div>
-
-        {/* Mode selector: declare or defend (before the hand starts) */}
-        {game.phase === "ready" && (
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">{t("Gioca come")}</span>
-            <div className="inline-flex rounded-xl border border-border bg-card p-0.5 shadow-sm">
-              <button
-                onClick={() => setMode("declare")}
-                className={`min-h-10 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${mode === "declare" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/50"}`}
-              >
-                {t("Dichiarante")}
-              </button>
-              <button
-                onClick={() => setMode("defend")}
-                className={`min-h-10 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${mode === "defend" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted/50"}`}
-              >
-                {t("Difesa")}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Start button - shown above table on mobile so it's visible */}
-        {isMobile && game.phase === "ready" && (
-          <div className="mb-3 flex justify-center">
-            <Button
-              onClick={game.startGame}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-sm font-bold h-11 px-8 shadow-lg"
-            >
-              {t("Inizia a giocare")}
-            </Button>
-          </div>
-        )}
-
-        {/*
-          Il tavolo e, sul computer, il pannello con prese e licita. Qui la
-          pagina ha anche la colonna di destra del portale: a lato del tavolo
-          il pannello ci sta solo sugli schermi larghi; prima lo apre la pillola.
-        */}
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          {/* Bridge Table - rotated so declarer=South, dummy=North */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="relative w-full min-w-0"
-          >
-            {hands ? (
-              <BridgeTable ancora={anchor}
-                north={hands.north}
-                south={hands.south}
-                east={hands.east}
-                west={hands.west}
-                northFaceDown={faceDownFor("north")}
-                southFaceDown={faceDownFor("south")}
-                eastFaceDown={faceDownFor("east")}
-                westFaceDown={faceDownFor("west")}
-                currentTrick={displayTrick}
-                contract={smazzata.contract}
-                declarer={DISPLAY_LETTER[toDisplayPosition(declarer, anchor)]}
-                dummy={DISPLAY_LETTER[toDisplayPosition(dummy, anchor)]}
-                vulnerability={smazzata.vulnerability}
-                trickCount={partnershipOf(anchor) === "ew" ? { ns: game.gameState!.trickCount.ew, ew: game.gameState!.trickCount.ns } : game.gameState!.trickCount}
-                onPlayCard={handlePlayCard}
-                highlightedCards={game.validCards as CardData[]}
-                activePosition={activeDisplayPos}
-                disabled={!game.isPlayerTurn}
-                compact={isMobile}
-                trumpSuit={game.gameState?.trumpSuit}
-              />
-            ) : (
-              <BridgeTable ancora={anchor}
-                north={smazzata.hands[gameAt("north")] as CardData[]}
-                south={smazzata.hands[gameAt("south")] as CardData[]}
-                east={smazzata.hands[gameAt("east")] as CardData[]}
-                west={smazzata.hands[gameAt("west")] as CardData[]}
-                northFaceDown={faceDownFor("north")}
-                southFaceDown={faceDownFor("south")}
-                eastFaceDown={faceDownFor("east")}
-                westFaceDown={faceDownFor("west")}
-                contract={smazzata.contract}
-                declarer={DISPLAY_LETTER[toDisplayPosition(declarer, anchor)]}
-                dummy={DISPLAY_LETTER[toDisplayPosition(dummy, anchor)]}
-                vulnerability={smazzata.vulnerability}
-                trickCount={{ ns: 0, ew: 0 }}
-                disabled={true}
-                compact={isMobile}
-                trumpSuit={parseContract(smazzata.contract).trumpSuit}
-              />
+    <>
+      <PartitaAlTavolo
+        game={game}
+        mano={smazzata}
+        // UNA SOLA ANCORA: tavolo, licita e replay chiamano i posti con i nomi
+        // veri, e in basso c'è chi gioca — in difesa il difensore.
+        inBasso={anchor}
+        coperta={(posto) => posto !== anchor && (posto !== dummy || !leadDone)}
+        indietro={onBack}
+        etichettaIndietro={t("Torna alle smazzate")}
+        occhiello={`${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)} · ${t("Mano")} ${smazzata.board}`}
+        titolo={smazzata.title}
+        prima={
+          <>
+            {smazzata.biddingUnderReview && (
+              <p className="text-center text-sm" role="status">
+                {t("Asta in revisione editoriale. Contratto, carte e attacco dell'esercizio restano invariati.")}
+              </p>
             )}
-            {game.phase === "playing" && <GameTutorial />}
-          </motion.div>
-
-          <aside className="grid gap-4 xl:sticky xl:top-4">
-            <div className="hidden overflow-hidden rounded-2xl border border-border bg-card xl:block">{pannello}</div>
-            {/* Prima di cominciare, finché il pannello non è affiancato (sotto 2xl), la licita si legge senza aprire il foglio. */}
-            {smazzata.bidding && game.phase === "ready" && (
-              <div className="xl:hidden">
-                <BiddingPanel bidding={smazzata.bidding} />
-              </div>
-            )}
-          </aside>
-        </div>
-
-        {smazzata.biddingUnderReview && <p className="mt-3 text-sm text-muted-foreground" role="status">
-          {t("Asta in revisione editoriale. Contratto, carte e attacco dell'esercizio restano invariati.")}
-        </p>}
-
-        {/* Message */}
-        <div className={`mt-3 text-center ${isMobile ? "sticky bottom-16 z-20 bg-card/90 backdrop-blur-sm rounded-xl py-2 mx-auto max-w-xs shadow-sm" : ""}`}>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={game.message}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              className={`text-sm font-semibold ${
-                game.phase === "finished"
-                  ? success
-                    ? "text-emerald"
-                    : "text-red-500"
-                  : game.isPlayerTurn
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-muted-foreground"
-              }`}
-            >
-              {game.message}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-
-        {/* In-game actions: claim + undo */}
-        {(game.phase === "playing" || game.phase === "trick-complete") && (
-          <GameActions
-            canClaim={game.canClaim}
-            claimStatus={game.claimStatus}
-            messaggioRifiuto={game.message}
-            onClaim={game.requestClaim}
-            canUndo={game.canUndo}
-            onUndo={game.undoLastPlay}
-          />
-        )}
-
-        {/* Planning quiz: count tricks after the lead, before playing from dummy */}
-        {showPlanQuiz && (
-          <PlanningQuiz
-            hands={smazzata.hands}
-            contract={smazzata.contract}
-            declarer={declarer}
-            openingLead={game.gameState!.currentTrick[0].card}
-            onAnswer={(correct) => {
-              if (correct) planBonusRef.current = 5;
-            }}
-            onDismiss={() => setPlanDismissed(true)}
-          />
-        )}
-
-        {/* Progressive hints (free play only) */}
-        {game.phase === "playing" && (
-          <HintPanel
-            gameState={game.gameState}
-            isPlayerTurn={game.isPlayerTurn}
-            onHintUsed={handleHintUsed}
-          />
-        )}
-
-        {/* Actions */}
-        <div className="mt-4 flex justify-center gap-3">
-          {game.phase === "ready" && !isMobile && (
-            <Button
-              onClick={game.startGame}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-sm font-bold h-12 px-8 shadow-lg"
-            >
-              {t("Inizia a giocare")}
-            </Button>
-          )}
-          {game.phase === "finished" && (
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                onClick={onBack}
-                className="rounded-xl h-12 px-6 font-bold"
-              >
-                {t("Altra mano")}
-              </Button>
-              <Button
-                onClick={game.startGame}
-                className="rounded-xl bg-primary hover:bg-primary/90 text-sm font-bold h-12 px-6 shadow-lg"
-              >
-                {t("Rigioca")}
-              </Button>
+            <div role="radiogroup" aria-label={t("Gioca come")} className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1 text-foreground">
+              {(["declare", "defend"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`min-h-11 rounded-lg text-base font-bold ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+                >
+                  {m === "declare" ? t("Dichiarante") : t("Difesa")}
+                </button>
+              ))}
             </div>
-          )}
-        </div>
-
-        {/* Pagella - Post-hand Analysis */}
-        <AnimatePresence>
-          {game.phase === "finished" && game.result && (
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="mt-6 mx-auto max-w-6xl space-y-4"
-            >
-              {/* Main Result Card */}
-              <div
-                className={`card-elevated rounded-2xl p-6 text-center ${
-                  success
-                    ? "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900"
-                    : "bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900"
-                }`}
-              >
-                {/* Star Rating (DDS-based, 1-5) */}
-                <div className="flex justify-center gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <motion.span
-                      key={star}
-                      initial={{ opacity: 0, scale: 0, rotate: -30 }}
-                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                      transition={{ delay: 0.3 + star * 0.1, type: "spring", stiffness: 300 }}
-                      className={`text-2xl ${star <= ddsStars ? "" : "grayscale opacity-30"}`}
-                    >
-                      ⭐
-                    </motion.span>
-                  ))}
-                </div>
-
-                <h3
-                  className={`text-xl font-bold ${
-                    success ? "text-emerald-dark dark:text-emerald-300" : "text-red-600 dark:text-red-400"
-                  }`}
-                >
-                  {declared
-                    ? game.result.result > 0
-                      ? `Fatto +${game.result.result}!`
-                      : game.result.result === 0
-                        ? "Contratto Mantenuto!"
-                        : `Caduto di ${Math.abs(game.result.result)}`
-                    : game.result.result < 0
-                      ? `Contratto battuto di ${Math.abs(game.result.result)}!`
-                      : game.result.result === 0
-                        ? "Contratto mantenuto"
-                        : `Mantenuto +${game.result.result}`}
-                </h3>
-
-                {/* Metro di paragone a carte scoperte.
-                    Mostrato SOLO dopo aver giocato, e formulato come
-                    riferimento e non come rimprovero: il double dummy vede
-                    tutte e 52 le carte, quindi una presa che "si poteva fare"
-                    poteva essere invisibile al tavolo. Dire all'allievo che ha
-                    sbagliato sarebbe falso oltre che scoraggiante. */}
-                {typeof smazzata.ddTricks === "number" && (
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    A carte scoperte il dichiarante ne fa{" "}
-                    <span className="font-bold text-foreground">{smazzata.ddTricks}</span>
-                    {declared && game.result.tricksMade === smazzata.ddTricks && " — il massimo possibile"}
-                    {declared && game.result.tricksMade > smazzata.ddTricks &&
-                      " — hai fatto meglio: la difesa non ha trovato il gioco migliore"}
-                  </p>
-                )}
-
-                {/* Tricks breakdown bar */}
-                <div className="mt-4 mx-auto max-w-xs">
-                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground mb-1.5">
-                    <span>{t("Prese fatte")}</span>
-                    <span>{game.result.tricksMade} / {game.result.tricksNeeded} necessarie</span>
-                  </div>
-                  <div className="h-3 rounded-full bg-muted overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${Math.min((game.result.tricksMade / 13) * 100, 100)}%` }}
-                      transition={{ delay: 0.5, duration: 0.8 }}
-                      className={`h-full rounded-full ${
-                        success
-                          ? "bg-emerald-700"
-                          : "bg-red-600"
-                      }`}
-                    />
-                  </div>
-                  {/* Target line */}
-                  <div className="relative h-0">
-                    <div
-                      className="absolute -top-3 w-0.5 h-3 bg-foreground/40"
-                      style={{ left: `${(game.result.tricksNeeded / 13) * 100}%` }}
-                    />
-                  </div>
-                  {/* DD target line (if available and different from contract) */}
-                  {ddTricks !== null && ddTricks !== game.result.tricksNeeded && (
-                    <div className="relative h-0">
-                      <div
-                        className="absolute -top-3 w-0.5 h-3 bg-primary"
-                        style={{ left: `${(ddTricks / 13) * 100}%` }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* DDS Analysis */}
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="mt-4 rounded-xl bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/20 p-3"
-                >
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary text-white">
-                      <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                        <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                      </svg>
-                    </div>
-                    <span className="text-xs font-bold text-primary dark:text-primary">{t("Analisi Double-Dummy")}</span>
-                    {ddsLoading && (
-                      <span className="text-xs text-primary animate-pulse">{t("Calcolo...")}</span>
-                    )}
-                    {ddsResult && !ddsResult.isExact && ddSalvato === null && (
-                      <span className="text-xs text-primary">(stima)</span>
-                    )}
-                  </div>
-                  {ddTricks !== null ? (
-                    <div className="space-y-1">
-                      <p className="text-sm font-bold text-primary dark:text-primary">
-                        {t("{n} prese ottimali", { n: ddTricks })}
-                      </p>
-                      {ddDopoAttacco && (
-                        <p className="text-xs text-muted-foreground">
-                          {t("Contando dall'attacco. Prima dell'attacco erano {n}: l'attacco ha cambiato il conto.", { n: ddSalvato ?? 0 })}
-                        </p>
-                      )}
-                      <p className={`text-xs font-semibold ${
-                        (declared ? game.result.tricksMade >= ddTricks : game.result.tricksMade <= ddTricks)
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : (declared ? game.result.tricksMade >= ddTricks - 1 : game.result.tricksMade <= ddTricks + 1)
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-red-500 dark:text-red-400"
-                      }`}>
-                        {declared
-                          ? game.result.tricksMade >= ddTricks
-                            ? game.result.tricksMade === ddTricks
-                              ? `Hai raggiunto il risultato ottimale!`
-                              : `Hai superato il risultato ottimale di ${game.result.tricksMade - ddTricks}!`
-                            : `Hai fatto ${game.result.tricksMade}/${ddTricks} prese possibili`
-                          : game.result.tricksMade <= ddTricks
-                            ? game.result.tricksMade === ddTricks
-                              ? `Difesa ottimale: dichiarante tenuto all'ottimo!`
-                              : `Hai tenuto il dichiarante ${ddTricks - game.result.tricksMade} sotto l'ottimale!`
-                            : `Il dichiarante ha fatto ${game.result.tricksMade} (ottimale ${ddTricks})`}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-primary">{t("Analisi in corso...")}</p>
-                  )}
-                </motion.div>
-
-                {/* Score detail grid */}
-                <div className="grid grid-cols-3 gap-2 mt-6">
-                  <div className="bg-card/60 rounded-xl p-2.5">
-                    <p className="text-lg font-bold text-foreground">{game.result.tricksMade}</p>
-                    <p className="text-xs font-bold text-muted-foreground uppercase">{t("Prese")}</p>
-                  </div>
-                  <div className="bg-card/60 rounded-xl p-2.5">
-                    <p className={`text-lg font-bold ${success ? "text-emerald-600" : "text-red-600"}`}>
-                      {game.result.result >= 0 ? `+${game.result.result}` : game.result.result}
-                    </p>
-                    <p className="text-xs font-bold text-muted-foreground uppercase">{t("Risultato")}</p>
-                  </div>
-                  <div className="bg-card/60 rounded-xl p-2.5">
-                    <p className="text-lg font-bold text-amber-600">
-                      +{declared
-                        ? 30 + (game.result.result >= 0 ? 20 : 0) + Math.max(0, game.result.result) * 10
-                        : 30 + (game.result.result < 0 ? 20 : 0) + Math.max(0, -game.result.result) * 10}
-                    </p>
-                    <p className="text-xs font-bold text-muted-foreground uppercase">{profile.xpLabel}</p>
-                  </div>
-                </div>
-
-                {/* Performance verdict (DDS-aware) */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.8 }}
-                  className={`mt-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold ${
-                    ddsStars >= 5
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
-                      : ddsStars >= 4
-                        ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                        : ddsStars >= 3
-                          ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
-                          : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
-                  }`}
-                >
-                  {ddsStars >= 5
-                    ? "Perfetto! Gioco ottimale double-dummy"
-                    : ddsStars >= 4
-                      ? "Ottimo! Solo 1 presa sotto il risultato ottimale"
-                      : ddsStars >= 3
-                        ? "Buono! 2 prese sotto il risultato ottimale"
-                        : ddsStars >= 2
-                          ? "Da migliorare - riprova la mano!"
-                          : "Da rivedere - studia la lezione e riprova!"}
-                </motion.div>
-
-                {/* Replay button */}
-                {game.gameState && game.gameState.tricks.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
-                    className="mt-4"
-                  >
-                    <Button
-                      variant="outline"
-                      onClick={() => setShowReplay(true)}
-                      className="rounded-xl text-xs font-bold h-9 px-5 border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground/40"
-                    >
-                      <svg className="h-3.5 w-3.5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                        <polyline points="1,4 1,10 7,10" />
-                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                      </svg>
-                      {t("Rivedi la mano")}
-                    </Button>
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Detected play errors → personalized review */}
-              {playErrors.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                  className="card-elevated rounded-2xl bg-card p-5 border border-amber-200 dark:border-amber-900"
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 font-bold text-xs">
-                      !
-                    </div>
-                    <h4 className="text-sm font-bold text-foreground">{t("Su cosa lavorare")}</h4>
-                  </div>
-                  <ul className="space-y-2">
-                    {playErrors.map((err, i) => (
-                      <li key={i} className="text-sm text-foreground/80 leading-relaxed flex gap-2">
-                        <span className="text-amber-500 font-bold shrink-0">•</span>
-                        <span>{err.description}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/ripasso">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 h-8 rounded-xl px-4 text-xs font-bold border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/40"
-                    >
-                      {t("Aggiunto al tuo ripasso →")}
-                    </Button>
-                  </Link>
-                </motion.div>
-              )}
-
-              {/* Commentary / Maestro tip */}
-              {commento && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="card-elevated rounded-2xl bg-card p-5 border border-border"
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-white font-bold text-xs">
-                      M
-                    </div>
-                    <h4 className="text-sm font-bold text-foreground">{t("Analisi del Maestro")}</h4>
-                  </div>
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    {commento}
-                  </p>
-                </motion.div>
-              )}
-
-              {/* Key concepts */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
-                className="card-elevated rounded-2xl bg-card p-5 border border-border"
-              >
-                <h4 className="text-sm font-bold text-foreground mb-3">{t("Riepilogo mano")}</h4>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{t("Contratto")}</span>
-                    <span className="font-bold text-foreground">{contrattoLeggibile(smazzata.contract)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{t("Lezione")}</span>
-                    <span className="font-bold text-foreground">Lez. {getLessonDisplayNumber(smazzata.lesson)} - {lessonTitle}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{t("Vulnerabilità")}</span>
-                    <span className="font-bold text-foreground">
-                      {smazzata.vulnerability === "none" ? "Nessuna" : smazzata.vulnerability === "ns" ? "N-S" : smazzata.vulnerability === "ew" ? "E-O" : "Tutti"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{t("Attacco")}</span>
-                    <span className="font-bold text-foreground">{cardToString(attaccoGiocato)}</span>
-                  </div>
-                  {ddTricks !== null && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">{t("DD Ottimale")}</span>
-                      <span className="font-bold text-primary">
-                        {ddTricks} prese{ddsResult && !ddsResult.isExact ? " (stima)" : ""}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-
-              {/* Share Result */}
-              <ShareResult
-                contract={smazzata.contract}
-                tricksMade={game.result.tricksMade}
-                tricksNeeded={game.result.tricksNeeded}
-                result={game.result.result}
-                stars={ddsStars}
-                defended={!declared}
-              />
-
-              {/* AI Analysis CTA */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2 }}
-              >
-                <Link href="/gioca/analisi">
-                  <div className="card-elevated card-interactive rounded-2xl bg-card border border-primary/20 dark:border-primary/20 p-4 cursor-pointer">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 dark:bg-primary/15 dark:border-primary/20">
-                        <span className="text-lg">🤖</span>
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-bold text-foreground">{t("Analizza con l'AI")}</p>
-                        <p className="text-xs text-muted-foreground">{t("Scopri dove potevi migliorare")}</p>
-                      </div>
-                      <svg className="h-5 w-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                        <polyline points="9,6 15,12 9,18" />
-                      </svg>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Hand Replay Modal */}
-        <AnimatePresence>
-          {showReplay && game.gameState && (
-            <HandReplay
-              gameState={game.gameState}
-              // In difesa in basso c'era il difensore: riaprire il replay
-              // dall'altro lato del tavolo costringe a ricostruire tutto a mente.
-              inBasso={anchor}
-              onClose={() => setShowReplay(false)}
+          </>
+        }
+        suggerimento={suggerimento}
+        extra={
+          showPlanQuiz && (
+            <PlanningQuiz
+              hands={smazzata.hands}
+              contract={smazzata.contract}
+              declarer={declarer}
+              openingLead={game.gameState!.currentTrick[0].card}
+              onAnswer={(correct) => {
+                if (correct) planBonusRef.current = 5;
+              }}
+              onDismiss={() => setPlanDismissed(true)}
             />
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+          )
+        }
+        azioniFine={[
+          onNext ? { etichetta: t("Prossima mano"), onClick: onNext } : { etichetta: t("Altra mano"), onClick: onBack },
+          { etichetta: t("Rigioca"), onClick: rigioca },
+        ]}
+        notaFine={esito && <PuntiMano punti={xpFatti} nome={profile.xpLabel} stelle={ddsStars} su={5} />}
+      >
+        {esito && (
+          <div className="mx-auto grid max-w-3xl gap-4">
+            <section className="rounded-2xl border border-border bg-card p-5">
+              <h2 className="font-display text-xl font-bold">{t("A carte scoperte")}</h2>
+              {ddTricks === null ? (
+                <p className="mt-1 text-base text-muted-foreground" role="status">{t("Analisi in corso...")}</p>
+              ) : (
+                <>
+                  {/* Il doppio morto vede tutte e 52 le carte: è un riferimento,
+                      non un rimprovero. Una presa «possibile» poteva essere
+                      invisibile al tavolo. */}
+                  <p className="mt-1 text-base leading-relaxed">
+                    {ddsResult && !ddsResult.isExact && ddSalvato === null
+                      ? t("Vedendo tutte le carte, il dichiarante ne fa circa {n}.", { n: ddTricks })
+                      : t("Vedendo tutte le carte, il dichiarante ne fa {n}.", { n: ddTricks })}{" "}
+                    <strong>{raggiunte}</strong>
+                  </p>
+                  {ddDopoAttacco && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t("Contando dall'attacco. Prima dell'attacco erano {n}: l'attacco ha cambiato il conto.", { n: ddSalvato ?? 0 })}
+                    </p>
+                  )}
+                </>
+              )}
+              <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-base sm:grid-cols-4">
+                {[
+                  { nome: t("Contratto"), valore: contrattoLeggibile(smazzata.contract) },
+                  { nome: t("Attacco"), valore: cardToString(attaccoGiocato) },
+                  { nome: t("Vulnerabilità"), valore: smazzata.vulnerability === "none" ? t("Nessuna") : smazzata.vulnerability === "both" ? t("Tutti") : smazzata.vulnerability === "ns" ? "N-S" : t("E-O") },
+                  { nome: t("Lezione"), valore: lessonTitle },
+                ].map((d) => (
+                  <div key={d.nome}>
+                    <dt className="text-sm text-muted-foreground">{d.nome}</dt>
+                    <dd className="font-bold leading-snug">{d.valore}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {playErrors.length > 0 && (
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <h2 className="font-display text-xl font-bold">{t("Su cosa lavorare")}</h2>
+                <ul className="mt-2 list-disc space-y-2 pl-5 text-base leading-relaxed">
+                  {playErrors.map((err, i) => <li key={i}>{err.description}</li>)}
+                </ul>
+                <Link href="/ripasso" className="mt-3 inline-flex min-h-11 items-center text-base font-bold text-primary hover:underline">
+                  {t("Aggiunto al tuo ripasso →")}
+                </Link>
+              </section>
+            )}
+
+            {commento && (
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <h2 className="font-display text-xl font-bold">{t("Analisi del Maestro")}</h2>
+                <p className="mt-2 text-base leading-relaxed">{commento}</p>
+              </section>
+            )}
+
+            {game.gameState && game.gameState.tricks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowReplay(true)}
+                className="flex min-h-14 items-center justify-between rounded-2xl border border-border bg-card px-4 text-left text-base font-bold hover:shadow-md"
+              >
+                {t("Rivedi la mano")}
+                <ChevronRight className="h-5 w-5 text-primary" aria-hidden="true" />
+              </button>
+            )}
+            <DopoLaMano contratto={smazzata.contract} risultato={esito} stelle={ddsStars} inDifesa={!declared} />
+          </div>
+        )}
+      </PartitaAlTavolo>
+
+      {showReplay && game.gameState && (
+        <HandReplay
+          gameState={game.gameState}
+          // In difesa in basso c'era il difensore: riaprire il replay
+          // dall'altro lato del tavolo costringe a ricostruire tutto a mente.
+          inBasso={anchor}
+          onClose={() => setShowReplay(false)}
+        />
+      )}
+    </>
   );
 }

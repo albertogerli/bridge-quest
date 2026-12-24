@@ -1,7 +1,8 @@
 "use client";
 
-import { motion } from "motion/react";
-import { bidAriaLabel, positionAriaLabel } from "@/lib/card-labels";
+import { SegnoSeme } from "@/components/bridge/faccia-carta";
+import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { bidAriaLabel, normalizeSuit, positionAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
 
 export interface BiddingData {
@@ -17,85 +18,27 @@ const POS_LABELS: Record<string, string> = {
   south: "S",
 };
 
-// Color a bid string
-function BidCell({ bid, delay }: { bid: string; delay: number }) {
-  if (bid === "—") {
-    return (
-      <span className="text-muted-foreground/40 text-xs font-medium" aria-hidden="true">—</span>
-    );
-  }
-  if (bid === "P" || bid === "Passo") {
-    return (
-      <motion.span
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay }}
-        className="text-muted-foreground text-xs font-semibold"
-        role="img"
-        aria-label={bidAriaLabel(bid)}
-      >
-        <span aria-hidden="true">P</span>
-      </motion.span>
-    );
-  }
-  if (bid === "X" || bid === "Contre") {
-    return (
-      <motion.span
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay }}
-        className="text-red-600 dark:text-red-400 text-xs font-black"
-        role="img"
-        aria-label={bidAriaLabel(bid)}
-      >
-        <span aria-hidden="true">X</span>
-      </motion.span>
-    );
-  }
-  if (bid === "XX" || bid === "Surcontro") {
-    return (
-      <motion.span
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay }}
-        className="text-blue-600 dark:text-blue-400 text-xs font-black"
-        role="img"
-        aria-label={bidAriaLabel(bid)}
-      >
-        <span aria-hidden="true">XX</span>
-      </motion.span>
-    );
-  }
+const CHIAMATE: Record<string, { testo: string; classe: string }> = {
+  P: { testo: "P", classe: "text-muted-foreground" },
+  Passo: { testo: "P", classe: "text-muted-foreground" },
+  X: { testo: "X", classe: "text-red-700 dark:text-red-300" },
+  Contre: { testo: "X", classe: "text-red-700 dark:text-red-300" },
+  XX: { testo: "XX", classe: "text-blue-700 dark:text-blue-300" },
+  Surcontro: { testo: "XX", classe: "text-blue-700 dark:text-blue-300" },
+};
 
-  // Regular bid like "1NT", "3S", "4H", "2D", "1C"
-  const level = bid[0];
-  const suitPart = bid.slice(1).toUpperCase();
-
-  const suitDisplay: Record<string, { symbol: string; color: string }> = {
-    S: { symbol: "\u2660", color: "text-[#1B2631] dark:text-slate-200" },
-    H: { symbol: "\u2665", color: "text-[#D32F2F] dark:text-red-400" },
-    D: { symbol: "\u2666", color: "text-[#C2410C] dark:text-orange-400" },
-    C: { symbol: "\u2663", color: "text-[#2E7D32] dark:text-emerald-400" },
-    NT: { symbol: "SA", color: "text-foreground" },
-    SA: { symbol: "SA", color: "text-foreground" },
-  };
-
-  const suit = suitDisplay[suitPart];
-
+/** Una dichiarazione, con il seme disegnato e i colori del mazzo. */
+function BidCell({ bid }: { bid: string }) {
+  if (bid === "—") return <span className="text-muted-foreground/50" aria-hidden="true">—</span>;
+  const chiamata = CHIAMATE[bid];
+  const seme = chiamata ? null : normalizeSuit(bid.slice(1));
   return (
-    <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay }}
-      className="text-xs font-black flex items-center justify-center gap-0.5"
-      role="img"
-      aria-label={bidAriaLabel(bid)}
-    >
-      <span className="text-foreground" aria-hidden="true">{level}</span>
-      <span className={suit?.color ?? "text-foreground"} aria-hidden="true">
-        {suit?.symbol ?? suitPart}
-      </span>
-    </motion.span>
+    <span className={`inline-flex items-center justify-center text-lg font-extrabold leading-none ${chiamata?.classe ?? ""}`} role="img" aria-label={bidAriaLabel(bid)}>
+      <span aria-hidden="true">{chiamata?.testo ?? bid[0]}</span>
+      {!chiamata && (seme
+        ? <span style={{ color: `var(--seme-${seme})` }} aria-hidden="true"><SegnoSeme seme={seme} className="h-[0.95em] w-[0.95em]" /></span>
+        : <span className="ml-px text-[0.85em]" aria-hidden="true">{contrattoLeggibile(bid).slice(1)}</span>)}
+    </span>
   );
 }
 
@@ -209,9 +152,11 @@ export function BiddingPanel({
         compact ? "p-2" : "p-3"
       }`}
     >
-      <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1.5 text-center" aria-hidden="true">
-        {t("Licita")}
-      </p>
+      {!compact && (
+        <p className="mb-1.5 text-center text-sm font-bold text-muted-foreground" aria-hidden="true">
+          {t("Licita")}
+        </p>
+      )}
       <table className="w-full">
         <caption className="sr-only">
           {t("Sequenza di licita, una colonna per posizione (Ovest, Nord, Est, Sud)")}
@@ -222,9 +167,9 @@ export function BiddingPanel({
               <th
                 key={pos}
                 scope="col"
-                className={`text-xs font-bold text-center pb-1 ${
+                className={`pb-1 text-center text-sm font-bold ${
                   pos === dealer
-                    ? "text-emerald"
+                    ? "text-foreground underline decoration-2 underline-offset-4"
                     : "text-muted-foreground"
                 }`}
               >
@@ -233,9 +178,6 @@ export function BiddingPanel({
                   {positionAriaLabel(pos)}
                   {pos === dealer ? " (dichiarante di mano)" : ""}
                 </span>
-                {pos === dealer && (
-                  <span className="text-xs block text-emerald/60" aria-hidden="true">D</span>
-                )}
               </th>
             ))}
           </tr>
@@ -246,12 +188,9 @@ export function BiddingPanel({
               {row.map((bid, colIdx) => (
                 <td
                   key={colIdx}
-                  className="text-center py-1 px-1"
+                  className={`px-1 text-center ${compact ? "py-1" : "py-1.5"}`}
                 >
-                  <BidCell
-                    bid={bid}
-                    delay={0.1 + (rowIdx * 4 + colIdx) * 0.05}
-                  />
+                  <BidCell bid={bid} />
                 </td>
               ))}
               {/* Fill remaining cells if last row is incomplete */}

@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 import Link from "@/components/link";
-import { useMobile } from "@/hooks/use-mobile";
 import { useProfile } from "@/hooks/use-profile";
 import { useTournamentWeek } from "./_use-tournament-week";
 import { MaestroTip } from "./_components/maestro-tip";
@@ -15,7 +14,6 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 export default function TorneoSettimanale() {
   const t = useT();
-  const isMobile = useMobile();
   const profile = useProfile();
   const week = useTournamentWeek();
 
@@ -28,7 +26,6 @@ export default function TorneoSettimanale() {
         alreadyPlayed={week.alreadyPlayed}
         onFinish={week.onTournamentFinished}
         onBack={() => week.setIsPlaying(false)}
-        isMobile={isMobile}
         profile={profile}
       />
     );

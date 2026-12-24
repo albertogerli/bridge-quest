@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
+import { useRouter } from "@/hooks/use-router-lingua";
+import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BridgeTable } from "@/components/bridge/bridge-table";
 import { ReferenceCardsButton } from "@/components/bridge/reference-cards";
 import { useBridgeGame } from "@/hooks/use-bridge-game";
 import { WBF_DEALS, type WbfDeal } from "@/data/wbf-deals";
@@ -19,22 +20,11 @@ import {
   type DealAnalysis,
 } from "@/lib/minibridge";
 import { scoreContract } from "@/lib/scoring";
-import {
-  parseContract,
-  toDisplayPosition,
-  toGamePosition,
-  getDummy,
-  partnershipOf,
-  rankValue,
-  type Position,
-  type Card,
-} from "@/lib/bridge-engine";
-import type { CardData } from "@/components/bridge/playing-card";
-import { useMobile } from "@/hooks/use-mobile";
+import { parseContract, getDummy, rankValue, type Position, type Card } from "@/lib/bridge-engine";
 import { useSound } from "@/hooks/use-sound";
 import { awardPracticeXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
-import { ArrowLeft, Play, Trophy } from "lucide-react";
+import { ArrowLeft, Play } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { useTestoSA } from "@/hooks/use-testo-sa";
@@ -45,7 +35,6 @@ type Step = "reveal" | "decide" | "play";
 const POS_LABEL: Record<Position, string> = {
   north: "Nord", south: "Sud (tu)", east: "Est", west: "Ovest",
 };
-const DISPLAY_LETTER: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
 const SUIT_SYMBOL: Record<string, string> = { spade: "♠", heart: "♥", diamond: "♦", club: "♣" };
 const SUIT_COLOR: Record<string, string> = {
   spade: "text-[#1a1a2e]", heart: "text-[#B91C1C]", diamond: "text-[#B91C1C]", club: "text-[#1a1a2e]",
@@ -71,6 +60,7 @@ function prepare(deal: WbfDeal): Prepared {
 }
 
 export default function MiniBridgePage() {
+  const router = useRouter();
   const t = useT();
   const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [step, setStep] = useState<Step>("reveal");
@@ -90,7 +80,6 @@ export default function MiniBridgePage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- la smazzata iniziale usa Math.random: deve essere generata solo sul client dopo il mount (SSR-safe)
     newDeal();
-
   }, []);
 
   if (!prepared) {
@@ -148,7 +137,7 @@ export default function MiniBridgePage() {
         )}
         {step === "play" && chosenContract && chosenStrain && (
           <motion.div key={`play-${round}`}>
-            <PlayStep prepared={prepared} contract={chosenContract} strain={chosenStrain} review={deal.review} onNext={newDeal} />
+            <PlayStep prepared={prepared} contract={chosenContract} strain={chosenStrain} review={deal.review} onNext={newDeal} onExit={() => router.push("/gioca")} />
           </motion.div>
         )}
       </>
@@ -292,9 +281,9 @@ function DecideStep({
 // ─── Step 3: play the hand (declarer or defender) ───────────────────────────
 
 function PlayStep({
-  prepared, contract, strain, review, onNext,
+  prepared, contract, strain, review, onNext, onExit,
 }: {
-  prepared: Prepared; contract: string; strain: Strain; review: string; onNext: () => void;
+  prepared: Prepared; contract: string; strain: Strain; review: string; onNext: () => void; onExit: () => void;
 }) {
   const sa = useTestoSA();
   const t = useT();
@@ -302,11 +291,9 @@ function PlayStep({
   const anchor: Position = "south"; // human is always South -> bottom of the table
   const dummy = getDummy(declarer);
   const isDeclarer = declarer === "south";
-  const isMobile = useMobile();
   const { play } = useSound();
   const { saveGameResult } = useGameResults();
   const saved = useRef(false);
-  const [showReview, setShowReview] = useState(false);
   const [xpEarned, setXpEarned] = useState(0);
 
   const playerPositions = isDeclarer ? [declarer, dummy] : [anchor];
@@ -320,40 +307,6 @@ function PlayStep({
   // Has the opening lead been played yet? (dummy stays hidden until then)
   const leadDone =
     !!game.gameState && (game.gameState.tricks.length > 0 || game.gameState.currentTrick.length > 0);
-
-  const gameAt = (slot: Position) => toGamePosition(slot, anchor);
-  const faceDownFor = (slot: Position) => {
-    const gp = gameAt(slot);
-    if (gp === anchor) return false;       // your own hand: always visible
-    if (gp === dummy) return !leadDone;     // dummy: only after the opening lead
-    return true;                            // hidden opponents
-  };
-  const displayHandFor = (slot: Position): CardData[] =>
-    (game.gameState?.hands[gameAt(slot)] ?? deal.hands[gameAt(slot)]) as CardData[];
-
-  const handlePlayCard = (displayPosition: string, cardIndex: number) => {
-    if (!game.gameState) return;
-    const gp = toGamePosition(displayPosition as Position, anchor);
-    const hand = game.gameState.hands[gp];
-    if (!hand || cardIndex >= hand.length) return;
-    game.handleCardPlay(hand[cardIndex]);
-  };
-
-  const mapTrick = (plays: { position: string; card: CardData }[]) =>
-    plays.map((tp) => ({ position: toDisplayPosition(tp.position as Position, anchor) as string, card: tp.card }));
-
-  // Show the just-completed trick (all 4 cards) during the brief trick-complete pause.
-  const currentTrickMapped =
-    game.gameState?.currentTrick.map((tp) => ({ position: tp.position as string, card: tp.card as CardData })) ?? [];
-  const displayTrick =
-    game.phase === "trick-complete" && game.lastTrick
-      ? mapTrick(game.lastTrick.map((tp) => ({ position: tp.position, card: tp.card as CardData })))
-      : mapTrick(currentTrickMapped);
-
-  const activeDisplayPos =
-    game.isPlayerTurn && game.gameState
-      ? (toDisplayPosition(game.gameState.currentPlayer, anchor) as string)
-      : undefined;
 
   useEffect(() => {
     if (game.phase === "finished" && game.result && !saved.current) {
@@ -383,136 +336,42 @@ function PlayStep({
     }
   }, [game.phase, game.result, isDeclarer, contractLevel, strain, contract, deal.id, play, saveGameResult]);
 
-  const declarerSide = partnershipOf(declarer);
-  const declTricks = game.gameState?.trickCount[declarerSide] ?? 0;
-  const defTricks = game.gameState?.trickCount[declarerSide === "ns" ? "ew" : "ns"] ?? 0;
+  const esito = game.result;
+  const punteggio = esito ? scoreContract({ level: contractLevel, strain, tricksMade: esito.tricksMade }).score : 0;
+  const vinta = esito ? (isDeclarer ? esito.result >= 0 : esito.result < 0) : false;
+  const punti = Math.abs(isDeclarer ? punteggio : Math.min(0, punteggio));
 
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-center gap-5 rounded-xl border border-border bg-card px-4 py-2 text-sm">
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Contratto")}</p>
-          <p className="text-lg font-bold text-primary">{contrattoLeggibile(contract)}</p>
-        </div>
-        <div className="h-8 w-px bg-border" />
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Ruolo")}</p>
-          <p className="text-lg font-bold">{isDeclarer ? "Dichiarante" : "Difesa"}</p>
-        </div>
-        <div className="h-8 w-px bg-border" />
-        <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Prese D/Dif")}</p>
-          <p className="text-lg font-bold">{declTricks} / {defTricks}</p>
-        </div>
-      </div>
-
-      <BridgeTable ancora={anchor}
-        north={displayHandFor("north")}
-        south={displayHandFor("south")}
-        east={displayHandFor("east")}
-        west={displayHandFor("west")}
-        northFaceDown={faceDownFor("north")}
-        southFaceDown={faceDownFor("south")}
-        eastFaceDown={faceDownFor("east")}
-        westFaceDown={faceDownFor("west")}
-        currentTrick={displayTrick}
-        contract={contract}
-        declarer={DISPLAY_LETTER[toDisplayPosition(declarer, anchor)]}
-        dummy={DISPLAY_LETTER[toDisplayPosition(dummy, anchor)]}
-        vulnerability="none"
-        trickCount={{ ns: declarerSide === "ns" ? declTricks : defTricks, ew: declarerSide === "ns" ? defTricks : declTricks }}
-        onPlayCard={handlePlayCard}
-        highlightedCards={game.validCards as CardData[]}
-        activePosition={activeDisplayPos}
-        disabled={!game.isPlayerTurn}
-        compact={isMobile}
-        trumpSuit={game.gameState?.trumpSuit ?? parseContract(contract).trumpSuit}
-      />
-
-      <p className="mt-3 text-center text-sm font-semibold text-muted-foreground">{game.message}</p>
-
-      <div className="mt-4 flex justify-center gap-3">
-        {game.phase === "ready" && (
-          <Button onClick={game.startGame} className="h-12 px-8 font-bold">
-            <Play className="mr-2 h-4 w-4" /> {isDeclarer ? "Gioca il contratto" : "Inizia la difesa"}
-          </Button>
-        )}
-      </div>
-
-      {game.phase === "finished" && game.result && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-6 max-w-lg">
-          <ResultCard
-            result={game.result}
-            isDeclarer={isDeclarer}
-            contract={contract}
-            score={scoreContract({ level: contractLevel, strain, tricksMade: game.result.tricksMade })}
-            xpEarned={xpEarned}
-          />
-          <div className="mt-4 text-center">
-            <button
-              onClick={() => setShowReview((s) => !s)}
-              className="mb-2 rounded-xl bg-muted px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted/70"
-            >
-              {showReview ? "Nascondi spiegazione" : "📘 Spiegazione della mano"}
-            </button>
-            {showReview && review && (
-              <div className="rounded-2xl border border-border bg-card p-5 text-left">
-                <p className="text-sm leading-relaxed text-muted-foreground">{sa(review)}</p>
-              </div>
-            )}
-          </div>
-          <div className="mt-4 flex justify-center">
-            <Button onClick={onNext} className="h-12 px-8 font-bold">{t("Nuova mano →")}</Button>
-          </div>
-        </motion.div>
-      )}
-    </div>
-  );
-}
-
-function ResultCard({
-  result, isDeclarer, contract, score, xpEarned,
-}: {
-  result: { result: number; tricksMade: number; tricksNeeded: number };
-  isDeclarer: boolean; contract: string;
-  score: { score: number; made: boolean; diff: number };
-  xpEarned: number;
-}) {
-  const declarerMade = result.result >= 0;
-  const humanWon = isDeclarer ? declarerMade : !declarerMade;
-  const pointsForHuman = isDeclarer ? score.score : Math.abs(Math.min(0, score.score));
-
-  return (
-    <div className={`rounded-2xl border p-6 text-center ${
-      humanWon
-        ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30"
-        : "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30"
-    }`}>
-      <div className="mb-2 flex justify-center">
-        <Trophy className={`h-9 w-9 ${humanWon ? "text-emerald-500" : "text-red-400"}`} />
-      </div>
-      <h3 className={`font-display text-xl font-bold ${humanWon ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
-        {isDeclarer
-          ? declarerMade
-            ? result.result === 0 ? `${contract} mantenuto!` : `${contract} +${result.result}!`
-            : `${contract} caduto di ${Math.abs(result.result)}`
-          : declarerMade
-            ? `Gli avversari hanno mantenuto ${contract}`
-            : `Difesa riuscita! ${contract} battuto di ${Math.abs(result.result)} 🎉`}
-      </h3>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Prese del dichiarante: {result.tricksMade} / {result.tricksNeeded}
-      </p>
-      <div className="mt-3 flex items-center justify-center gap-3">
-        {humanWon && pointsForHuman > 0 && (
-          <span className="rounded-full bg-muted px-3 py-1 text-sm font-semibold">{pointsForHuman} punti</span>
-        )}
-        {xpEarned > 0 && (
-          <span className="rounded-full bg-[#c8a44e]/15 px-3 py-1 text-sm font-bold text-[#7a5a0f] dark:text-[#c8a44e]">
-            +{xpEarned} XP
+    <PartitaAlTavolo
+      game={game}
+      mano={{ hands: deal.hands, contract, declarer, vulnerability: "none" }}
+      inBasso="south"
+      coperta={(posto) => (posto === dummy ? !leadDone : posto !== "south")}
+      reclamo={false}
+      indietro={onExit}
+      etichettaIndietro={t("Torna ai giochi")}
+      occhiello={t("MiniBridge")}
+      titolo={isDeclarer ? t("Giochi tu il contratto") : t("Difendi: fai cadere il contratto")}
+      inizio={isDeclarer ? t("Gioca il contratto") : t("Inizia la difesa")}
+      azioniFine={[
+        { etichetta: t("Nuova mano"), onClick: onNext },
+        { etichetta: t("Altri giochi"), onClick: onExit },
+      ]}
+      notaFine={
+        esito && (
+          <span className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-lg font-bold">
+            {vinta && punti > 0 && <span>{t("{n} punti", { n: punti })}</span>}
+            {xpEarned > 0 && <span className="text-[#ffd873]">+{xpEarned} XP</span>}
           </span>
-        )}
-      </div>
-    </div>
+        )
+      }
+    >
+      {esito && review && (
+        <section className="mx-auto max-w-2xl rounded-2xl border border-border bg-card p-5">
+          <h2 className="mb-2 font-display text-lg font-bold">{t("Spiegazione della mano")}</h2>
+          <p className="text-base leading-relaxed">{sa(review)}</p>
+        </section>
+      )}
+    </PartitaAlTavolo>
   );
 }
