@@ -25,7 +25,7 @@ export function MaestroVideoInline({ lessonId, moduleIndex, currentStep, profile
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ delay: 0.1 }}
-      className="mb-6 rounded-2xl bg-card border border-border shadow-sm overflow-hidden"
+      className="mb-6 max-w-2xl rounded-2xl bg-card border border-border shadow-sm overflow-hidden"
     >
       <div className="relative w-full" style={{ aspectRatio: "16/9" }}>
         <iframe

@@ -335,7 +335,7 @@ export default function CollezionePage() {
 
                       {/* Emoji */}
                       <motion.span
-                        className="text-4xl mb-1.5 drop-shadow-sm relative z-10"
+                        className="text-4xl mb-1.5 text-[#17212b] drop-shadow-sm relative z-10"
                         initial={false}
                         animate={isNew ? { scale: [1, 1.15, 1] } : {}}
                         transition={

@@ -118,7 +118,6 @@ export default function LessonDetailPage({
           className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 mb-6"
         >
           <div className="relative">
-            <div className="text-4xl mb-3">{lesson.icon}</div>
             <div className="flex items-center gap-2 mb-2">
               <Badge className="bg-primary/10 text-foreground text-xs font-bold border-0">
                 Lezione {lessonNumber}

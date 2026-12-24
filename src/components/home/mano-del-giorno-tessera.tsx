@@ -49,7 +49,7 @@ export function ManoDelGiornoTessera({ pool }: { pool: Parameters<typeof getSmaz
           {fatta ? t("Rivedi la mano di oggi") : t("Gioca la mano")}
           {fatta ? <Check className="size-5" aria-hidden="true" /> : <ChevronRight className="size-5" aria-hidden="true" />}
         </Link>
-        <p className="shrink-0 text-center" aria-label={t("Contratto {c}", { c: contrattoMostrato })}>
+        <p role="img" className="shrink-0 text-center" aria-label={t("Contratto {c}", { c: contrattoMostrato })}>
           <span className="block text-sm text-white/80" aria-hidden="true">{t("Contratto")}</span>
           <span className="block font-display text-2xl font-bold leading-tight tabular-nums" aria-hidden="true">{contrattoMostrato || "–"}</span>
         </p>

@@ -24,7 +24,7 @@ export function Linguette<V extends string>({
           role="tab"
           aria-selected={valore === id}
           onClick={() => onScegli(id)}
-          className={`min-h-11 rounded-lg px-2 text-base font-semibold transition-colors ${valore === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+          className={`min-h-11 rounded-lg px-2 text-base font-semibold transition-colors ${valore === id ? "bg-card text-foreground shadow-sm dark:bg-primary dark:text-primary-foreground" : "text-muted-foreground"}`}
         >
           {etichetta}
         </button>

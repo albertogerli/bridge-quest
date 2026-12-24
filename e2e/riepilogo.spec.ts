@@ -28,7 +28,7 @@ test("il riepilogo compare a mano finita", async ({ page }) => {
 
   await login(page);
   await page.goto("/gioca/licita");
-  await expect(page.getByText(/PO/).first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/\d+ punti/).first()).toBeVisible({ timeout: 60_000 });
 
   /**
    * Il dealer scritto nell'intestazione dev'essere quello segnato nella
@@ -44,17 +44,20 @@ test("il riepilogo compare a mano finita", async ({ page }) => {
   const mazziere = intestazione.includes("apri tu")
     ? "Sud"
     : intestazione.replace(/.*apre\s+/, "").trim();
-  const colonnaDealer = page.getByText("mazziere", { exact: true }).locator("xpath=..");
-  await expect(colonnaDealer).toContainText(mazziere);
+  // La prima dichiarazione della griglia è di chi apre; se apri tu, prima della
+  // tua non ce n'è nessuna.
+  const dichiarazioni = page.getByRole("button", { name: /^Che cosa vuol dire/ });
+  if (mazziere === "Sud") await expect(dichiarazioni).toHaveCount(0);
+  else await expect(dichiarazioni.first()).toHaveAccessibleName(new RegExp(` di ${mazziere}\\?$`));
 
   // Un contratto qualunque: 1♣ è sempre lecito come prima dichiarazione.
-  // L'etichetta accessibile del pulsante è «Dichiara 1♣», non «1♣».
-  await page.getByRole("button", { name: "Dichiara 1♣" }).click();
+  // L'etichetta accessibile del pulsante è «Dichiara 1 fiori», non «1♣».
+  await page.getByRole("button", { name: "Dichiara 1 fiori" }).click();
 
   // Appena dichiarato, il cassetto sparisce: tocca a qualcun altro, e
   // lasciarlo premibile vorrebbe dire scrivere la propria dichiarazione nella
   // casella di un altro posto.
-  await expect(page.getByRole("button", { name: "Dichiara 1♦" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dichiara 1 quadri" })).toHaveCount(0);
 
   // Restano i passi degli altri, poi la mano chiude.
   for (let i = 0; i < 8; i++) {
@@ -82,12 +85,16 @@ test("il riepilogo compare a mano finita", async ({ page }) => {
    * «i due pezzi dicono la stessa cosa»: se divergessero, il voto starebbe di
    * nuovo confrontando due metri diversi.
    */
-  const verdetto = await page.getByText(/rende in media|par della smazzata/).innerText();
+  const verdetto = await page.getByText(/^Il tuo contratto (rende in media|vale)/).innerText();
   const colonnaAttesa = page.getByRole("columnheader", { name: "In media" });
   if (verdetto.includes("rende in media")) {
     await expect(colonnaAttesa).toBeVisible();
   } else {
-    await expect(colonnaAttesa).toHaveCount(0);
+    // Voto sul par ma tabella in media (il migliore in media era degli
+    // avversari, 01/10/2026): si può, purché la pagina dica perché.
+    if (await colonnaAttesa.count()) {
+      await expect(page.getByText(/il vostro voto invece sul par/)).toBeVisible();
+    }
   }
   await expect(page.getByText("← il vostro")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Stelle" })).toBeVisible();

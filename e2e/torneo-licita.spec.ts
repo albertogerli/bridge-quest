@@ -65,19 +65,24 @@ test("il torneo parte anche quando non apri tu", async ({ page }) => {
   await login(page);
   await page.goto("/gioca/torneo-licita");
 
-  // La mano arriva: sotto i punti c'è «Apre Nord» (o chi è il mazziere).
-  // Prima si cercava una riga che finisse con «PO»: da quando sotto c'è chi
-  // apre, quel testo non finisce più così e la prova falliva a mano arrivata.
-  await expect(page.getByText(/^Apre (Nord|Est|Sud|Ovest)$/).first()).toBeVisible({ timeout: 60_000 });
+  // La mano si apre sul suo tavolo. Non è «a metà» finché non hai parlato tu,
+  // anche se i robot prima di te hanno già passato.
+  await page.getByRole("button", { name: "Dichiara la mano" }).click({ timeout: 60_000 });
+
+  // La mano arriva: il titolo del tavolo dice chi apre.
+  await expect(page.getByText(/^Sei Sud, (apri tu|apre (Nord|Est|Ovest))$/).first()).toBeVisible({ timeout: 60_000 });
 
   // E si può dichiarare: o è il tuo turno subito, o i robot parlano fino a te.
-  await expect(page.getByRole("button", { name: "Dichiara 1♣" })).toBeEnabled({
+  await expect(page.getByRole("button", { name: "Dichiara 1 fiori" })).toBeEnabled({
     timeout: 60_000,
   });
 
-  await page.getByRole("button", { name: "Dichiara 1♣" }).click();
+  await page.getByRole("button", { name: "Dichiara 1 fiori" }).click();
 
   // Con tre passi l'asta chiude e il voto compare.
   await expect(page.getByText("Tutta la smazzata")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("1♣ di Sud").first()).toBeVisible();
+  // La classifica sta nella pagina del torneo, fuori dal tavolo.
+  await page.getByRole("button", { name: "Torna al torneo" }).click();
   await expect(page.getByRole("heading", { name: "Classifica" })).toBeVisible();
 });

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
-import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
+import { useContrattoGiocato } from "@/hooks/use-contratto-leggibile";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
@@ -86,8 +86,8 @@ function spiegazioneMuto(motivo: MotivoBen | null, t: (frase: string) => string)
  * farle fare a nessuno.
  */
 export default function TorneoLicitaPage() {
-  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
+  const contrattoGiocato = useContrattoGiocato();
   const { user, loading } = useSharedAuth();
   const [tipo, setTipo] = useState<Tipo>("giornaliero");
   const [torneo, setTorneo] = useState<TorneoCorrente | null>(null);
@@ -312,6 +312,10 @@ export default function TorneoLicitaPage() {
     );
   }
 
+  // Le dichiarazioni dei robot prima di Sud non contano: «Hai una mano a metà»
+  // si dice solo a chi ha già parlato.
+  const haiDichiarato = !!mano && bids.length > ["south", "east", "north", "west"].indexOf(mano.dealer);
+
   if (mano && aperto) {
     const daSalvare = !!registrazione && !manoArchiviata(registrazione);
     const scaduta = registrazione === "sessione-scaduta";
@@ -368,7 +372,7 @@ export default function TorneoLicitaPage() {
         esito={esito && (
           <EsitoAsta
             stelle={esito.stelle}
-            contratto={giocato ? t("{contratto} di {posto}", { contratto: `${giocato.level}${contrattoLeggibile(`1${giocato.strain}`).slice(1)}${giocato.doppio === 1 ? "" : giocato.doppio === 2 ? "X" : "XX"}`, posto: t(NOME[giocato.declarer]) }) : t("Passo generale")}
+            contratto={contrattoGiocato(giocato)}
             commento={esito.commento}
           />
         )}
@@ -504,11 +508,11 @@ export default function TorneoLicitaPage() {
       {mano && (
         <section className="mb-6 rounded-2xl panno-bg p-4 text-white">
           <p className="text-center text-base font-semibold">
-            {bids.length && !esito ? t("Hai una mano a metà") : t("Mano {n} di {di}", { n: mano.numero, di: torneo?.quante ?? 8 })}
+            {haiDichiarato && !esito ? t("Hai una mano a metà") : t("Mano {n} di {di}", { n: mano.numero, di: torneo?.quante ?? 8 })}
           </p>
           <Ventaglio carte={ordinaManoAlternata(mano.hands.south)} larghezza={52} etichetta={t("Le tue carte")} />
           <Button onClick={() => setAperto(true)} className="mt-3 h-14 w-full rounded-xl text-lg font-bold">
-            {bids.length && !esito ? t("Riprendi la mano") : t("Dichiara la mano")}
+            {haiDichiarato && !esito ? t("Riprendi la mano") : t("Dichiara la mano")}
           </Button>
         </section>
       )}

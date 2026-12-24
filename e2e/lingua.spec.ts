@@ -124,16 +124,16 @@ test.describe("le stringhe tradotte", () => {
 test("l'hub dei giochi è tradotto, e in italiano resta italiano", async ({ page }) => {
   await login(page);
   // Dal 18/11/2026 l'hub è a tessere per gruppi: il riquadro «Inizia da
-  // qui» non c'è più, il titolo del gruppo «Sfide» c'è sempre.
+  // qui» non c'è più, il titolo del gruppo «Sfida» c'è sempre.
   await page.goto("/en/gioca");
-  await expect(page.getByText("Challenges", { exact: true }).first(), "l'hub deve essere in inglese").toBeVisible({
+  await expect(page.getByText("Challenge", { exact: true }).first(), "l'hub deve essere in inglese").toBeVisible({
     timeout: 45_000,
   });
   await expect(page.getByText("Bid and See").first()).toBeVisible();
 
   await page.goto("/gioca");
-  await expect(page.getByText("Sfide", { exact: true }).first()).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByText("Challenges", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Sfida", { exact: true }).first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByText("Challenge", { exact: true })).toHaveCount(0);
 });
 
 test("una partita di licita si gioca in inglese", async ({ page }) => {
@@ -148,7 +148,7 @@ test("una partita di licita si gioca in inglese", async ({ page }) => {
   await expect(page.getByText("You're South", { exact: false }).first()).toBeVisible({
     timeout: 90_000,
   });
-  const apri = page.getByRole("button", { name: "Dichiara 1♣" });
+  const apri = page.getByRole("button", { name: "Bid 1 clubs" });
   await expect(apri).toBeEnabled({ timeout: 60_000 });
   await apri.click();
 

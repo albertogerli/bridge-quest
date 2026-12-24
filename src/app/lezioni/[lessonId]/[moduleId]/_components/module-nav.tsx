@@ -37,9 +37,9 @@ export function ModuleNav({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3 }}
-      className="fixed bottom-0 left-0 right-0 px-5 pb-[calc(var(--margine-basso)+0.75rem)] lg:pb-6 z-40"
+      className="fixed bottom-0 left-0 right-0 z-40 px-5 pb-[calc(var(--margine-basso)+0.75rem)] lg:sticky lg:pb-6"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-3xl">
         {currentStep > 0 && !isLastStep && (
           <div className="flex justify-center mb-1.5">
             <button

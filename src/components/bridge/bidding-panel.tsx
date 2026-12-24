@@ -2,7 +2,8 @@
 
 import { SegnoSeme } from "@/components/bridge/faccia-carta";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
-import { bidAriaLabel, normalizeSuit, positionAriaLabel } from "@/lib/card-labels";
+import { useEtichettaDichiarazione } from "@/hooks/use-etichetta-dichiarazione";
+import { normalizeSuit, positionAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
 
 export interface BiddingData {
@@ -29,12 +30,13 @@ const CHIAMATE: Record<string, { testo: string; classe: string }> = {
 
 /** Una dichiarazione, con il seme disegnato e i colori del mazzo. */
 function BidCell({ bid }: { bid: string }) {
+  const etichetta = useEtichettaDichiarazione();
   const contrattoLeggibile = useContrattoLeggibile();
   if (bid === "—") return <span className="text-muted-foreground/50" aria-hidden="true">—</span>;
   const chiamata = CHIAMATE[bid];
   const seme = chiamata ? null : normalizeSuit(bid.slice(1));
   return (
-    <span className={`inline-flex items-center justify-center text-lg font-extrabold leading-none ${chiamata?.classe ?? ""}`} role="img" aria-label={bidAriaLabel(bid)}>
+    <span className={`inline-flex items-center justify-center text-lg font-extrabold leading-none ${chiamata?.classe ?? ""}`} role="img" aria-label={etichetta(bid)}>
       <span aria-hidden="true">{chiamata?.testo ?? bid[0]}</span>
       {!chiamata && (seme
         ? <span style={{ color: `var(--seme-${seme})` }} aria-hidden="true"><SegnoSeme seme={seme} className="h-[0.95em] w-[0.95em]" /></span>

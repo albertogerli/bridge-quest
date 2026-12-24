@@ -4,7 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { SegnoSeme } from "@/components/bridge/faccia-carta";
 import type { Suit } from "@/lib/bridge-engine";
-import { bidAriaLabel } from "@/lib/card-labels";
+import { useEtichettaDichiarazione } from "@/hooks/use-etichetta-dichiarazione";
 import {
   CONTRO, DENOMINAZIONI, PASSO, SURCONTRO,
   astaFinita, dichiarazioniLecite, righeAsta, turno,
@@ -146,6 +146,7 @@ export function GrigliaAsta({
   robot?: boolean;
 }) {
   const t = useT();
+  const etichetta = useEtichettaDichiarazione();
   const righe = righeAsta(dealer, bids);
   /*
    * CHE COSA VUOL DIRE. Si tocca una dichiarazione e sotto la griglia compare
@@ -201,7 +202,7 @@ export function GrigliaAsta({
                     type="button"
                     onClick={() => setChiesta(scelta ? null : { i: indice, lunghezza: bids.length })}
                     aria-expanded={scelta}
-                    aria-label={t("Che cosa vuol dire {bid} di {posto}?", { bid: bidAriaLabel(bid), posto: t(ETICHETTA[p]) })}
+                    aria-label={t("Che cosa vuol dire {bid} di {posto}?", { bid: etichetta(bid), posto: t(ETICHETTA[p]) })}
                     className={`flex min-h-10 w-full items-center justify-center text-lg font-extrabold hover:bg-primary/5 ${
                       scelta ? "bg-primary/10 ring-2 ring-inset ring-primary" : ""
                     }`}
@@ -258,6 +259,7 @@ export function GrigliaAsta({
  */
 export function CassettoAsta({ dealer, bids, onDichiara, attivo = true }: { dealer: Posto; bids: string[]; onDichiara: (bid: string) => void; attivo?: boolean }) {
   const t = useT();
+  const etichetta = useEtichettaDichiarazione();
   const lecite = dichiarazioniLecite(dealer, bids);
   const minimo = lecite.contratti.length ? Number(lecite.contratti[0][0]) : 7;
   const [scelto, setScelto] = useState<{ livello: number; lunghezza: number } | null>(null);
@@ -272,7 +274,7 @@ export function CassettoAsta({ dealer, bids, onDichiara, attivo = true }: { deal
         type="button"
         disabled={!ok}
         onClick={() => onDichiara(bid)}
-        aria-label={t("Dichiara {bid}", { bid: bidAriaLabel(bid) })}
+        aria-label={t("Dichiara {bid}", { bid: etichetta(bid) })}
         className={`flex items-center justify-center rounded-xl border font-extrabold transition-transform active:scale-95 ${classe} ${
           ok ? `bg-card ${TONO[d]} text-foreground` : "border-transparent bg-muted text-muted-foreground opacity-45"
         }`}

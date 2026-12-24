@@ -11,6 +11,7 @@ import { calcTableAndPar, type DdsTable } from "@/lib/dds-table";
 import type { Strain } from "@/lib/minibridge";
 import { contestoDaEsito, valutaLicita, type EsitoLicita, type Metro } from "@/lib/stelle-licita";
 import { benBid } from "@/lib/ben-client";
+import { useContrattoGiocato } from "@/hooks/use-contratto-leggibile";
 import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
@@ -80,6 +81,7 @@ interface Mano {
  */
 export default function LicitaPage() {
   const t = useT();
+  const contrattoGiocato = useContrattoGiocato();
   const router = useRouter();
   const [seed] = useState(() => Math.floor(Date.now() % 1_000_000));
   const [round, setRound] = useState(0);
@@ -139,7 +141,7 @@ export default function LicitaPage() {
         contesto: contestoDaEsito(null),
         tr: t,
       });
-      setContrattoFinale("Passo generale");
+      setContrattoFinale(contrattoGiocato(null));
       setGiocato(null);
       setEsito(voto);
       setStelleTotali((s) => s + voto.stelle);
@@ -173,10 +175,7 @@ export default function LicitaPage() {
       contesto: contestoDaEsito(e),
       tr: t,
     });
-    setContrattoFinale(
-      `${e.contratto} di ${ETICHETTA[e.declarer]} — ${e.prese} prese` +
-        (e.lato === "ns" ? "" : " (dichiarano gli avversari)")
-    );
+    setContrattoFinale(contrattoGiocato(e));
     setGiocato({ level: e.level, strain: e.strain, declarer: e.declarer, lato: e.lato, doppio: e.doppio });
     setEsito(voto);
     setStelleTotali((s) => s + voto.stelle);

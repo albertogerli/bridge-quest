@@ -41,15 +41,15 @@ test.describe("licita dalla scorta condivisa", () => {
     await login(page);
     await page.goto("/gioca/licita");
 
-    // La mano compare: quattro righe di carte e i punti onori.
-    await expect(page.getByText(/PO/).first()).toBeVisible({ timeout: 30_000 });
+    // La mano compare: il ventaglio con i punti onori.
+    await expect(page.getByText(/\d+ punti/).first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/Sei Sud/)).toBeVisible();
 
     // Si dichiara 1♣ e gli altri passano: l'asta chiude su un contratto vero,
     // quindi si arriva al voto e non a un passo generale. Il pulsante è attivo
     // solo quando tocca davvero a te — le mani della scorta ruotano il
     // mazziere, quindi prima possono parlare i robot.
-    const apri = page.getByRole("button", { name: "Dichiara 1♣" });
+    const apri = page.getByRole("button", { name: "Dichiara 1 fiori" });
     await expect(
       apri,
       "il turno non è mai arrivato a Sud: l'asta non è partita dal mazziere giusto"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useContrattoGiocato } from "@/hooks/use-contratto-leggibile";
 import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
@@ -79,6 +80,7 @@ export function CompitoLicitaMano({
   stelleDallInsegnante?: boolean;
 }) {
   const t = useT();
+  const contrattoGiocato = useContrattoGiocato();
   const dealer = mazziereDellaMano(smazzata);
   const vulnerability = smazzata.vulnerability;
   const deal = smazzata.hands;
@@ -140,13 +142,10 @@ export function CompitoLicitaMano({
     });
     setEsito(voto);
     if (e) {
-      setContrattoFinale(
-        `${e.contratto} di ${t(ETICHETTA[e.declarer])} — ${e.prese} prese` +
-          (e.lato === "ns" ? "" : ` ${t("(dichiarano gli avversari)")}`),
-      );
+      setContrattoFinale(contrattoGiocato(e));
       setGiocato({ level: e.level, strain: e.strain, declarer: e.declarer, doppio: e.doppio });
     } else {
-      setContrattoFinale(t("Passo generale"));
+      setContrattoFinale(contrattoGiocato(null));
       setGiocato(null);
     }
     const riga = rigaCompitoLicita({
