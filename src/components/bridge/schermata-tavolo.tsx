@@ -309,9 +309,9 @@ function ContoPrese({ dichiarante, difesa: loro, obiettivo, inDifesa, finita }: 
       aria-label={t("Prese fatte: {n} su {m}. Avversari: {a}", { n: mie, m: servono, a: altre })}
       className="flex items-center gap-2"
     >
-      <span className="flex min-w-0 flex-wrap gap-[3px]" aria-hidden="true">
+      <span className="flex shrink-0 gap-0.5" aria-hidden="true">
         {Array.from({ length: Math.max(servono, mie) }, (_, i) => (
-          <span key={i} className={`h-4 w-2 rounded-[2px] transition-colors ${i < mie ? (i < servono ? "bg-[#ffd873]" : "bg-white") : "bg-white/25"}`} />
+          <span key={i} className={`h-4 ${servono > 9 ? "w-1.5" : "w-2"} rounded-[2px] transition-colors ${i < mie ? (i < servono ? "bg-[#ffd873]" : "bg-white") : "bg-white/25"}`} />
         ))}
       </span>
       <span className="whitespace-nowrap text-sm font-semibold tabular-nums" aria-hidden="true">

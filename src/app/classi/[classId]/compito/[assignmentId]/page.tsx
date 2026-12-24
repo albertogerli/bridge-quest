@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, use } from "react";
+import { useEffect, useMemo, useRef, useState, use, type ReactNode } from "react";
 import { Briciole } from "@/components/briciole";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "motion/react";
@@ -75,6 +75,8 @@ export default function CompitoPage({
   const [domande, setDomande] = useState<Map<string, EsercizioPerAllievo>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  /** Cresce a ogni «Rigioca»: la mano riparte da capo. */
+  const [giro, setGiro] = useState(0);
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   /** I commenti dell'insegnante sulle mani: i propri e quelli per tutta la classe. */
   const [commenti, setCommenti] = useState<CommentoCompito[]>([]);
@@ -237,8 +239,6 @@ export default function CompitoPage({
           } catch (err) {
             segnalaSalvoRete("compito-licita:gioco", err);
           }
-          setGiocoLicita(null);
-          setCurrentIndex(null);
         }}
         onBack={() => {
           setGiocoLicita(null);
@@ -295,8 +295,11 @@ export default function CompitoPage({
   // Playing a hand
   if (currentIndex !== null && currentIndex < hands.length) {
     const smazzata = hands[currentIndex];
+    // La prima ancora da fare: si passa di mano in mano senza tornare all'elenco.
+    const prossima = hands.findIndex((h, i) => i !== currentIndex && !doneIds.has(h.id));
     return (
       <CompitoHandGame
+        key={`${smazzata.id}-${giro}`}
         smazzata={smazzata}
         minibridge={assignment.minibridge}
         soloObiettivoCompito={assignment.solo_obiettivo}
@@ -316,9 +319,11 @@ export default function CompitoPage({
           setDoneIds((prev) => new Set(prev).add(smazzata.id));
           // Con il gioco registrato: «Rivedi» c'è subito, senza ricaricare.
           setResults((prev) => new Map(prev).set(smazzata.id, { made: score >= 0, result: score, details }));
-          setCurrentIndex(null);
         }}
         onBack={() => setCurrentIndex(null)}
+        onNext={prossima >= 0 ? () => setCurrentIndex(prossima) : undefined}
+        onRigioca={() => setGiro((g) => g + 1)}
+        dopo={results.has(smazzata.id) && <SoluzioneMano smazzata={smazzata} ricarica={results} assignmentId={assignmentId} />}
       />
     );
   }
@@ -784,8 +789,8 @@ function SoluzioneMano({
     <div className="mt-3 space-y-3 border-t border-border pt-3">
       {/*
         Il confronto e la prova stanno QUI, sulla mano già giocata, e non nella
-        schermata di fine mano: lì si torna all'elenco dopo due secondi, e una
-        cosa che si vuole guardare con calma va messa dove si può tornare.
+        schermata di fine mano: una cosa che si vuole guardare con calma va
+        messa dove si può tornare.
       */}
       {assignmentId && !licita && (
         <ConfrontoClasse assignmentId={assignmentId} smazzataId={smazzata.id} />
@@ -859,6 +864,10 @@ interface CompitoHandGameProps {
   totalHands: number;
   onFinish: (score: number, details: Record<string, unknown>) => void;
   onBack: () => void;
+  onNext?: () => void;
+  onRigioca?: () => void;
+  /** Il confronto con la classe e la spiegazione, sotto l'esito. */
+  dopo?: ReactNode;
   /** Il compito si gioca senza dichiarazione. */
   minibridge?: boolean;
   /** La scelta dell'insegnante: contratto o solo «almeno X prese». Vedi `soloObiettivo`. */
@@ -876,7 +885,7 @@ interface CompitoHandGameProps {
   dopoLicita?: { contract: string; declarer: Position; bidding: BiddingData };
 }
 
-function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, minibridge, dopoLicita, soloObiettivoCompito }: CompitoHandGameProps) {
+function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, onNext, onRigioca, dopo, minibridge, dopoLicita, soloObiettivoCompito }: CompitoHandGameProps) {
   const t = useT();
   const contratto = dopoLicita?.contract ?? smazzata.contract;
   const bidding = dopoLicita?.bidding ?? smazzata.bidding;
@@ -996,10 +1005,9 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
       };
 
       // score = bridge result (e.g. +1, 0, -2); details power the heatmap.
-      const avvio = Date.now();
-      void classifica().then((errors) => setTimeout(
-        () =>
-          onFinish(res.result, {
+      // Si registra SUBITO e chi ha giocato resta sull'esito finché vuole:
+      // prima la schermata tornava da sola all'elenco dopo due secondi.
+      void classifica().then((errors) => onFinish(res.result, {
             tricksMade: res.tricksMade,
             tricksNeeded: res.tricksNeeded,
             result: res.result,
@@ -1016,11 +1024,7 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
             play: statoFinale
               ? { hands: statoFinale.hands, tricks: statoFinale.tricks }
               : undefined,
-          }),
-        // La celebrazione dura 2,2 secondi: se il calcolo ne ha già presi, non
-        // si aspetta due volte.
-        Math.max(0, 2200 - (Date.now() - avvio))
-      ));
+          }));
     }
   }, [game.phase, game.result, game.gameState, declarer, difesa, giocatori, smazzata, contratto, onFinish, play]);
 
@@ -1033,6 +1037,8 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
   const riuscita = !!esito && (difesa ? esito.result < 0 : esito.result >= 0);
 
   return (
+    <>
+    <CelebrationCombo trigger={showCelebration} type={riuscita ? (Math.abs(esito?.result ?? 0) >= 2 ? "epic" : "medium") : "small"} />
     <PartitaAlTavolo
       game={{
         ...game,
@@ -1055,9 +1061,14 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, m
       // In minibridge la cassetta non si mostra: l'allievo della prima lezione
       // non l'ha ancora vista, ed è la cosa che il minibridge serve a evitare.
       alCentro={minibridge ? <PannelloMinibridge mani={smazzata.hands} compatto /> : undefined}
-      azioniFine={[{ etichetta: t("Continua →"), onClick: onBack }]}
+      azioniFine={[
+        ...(!riuscita && onRigioca ? [{ etichetta: t("Rigioca"), onClick: onRigioca }] : []),
+        ...(onNext ? [{ etichetta: t("Prossima mano"), onClick: onNext }] : []),
+        ...(riuscita || !onNext ? [{ etichetta: t("Torna al compito"), onClick: onBack }] : []),
+      ]}
     >
-      <CelebrationCombo trigger={showCelebration} type={riuscita ? (Math.abs(esito?.result ?? 0) >= 2 ? "epic" : "medium") : "small"} />
+      {dopo && <div className="mx-auto max-w-2xl rounded-2xl border border-border bg-card px-4 pb-4 text-base">{dopo}</div>}
     </PartitaAlTavolo>
+    </>
   );
 }
