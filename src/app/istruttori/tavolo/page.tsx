@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Users, Play, Square } from "lucide-react";
+import { Eye, EyeOff, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { CaricaSet, perIlTavolo } from "@/components/istruttori/carica-set";
@@ -53,6 +53,7 @@ import { VideoTavolo } from "@/components/bridge/video-tavolo";
 import { PulsanteSegnalazione } from "@/components/pulsante-segnalazione";
 import { SondaggioAula } from "@/components/istruttori/sondaggio-aula";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { Briciole } from "@/components/briciole";
 import { TavoliAula } from "@/components/istruttori/tavoli-aula";
 
@@ -553,15 +554,7 @@ function Tavolo() {
           }}
         />
       )}
-      <header className="mb-5">
-        <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-          <Users className="w-6 h-6 text-figb" aria-hidden="true" />
-          {t("Tavolo condiviso")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Tu vedi tutte e quattro le mani. Gli allievi vedono solo la propria, e le altre quando le scopri tu.")}
-        </p>
-      </header>
+      <TestataPagina compatta titolo={t("Tavolo condiviso")} sotto={t("Tu vedi tutte e quattro le mani. Gli allievi vedono solo la propria, e le altre quando le scopri tu.")} gettone="tavolo" fondo="panno" className="mb-5" />
 
       <div className="rounded-2xl border border-border bg-card p-5 mb-5 flex flex-wrap items-end gap-3">
         <div>

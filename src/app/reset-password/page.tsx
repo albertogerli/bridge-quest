@@ -108,15 +108,15 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-card flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="bg-card rounded-2xl shadow-lg border border-border/50 p-8">
+        <div className="bg-card rounded-3xl shadow-lg border border-border p-6 sm:p-8">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Lock className="w-8 h-8 text-primary" />
             </div>
-            <h1 className="font-display text-2xl font-bold text-foreground">{t("Nuova Password")}</h1>
-            <p className="text-sm text-muted-foreground mt-2">
+            <h1 className="font-display text-3xl font-bold text-foreground">{t("Nuova Password")}</h1>
+            <p className="text-base text-muted-foreground mt-2">
               {t("Inserisci la tua nuova password")}
             </p>
           </div>

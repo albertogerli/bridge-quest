@@ -46,6 +46,7 @@ import {
 } from "@/lib/instructors";
 import { Play, CheckCircle2, XCircle, Lightbulb, RotateCcw, MessageSquareText, Eye, EyeOff } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { CompitoLicitaMano, type ContrattoDaGiocare } from "@/components/classi/compito-licita-mano";
 import { licitaInAscii, stelleScritte } from "@/lib/compito-licita";
@@ -384,11 +385,9 @@ export default function CompitoPage({
       />
 
       <div className="mb-2">
-        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-          {assignment.title}
-        </h1>
+        <TestataPagina compatta titolo={assignment.title} gettone="esercizi" fondo="fiori" />
         {assignment.instructor_note && (
-          <p className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          <p className="mt-3 rounded-2xl border border-border bg-card p-4 text-base">
             {assignment.instructor_note}
           </p>
         )}

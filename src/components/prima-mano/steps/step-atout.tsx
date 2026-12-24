@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { MiniCard } from "../mini-card";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
@@ -27,6 +28,7 @@ function ChoiceCard({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
     <motion.button
       onClick={onClick}
@@ -39,18 +41,18 @@ function ChoiceCard({
             : {}
       }
       transition={{ duration: 0.4 }}
-      className={`w-full rounded-[24px] border p-4 text-left transition-all ${
+      className={`w-full rounded-2xl border p-4 text-left transition-all ${
         selected
           ? correct
-            ? "border-emerald-300 bg-emerald-50 shadow-[0_10px_30px_rgba(16,185,129,0.12)]"
-            : "border-rose-300 bg-rose-50 shadow-[0_10px_30px_rgba(244,63,94,0.12)]"
+            ? "border-emerald-600 bg-emerald-600/10"
+            : "border-rose-600 bg-rose-600/10"
           : disabled
-            ? "border-gray-200 bg-[#f9f6f0] opacity-50"
-            : "border-gray-200 bg-white hover:border-[#003DA5]/30 hover:bg-[#f7f9ff]"
+            ? "border-border bg-muted opacity-50"
+            : "border-border bg-card hover:border-primary hover:shadow-md"
       }`}
     >
-      <p className="text-sm font-bold text-[#12305f]"><GlossaryText>{label}</GlossaryText></p>
-      <p className="mt-1 text-sm leading-6 text-[#5c677d]"><GlossaryText>{description}</GlossaryText></p>
+      <p className="text-base font-bold text-foreground"><GlossaryText>{t(label)}</GlossaryText></p>
+      <p className="mt-1 text-base leading-6 text-muted-foreground"><GlossaryText>{t(description)}</GlossaryText></p>
     </motion.button>
   );
 }
@@ -99,25 +101,25 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.15 }}
-            className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2"
+            className="inline-flex items-center gap-2 rounded-full border border-rose-600/40 bg-rose-600/10 px-4 py-2"
           >
             <SuitSymbol suit="heart" size="md" />
-            <span className="text-sm font-bold text-rose-700">{t("Giocato")}</span>
+            <span className="text-base font-bold text-foreground">{t("Giocato")}</span>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 }}
-            className="inline-flex items-center gap-2 rounded-full border border-[#c8a44e]/40 bg-[#fffdf5] px-4 py-2"
+            className="inline-flex items-center gap-2 rounded-full border border-gold bg-card px-4 py-2"
           >
             <SuitSymbol suit="spade" size="md" />
-            <span className="text-sm font-bold text-[#8f6b16]">{t("Atout")}</span>
+            <span className="text-sm font-bold text-amber-600">{t("Atout")}</span>
           </motion.div>
         </div>
 
         {/* Animation area */}
-        <div className="rounded-[28px] border border-gray-200 bg-white p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8] mb-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <p className="text-base font-bold text-foreground mb-4 text-center">
             {t("Il taglio in azione")}
           </p>
 
@@ -133,12 +135,9 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
                     : { opacity: 0.4, x: -30, scale: 0.85 }
               }
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-[22px] border border-gray-200 bg-[#fffaf0] px-5 py-4 text-center shadow-sm"
+              className="w-18"
             >
-              <p className="text-2xl font-black text-red-600">K</p>
-              <div className="mt-1.5 flex justify-center">
-                <SuitSymbol suit="heart" size="md" />
-              </div>
+              <MiniCard card={{ rank: "K", suit: "heart" }} fissa />
             </motion.div>
 
             {/* Spade card (trump) swoops in */}
@@ -148,15 +147,9 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
                   initial={{ opacity: 0, x: 80, y: 40, rotate: 15 }}
                   animate={{ opacity: 1, x: 30, y: 0, rotate: -2 }}
                   transition={{ duration: 0.5, type: "spring", bounce: 0.3 }}
-                  className="rounded-[22px] border-2 border-[#c8a44e] bg-[#fffdf5] px-5 py-4 text-center shadow-lg shadow-[#c8a44e]/20"
+                  className="w-18"
                 >
-                  <p className="text-2xl font-black text-[#12305f]">2</p>
-                  <div className="mt-1.5 flex justify-center">
-                    <SuitSymbol suit="spade" size="md" />
-                  </div>
-                  <div className="mt-1 flex justify-center">
-                    <Zap className="h-3.5 w-3.5 text-[#c8a44e]" />
-                  </div>
+                  <MiniCard card={{ rank: "2", suit: "spade" }} fissa />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -167,7 +160,7 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="mt-3 text-center text-sm text-[#5c677d]"
+              className="mt-3 text-center text-sm text-muted-foreground"
             >
               {t("Anche un 2 di atout batte il Re di cuori!")}
             </motion.p>
@@ -179,9 +172,9 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="rounded-[28px] border border-gray-200 bg-white p-5"
+          className="rounded-2xl border border-border bg-card p-5"
         >
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8] mb-3">
+          <p className="text-base font-bold text-foreground mb-3">
             {t("Il taglio è obbligatorio?")}
           </p>
           <div className="grid gap-3">
@@ -209,15 +202,15 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className={`rounded-[24px] border px-4 py-3 text-sm leading-6 ${
+            className={`rounded-2xl border px-4 py-3 text-base leading-6 ${
               choice === "no"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-rose-300 bg-rose-50 text-rose-800"
+                ? "border-emerald-600/40 bg-emerald-600/10 text-foreground"
+                : "border-rose-600/40 bg-rose-600/10 text-foreground"
             }`}
           >
             <GlossaryText>{choice === "no"
-              ? "Giusto! Tagliare è un'opzione, non un obbligo. A volte conviene scartare una carta inutile piuttosto che sprecare un atout."
-              : "No, il taglio non è mai obbligatorio. Puoi sempre scegliere di scartare una carta di un altro seme."}</GlossaryText>
+              ? t("Giusto! Tagliare è un'opzione, non un obbligo. A volte conviene scartare una carta inutile piuttosto che sprecare un atout.")
+              : t("No, il taglio non è mai obbligatorio. Puoi sempre scegliere di scartare una carta di un altro seme.")}</GlossaryText>
           </motion.div>
         )}
 
@@ -228,7 +221,7 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
             <Button
               onClick={() => onComplete(firstTry.current ? 10 : 5)}
               size="lg"
-              className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+              className="h-14 w-full rounded-full text-lg font-bold"
             >
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />

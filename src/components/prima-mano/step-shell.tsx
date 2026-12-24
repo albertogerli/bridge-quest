@@ -2,30 +2,33 @@ import { ReactNode } from "react";
 import { useT } from "@/contexts/traduzioni-provider";
 import { GlossaryText } from "@/components/beginner/glossary-text";
 
+/** Un passo della prima mano: il titolo sul panno, quello che si fa su un foglio chiaro sotto. */
 export function StepShell({
   kicker,
   title,
   body,
+  sopra,
   children,
 }: {
   kicker: string;
   title: string;
   body: string;
+  /** Le carte, sopra il titolo. */
+  sopra?: ReactNode;
   children?: ReactNode;
 }) {
   const t = useT();
   return (
-    <div className="rounded-[32px] border border-gray-200 bg-[#fffaf0] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
-      <div className="mb-4 inline-flex rounded-full border border-[#c8a44e]/30 bg-[#c8a44e]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#7a5a0f]">
-        {t(kicker)}
+    <div className="mx-auto max-w-xl lg:max-w-none">
+      {sopra && <div className="mb-6 drop-shadow-xl">{sopra}</div>}
+      <div className="text-white">
+        <p className="text-base font-semibold text-white/85">{t(kicker)}</p>
+        <h1 className="mt-1 max-w-[18ch] font-display text-4xl font-bold leading-[1.05] text-balance sm:text-5xl">{title}</h1>
+        <p className="mt-3 max-w-xl text-lg leading-7 text-white/90">
+          <GlossaryText>{t(body)}</GlossaryText>
+        </p>
       </div>
-      <h1 className="max-w-[16ch] text-3xl font-bold leading-[1.05] text-[#12305f] sm:text-4xl">
-        {title}
-      </h1>
-      <p className="mt-4 max-w-xl text-[15px] leading-7 text-[#44536d]">
-        <GlossaryText>{body}</GlossaryText>
-      </p>
-      {children}
+      <div className="mt-6 rounded-3xl bg-card p-4 text-card-foreground shadow-2xl sm:p-6 [&>*:first-child]:mt-0">{children}</div>
     </div>
   );
 }

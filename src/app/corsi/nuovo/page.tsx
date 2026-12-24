@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Plus, Trash2, Upload, X } from "lucide-react";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useAsdClubs } from "@/store/use-asd-store";
 import { createClient } from "@/lib/supabase/client";
@@ -212,17 +213,14 @@ function NuovoCorso() {
   if (!user) {
     return (
       <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <div className="max-w-xl rounded-2xl border border-border bg-card p-6">
-          <h1 className="font-display text-2xl font-bold text-balance">{t("Pubblica il tuo corso di bridge")}</h1>
-          <p className="mt-2 text-pretty text-muted-foreground">
-            {t("Compili un modulo con circolo, date, orari, maestro e locandina. Dopo un controllo il corso compare nella pagina dei corsi, gratis, con il tuo telefono. Ti scriviamo quando è online.")}
-          </p>
+        <TestataPagina titolo={t("Pubblica il tuo corso di bridge")} sotto={t("Compili un modulo con circolo, date, orari, maestro e locandina. Dopo un controllo il corso compare nella pagina dei corsi, gratis, con il tuo telefono. Ti scriviamo quando è online.")} gettone="corsi" fondo="fiori" className="mb-5" />
+        <div className="max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-sm">
           <p className="mt-2 text-pretty text-muted-foreground">{t("Per caricarlo serve un account BridgeLab: così puoi correggerlo dopo.")}</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/login?redirect=%2Fcorsi%2Fnuovo" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90">
+            <Link href="/login?redirect=%2Fcorsi%2Fnuovo" className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground hover:bg-primary/90">
               {t("Entra o crea un account")}
             </Link>
-            <Link href="/corsi" className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 font-semibold hover:bg-muted">
+            <Link href="/corsi" className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-semibold hover:bg-muted">
               {t("Guarda i corsi")}
             </Link>
           </div>
@@ -242,7 +240,7 @@ function NuovoCorso() {
               ? t("Fino all'approvazione resta online la versione di prima. Ti scriviamo appena la nuova è pubblicata.")
               : t("Lo controlliamo e ti scriviamo appena è online, di solito entro un giorno.")}
           </p>
-          <Link href="/corsi" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90">
+          <Link href="/corsi" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground hover:bg-primary/90">
             {t("Guarda i corsi")}
           </Link>
         </div>
@@ -252,12 +250,7 @@ function NuovoCorso() {
 
   return (
     <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-      <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-bold text-balance">{sostituisce ? t("Modifica il corso") : t("Pubblica il tuo corso")}</h1>
-        <p className="mt-2 text-pretty text-muted-foreground">
-          {t("Lo controlliamo prima di pubblicarlo e ti scriviamo quando è online. I campi facoltativi lo dicono.")}
-        </p>
-      </header>
+      <TestataPagina titolo={sostituisce ? t("Modifica il corso") : t("Pubblica il tuo corso")} sotto={t("Lo controlliamo prima di pubblicarlo e ti scriviamo quando è online. I campi facoltativi lo dicono.")} gettone="corsi" fondo="fiori" indietro={{ href: "/corsi", testo: t("Corsi") }} />
 
       {miei.length > 0 && (
         <section className="mt-6 max-w-2xl rounded-2xl border border-border bg-card p-4" aria-labelledby="miei-corsi">

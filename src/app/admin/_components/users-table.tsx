@@ -26,9 +26,9 @@ export function UsersTable({
 }) {
   const t = useT();
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-      <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">
+    <div className="bg-card rounded-2xl border border-border overflow-hidden">
+      <div className="p-5 border-b border-border flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-foreground">
           Utenti ({users.length})
         </h2>
         <input
@@ -36,13 +36,13 @@ export function UsersTable({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t("Cerca per nome, BBO o email...")}
-          className="w-60 h-10 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#003DA5]"
+          className="w-60 h-10 px-4 rounded-xl border border-border bg-muted text-sm focus:outline-none focus:ring-2 focus:ring-[#003DA5]"
         />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <tr className="bg-muted text-left text-xs font-semibold text-muted-foreground">
               <SortTh label="Utente" field="display_name" current={sortKey} dir={sortDir} onClick={onSort} />
               <SortTh label="Tipo" field="profile_type" current={sortKey} dir={sortDir} onClick={onSort} />
               <th className="px-5 py-3">BBO</th>
@@ -55,15 +55,15 @@ export function UsersTable({
               <SortTh label="Ultimo accesso" field="last_login" current={sortKey} dir={sortDir} onClick={onSort} />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-border">
             {users.map((u) => (
               <tr key={u.id} className="hover:bg-blue-50/50 transition-colors cursor-pointer" onClick={() => onSelectUser(u.id)}>
                 {/* L'email sta sotto il nome invece che in una colonna sua:
                     la tabella ha già dieci colonne e un indirizzo è lungo. */}
-                <td className="px-5 py-3 font-semibold text-gray-900">
+                <td className="px-5 py-3 font-semibold text-foreground">
                   <span className="hover:text-[#003DA5] hover:underline">{u.display_name || "—"}</span>
                   {u.email && (
-                    <span className="block font-normal text-xs text-gray-400 truncate max-w-[15rem]" title={u.email}>
+                    <span className="block font-normal text-xs text-muted-foreground truncate max-w-[15rem]" title={u.email}>
                       {u.email}
                     </span>
                   )}
@@ -71,10 +71,10 @@ export function UsersTable({
                 <td className="px-5 py-3">
                   <span className="inline-flex items-center gap-1">
                     {PROFILE_EMOJI[u.profile_type] || "❓"}
-                    <span className="capitalize text-gray-600">{u.profile_type}</span>
+                    <span className="capitalize text-muted-foreground">{u.profile_type}</span>
                   </span>
                 </td>
-                <td className="px-5 py-3 text-gray-500">
+                <td className="px-5 py-3 text-muted-foreground">
                   {u.bbo_username || "—"}
                 </td>
                 <td className="px-5 py-3 text-right font-bold text-[#003DA5]">
@@ -83,26 +83,26 @@ export function UsersTable({
                 <td className="px-5 py-3 text-right">
                   {u.streak > 0 ? `🔥 ${u.streak}` : "—"}
                 </td>
-                <td className="px-5 py-3 text-right text-gray-600">
+                <td className="px-5 py-3 text-right text-muted-foreground">
                   {u.hands_played}
                 </td>
-                <td className="px-5 py-3 text-gray-500 text-xs">
+                <td className="px-5 py-3 text-muted-foreground text-xs">
                   {u.asd_name || "—"}
                 </td>
-                <td className="px-5 py-3 text-right text-gray-600 text-xs">
+                <td className="px-5 py-3 text-right text-muted-foreground text-xs">
                   {formatMinutes(u.total_minutes || 0)}
                 </td>
-                <td className="px-5 py-3 text-gray-500 text-xs">
+                <td className="px-5 py-3 text-muted-foreground text-xs">
                   {new Date(u.created_at).toLocaleDateString("it-IT")}
                 </td>
-                <td className="px-5 py-3 text-gray-500 text-xs">
+                <td className="px-5 py-3 text-muted-foreground text-xs">
                   {formatLastLogin(u.last_login)}
                 </td>
               </tr>
             ))}
             {users.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-5 py-10 text-center text-gray-400">
+                <td colSpan={10} className="px-5 py-10 text-center text-muted-foreground">
                   {search ? "Nessun utente trovato" : "Nessun utente registrato"}
                 </td>
               </tr>
@@ -132,7 +132,7 @@ function SortTh({
   const active = current === field;
   return (
     <th
-      className={`px-5 py-3 cursor-pointer hover:text-gray-700 select-none ${align === "right" ? "text-right" : ""}`}
+      className={`px-5 py-3 cursor-pointer hover:text-foreground select-none ${align === "right" ? "text-right" : ""}`}
       onClick={() => onClick(field)}
     >
       {label}

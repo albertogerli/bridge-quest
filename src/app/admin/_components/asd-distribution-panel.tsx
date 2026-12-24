@@ -20,18 +20,18 @@ export function AsdDistributionPanel({
 }) {
   const t = useT();
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5">
-      <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">
+    <div className="bg-card rounded-2xl border border-border p-5">
+      <h2 className="text-sm font-semibold text-muted-foreground mb-3">
         {t("Distribuzione ASD")}
       </h2>
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 mb-3">
+      <div className="flex gap-1 bg-muted rounded-lg p-1 mb-3">
         {([["asd", "Per ASD"], ["province", "Per Provincia"], ["regione", "Per Regione"]] as const).map(([key, label]) => (
           <button
             key={key}
             onClick={() => onTabChange(key)}
             className={`flex-1 text-xs font-semibold py-1.5 rounded-md transition-all ${
-              asdTab === key ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
+              asdTab === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {label}
@@ -44,7 +44,7 @@ export function AsdDistributionPanel({
         value={asdSearch}
         onChange={(e) => onSearchChange(e.target.value)}
         placeholder={`Cerca ${asdTab === "asd" ? "ASD" : asdTab === "province" ? "provincia" : "regione"}...`}
-        className="w-full h-8 px-3 mb-3 rounded-lg border border-gray-200 bg-gray-50 text-xs focus:outline-none focus:ring-2 focus:ring-[#003DA5]/30"
+        className="w-full h-8 px-3 mb-3 rounded-lg border border-border bg-muted text-xs focus:outline-none focus:ring-2 focus:ring-[#003DA5]/30"
       />
       {stats && stats.asdDistribution.length > 0 ? (
         (() => {
@@ -65,10 +65,10 @@ export function AsdDistributionPanel({
 
           return (
             <>
-              <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
                 <span>{filtered.length} {asdTab === "asd" ? "ASD" : asdTab === "province" ? "province" : "regioni"} · {totalUsers} utenti</span>
                 {approx && (
-                  <span className="text-gray-400" title={t("Le mediane di gruppo sono ricostruite dalle mediane per ASD, non dai dati dei singoli utenti")}>
+                  <span className="text-muted-foreground" title={t("Le mediane di gruppo sono ricostruite dalle mediane per ASD, non dai dati dei singoli utenti")}>
                     mediane stimate
                   </span>
                 )}
@@ -78,12 +78,12 @@ export function AsdDistributionPanel({
               </div>
               <div className="space-y-0 max-h-[500px] overflow-y-auto pr-1">
                 {filtered.map((row) => (
-                  <div key={row.label} className={`py-3 border-b border-gray-100 last:border-0 ${row.lowEngagement ? "bg-orange-50/50 -mx-2 px-2 rounded-lg" : ""}`}>
+                  <div key={row.label} className={`py-3 border-b border-border last:border-0 ${row.lowEngagement ? "bg-orange-50/50 -mx-2 px-2 rounded-lg" : ""}`}>
                     {/* Header: name + count + low engagement badge */}
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-800 break-words">{row.label}</p>
-                        {row.detail && <p className="text-xs text-gray-400">{row.detail}</p>}
+                        <p className="text-xs font-semibold text-foreground break-words">{row.label}</p>
+                        {row.detail && <p className="text-xs text-muted-foreground">{row.detail}</p>}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {row.lowEngagement && (
@@ -95,15 +95,15 @@ export function AsdDistributionPanel({
 
                     {/* Group stats (without top user) */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
-                      <span className="text-xs text-gray-500">
-                        Mediana XP{approx ? " (stima)" : ""}: <span className="font-semibold text-gray-700">{row.restMedianXp.toLocaleString("it-IT")}</span>
-                        {row.count > 1 && <span className="text-gray-400 ml-0.5">({row.count - 1} utenti)</span>}
+                      <span className="text-xs text-muted-foreground">
+                        Mediana XP{approx ? " (stima)" : ""}: <span className="font-semibold text-foreground">{row.restMedianXp.toLocaleString("it-IT")}</span>
+                        {row.count > 1 && <span className="text-muted-foreground ml-0.5">({row.count - 1} utenti)</span>}
                       </span>
-                      <span className="text-xs text-gray-500">
-                        Uso mediano{approx ? " (stima)" : ""}: <span className="font-semibold text-gray-700">{formatMinutes(row.restMedianMinutes)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        Uso mediano{approx ? " (stima)" : ""}: <span className="font-semibold text-foreground">{formatMinutes(row.restMedianMinutes)}</span>
                       </span>
                       {row.firstSignup && row.lastActive && (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-muted-foreground">
                           {row.firstSignup} → {row.lastActive}
                         </span>
                       )}
@@ -116,7 +116,7 @@ export function AsdDistributionPanel({
                     </div>
 
                     {/* Bar */}
-                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           row.lowEngagement ? "bg-orange-400/70" :
@@ -132,7 +132,7 @@ export function AsdDistributionPanel({
           );
         })()
       ) : (
-        <p className="text-sm text-gray-400">{t("Nessun utente con ASD associato")}</p>
+        <p className="text-sm text-muted-foreground">{t("Nessun utente con ASD associato")}</p>
       )}
     </div>
   );

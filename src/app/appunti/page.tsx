@@ -1,6 +1,5 @@
 "use client";
 
-import { BookOpen } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAppunti } from "@/hooks/use-appunti";
@@ -8,6 +7,8 @@ import { useProfile } from "@/hooks/use-profile";
 import Link from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
+import { Gettone } from "@/components/tre/gettone";
 
 export default function AppuntiPage() {
   const t = useT();
@@ -29,19 +30,14 @@ export default function AppuntiPage() {
 
   return (
     <div className="min-h-screen bg-background pb-28 lg:pb-8">
-      {/* Testata a foglio (18/11/2026): era una banda blu piena. */}
-      <div className="mx-auto max-w-6xl px-5 pt-6 lg:pt-10">
-        <Link href="/" className="inline-flex min-h-10 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-          {t("← Home")}
-        </Link>
-        <h1 className={`mt-2 font-display font-bold text-balance ${isSenior ? "text-4xl" : "text-3xl lg:text-4xl"}`}>
-          {t("I Miei Appunti")}
-        </h1>
-        <p className={`mt-1 text-muted-foreground ${isSenior ? "text-lg" : ""}`}>
-          {totalRules > 0
+      <div className="mx-auto max-w-6xl px-5 pt-5">
+        <TestataPagina
+          titolo={t("I Miei Appunti")}
+          sotto={totalRules > 0
             ? t("{rules} regole salvate da {lessons} lezioni", { rules: totalRules, lessons: lessonIds.length })
             : t("Le regole che impari verranno salvate qui")}
-        </p>
+          gettone="dispense" fondo="picche"
+        />
       </div>
 
       <div className="mx-auto max-w-6xl px-5 mt-6">
@@ -51,7 +47,7 @@ export default function AppuntiPage() {
             animate={{ opacity: 1, y: 0 }}
             className="rounded-2xl bg-card border border-border shadow-sm p-8 text-center"
           >
-            <BookOpen className="block mb-4 mx-auto size-12 shrink-0" aria-hidden="true" />
+            <Gettone nome="dispense" className="mx-auto mb-3 size-24" />
             <h3 className={`font-bold text-foreground ${isSenior ? "text-lg" : "text-base"}`}>
               {t("Nessun appunto ancora")}
             </h3>

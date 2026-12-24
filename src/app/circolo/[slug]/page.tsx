@@ -13,6 +13,7 @@ import { getProfileConfig, type UserProfile } from "@/hooks/use-profile";
 import { getLevel as getLevelFromXp } from "@/lib/xp-levels";
 import { ChevronRight, Users, Zap, TrendingUp, ArrowLeft } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 
 const medals = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
 
@@ -217,17 +218,15 @@ export default function CircoloPage() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="rounded-2xl bg-primary p-5 shadow-lg mb-5"
+          className="corso-picche relative mb-5 overflow-hidden rounded-3xl p-5 shadow-xl sm:p-8"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-white text-2xl font-bold flex-shrink-0 backdrop-blur-sm">
-              {asdName[0]}
-            </div>
+            <Gettone nome="circolo" className="size-20 shrink-0 drop-shadow-2xl sm:size-28" />
             <div className="flex-1 min-w-0">
-              <h1 className="text-lg font-bold text-white leading-tight truncate">
+              <h1 className="font-display text-3xl font-bold leading-tight text-white text-balance sm:text-4xl">
                 {asdName}
               </h1>
-              <p className="text-xs text-white/60 mt-0.5">
+              <p className="mt-1 text-base text-white/90">
                 {t("Classifica interna del circolo")}
               </p>
             </div>
@@ -239,7 +238,7 @@ export default function CircoloPage() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="flex-1 bg-white/10 rounded-xl p-3 animate-pulse"
+                  className="flex-1 bg-black/25 rounded-2xl p-3 animate-pulse"
                 >
                   <div className="h-5 w-10 bg-white/20 rounded mb-1" />
                   <div className="h-3 w-14 bg-white/10 rounded" />
@@ -248,53 +247,53 @@ export default function CircoloPage() {
             </div>
           ) : stats ? (
             <div className="mt-4 flex gap-3">
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Users className="w-3.5 h-3.5 text-white/70" />
-                  <p className="text-lg font-black text-white">
+                  <p className="font-display text-2xl font-bold tabular-nums text-white">
                     {stats.member_count}
                   </p>
                 </div>
-                <p className="text-xs text-white/50 font-medium">{t("Membri")}</p>
+                <p className="text-sm font-medium text-white/90">{t("Membri")}</p>
               </div>
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Zap className="w-3.5 h-3.5 text-white/70" />
-                  <p className="text-lg font-black text-white">
+                  <p className="font-display text-2xl font-bold tabular-nums text-white">
                     {formatNumber(stats.total_xp)}
                   </p>
                 </div>
-                <p className="text-xs text-white/50 font-medium">
+                <p className="text-sm font-medium text-white/90">
                   {t("XP totale")}
                 </p>
               </div>
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <TrendingUp className="w-3.5 h-3.5 text-white/70" />
-                  <p className="text-lg font-black text-white">
+                  <p className="font-display text-2xl font-bold tabular-nums text-white">
                     {formatNumber(stats.avg_xp)}
                   </p>
                 </div>
-                <p className="text-xs text-white/50 font-medium">
+                <p className="text-sm font-medium text-white/90">
                   {t("XP medio")}
                 </p>
               </div>
             </div>
           ) : (
             <div className="mt-4 flex gap-3">
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
-                <p className="text-lg font-black text-white">--</p>
-                <p className="text-xs text-white/50 font-medium">{t("Membri")}</p>
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
+                <p className="font-display text-2xl font-bold tabular-nums text-white">--</p>
+                <p className="text-sm font-medium text-white/90">{t("Membri")}</p>
               </div>
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
-                <p className="text-lg font-black text-white">--</p>
-                <p className="text-xs text-white/50 font-medium">
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
+                <p className="font-display text-2xl font-bold tabular-nums text-white">--</p>
+                <p className="text-sm font-medium text-white/90">
                   {t("XP totale")}
                 </p>
               </div>
-              <div className="flex-1 bg-white/10 rounded-xl p-3 backdrop-blur-sm">
-                <p className="text-lg font-black text-white">--</p>
-                <p className="text-xs text-white/50 font-medium">
+              <div className="flex-1 bg-black/25 rounded-2xl p-3 backdrop-blur-sm">
+                <p className="font-display text-2xl font-bold tabular-nums text-white">--</p>
+                <p className="text-sm font-medium text-white/90">
                   {t("XP medio")}
                 </p>
               </div>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
-import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { Ventaglio } from "@/components/bridge/ventaglio";
@@ -25,6 +24,7 @@ import {
   riferimento, torneoCorrente,
   type ClassificaTorneo, type EsitoRegistrazione, type ManoCondivisa, type TorneoCorrente, riferimentoUnico } from "@/lib/mani-condivise";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { CondizioniAsta } from "@/components/bridge/condizioni-asta";
 import { chiamaTorneo, manoParziale, type RispostaTorneo } from "@/lib/torneo-licita-client";
 import { votoMano, type ManoTorneo } from "@/lib/torneo-licita-server";
@@ -443,15 +443,9 @@ export default function TorneoLicitaPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold font-display mb-1 flex items-center gap-2">
-        <Trophy className="w-6 h-6 text-gold" aria-hidden="true" />
-        {t("Tornei di licita")}
-      </h1>
+    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+      <TestataPagina titolo={t("Tornei di licita")} sotto={t("Le stesse smazzate per tutti. Si dichiara, si prendono le stelle, si finisce in classifica.")} gettone="torneo-licita" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-4" />
       <p className="text-sm text-muted-foreground mb-4">
-        {t("Le stesse smazzate per tutti. Si dichiara, si prendono le stelle, si finisce in classifica.")}
-      </p>
-      <p className="text-xs text-muted-foreground mb-4">
         {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}
       </p>
 

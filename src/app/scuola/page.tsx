@@ -5,6 +5,7 @@ import Link from "@/components/link";
 import { motion } from "motion/react";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 interface HubCard {
   href: string;
@@ -75,13 +76,7 @@ export default function ScuolaPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#c8a44e]">{t("Scuola di Bridge")}</p>
-        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">{t("Scuola")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("Classi virtuali, compiti e percorsi guidati dai maestri FIGB.")}
-        </p>
-      </div>
+      <TestataPagina titolo={t("Scuola")} sotto={t("Classi virtuali, compiti e percorsi guidati dai maestri FIGB.")} gettone="libreria" fondo="fiori" className="mb-6" />
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -108,7 +103,7 @@ export default function ScuolaPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`font-semibold ${c.highlight ? "text-white" : ""}`}>{t(c.title)}</p>
-                    <p className={`text-xs ${c.highlight ? "text-white/70" : "text-muted-foreground"}`}>{t(c.desc)}</p>
+                    <p className={`text-base ${c.highlight ? "text-white/90" : "text-muted-foreground"}`}>{t(c.desc)}</p>
                   </div>
                   <svg
                     className={`h-4 w-4 shrink-0 ${c.highlight ? "text-white/70" : "text-muted-foreground/50"}`}

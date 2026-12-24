@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { tServer } from "@/lib/traduzioni-server";
 import { ModuloAdesione } from "@/components/modulo-adesione";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { MANO_ESEMPIO, Ventaglio } from "@/components/bridge/ventaglio";
 import type { TestiLocandina } from "@/lib/locandina";
 
 /**
@@ -62,26 +63,22 @@ export default async function EventoPage({ params }: { params: Promise<{ codice:
   if (!evento) notFound();
 
   return (
-    <main className="mx-auto min-h-svh w-full max-w-xl px-5 py-8">
-      {evento.evento && (
-        <span className="inline-block rounded-lg bg-[#003DA5] px-3 py-1.5 text-sm font-bold uppercase tracking-wider text-white">
-          {evento.evento}
-        </span>
-      )}
+    <main className="mx-auto min-h-svh w-full max-w-xl px-4 py-5">
+      <header className="panno-bg overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-8">
+        <div className="mx-auto mb-5 max-w-sm" aria-hidden="true"><Ventaglio carte={MANO_ESEMPIO} /></div>
+        {evento.evento && <p className="text-base font-semibold text-white/90">{evento.evento}</p>}
+        <h1 className="mt-1 font-display text-4xl font-bold leading-[1.05] text-balance">{evento.titolo}</h1>
+        {evento.sottotitolo && <p className="mt-3 text-lg leading-relaxed text-white/90 text-pretty">{evento.sottotitolo}</p>}
+      </header>
 
-      <h1 className="mt-4 font-display text-4xl font-bold leading-tight">{evento.titolo}</h1>
-      {evento.sottotitolo && (
-        <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{evento.sottotitolo}</p>
-      )}
-
-      <div className="mt-7 space-y-3 rounded-2xl border border-border bg-card p-5">
+      <div className="mt-5 space-y-3 rounded-3xl border border-border bg-card p-5">
         {evento.quando && (
-          <p className="text-xl font-bold text-[#003DA5] dark:text-primary">{evento.quando}</p>
+          <p className="text-xl font-bold text-primary">{evento.quando}</p>
         )}
         {evento.dove && <p className="whitespace-pre-line text-base">{evento.dove}</p>}
-        <div className="border-t border-border pt-3 text-sm text-muted-foreground">
+        <div className="border-t border-border pt-3 text-base text-muted-foreground">
           {evento.associazione && <p className="text-base font-semibold text-foreground">{evento.associazione}</p>}
-          {evento.insegnante && <p>Con {evento.insegnante}</p>}
+          {evento.insegnante && <p>{t("Con {nome}").replace("{nome}", evento.insegnante)}</p>}
           {evento.corso && <p>{evento.corso}</p>}
         </div>
       </div>
@@ -113,8 +110,8 @@ export default async function EventoPage({ params }: { params: Promise<{ codice:
             <p className="font-semibold">{t("Le iscrizioni a questa serata sono chiuse.")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {evento.associazione
-                ? `Per sapere se ce ne sarà un'altra, chiedi a ${evento.associazione}.`
-                : "Per sapere se ce ne sarà un'altra, chiedi all'associazione che organizza."}
+                ? t("Per sapere se ce ne sarà un'altra, chiedi a {chi}.").replace("{chi}", evento.associazione)
+                : t("Per sapere se ce ne sarà un'altra, chiedi all'associazione che organizza.")}
             </p>
           </div>
         )}

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
+import { TestataPagina } from "@/components/testata-pagina";
 import { Printer } from "lucide-react";
 import { Briciole } from "@/components/briciole";
 import { FiguraDomanda } from "@/components/figura-domanda";
 import { OpzioniCorrette } from "@/components/classi/opzioni-corrette";
-import { Button } from "@/components/ui/button";
 import Link from "@/components/link";
 import { leggiFigura } from "@/lib/figura-domanda";
 import { gruppoTest, TEST_COMMISSIONE, titoloDomanda } from "@/lib/test-commissione";
@@ -52,18 +52,12 @@ export default async function VediEserciziPage({ searchParams }: { searchParams:
           { etichetta: gruppoTest(test) },
         ]}
       />
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-bold text-balance sm:text-3xl">{gruppoTest(test)}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("{n} domande").replace("{n}", String(domande.length))}</p>
-        </div>
-        <Button size="sm" variant="outline" asChild>
-          <Link href={`/istruttori/domande/stampa?test=${test.numero}`} target="_blank">
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            {t("Stampa")}
-          </Link>
-        </Button>
-      </div>
+      <TestataPagina compatta titolo={gruppoTest(test)} sotto={t("{n} domande").replace("{n}", String(domande.length))} gettone="esercizi" fondo="fiori" className="mb-6">
+        <Link href={`/istruttori/domande/stampa?test=${test.numero}`} target="_blank" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-bold text-[#1a1a2e]">
+          <Printer className="size-4" aria-hidden="true" />
+          {t("Stampa")}
+        </Link>
+      </TestataPagina>
 
       <ol className="grid gap-4">
         {domande.map((d) => {

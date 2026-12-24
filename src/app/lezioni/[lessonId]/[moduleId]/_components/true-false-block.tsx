@@ -28,9 +28,9 @@ export function TrueFalseBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             <circle cx="12" cy="17" r="0.5" fill="currentColor" />
           </svg>
         </div>
-        <p className="font-bold text-foreground text-[15px]">{t("Vero o Falso?")}</p>
+        <p className="font-bold text-foreground text-[17px]">{t("Vero o Falso?")}</p>
       </div>
-      <p className="text-[14px] text-foreground/80 mb-4 leading-relaxed">
+      <p className="text-base text-foreground/80 mb-4 leading-relaxed">
         <EnrichedText text={block.content} termMap={glossaryTermMap} />
       </p>
       <div className="grid grid-cols-2 gap-3">
@@ -67,7 +67,7 @@ export function TrueFalseBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             className="mt-4"
           >
             <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-              <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
+              <p className="text-[15px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
             </div>
           </motion.div>
         )}

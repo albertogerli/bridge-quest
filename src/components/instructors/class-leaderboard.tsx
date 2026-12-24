@@ -13,9 +13,6 @@ function fmtTime(ms: number): string {
   return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
 }
 
-/** La posizione (da 1), con i pari merito: due primi hanno entrambi l'oro. */
-const medal = (p: number) => (p === 1 ? "🥇" : p === 2 ? "🥈" : p === 3 ? "🥉" : `${p}`);
-
 /** Class-wide leaderboard: hands kept on the 1st attempt → tricks → speed.
  *  Pass highlightUserId to highlight the viewing student's own row. */
 export function ClassLeaderboard({
@@ -62,7 +59,7 @@ export function ClassLeaderboard({
   if (rows.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        {t("Nessun risultato ancora — giocate qualche compito per entrare in classifica! 🏆")}
+        {t("Nessun risultato ancora — giocate qualche compito per entrare in classifica!")}
       </p>
     );
   }
@@ -95,7 +92,7 @@ export function ClassLeaderboard({
                 className={`border-b border-border last:border-0 ${me ? "bg-primary/5 font-semibold" : ""}`}
               >
                 <td className="px-3 py-2 text-left text-base">
-                  {medal(posizioni[i])}
+                  <span className={posizioni[i] <= 3 ? "inline-flex size-8 items-center justify-center rounded-full bg-gold/25 font-bold" : "inline-block w-8 text-center"}>{posizioni[i]}</span>
                   {(posizioni[i - 1] === posizioni[i] || posizioni[i + 1] === posizioni[i]) && (
                     <span className="ml-1 text-xs text-muted-foreground">{t("pari merito")}</span>
                   )}

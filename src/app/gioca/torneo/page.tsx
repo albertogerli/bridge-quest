@@ -1,10 +1,10 @@
 "use client";
 
-import { motion } from "motion/react";
-import Link from "@/components/link";
 import { useProfile } from "@/hooks/use-profile";
 import { useTournamentWeek } from "./_use-tournament-week";
 import { MaestroTip } from "./_components/maestro-tip";
+import { TestataPagina } from "@/components/testata-pagina";
+import { formatDateShort } from "@/lib/tournament-stats";
 import { TournamentHero } from "./_components/tournament-hero";
 import { TournamentHistory } from "./_components/tournament-history";
 import { TournamentLeaderboard } from "./_components/tournament-leaderboard";
@@ -34,32 +34,15 @@ export default function TorneoSettimanale() {
   return (
     <div className="pt-6 px-5 pb-28">
       <div className="mx-auto max-w-6xl">
-        {/* Back nav */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-5"
-        >
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-            <Link
-              href="/gioca"
-              className="hover:text-primary transition-colors"
-            >
-              {t("Gioca")}
-            </Link>
-            <span>/</span>
-            <span className="text-primary font-semibold">
-              {t("Torneo Settimanale")}
-            </span>
-          </div>
-        </motion.div>
+        <TestataPagina
+          titolo={t("Torneo Settimanale")}
+          sotto={week.mounted ? t("Settimana {n} · {da} - {a}", { n: week.weekNum, da: formatDateShort(week.start), a: formatDateShort(week.end) }) : undefined}
+          gettone="torneo" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-5"
+        />
 
         {/* Hero Card */}
         <TournamentHero
           mounted={week.mounted}
-          weekNum={week.weekNum}
-          start={week.start}
-          end={week.end}
           alreadyPlayed={week.alreadyPlayed}
           totalNeeded={week.totalNeeded}
           countdown={week.countdown}

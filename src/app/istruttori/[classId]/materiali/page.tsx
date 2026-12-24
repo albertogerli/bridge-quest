@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BricioleClasse } from "@/components/istruttori/briciole-classe";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useLingua } from "@/hooks/use-lingua";
 import { dispensaDellaLezione } from "@/lib/materiali-corso";
 import { useCatalog } from "@/store/use-catalog-store";
@@ -191,10 +192,7 @@ export default function MaterialiLezionePage({ params }: { params: Promise<{ cla
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <BricioleClasse classId={classId} pagina={"Materiali dopo la lezione"} />
-      <h1 className="mb-1 font-display text-2xl font-bold sm:text-3xl">{t("Materiali dopo la lezione")}</h1>
-      <p className="mb-6 text-base text-muted-foreground">
-        {t("La videolezione, la dispensa e l'esercizio di ogni lezione. Decidi tu quando gli allievi li vedono: subito, a un'ora precisa, o più avanti.")}
-      </p>
+      <TestataPagina compatta titolo={t("Materiali dopo la lezione")} sotto={t("La videolezione, la dispensa e l'esercizio di ogni lezione. Decidi tu quando gli allievi li vedono: subito, a un'ora precisa, o più avanti.")} gettone="materiali" fondo="fiori" className="mb-5" />
 
       {/* Il programma del corso con le quattro voci di ogni lezione e la
           spunta su ciò che questa classe ha già avuto (Trevissoi, 03/11/2026). */}

@@ -65,7 +65,7 @@ export function QuizFeedback({
                 CORRETTO! +20 {profile.xpLabel}
               </p>
               {correctStreak >= 2 && (
-                <p className="text-xs font-bold text-amber-100">
+                <p className="text-sm font-bold text-amber-100">
                   Combo x{correctStreak} — bonus +{correctStreak >= 3 ? 15 : 10}
                 </p>
               )}
@@ -82,7 +82,7 @@ export function QuizFeedback({
                 {profile.correctMessages[correctStreak % profile.correctMessages.length]} +20 {profile.xpLabel}
               </p>
               {correctStreak >= 2 && (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">Serie di {correctStreak} risposte!</p>
+                <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-0.5">Serie di {correctStreak} risposte!</p>
               )}
             </div>
           </div>
@@ -123,7 +123,7 @@ export function QuizFeedback({
             <p className="text-sm font-bold text-orange-800 dark:text-orange-300">
               {profile.wrongMessage}
             </p>
-            <p className="text-xs text-orange-600 dark:text-orange-400 mt-0.5">
+            <p className="text-sm text-orange-600 dark:text-orange-400 mt-0.5">
               {t("Leggi la spiegazione — imparerai qualcosa di nuovo!")}
             </p>
           </div>

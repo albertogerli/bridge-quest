@@ -28,12 +28,12 @@ export function StepTavolo({ onComplete, playSound }: StepProps) {
     >
       <div className="relative mt-6 aspect-square max-w-[320px] mx-auto">
         {/* Table background */}
-        <div className="absolute inset-[15%] rounded-[28px] border-2 border-gray-200 bg-primary shadow-inner" />
+        <div className="absolute inset-[15%] panno-bg rounded-3xl shadow-inner" />
 
         {/* Partnership lines */}
-        <svg className="absolute inset-0 w-full h-full opacity-20">
-          <line x1="50%" y1="18%" x2="50%" y2="82%" stroke="#c8a44e" strokeWidth="1" strokeDasharray="4 4" />
-          <line x1="18%" y1="50%" x2="82%" y2="50%" stroke="#888" strokeWidth="1" strokeDasharray="4 4" />
+        <svg className="absolute inset-0 w-full h-full opacity-40">
+          <line x1="50%" y1="18%" x2="50%" y2="82%" stroke="#fff" strokeWidth="1" strokeDasharray="4 4" />
+          <line x1="18%" y1="50%" x2="82%" y2="50%" stroke="#fff" strokeWidth="1" strokeDasharray="4 4" />
         </svg>
 
         {positions.map((pos, i) => {
@@ -54,19 +54,19 @@ export function StepTavolo({ onComplete, playSound }: StepProps) {
               style={{ left: pos.x, top: pos.y }}
             >
               <div
-                className={`rounded-[20px] border-2 px-4 py-3 text-center shadow-md transition-all ${
+                className={`rounded-2xl border-2 px-4 py-3 text-center shadow-md transition-all ${
                   isPlayer
-                    ? "border-[#c8a44e] bg-[#fffdf5] shadow-[0_0_20px_rgba(200,164,78,0.3)]"
-                    : "border-gray-200 bg-white"
+                    ? "border-gold bg-card"
+                    : "border-border bg-card"
                 }`}
               >
                 <div className="flex justify-center mb-1">
                   <SuitSymbol suit={pos.suit} size="sm" />
                 </div>
-                <p className={`text-sm font-bold ${isPlayer ? "text-[#8f6b16]" : "text-[#12305f]"}`}>
+                <p className={`text-sm font-bold ${isPlayer ? "text-amber-600" : "text-foreground"}`}>
                   {t(pos.label)}
                 </p>
-                <p className="text-xs text-[#5c677d] mt-0.5">{t(pos.sub)}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t(pos.sub)}</p>
               </div>
             </motion.div>
           );
@@ -81,7 +81,7 @@ export function StepTavolo({ onComplete, playSound }: StepProps) {
               onComplete(5);
             }}
             size="lg"
-            className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+            className="h-14 w-full rounded-full text-lg font-bold"
           >
             {t("Ho capito, avanti")}
             <ArrowRight className="ml-2 h-4 w-4" />

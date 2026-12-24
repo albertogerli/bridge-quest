@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 import { reportError } from "@/lib/report-error";
 
 export default function GameError({
@@ -26,9 +27,7 @@ export default function GameError({
         transition={{ duration: 0.45, ease: "easeOut" }}
         className="w-full max-w-md bg-card rounded-2xl border border-border shadow-sm p-8 text-center"
       >
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-card">
-          <span className="text-3xl">🃏</span>
-        </div>
+        <Gettone nome="errore" className="mx-auto mb-5 size-28" />
 
         <h1 className="text-xl font-bold text-foreground font-display mb-2">
           {t("Errore durante il gioco")}

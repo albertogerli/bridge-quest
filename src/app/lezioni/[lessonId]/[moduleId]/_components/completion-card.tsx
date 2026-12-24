@@ -142,7 +142,7 @@ export function CompletionCard({
             className="inline-flex items-center gap-1 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-full px-3 py-1 mt-2"
           >
             <span>❤️❤️❤️</span>
-            <span className="text-xs font-bold text-red-700 dark:text-red-300">{t("Vite intatte!")}</span>
+            <span className="text-sm font-bold text-red-700 dark:text-red-300">{t("Vite intatte!")}</span>
           </motion.div>
         )}
 
@@ -150,18 +150,18 @@ export function CompletionCard({
         <div className={`grid gap-3 mt-4 ${totalQuizzes > 0 && bestStreak >= 2 ? "grid-cols-3" : totalQuizzes > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
           <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3">
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{computeTotalModuleXp(xpEarned, xpReward)}</p>
-            <p className="text-xs font-bold text-amber-500 dark:text-amber-400/80 uppercase tracking-wider">{xpLabel} Totali</p>
+            <p className="text-sm font-bold text-amber-500 dark:text-amber-400/80 uppercase tracking-wider">{xpLabel} Totali</p>
           </div>
           {totalQuizzes > 0 && (
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3">
               <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{correctAnswers}/{totalQuizzes}</p>
-              <p className="text-xs font-bold text-emerald-500 dark:text-emerald-400/80 uppercase tracking-wider">{t("Quiz")}</p>
+              <p className="text-sm font-bold text-emerald-500 dark:text-emerald-400/80 uppercase tracking-wider">{t("Quiz")}</p>
             </div>
           )}
           {bestStreak >= 2 && (
             <div className="rounded-xl bg-orange-50 dark:bg-orange-950/40 p-3">
               <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{bestStreak}</p>
-              <p className="text-xs font-bold text-orange-500 dark:text-orange-400/80 uppercase tracking-wider">{t("Best Streak")}</p>
+              <p className="text-sm font-bold text-orange-500 dark:text-orange-400/80 uppercase tracking-wider">{t("Best Streak")}</p>
             </div>
           )}
         </div>
@@ -176,7 +176,7 @@ export function CompletionCard({
               className="inline-flex items-center gap-1 bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/20 rounded-full px-3 py-1"
             >
               <Target className="size-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold text-primary dark:text-primary">{t("Punteggio Perfetto")}</span>
+              <span className="text-sm font-bold text-primary dark:text-primary">{t("Punteggio Perfetto")}</span>
             </motion.div>
           )}
           {bestStreak >= 3 && (
@@ -187,7 +187,7 @@ export function CompletionCard({
               className="inline-flex items-center gap-1 bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900 rounded-full px-3 py-1"
             >
               <Flame className="size-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold text-orange-700 dark:text-orange-300">Streak {bestStreak}x</span>
+              <span className="text-sm font-bold text-orange-700 dark:text-orange-300">Streak {bestStreak}x</span>
             </motion.div>
           )}
           {xpEarned >= 100 && (
@@ -198,7 +198,7 @@ export function CompletionCard({
               className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-full px-3 py-1"
             >
               <Zap className="size-5 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{t("XP Master")}</span>
+              <span className="text-sm font-bold text-amber-700 dark:text-amber-300">{t("XP Master")}</span>
             </motion.div>
           )}
         </div>

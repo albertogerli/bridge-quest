@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "@/components/link";
-import { Users } from "lucide-react";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { useSharedAuth } from "@/contexts/auth-provider";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
@@ -22,6 +21,7 @@ import { VideoTavolo } from "@/components/bridge/video-tavolo";
 import { createClient } from "@/lib/supabase/client";
 import { nomiDellaClasse } from "@/lib/aula";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { statoMiaIscrizione } from "@/lib/instructors";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -157,9 +157,9 @@ export default function TavoloAllievoPage({
   if (inAttesa) {
     return (
       <div className="min-h-screen px-4 py-16 max-w-md mx-auto text-center">
-        <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" aria-hidden="true" />
-        <h1 className="text-xl font-bold font-display mb-2">{t("Aspetta l'insegnante")}</h1>
-        <p className="text-sm text-muted-foreground">
+        <Gettone nome="tavolo" className="mx-auto mb-4 size-32" />
+        <h1 className="text-3xl font-bold font-display mb-2">{t("Aspetta l'insegnante")}</h1>
+        <p className="text-lg text-muted-foreground text-pretty">
           {t("L'insegnante deve farti entrare. Appena lo fa, il tavolo compare qui da solo: lascia la pagina aperta.")}
         </p>
       </div>
@@ -169,9 +169,9 @@ export default function TavoloAllievoPage({
   if (cercato && !tableId) {
     return (
       <div className="min-h-screen px-4 py-16 max-w-md mx-auto text-center">
-        <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" aria-hidden="true" />
-        <h1 className="text-xl font-bold font-display mb-2">{t("Nessun tavolo aperto")}</h1>
-        <p className="text-sm text-muted-foreground">
+        <Gettone nome="tavolo" className="mx-auto mb-4 size-32" />
+        <h1 className="text-3xl font-bold font-display mb-2">{t("Nessun tavolo aperto")}</h1>
+        <p className="text-lg text-muted-foreground text-pretty">
           {t("Quando l'insegnante apre il tavolo, la mano comparirà qui da sola: puoi lasciare la pagina aperta.")}
         </p>
       </div>

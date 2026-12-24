@@ -1,12 +1,11 @@
 "use client";
 
-import { Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { parseContract } from "@/lib/bridge-engine";
 import type { Smazzata } from "@/lib/catalog";
-import { formatDateShort, handResultFor } from "@/lib/tournament-stats";
+import { handResultFor } from "@/lib/tournament-stats";
 import { TOURNAMENT_HAND_COUNT, type TournamentResult } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
@@ -23,9 +22,6 @@ import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
  */
 export function TournamentHero({
   mounted,
-  weekNum,
-  start,
-  end,
   alreadyPlayed,
   totalNeeded,
   countdown,
@@ -36,9 +32,6 @@ export function TournamentHero({
   onPlay,
 }: {
   mounted: boolean;
-  weekNum: number;
-  start: Date;
-  end: Date;
   alreadyPlayed: boolean;
   totalNeeded: number;
   countdown: string;
@@ -61,73 +54,53 @@ export function TournamentHero({
       transition={{ delay: 0.05 }}
     >
       <div className="relative overflow-hidden rounded-3xl bg-card border border-primary/20 dark:border-primary/20 p-6">
-        {/* Decorative circles */}
-
         <div className="relative">
-          {/* Title row */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-center justify-center h-14 w-14 rounded-2xl bg-card shadow-md dark:shadow-none border border-primary/20 dark:border-primary/20">
-                <Trophy className="size-7 shrink-0" aria-hidden="true" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-foreground font-display">
-                  {t("Torneo Settimanale")}
-                </h1>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {mounted
-                    ? `Settimana #${weekNum} · ${formatDateShort(start)} - ${formatDateShort(end)}`
-                    : ""}
-                </p>
-              </div>
-            </div>
-            {alreadyPlayed && (
-              <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-xs font-bold border-0 shrink-0">
-                {t("Completato")}
-              </Badge>
-            )}
-          </div>
+          {alreadyPlayed && (
+            <Badge className="mb-3 border-0 bg-emerald-100 text-sm font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+              {t("Completato")}
+            </Badge>
+          )}
 
           {/* Tournament info */}
           <div className="space-y-3 mt-2">
             <div className="inline-flex items-center gap-3 bg-card/80 backdrop-blur-sm rounded-xl px-4 py-3 border border-primary/20 dark:border-primary/20 w-full">
               <div className="text-center flex-1">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <p className="text-sm font-semibold text-muted-foreground">
                   {t("Mani")}
                 </p>
-                <p className="text-lg font-bold text-primary leading-tight">
+                <p className="text-2xl font-bold text-primary leading-tight">
                   {displayCount}
                 </p>
               </div>
               <div className="h-8 w-px bg-primary/20" />
               <div className="text-center flex-1">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <p className="text-sm font-semibold text-muted-foreground">
                   {t("Prese necessarie")}
                 </p>
-                <p className="text-lg font-bold text-foreground leading-tight">
+                <p className="text-2xl font-bold text-foreground leading-tight">
                   {totalNeeded}
                 </p>
               </div>
               <div className="h-8 w-px bg-primary/20" />
               <div className="text-center flex-1">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <p className="text-sm font-semibold text-muted-foreground">
                   {t("Tempo rimasto")}
                 </p>
-                <p className="text-sm font-bold text-primary leading-tight tabular-nums">
+                <p className="text-lg font-bold text-primary leading-tight tabular-nums">
                   {mounted ? countdown : "--"}
                 </p>
               </div>
             </div>
 
-            <p className="text-[13px] font-semibold text-foreground/80 leading-snug">
+            <p className="text-base text-foreground/80 leading-snug">
               {t("Gioca {n} mani selezionate: la stessa sfida per tutti i giocatori questa settimana. Vince chi totalizza più prese!", { n: displayCount })}
             </p>
           </div>
 
           {/* Hand previews */}
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              Le {displayCount} mani del torneo
+            <p className="text-sm font-semibold text-muted-foreground">
+              {t("Le {n} mani del torneo", { n: displayCount })}
             </p>
             <div
               className="grid gap-2"
@@ -199,7 +172,7 @@ export function TournamentHero({
               <Button
                 onClick={onPlay}
                 disabled={tournamentHands.length === 0}
-                className="w-full rounded-2xl bg-primary hover:bg-primary text-base font-bold h-14 shadow-lg transition-all hover:shadow-xl"
+                className="w-full rounded-full bg-primary hover:bg-primary/90 text-lg font-bold h-14 shadow-lg transition-all hover:shadow-xl"
               >
                 {inProgressCount > 0 ? t("Riprendi il Torneo (mano {n}/{total})", { n: inProgressCount + 1, total: displayCount }) : t("Gioca il Torneo")}
               </Button>

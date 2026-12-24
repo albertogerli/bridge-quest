@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
-import { Flag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { MOTIVI, type TipoContenuto } from "@/lib/moderazione";
 
 type Stato = "nuova" | "rimosso" | "nessuna-azione";
@@ -103,16 +103,15 @@ export default function ModerazionePage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <Link href="/scuola" className="text-sm text-muted-foreground hover:underline">
-        ← {t("Scuola")}
-      </Link>
-      <h1 className="mt-3 mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <Flag className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Contenuti segnalati")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Post, commenti e messaggi segnalati dagli utenti. Il testo è una copia fatta al momento della segnalazione.")}
-      </p>
+      <TestataPagina
+        compatta
+        className="mb-6"
+        titolo={t("Contenuti segnalati")}
+        sotto={t("Post, commenti e messaggi segnalati dagli utenti. Il testo è una copia fatta al momento della segnalazione.")}
+        gettone="forum"
+        fondo="picche"
+        indietro={{ href: "/scuola", testo: t("Scuola") }}
+      />
 
       <div className="mb-4 flex flex-wrap gap-2">
         {(["nuova", "rimosso", "nessuna-azione", "tutte"] as const).map((f) => (

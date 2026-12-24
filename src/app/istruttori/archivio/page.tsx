@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "@/components/link";
-import { Archive, Folder, FolderPlus, Pencil, Printer, Star, Trash2, Upload } from "lucide-react";
+import { Folder, FolderPlus, Pencil, Printer, Star, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -20,6 +20,7 @@ import {
 } from "@/lib/saved-hands";
 import { apriStampaMano, licitaCheArrivaA } from "@/lib/stampa-mano";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { Briciole } from "@/components/briciole";
 
 const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
@@ -119,13 +120,7 @@ export default function ArchivioPage() {
     <div className="min-h-screen px-4 py-6 max-w-3xl mx-auto">
       <Briciole percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Le tue mani" }]} />
       <header className="mb-5">
-        <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-          <Archive className="w-6 h-6 text-figb" aria-hidden="true" />
-          {t("Le tue mani")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Ogni voce si riapre nel tavolo di studio esattamente dov'era, carte già giocate comprese.")}
-        </p>
+        <TestataPagina compatta titolo={t("Le tue mani")} sotto={t("Ogni voce si riapre nel tavolo di studio esattamente dov'era, carte già giocate comprese.")} gettone="archivio" fondo="picche" />
         <div className="mt-4 flex flex-wrap gap-2">
           <Button variant={pannello === "set" ? "default" : "outline"} onClick={() => setPannello((p) => (p === "set" ? "nessuno" : "set"))}>
             <FolderPlus className="mr-1 h-4 w-4" aria-hidden="true" />

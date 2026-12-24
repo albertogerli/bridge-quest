@@ -9,7 +9,7 @@ import { useGlossary } from "@/store/use-glossary-store";
 import type { GlossaryEntry } from "@/lib/catalog";
 import Link from "@/components/link";
 import { useGameStore } from "@/store/use-game-store";
-import { Search, ChevronRight, CheckCircle2, Zap, Trophy, ArrowLeft, Shuffle } from "lucide-react";
+import { Search, ChevronRight, CheckCircle2, Zap, Trophy, ArrowLeft, Shuffle, Star } from "lucide-react";
 import { Gettone, type NomeGettone } from "@/components/tre/gettone";
 import { TestataPagina } from "@/components/testata-pagina";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -515,7 +515,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                     transition={{ delay: 0.3 + star * 0.15, type: "spring" }}
                     className="text-5xl"
                   >
-                    {star <= quizResults.stars ? "⭐" : "☆"}
+                    <Star className={`size-12 ${star <= quizResults.stars ? "fill-gold text-gold" : "text-muted-foreground"}`} aria-hidden="true" />
                   </motion.span>
                 ))}
               </motion.div>

@@ -19,6 +19,7 @@ import { getAllSmazzate } from "@/lib/catalog";
 import { mieNote } from "@/lib/note-smazzate";
 import { RanghiSeme } from "@/components/bridge/ranghi-seme";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { leggiDichiarazione, type LicitaDaStampare } from "@/lib/stampa-mano";
 import { Dichiarazione } from "@/components/revisione/dichiarazione";
 import { Briciole } from "@/components/briciole";
@@ -223,14 +224,11 @@ function Dispensa() {
       {/* Comandi: spariscono in stampa */}
       <div className="print:hidden mb-6">
         <Briciole percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Foglio delle mani" }]} />
-        <h1 className="text-2xl font-bold font-display mb-1">{t("Foglio delle mani")}</h1>
-        <p className="text-sm text-muted-foreground mb-4">
-          {parte === "dispensa"
+        <TestataPagina compatta titolo={t("Foglio delle mani")} sotto={parte === "dispensa"
             ? t("Il foglio da consegnare a fine lezione: solo le mani, senza le risposte.")
             : parte === "soluzioni"
               ? t("Solo contratti e dichiaranti: il foglietto da tenere in mano mentre spieghi.")
-              : t("Mani e soluzioni insieme, con le risposte in ultima pagina: la copia per te.")}
-        </p>
+              : t("Mani e soluzioni insieme, con le risposte in ultima pagina: la copia per te.")} gettone="foglio" fondo="picche" className="mb-5" />
 
         <div className="flex flex-wrap items-end gap-3 mb-4">
           {!compitoId && (

@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Lock } from "lucide-react";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { MiniCard } from "../mini-card";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
@@ -57,7 +56,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
     if (card.locked) {
       playSound("wrong");
       setShakeCard(card.id);
-      setTooltip("Devi rispondere al seme!");
+      setTooltip(t("Devi rispondere al seme!"));
       clearTooltip();
       setTimeout(() => setShakeCard(null), 500);
       return;
@@ -102,33 +101,27 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
           >
             {/* Scenario header */}
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#003DA5] text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
                 {scenario}
               </span>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8]">
-                {scenario === 1 ? "Hai il seme giocato" : "Non hai il seme giocato"}
+              <p className="text-base font-bold text-foreground">
+                {scenario === 1 ? t("Hai il seme giocato") : t("Non hai il seme giocato")}
               </p>
             </div>
 
             {/* Lead card */}
-            <div className="rounded-[28px] border border-gray-200 bg-white p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8] mb-3">
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <p className="text-base font-bold text-foreground mb-3">
                 {t("Ovest gioca:")}
               </p>
               <div className="flex justify-center">
-                <div className="rounded-[22px] border-2 border-[#c8a44e] bg-[#fffdf5] px-5 py-4 text-center shadow-md">
-                  <p className="text-2xl font-black text-red-600">Q</p>
-                  <div className="mt-1.5 flex justify-center">
-                    <SuitSymbol suit="heart" size="md" />
-                  </div>
-                  <p className="mt-1 text-xs font-bold text-[#8a94a8]">{t("Ovest")}</p>
-                </div>
+                <MiniCard card={{ rank: "Q", suit: "heart" }} fissa />
               </div>
             </div>
 
             {/* Player hand */}
-            <div className="rounded-[28px] border border-gray-200 bg-[#fffaf0] p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8] mb-3">
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <p className="text-base font-bold text-foreground mb-3">
                 {t("La tua mano — scegli una carta:")}
               </p>
               <div className="grid grid-cols-5 gap-2">
@@ -154,7 +147,6 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
                         disabled={done && !isSelected}
                         locked={card.locked}
                         delay={i * 0.08}
-                        size="small"
                       />
                     </motion.div>
                   );
@@ -168,7 +160,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="mt-3 rounded-[16px] border border-rose-300 bg-rose-50 px-3 py-2 text-center text-sm font-semibold text-rose-700"
+                    className="mt-3 rounded-xl border border-rose-600 bg-rose-600/10 px-3 py-2 text-center text-sm font-semibold text-foreground"
                   >
                     <Lock className="mr-1 inline h-3.5 w-3.5" />
                     {tooltip}
@@ -182,11 +174,11 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
-                className="rounded-[24px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800"
+                className="rounded-2xl border border-emerald-600 bg-emerald-600/10 px-4 py-3 text-base leading-6 text-emerald-800"
               >
                 <GlossaryText>{scenario === 1
-                  ? "Bravo! Avevi cuori in mano, quindi dovevi per forza rispondere a cuori. Le picche erano bloccate."
-                  : "Esatto! Senza cuori in mano, sei libero di giocare qualsiasi carta. Puoi tagliare, scartare... decidi tu."}</GlossaryText>
+                  ? t("Bravo! Avevi cuori in mano, quindi dovevi per forza rispondere a cuori. Le picche erano bloccate.")
+                  : t("Esatto! Senza cuori in mano, sei libero di giocare qualsiasi carta. Puoi tagliare, scartare... decidi tu.")}</GlossaryText>
               </motion.div>
             )}
           </motion.div>
@@ -204,7 +196,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
                 setTooltip(null);
               }}
               size="lg"
-              className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+              className="h-14 w-full rounded-full text-lg font-bold"
             >
               {t("E se non ho cuori?")}
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -219,7 +211,7 @@ export function StepObbligo({ onComplete, playSound }: StepProps) {
             <Button
               onClick={() => onComplete(10)}
               size="lg"
-              className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+              className="h-14 w-full rounded-full text-lg font-bold"
             >
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />

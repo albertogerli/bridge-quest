@@ -116,12 +116,12 @@ export function StepVittoria({
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 + i * 0.18, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-start gap-3 rounded-[20px] border border-gray-200 bg-white px-4 py-3"
+            className="flex items-start gap-3 rounded-2xl border border-border bg-card px-4 py-3"
           >
             <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100">
               <span className="text-xs text-emerald-600">{"\u2713"}</span>
             </div>
-            <p className="text-sm leading-6 text-[#44536d]">{text}</p>
+            <p className="text-base leading-6 text-foreground">{t(text)}</p>
           </motion.div>
         ))}
       </div>
@@ -131,7 +131,7 @@ export function StepVittoria({
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.5, type: "spring", stiffness: 200 }}
-        className="mt-6 rounded-[28px] border border-[#c8a44e]/30 bg-gold-dark p-6 text-center shadow-[0_10px_40px_rgba(200,164,78,0.15)]"
+        className="mt-6 rounded-2xl border border-gold bg-gold-dark p-6 text-center"
       >
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/90">
           {t("XP Totali Guadagnati")}
@@ -154,12 +154,12 @@ export function StepVittoria({
             key={n}
             className={`h-6 w-6 ${
               n <= stars
-                ? "fill-[#f0d37a] text-[#c8a44e]"
-                : "fill-none text-[#d8d0c0]"
+                ? "fill-gold text-amber-600"
+                : "fill-none text-border"
             }`}
           />
         ))}
-        <span className="ml-2 text-sm text-[#5c677d]">
+        <span className="ml-2 text-sm text-muted-foreground">
           {t("Quiz: {giuste}/{totale}", { giuste: quizScore.correct, totale: quizScore.total })}
         </span>
       </motion.div>
@@ -178,12 +178,12 @@ export function StepVittoria({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 2.1 }}
-          className="mt-6 rounded-[24px] border border-[#12305f]/15 bg-white p-5"
+          className="mt-6 rounded-2xl border border-border bg-card p-5"
         >
-          <p className="font-bold text-[#12305f]">
+          <p className="font-bold text-foreground">
             {t("Tieni i tuoi {n} punti", { n: totalXp })}
           </p>
-          <p className="mt-1 text-sm leading-6 text-[#44536d]">
+          <p className="mt-1 text-base leading-6 text-muted-foreground">
             {t("Adesso sono salvati solo su questo dispositivo. Con un account gratuito li ritrovi ovunque. Puoi farlo anche più tardi.")}
           </p>
           <Link
@@ -203,23 +203,23 @@ export function StepVittoria({
         transition={{ delay: 2.2 }}
         className="mt-6"
       >
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#8f6b16]">
+        <p className="mb-2 text-base font-bold text-foreground">
           {t("Il prossimo passo")}
         </p>
         <Link href="/gioca/minibridge" className="block">
-          <div className="relative overflow-hidden rounded-[24px] border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 p-5 transition-all hover:shadow-lg">
+          <div className="relative overflow-hidden rounded-2xl border border-emerald-600/40 bg-emerald-600/10 p-5 transition-all hover:shadow-lg">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-md">
                 <GraduationCap className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-bold text-[#12305f]">{t("Prova il MiniBridge")}</p>
+                  <p className="font-bold text-foreground">{t("Prova il MiniBridge")}</p>
                   <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
                     {t("Consigliato")}
                   </span>
                 </div>
-                <p className="mt-0.5 text-sm leading-6 text-[#5c677d]">
+                <p className="mt-0.5 text-base leading-6 text-muted-foreground">
                   {t("Gioca una mano intera senza licita: conti i punti e scegli il contratto. Il modo migliore per continuare a imparare giocando.")}
                 </p>
               </div>

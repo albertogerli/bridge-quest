@@ -9,6 +9,7 @@ import { reportError } from "@/lib/report-error";
 import { invitoAttivo, indirizzoAula } from "@/lib/inviti-aula";
 import { qrSvg } from "@/lib/qr";
 import { useT } from "@/contexts/traduzioni-provider";
+import { NOME_POSTO } from "@/lib/nome-posto";
 
 interface Riga {
   id: string;
@@ -134,7 +135,7 @@ export default function TagliandiPage({
               {r.tavolo !== null && (
                 <p className="text-sm text-muted-foreground print:text-black">
                   Tavolo {r.tavolo}
-                  {r.posto && ` · ${r.posto}`}
+                  {r.posto && ` · ${t(NOME_POSTO[r.posto] ?? r.posto)}`}
                 </p>
               )}
               <p className="mt-1 text-xs text-muted-foreground print:text-black">

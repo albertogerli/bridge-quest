@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Check, ExternalLink, GraduationCap } from "lucide-react";
+import { AlertTriangle, Check, ExternalLink } from "lucide-react";
 import Link from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useAsdClubs } from "@/store/use-asd-store";
 import {
   ETICHETTA_LIVELLO, ETICHETTA_TIPO, dataNonPassata, orariLeggibili,
@@ -123,15 +124,17 @@ export default function AdminCorsiPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <Link href="/admin" className="text-sm text-muted-foreground hover:underline">
-        ← Amministrazione
-      </Link>
-      <h1 className="mt-3 mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <GraduationCap className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Corsi di bridge")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("I corsi caricati dagli utenti. Escono su /corsi solo quando li approvi; chi li ha caricati riceve l'esito per mail.")}{" "}
+      <TestataPagina
+        compatta
+        className="mb-6"
+        titolo={t("Corsi di bridge")}
+        sotto={t("I corsi caricati dagli utenti.")}
+        gettone="corsi"
+        fondo="picche"
+        indietro={{ href: "/admin", testo: t("Amministrazione") }}
+      />
+      <p className="mb-6 text-base text-muted-foreground">
+        {t("Escono su /corsi solo quando li approvi; chi li ha caricati riceve l'esito per mail.")}{" "}
         <Link href="/corsi" className="font-semibold text-primary hover:underline">{t("Apri la pagina pubblica")}</Link>
       </p>
 

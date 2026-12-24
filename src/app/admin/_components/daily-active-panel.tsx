@@ -28,14 +28,14 @@ export function DailyActivePanel({
   // …, 49. Meglio dichiarare di non sapere che mostrare quella curva.
   if (!accessiAttendibili) {
     return (
-      <div className="bg-white rounded-2xl border border-amber-300 p-5 mb-8">
-        <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">
+      <div className="bg-card rounded-2xl border border-amber-300 p-5 mb-8">
+        <h2 className="text-sm font-semibold text-muted-foreground mb-2">
           {t("Utenti attivi per giorno (ultimi 14 giorni)")}
         </h2>
         <p className="text-sm text-amber-800">
           {t("Dato non disponibile: la lettura degli accessi non è riuscita. Il grafico non viene mostrato perché l'unico ripiego disponibile conta ogni utente una volta sola, nel giorno della sua ultima visita, e risponderebbe a una domanda diversa.")}
         </p>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-muted-foreground mt-2">
           {t("Serve la funzione")} <code>admin_login_history</code>: vedi
           {" "}
           <code>scripts/sql/admin-login-history-2026-08.sql</code>.
@@ -45,8 +45,8 @@ export function DailyActivePanel({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-8">
-      <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
+    <div className="bg-card rounded-2xl border border-border p-5 mb-8">
+      <h2 className="text-sm font-semibold text-muted-foreground mb-4">
         {t("Utenti attivi per giorno (ultimi 14 giorni)")}
       </h2>
       {/* Bar chart */}
@@ -67,13 +67,13 @@ export function DailyActivePanel({
                 title={`${d.date}: ${count} utenti attivi`}
               >
                 {count > 0 && (
-                  <span className="text-xs font-bold text-gray-500 mb-0.5">{count}</span>
+                  <span className="text-xs font-bold text-muted-foreground mb-0.5">{count}</span>
                 )}
                 <div
                   className={`w-full rounded-t transition-all ${isExpanded ? "bg-violet-500" : isToday ? "bg-emerald-500" : "bg-teal-500/70"}`}
                   style={{ height: barH }}
                 />
-                <span className="text-xs text-gray-400 mt-0.5">
+                <span className="text-xs text-muted-foreground mt-0.5">
                   {d.date.slice(8)}
                 </span>
               </div>
@@ -82,8 +82,8 @@ export function DailyActivePanel({
         })()}
       </div>
       <div className="flex justify-between mb-3">
-        <span className="text-xs text-gray-400">{stats?.dailyActive?.[13]?.date.slice(5)}</span>
-        <span className="text-xs text-gray-400">oggi</span>
+        <span className="text-xs text-muted-foreground">{stats?.dailyActive?.[13]?.date.slice(5)}</span>
+        <span className="text-xs text-muted-foreground">oggi</span>
       </div>
 
       {/* Expanded day detail — full data table */}

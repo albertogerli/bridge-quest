@@ -201,6 +201,9 @@ interface RawLesson {
   position: number;
 }
 
+/** Nel DB i titoli dei moduli dell'eserciziario cominciano con «📝»: il segno lo mette già l'icona del tipo. */
+const senzaEmoji = (titolo: string) => titolo.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
+
 interface RawModule {
   lesson_id: number;
   module_id: string;
@@ -283,7 +286,7 @@ async function loadCatalog(lingua: Lingua = "it"): Promise<Course[]> {
     const list = modulesByLesson.get(m.lesson_id) ?? [];
     list.push({
       id: m.module_id,
-      title: inLingua(m.title, m.title_en, lingua),
+      title: senzaEmoji(inLingua(m.title, m.title_en, lingua)),
       icon: m.icon,
       duration: m.duration_minutes != null ? String(m.duration_minutes) : "",
       type: m.module_type,

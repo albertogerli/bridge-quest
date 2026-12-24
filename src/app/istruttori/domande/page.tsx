@@ -5,6 +5,7 @@ import { Eye, Plus, Printer, Send, Trash2 } from "lucide-react";
 import { Briciole } from "@/components/briciole";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { domandeDaTest, esercizioDaDomanda, problemiDomanda, type BozzaDomanda } from "@/lib/domande-scelta";
 import { cancellaEsercizio, elencaMieiEsercizi, salvaEsercizio, type EsercizioPosizione } from "@/lib/esercizi-posizione";
 import { descriviFigura, leggiFigura } from "@/lib/figura-domanda";
@@ -133,10 +134,7 @@ export default function DomandePage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-24">
       <Briciole percorso={[{ etichetta: t("Le tue classi"), href: "/istruttori" }, { etichetta: t("Esercizi") }]} />
-      <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("Esercizi")}</h1>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">
-        {t("Gli esercizi della Commissione, lezione per lezione: a fine lezione li assegni alla classe e mandi il link agli allievi. Rispondono online con un tocco; tu vedi chi ha risposto cosa e quali domande rispiegare.")}
-      </p>
+      <TestataPagina compatta titolo={t("Esercizi")} sotto={t("Gli esercizi della Commissione, lezione per lezione: a fine lezione li assegni alla classe e mandi il link agli allievi. Rispondono online con un tocco; tu vedi chi ha risposto cosa e quali domande rispiegare.")} gettone="esercizi" fondo="fiori" className="mb-5" />
 
       <section className="mb-10 rounded-2xl border border-border bg-card p-4 sm:p-5">
         <h2 className="mb-1 font-display text-lg font-bold">{t("Gli esercizi della Commissione")}</h2>
@@ -148,9 +146,9 @@ export default function DomandePage() {
             const aperto = assegnando === test.numero;
             return (
               <li key={test.numero} id={`lezione-${siglaTest(test)}`} className="scroll-mt-20 py-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+                    <p className="text-base font-semibold">
                       {t("Lezione {n}", { n: siglaTest(test) })} · {t(test.titolo)}
                     </p>
                     <p className="text-xs text-muted-foreground">

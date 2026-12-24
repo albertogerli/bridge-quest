@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "@/components/link";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 type Category = "lezioni" | "strategia" | "tornei" | "generale" | "off-topic";
 
@@ -116,28 +117,17 @@ export default function NuovoPostPage() {
 
   return (
     <div className="pt-6 px-4 sm:px-5 pb-24">
-      <div className="mx-auto max-w-6xl">
-        {/* Back */}
-        <Link
-          href="/forum"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors mb-4"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-            <polyline points="15,18 9,12 15,6" />
-          </svg>
-          {t("Forum")}
-        </Link>
-
+      <div className="mx-auto max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h1 className="text-2xl font-bold text-foreground font-display mb-6">{t("Nuovo post")}</h1>
+          <TestataPagina titolo={t("Nuovo post")} gettone="forum" fondo="picche" indietro={{ href: "/forum", testo: t("Forum") }} className="mb-6" />
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Category */}
             <div>
-              <label className="block text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">
+              <label className="block text-base font-bold mb-2">
                 {t("Categoria")}
               </label>
               <div className="flex flex-wrap gap-2">

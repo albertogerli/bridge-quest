@@ -11,11 +11,12 @@ import type { Course } from "@/lib/catalog";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
 import { useGameStore } from "@/store/use-game-store";
 import {
-  Brain, ArrowLeft, Clock,
+  Brain, Clock,
   CheckCircle2, Zap, BookOpen, ChevronRight,
   RotateCcw, Trophy,
 } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -188,36 +189,15 @@ export default function RipassoPage() {
           >
             <div className="flex items-center gap-2 bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xl">
               <Zap className="w-5 h-5" />
-              Ripasso completato: +{REVIEW_XP_BONUS} XP
+              {t("Ripasso completato: +{n} XP", { n: REVIEW_XP_BONUS })}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border">
-        <div className="mx-auto max-w-6xl flex items-center gap-3 px-4 py-3.5">
-          <Link href="/" aria-label={t("Home")} className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border shadow-sm">
-            <ArrowLeft className="w-4 h-4 text-muted-foreground" />
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-lg font-bold text-foreground font-display">{t("Ripasso")}</h1>
-            <p className="text-xs text-muted-foreground">
-              {t("Sistema di ripasso spaziato")}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Brain className="w-5 h-5 text-primary" />
-            {dueCount > 0 && (
-              <Badge className="bg-figb text-white text-xs font-bold hover:bg-figb">
-                {dueCount}
-              </Badge>
-            )}
-          </div>
-        </div>
-      </header>
+      <div className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-5">
+        <TestataPagina titolo={t("Ripasso")} sotto={t("Le domande sbagliate tornano qui al momento giusto.")} gettone="ripasso" fondo="cuori" />
 
-      <div className="mx-auto max-w-6xl px-4 py-5 space-y-5">
         {/* Stats bar */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -225,16 +205,16 @@ export default function RipassoPage() {
           className="grid grid-cols-3 gap-3"
         >
           <div className="rounded-2xl bg-card border border-border shadow-sm p-3.5 text-center">
-            <p className="text-2xl font-bold text-red-500">{enrichedItems.filter(i => i.urgency === "overdue").length}</p>
-            <p className="text-xs font-medium text-muted-foreground mt-0.5">{t("In ritardo")}</p>
+            <p className="font-display text-3xl font-bold text-destructive">{enrichedItems.filter(i => i.urgency === "overdue").length}</p>
+            <p className="text-sm font-medium text-muted-foreground mt-0.5">{t("In ritardo")}</p>
           </div>
           <div className="rounded-2xl bg-card border border-border shadow-sm p-3.5 text-center">
-            <p className="text-2xl font-bold text-amber-500">{enrichedItems.filter(i => i.urgency === "today").length}</p>
-            <p className="text-xs font-medium text-muted-foreground mt-0.5">{t("Oggi")}</p>
+            <p className="font-display text-3xl font-bold text-amber-600">{enrichedItems.filter(i => i.urgency === "today").length}</p>
+            <p className="text-sm font-medium text-muted-foreground mt-0.5">{t("Oggi")}</p>
           </div>
           <div className="rounded-2xl bg-card border border-border shadow-sm p-3.5 text-center">
-            <p className="text-2xl font-bold text-primary">{totalCount}</p>
-            <p className="text-xs font-medium text-muted-foreground mt-0.5">{t("Totale")}</p>
+            <p className="font-display text-3xl font-bold text-primary">{totalCount}</p>
+            <p className="text-sm font-medium text-muted-foreground mt-0.5">{t("Totale")}</p>
           </div>
         </motion.div>
 
@@ -242,23 +222,23 @@ export default function RipassoPage() {
         <div className="flex gap-2">
           <button
             onClick={() => setFilter("due")}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex-1 min-h-12 rounded-full text-base font-bold transition-all ${
               filter === "due"
                 ? "bg-figb text-white shadow-md"
                 : "bg-card text-muted-foreground border border-border"
             }`}
           >
-            Da ripassare ({dueCount})
+            {t("Da ripassare ({n})", { n: dueCount })}
           </button>
           <button
             onClick={() => setFilter("all")}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex-1 min-h-12 rounded-full text-base font-bold transition-all ${
               filter === "all"
                 ? "bg-figb text-white shadow-md"
                 : "bg-card text-muted-foreground border border-border"
             }`}
           >
-            Tutti ({totalCount})
+            {t("Tutti ({n})", { n: totalCount })}
           </button>
         </div>
 
@@ -267,15 +247,15 @@ export default function RipassoPage() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-2xl bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/20 p-4"
+          className="rounded-3xl border border-border bg-card p-5 shadow-sm"
         >
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/15 shrink-0 mt-0.5">
               <Brain className="w-5 h-5 text-primary dark:text-primary" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-primary dark:text-primary">{t("Come funziona")}</p>
-              <p className="text-xs text-primary dark:text-primary mt-1 leading-relaxed">
+              <p className="text-lg font-bold">{t("Come funziona")}</p>
+              <p className="mt-1 text-base text-muted-foreground text-pretty">
                 {t("Quando sbagli una domanda nei quiz, viene aggiunta qui per il ripasso. La ripetizione spaziata ti aiuta a memorizzare meglio: ogni risposta giusta allontana il ripasso successivo (1, 3, 7, 14 e poi 30 giorni), una sbagliata lo riporta a domani. Segna come padroneggiato quando sei sicuro!")}
               </p>
             </div>

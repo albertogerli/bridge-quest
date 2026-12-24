@@ -14,6 +14,7 @@ import {
   type AdminSchoolStats,
 } from "@/lib/instructors";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 export default function AdminClassesPage() {
   const t = useT();
@@ -76,13 +77,16 @@ export default function AdminClassesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-1 flex items-center gap-3">
-        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">{t("Classi")}</h1>
-        <Link href="/admin/istruttori" className="text-sm text-primary hover:underline">→ Richieste insegnanti</Link>
-      </div>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Tutte le classi create sulla piattaforma.")}
-      </p>
+      <TestataPagina
+        compatta
+        className="mb-6"
+        titolo={t("Classi")}
+        sotto={t("Tutte le classi create sulla piattaforma.")}
+        gettone="materiali"
+        fondo="picche"
+        indietro={{ href: "/admin", testo: t("Amministrazione") }}
+      />
+      <Link href="/admin/istruttori" className="mb-5 inline-flex min-h-11 items-center text-base font-semibold text-primary hover:underline">{t("Richieste insegnanti")} →</Link>
 
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 

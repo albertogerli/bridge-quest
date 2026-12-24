@@ -5,7 +5,7 @@ import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
 import { Briciole } from "@/components/briciole";
 import { useSearchParams } from "next/navigation";
-import { Eye, EyeOff, ChevronLeft, ChevronRight, Presentation } from "lucide-react";
+import { Eye, EyeOff, ChevronLeft, ChevronRight, } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RanghiSeme } from "@/components/bridge/ranghi-seme";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
@@ -21,6 +21,7 @@ import { PannelloMinibridge } from "@/components/bridge/pannello-minibridge";
 import { PulsanteSegnalazione } from "@/components/pulsante-segnalazione";
 import { SalvaEsercizio } from "@/components/istruttori/salva-esercizio";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 
 const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
@@ -164,8 +165,8 @@ function Lavagna() {
     <div className="min-h-screen bg-background px-4 py-4">
       <Briciole percorso={[{ etichetta: t("Le tue classi"), href: "/istruttori" }, { etichetta: t("Lavagna") }]} />
       <header className="flex flex-wrap items-center gap-2 mb-4">
-        <h1 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 mr-auto">
-          <Presentation className="w-4 h-4" aria-hidden="true" />
+        <h1 className="mr-auto flex items-center gap-2 font-display text-2xl font-bold">
+          <Gettone nome="lavagna" className="size-11" />
           {t("Lavagna")}
         </h1>
 
@@ -202,14 +203,14 @@ function Lavagna() {
 
       {/* Disposizione del tavolo: Nord in alto, Sud in basso, Ovest ed Est ai
           lati. È l'unica forma in cui un giocatore legge una smazzata. */}
-      <div className="grid grid-cols-3 gap-3 max-w-5xl mx-auto">
+      <div className="panno-bg mx-auto grid max-w-5xl grid-cols-3 gap-2 rounded-3xl p-3 shadow-xl sm:gap-4 sm:p-6">
         <div />
         <Casella seat="north" mano={mano} scoperti={scoperti} onToggle={scopri} />
         <div />
 
         <Casella seat="west" mano={mano} scoperti={scoperti} onToggle={scopri} />
         <div className="flex items-center justify-center">
-          <div className="rounded-2xl border-2 border-dashed border-border w-full h-full min-h-[8rem]" aria-hidden="true" />
+          <div className="rounded-2xl border-2 border-white/30 bg-black/20 w-full h-full min-h-[8rem]" aria-hidden="true" />
         </div>
         <Casella seat="east" mano={mano} scoperti={scoperti} onToggle={scopri} />
 
@@ -302,7 +303,8 @@ function Casella({
   scoperti: Set<Position>;
   onToggle: (s: Position) => void;
 }) {
-  const etichetta = SEATS.find((s) => s.key === seat)!.label;
+  const t = useT();
+  const etichetta = t(SEATS.find((s) => s.key === seat)!.label);
   const visibile = scoperti.has(seat);
   const cards = mano?.hands[seat] ?? [];
 
@@ -310,7 +312,7 @@ function Casella({
     <button
       onClick={() => onToggle(seat)}
       aria-pressed={visibile}
-      aria-label={`${etichetta}: ${visibile ? "scoperta" : "coperta"}`}
+      aria-label={`${etichetta}: ${visibile ? t("scoperta") : t("coperta")}`}
       className="text-left rounded-2xl border-2 border-border bg-card p-4 min-h-[8rem] hover:border-figb/50 transition-colors"
     >
       <div className="flex items-baseline justify-between mb-2">
@@ -328,7 +330,7 @@ function Casella({
           </p>
         ))
       ) : (
-        <p className="text-muted-foreground text-lg py-6 text-center">coperta</p>
+        <p className="text-muted-foreground text-lg py-6 text-center">{t("coperta")}</p>
       )}
     </button>
   );

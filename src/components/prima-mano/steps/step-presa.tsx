@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
+import { MiniCard } from "../mini-card";
 import { ConfettiBurst } from "@/components/celebration-effects";
 import { StepShell } from "../step-shell";
 import { InVista } from "../in-vista";
@@ -27,6 +27,7 @@ function ChoiceCard({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
     <motion.button
       onClick={onClick}
@@ -39,18 +40,18 @@ function ChoiceCard({
             : {}
       }
       transition={{ duration: 0.4 }}
-      className={`w-full rounded-[24px] border p-4 text-left transition-all ${
+      className={`w-full rounded-2xl border p-4 text-left transition-all ${
         selected
           ? correct
-            ? "border-emerald-300 bg-emerald-50 shadow-[0_10px_30px_rgba(16,185,129,0.12)]"
-            : "border-rose-300 bg-rose-50 shadow-[0_10px_30px_rgba(244,63,94,0.12)]"
+            ? "border-emerald-600 bg-emerald-600/10"
+            : "border-rose-600 bg-rose-600/10"
           : disabled
-            ? "border-gray-200 bg-[#f9f6f0] opacity-50"
-            : "border-gray-200 bg-white hover:border-[#003DA5]/30 hover:bg-[#f7f9ff]"
+            ? "border-border bg-muted opacity-50"
+            : "border-border bg-card hover:border-primary hover:shadow-md"
       }`}
     >
-      <p className="text-sm font-bold text-[#12305f]"><GlossaryText>{label}</GlossaryText></p>
-      <p className="mt-1 text-sm leading-6 text-[#5c677d]"><GlossaryText>{description}</GlossaryText></p>
+      <p className="text-base font-bold text-foreground"><GlossaryText>{t(label)}</GlossaryText></p>
+      <p className="mt-1 text-base leading-6 text-muted-foreground"><GlossaryText>{t(description)}</GlossaryText></p>
     </motion.button>
   );
 }
@@ -89,8 +90,8 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
       <ConfettiBurst trigger={showConfetti} count={25} />
 
       <div className="mt-6 space-y-4">
-        <div className="rounded-[28px] border border-gray-200 bg-white p-5">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8]">
+        <div className="panno-bg rounded-2xl p-4 sm:p-5">
+          <p className="text-base font-bold text-white">
             {t("Chi vince questa presa?")}
           </p>
           <div className="mt-4 grid grid-cols-4 gap-3">
@@ -102,20 +103,12 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
                   opacity: 1,
                   y: 0,
                   rotate: 0,
-                  ...(choice === "ace" && card.label === "A"
-                    ? { boxShadow: "0 0 20px rgba(200,164,78,0.5)" }
-                    : {}),
                 }}
                 transition={{ delay: card.delay, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className={`rounded-[22px] border border-gray-200 bg-[#fffaf0] px-3 py-4 text-center shadow-sm ${
-                  choice === "ace" && card.label === "A" ? "ring-2 ring-[#c8a44e]" : ""
-                }`}
+                className="text-center"
               >
-                <p className="text-xs font-bold text-[#8a94a8] mb-1">{card.player}</p>
-                <p className="text-2xl font-black text-[#12305f]">{card.label}</p>
-                <div className="mt-2 flex justify-center">
-                  <SuitSymbol suit="spade" size="md" />
-                </div>
+                <MiniCard card={{ rank: card.label, suit: "spade" }} selected={choice === "ace" && card.label === "A"} correct disabled={choice === "ace" && card.label !== "A"} fissa />
+                <p className="mt-2 text-sm font-semibold text-white/90">{t(card.player)}</p>
               </motion.div>
             ))}
           </div>
@@ -144,15 +137,15 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className={`rounded-[24px] border px-4 py-3 text-sm leading-6 ${
+            className={`rounded-2xl border px-4 py-3 text-base leading-6 ${
               choice === "ace"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-rose-300 bg-rose-50 text-rose-800"
+                ? "border-emerald-600/40 bg-emerald-600/10 text-foreground"
+                : "border-rose-600/40 bg-rose-600/10 text-foreground"
             }`}
           >
             <GlossaryText>{choice === "ace"
-              ? "Giusto! La presa la vince la carta più alta del seme giocato."
-              : "Quasi. Qui vince l'Asso di picche, perché nel seme giocato è la carta più alta."}</GlossaryText>
+              ? t("Giusto! La presa la vince la carta più alta del seme giocato.")
+              : t("Quasi. Qui vince l'Asso di picche, perché nel seme giocato è la carta più alta.")}</GlossaryText>
           </motion.div>
         )}
 
@@ -162,7 +155,7 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
             <Button
               onClick={() => onComplete(firstTry.current ? 10 : 5)}
               size="lg"
-              className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+              className="h-14 w-full rounded-full text-lg font-bold"
             >
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />

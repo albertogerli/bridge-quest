@@ -140,7 +140,7 @@ function BeginnerTip({ def, children }: { def: TermDef; children: ReactNode }) {
   return (
     <span ref={ref} className="relative inline-block">
       <span
-        className="cursor-help border-b border-dashed border-[#c8a44e]/50 font-semibold text-inherit"
+        className="cursor-help border-b border-dashed border-current font-semibold text-inherit"
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onClick={(e) => {
@@ -149,20 +149,19 @@ function BeginnerTip({ def, children }: { def: TermDef; children: ReactNode }) {
         }}
       >
         {children}
-        <span className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#c8a44e]/20 text-xs font-bold text-[#8f6b16] align-text-top">
+        <span className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[10px] font-bold align-text-top">
           ?
         </span>
       </span>
       {open && (
         <span className="absolute bottom-full left-1/2 z-[60] mb-2 -translate-x-1/2 whitespace-normal" role="tooltip">
-          <span className="block w-64 rounded-2xl border border-[#c8a44e]/30 bg-[#fffdf5] px-4 py-3 text-left shadow-xl shadow-[#c8a44e]/10">
+          <span className="block w-64 rounded-2xl border border-border bg-popover px-4 py-3 text-left shadow-xl ">
             <span className="mb-1.5 flex items-center gap-2">
-              <span className="text-base">{def.emoji}</span>
-              <span className="text-sm font-bold text-[#12305f]">{def.label}</span>
+              <span className="text-sm font-bold text-popover-foreground">{def.label}</span>
             </span>
-            <span className="block text-xs leading-relaxed text-[#44536d]">{def.def}</span>
+            <span className="block text-sm font-normal leading-relaxed text-popover-foreground">{def.def}</span>
           </span>
-          <span className="absolute left-1/2 top-full -translate-x-1/2 border-[6px] border-transparent border-t-[#fffdf5]" />
+          <span className="absolute left-1/2 top-full -translate-x-1/2 border-[6px] border-transparent border-t-popover" />
         </span>
       )}
     </span>

@@ -278,7 +278,7 @@ export function TavoloVerde({
         </div>
       )}
 
-      <div className="felt-bg rounded-3xl px-1.5 py-3 shadow-lg sm:p-4">
+      <div className="panno-bg rounded-3xl px-1.5 py-3 shadow-lg sm:p-4">
         {sopra && <div className="mb-4 rounded-2xl bg-black/20 p-2 sm:p-3">{sopra}</div>}
         {gioco && (
           <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-xl bg-black/25 px-3 py-1.5 text-sm text-white">
@@ -316,7 +316,7 @@ export function TavoloVerde({
           {perSeme("west")}
           {/* La bussola, con la presa in corso attorno. */}
           <div className="relative mx-auto h-28 w-24 sm:h-52 sm:w-52">
-            <div className="absolute inset-6 flex items-center justify-center rounded-2xl border-2 border-white/30 bg-[#0f3d22]/60 sm:inset-12">
+            <div className="absolute inset-6 flex items-center justify-center rounded-2xl border-2 border-white/30 bg-black/20 sm:inset-12">
               {POSTI.filter(({ p }) => !piccolo || turno === p).map(({ p, iniziale }) => (
                 <span
                   key={p}

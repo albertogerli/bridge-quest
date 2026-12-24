@@ -39,6 +39,7 @@ import {
 import { NotaSmazzata } from "@/components/istruttori/nota-smazzata";
 import { soloObiettivo } from "@/lib/gioco-della-carta";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
@@ -568,16 +569,13 @@ export default function AssignmentResultsPage({
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <BricioleClasse classId={classId} pagina={assignment.title} />
-      <h1 className="mb-1 font-display text-3xl font-bold text-foreground sm:text-4xl">
-        {assignment.title}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {members.length} {members.length === 1 ? "allievo" : "allievi"}
-        {(smazzataIds.length > 0 || domandeIds.length === 0) && (
-          <> · {smazzataIds.length} {smazzataIds.length === 1 ? "mano" : "mani"}</>
-        )}
-        {domandeIds.length > 0 && <> · {t("{n} domande", { n: domandeIds.length })}</>}
-      </p>
+      <TestataPagina compatta titolo={assignment.title} gettone="esercizi" fondo="fiori" className="mb-5" sotto={
+        <>
+          {members.length === 1 ? t("1 allievo") : t("{n} allievi", { n: members.length })}
+          {(smazzataIds.length > 0 || domandeIds.length === 0) && <> · {smazzataIds.length === 1 ? t("1 mano") : t("{n} mani", { n: smazzataIds.length })}</>}
+          {domandeIds.length > 0 && <> · {t("{n} domande", { n: domandeIds.length })}</>}
+        </>
+      } />
 
       <LinkCompito classId={classId} assignmentId={assignmentId} titolo={assignment.title} />
       {/* Lo stesso compito in un'altra classe dell'insegnante: pomeriggio e sera, o il corso dell'anno dopo. */}
@@ -974,7 +972,7 @@ export default function AssignmentResultsPage({
       <AnimatePresence>
         {/* Nord in alto, come nei diagrammi delle dispense: l'insegnante guarda
             la mano dall'esterno, non dal posto di chi l'ha giocata. */}
-        <Dialog open={!!astaAperta} onOpenChange={(aperta) => !aperta && setAstaAperta(null)}>
+        <Dialog key="asta" open={!!astaAperta} onOpenChange={(aperta) => !aperta && setAstaAperta(null)}>
           {astaAperta && (
             <DialogContent
               ref={finestraAsta}
@@ -1144,7 +1142,7 @@ export default function AssignmentResultsPage({
         </Dialog>
 
         {/* Il commento sulla mano per tutta la classe, dall'intestazione della colonna. */}
-        <Dialog open={!!commentoClasse} onOpenChange={(aperta) => !aperta && setCommentoClasse(null)}>
+        <Dialog key="commento" open={!!commentoClasse} onOpenChange={(aperta) => !aperta && setCommentoClasse(null)}>
           {commentoClasse && commenti && (
             <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:p-6">
               <DialogHeader>
@@ -1167,7 +1165,7 @@ export default function AssignmentResultsPage({
         </Dialog>
 
         {replay && (
-          <HandReplay gameState={replay.gameState} inBasso="south" onClose={() => setReplay(null)} />
+          <HandReplay key="replay" gameState={replay.gameState} inBasso="south" onClose={() => setReplay(null)} />
         )}
       </AnimatePresence>
     </div>

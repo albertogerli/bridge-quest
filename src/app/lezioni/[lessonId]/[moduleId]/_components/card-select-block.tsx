@@ -30,9 +30,9 @@ export function CardSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockP
             <path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h10V4H7zm3 3h4v2h-4V7z" />
           </svg>
         </div>
-        <p className="font-bold text-foreground text-[15px]">{t("Scegli la carta")}</p>
+        <p className="font-bold text-foreground text-[17px]">{t("Scegli la carta")}</p>
       </div>
-      <p className="text-[14px] text-foreground/80 mb-4 leading-relaxed">
+      <p className="text-base text-foreground/80 mb-4 leading-relaxed">
         <EnrichedText text={block.content} termMap={glossaryTermMap} />
       </p>
       <div className="flex flex-wrap gap-2 justify-center">
@@ -89,7 +89,7 @@ export function CardSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockP
             )}
             {block.explanation && (
               <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-                <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
+                <p className="text-[15px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
               </div>
             )}
           </motion.div>

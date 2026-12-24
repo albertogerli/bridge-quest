@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Briciole } from "@/components/briciole";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
@@ -12,6 +11,7 @@ import { COMBINAZIONI, problemiDi, siProietta, type Combinazione } from "@/lib/c
 import { cancellaFigura, elencaFigure, salvaFigura, type FiguraSalvata } from "@/lib/figure-insegnante";
 import type { Card, Position, Rank, Suit } from "@/lib/bridge-engine";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 const SEMI: Suit[] = ["spade", "heart", "diamond", "club"];
 const RANGHI: Rank[] = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"] as Rank[];
@@ -185,14 +185,7 @@ export default function CombinazionePage() {
           { etichetta: "Combinazioni" },
         ]}
       />
-      <h1 className="mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <Layers className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Combinazioni di carte")}
-      </h1>
-      <p className="mb-5 text-sm text-muted-foreground">
-        {t("Componi una posizione con poche carte per posto. Serve a mostrare una combinazione senza nasconderla dentro una smazzata intera. Anche un seme solo, con un numero di carte diverso per posto: quella è una figura, si proietta e si salva con un nome.")}
-      </p>
-
+      <TestataPagina compatta titolo={t("Combinazioni di carte")} sotto={t("Componi una posizione con poche carte per posto. Serve a mostrare una combinazione senza nasconderla dentro una smazzata intera. Anche un seme solo, con un numero di carte diverso per posto: quella è una figura, si proietta e si salva con un nome.")} gettone="combinazioni" fondo="cuori" className="mb-5" />
       <div className="mb-5">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("Le classiche, già pronte")}

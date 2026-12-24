@@ -48,7 +48,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-xs font-bold ${
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-sm font-bold ${
               quizTimer <= 5 ? "bg-red-100 text-red-600 dark:bg-red-950/40 dark:text-red-400 animate-pulse" : "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
             }`}
           >
@@ -62,7 +62,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 rounded-full px-2 py-0.5"
           >
             <Flame className="size-4 shrink-0" aria-hidden="true" />
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{correctStreak}x</span>
+            <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{correctStreak}x</span>
           </motion.div>
         )}
       </div>
@@ -74,17 +74,17 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
           {<BrainIcon className="h-4 w-4" />}
         </div>
         <div>
-          <p className={`font-bold text-foreground ${isJunior ? "text-[16px]" : "text-[15px]"}`}>
+          <p className={`font-bold text-foreground ${isJunior ? "text-lg" : "text-[17px]"}`}>
             {isJunior ? "Mettiti alla Prova!" : "Quiz"}
           </p>
           {totalQuizzes > 1 && (
-            <p className="text-xs text-muted-foreground font-medium">
+            <p className="text-sm text-muted-foreground font-medium">
               +20 {profile.xpLabel} per risposta corretta
             </p>
           )}
         </div>
       </div>
-      <p className={`text-foreground/80 mb-4 leading-relaxed ${profile.profile === "senior" ? "text-base" : "text-[14px]"}`}>
+      <p className={`text-foreground/80 mb-4 leading-relaxed ${profile.profile === "senior" ? "text-base" : "text-base"}`}>
         <EnrichedText text={block.content} termMap={glossaryTermMap} />
       </p>
 
@@ -95,7 +95,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => consumeFiftyFifty(blockIndex)}
-              className="flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/20 dark:bg-primary/15 dark:border-primary/20 dark:text-primary dark:hover:bg-primary/15 transition-all"
+              className="flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/20 px-3 py-2 text-sm font-bold text-primary hover:bg-primary/20 dark:bg-primary/15 dark:border-primary/20 dark:text-primary dark:hover:bg-primary/15 transition-all"
             >
               <Scissors className="size-4" aria-hidden="true" /> 50/50
             </motion.button>
@@ -104,7 +104,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => consumeSkip(blockIndex)}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-100 border border-blue-200 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-200 dark:bg-blue-900/40 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/60 transition-all"
+              className="flex items-center gap-1.5 rounded-xl bg-blue-100 border border-blue-200 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-200 dark:bg-blue-900/40 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900/60 transition-all"
             >
               <SkipForward className="size-4" aria-hidden="true" /> {t("Salta")}
             </motion.button>
@@ -113,7 +113,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => consumeExtraTime()}
-              className="flex items-center gap-1.5 rounded-xl bg-green-100 border border-green-200 px-3 py-2 text-xs font-bold text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/60 transition-all animate-pulse"
+              className="flex items-center gap-1.5 rounded-xl bg-green-100 border border-green-200 px-3 py-2 text-sm font-bold text-green-700 hover:bg-green-200 dark:bg-green-900/40 dark:border-green-800 dark:text-green-300 dark:hover:bg-green-900/60 transition-all animate-pulse"
             >
               <span className="text-sm">⏰</span> +15s
             </motion.button>
@@ -173,7 +173,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               onClick={() => !answered && handleQuizAnswer(blockIndex, origIdx)}
               disabled={answered}
               className={`w-full text-left rounded-xl border-2 font-medium transition-all ${optionClass} ${
-                isJunior ? "p-4 text-[15px] font-semibold" : profile.profile === "senior" ? "p-4 text-base" : "p-3 text-[14px]"
+                isJunior ? "p-4 text-[17px] font-semibold" : profile.profile === "senior" ? "p-4 text-base" : "p-3 text-base"
               } ${
                 !answered
                   ? isJunior
@@ -184,7 +184,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             >
               <div className="flex items-center gap-3">
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-colors ${
                     answered && isCorrectOption
                       ? "bg-primary text-primary-foreground border-primary"
                       : answered && isSelected && !isCorrect
@@ -222,7 +222,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             />
             {block.explanation && (
               <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-                <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">
+                <p className="text-[15px] text-blue-800 dark:text-blue-200 leading-relaxed">
                   {block.explanation}
                 </p>
               </div>

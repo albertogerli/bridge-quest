@@ -19,8 +19,9 @@ import { awardGameXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
 import { CelebrationCombo } from "@/components/celebration-effects";
 import { useSound } from "@/hooks/use-sound";
-import { ArrowLeft, Target, CheckCircle2, ChevronRight, Lightbulb, Swords } from "lucide-react";
+import { Target, CheckCircle2, ChevronRight, Lightbulb, Swords } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 function isHandCompleted(handId: number): boolean {
@@ -51,43 +52,8 @@ function HandSelector({
   const t = useT();
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl border-b border-border">
-        <div className="mx-auto max-w-6xl flex items-center gap-3 px-4 py-3.5">
-          <Link
-            href="/gioca"
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border shadow-sm"
-          >
-            <ArrowLeft className="w-4 h-4 text-muted-foreground" />
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-lg font-bold text-foreground">{t("Mano Guidata")}</h1>
-            <p className="text-xs text-muted-foreground">{t("Pratica passo-passo")}</p>
-          </div>
-          <Target className="w-5 h-5 text-figb dark:text-primary" />
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-4 py-6 space-y-4">
-        {/* Intro card */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl bg-figb/5 dark:bg-primary/10 border border-figb/15 dark:border-primary/20 p-4"
-        >
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-figb/10 dark:bg-primary/15 shrink-0">
-              <Target className="w-5 h-5 text-figb dark:text-primary" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                {t("Impara giocando")}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                {t("Due mani progettate per consolidare le basi. La prima è facile con suggerimenti, la seconda più impegnativa senza aiuti.")}
-              </p>
-            </div>
-          </div>
-        </motion.div>
+      <div className="mx-auto max-w-6xl space-y-4 px-4 pb-24 pt-5">
+        <TestataPagina titolo={t("Mano Guidata")} sotto={t("Due mani progettate per consolidare le basi. La prima è facile con suggerimenti, la seconda più impegnativa senza aiuti.")} gettone="guidata" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} />
 
         {/* Hand cards */}
         {hands.map((hand, i) => {
@@ -105,11 +71,7 @@ function HandSelector({
               >
                 {/* Gradient header */}
                 <div
-                  className={`px-5 py-3 ${
-                    hand.difficulty === "facile"
-                      ? "bg-primary"
-                      : "bg-primary"
-                  }`}
+                  className="panno-bg px-5 py-3 text-white"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">

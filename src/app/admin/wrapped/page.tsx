@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * Il comando del Wrapped di fine anno, per chi amministra.
@@ -88,12 +89,14 @@ export default function WrappedAdminPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6 px-4 pb-24 pt-8">
-      <header className="grid gap-2">
-        <h1 className="font-display text-3xl font-bold">{t("BridgeLab Wrapped 2026")}</h1>
-        <p className="text-muted-foreground">
-          {t("L'anno di ciascuno, per email, una volta sola. Lo ricevono solo le persone che hanno accettato le comunicazioni e che quest'anno hanno giocato o studiato abbastanza.")}
-        </p>
-      </header>
+      <TestataPagina
+        compatta
+        titolo={t("BridgeLab Wrapped 2026")}
+        sotto={t("L'anno di ciascuno, per email, una volta sola. Lo ricevono solo le persone che hanno accettato le comunicazioni e che quest'anno hanno giocato o studiato abbastanza.")}
+        gettone="collezione"
+        fondo="picche"
+        indietro={{ href: "/admin", testo: t("Amministrazione") }}
+      />
 
       <section className="grid gap-3 rounded-2xl border border-border bg-card p-5">
         <label htmlFor="wrapped-per" className="text-sm font-semibold">

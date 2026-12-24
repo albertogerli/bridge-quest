@@ -44,6 +44,7 @@ import {
   type StatoClasse,
 } from "@/lib/instructors";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { copiaTesto } from "@/lib/appunti";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -378,14 +379,11 @@ export default function ClassDetailPage({
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           {nuovoNome === null ? (
-            <>
-              <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-                {classRoom.name}
-              </h1>
-              <Button variant="ghost" size="sm" onClick={() => setNuovoNome(classRoom.name)}>
+            <TestataPagina compatta titolo={classRoom.name} sotto={classRoom.description || undefined} gettone="corsi" fondo="fiori" className="w-full">
+              <button type="button" onClick={() => setNuovoNome(classRoom.name)} className="-ml-3 inline-flex min-h-11 items-center rounded-full px-3 text-base font-semibold underline underline-offset-4 hover:bg-white/10">
                 {t("Rinomina")}
-              </Button>
-            </>
+              </button>
+            </TestataPagina>
           ) : (
             <form
               className="flex w-full flex-wrap items-center gap-2"
@@ -416,9 +414,6 @@ export default function ClassDetailPage({
             </Badge>
           )}
         </div>
-        {classRoom.description && (
-          <p className="mt-1 text-sm text-muted-foreground">{classRoom.description}</p>
-        )}
       </div>
 
       {/*
@@ -427,7 +422,7 @@ export default function ClassDetailPage({
         a che punto sono senza andarle a cercare (Trevissoi, 23/10/2026).
       */}
       <div className="mb-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Prima della lezione")}</p>
+        <p className="mb-2 font-display text-lg font-bold">{t("Prima della lezione")}</p>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/istruttori/${classId}/locandina`}>
             <Button variant="outline">{t("Locandina")}</Button>
@@ -581,7 +576,7 @@ export default function ClassDetailPage({
         devono avere i pulsanti in testa» (feedback di un insegnante, 28/09/2026).
       */}
       <div className="mb-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("In aula")}</p>
+        <p className="mb-2 font-display text-lg font-bold">{t("In aula")}</p>
         <div className="flex flex-wrap gap-2">
           <Link href={`/istruttori/${classId}/aula`}>
             <Button>{t("Apri l'aula")}</Button>
@@ -603,7 +598,7 @@ export default function ClassDetailPage({
         l'ha trovata. Il pulsante apre la scheda e ci porta la pagina.
       */}
       <div className="mb-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Dopo la lezione")}</p>
+        <p className="mb-2 font-display text-lg font-bold">{t("Dopo la lezione")}</p>
         <Button
           variant="outline"
           onClick={() => {
@@ -814,7 +809,7 @@ export default function ClassDetailPage({
           classe, e cercarli nel portale generale voleva dire uscire e
           rientrare. */}
       <section className="mb-8 mt-10" aria-labelledby="strumenti-classe">
-        <h2 id="strumenti-classe" className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 id="strumenti-classe" className="mb-3 font-display text-2xl font-bold">
           {t("Strumenti per la lezione")}
         </h2>
         <StrumentiLezione />

@@ -48,7 +48,7 @@ export function LearnedRulesCard({
         ))}
       </ul>
       <div className="mt-3 pt-3 border-t border-blue-100 dark:border-blue-900">
-        <Link href="/appunti" className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
+        <Link href="/appunti" className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors">
           {t("Vedi tutti i tuoi appunti →")}
         </Link>
       </div>

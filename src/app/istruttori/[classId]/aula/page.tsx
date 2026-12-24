@@ -3,7 +3,7 @@
 import { use, useCallback, useEffect, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
-import { LayoutGrid, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BricioleClasse } from "@/components/istruttori/briciole-classe";
@@ -29,6 +29,7 @@ import { decidiIscrizione, getClassDetail } from "@/lib/instructors";
 import { setSeats } from "@/lib/live-table";
 import type { Position } from "@/lib/bridge-engine";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * La console dell'aula.
@@ -196,10 +197,7 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <BricioleClasse classId={classId} pagina={"Aula"} />
-      <h1 className="mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <LayoutGrid className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Aula")}
-      </h1>
+      <TestataPagina compatta titolo={t("Aula")} gettone="tavolo" fondo="panno" className="mb-5" />
 
       {/*
         IL QR STA QUI, dove si fa lezione. Prima c'era solo in fondo alla

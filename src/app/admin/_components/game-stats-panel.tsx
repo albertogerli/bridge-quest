@@ -8,8 +8,8 @@ import { useT } from "@/contexts/traduzioni-provider";
 export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
   const t = useT();
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-8">
-      <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
+    <div className="bg-card rounded-2xl border border-border p-5 mb-8">
+      <h2 className="text-sm font-semibold text-muted-foreground mb-4">
         🎮 Statistiche giochi
       </h2>
 
@@ -23,7 +23,7 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
       </div>
 
       {/* 30-day plays trend */}
-      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+      <h3 className="text-xs font-semibold text-muted-foreground mb-2">
         {t("Partite ultimi 30 giorni")}
       </h3>
       <div className="flex items-end gap-[2px] mb-1" style={{ height: 90 }}>
@@ -40,7 +40,7 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
                 title={`${d.date}: ${d.plays} partite · ${d.players} giocatori`}
               >
                 {d.plays > 0 && ratio >= 0.5 && (
-                  <span className="text-xs font-bold text-gray-500 mb-0.5">{d.plays}</span>
+                  <span className="text-xs font-bold text-muted-foreground mb-0.5">{d.plays}</span>
                 )}
                 <div
                   className={`w-full rounded-t transition-all ${isToday ? "bg-emerald-500" : "bg-violet-500/60"}`}
@@ -52,18 +52,18 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
         })()}
       </div>
       <div className="flex justify-between mb-6">
-        <span className="text-xs text-gray-400">{gameStats.daily[0]?.date.slice(5)}</span>
-        <span className="text-xs text-gray-400">oggi</span>
+        <span className="text-xs text-muted-foreground">{gameStats.daily[0]?.date.slice(5)}</span>
+        <span className="text-xs text-muted-foreground">oggi</span>
       </div>
 
       {/* Per-game breakdown */}
-      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+      <h3 className="text-xs font-semibold text-muted-foreground mb-2">
         {t("Per gioco")}
       </h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <tr className="bg-muted text-left text-xs font-semibold text-muted-foreground">
               <th className="px-3 py-2">{t("Gioco")}</th>
               <th className="px-3 py-2 text-right">{t("Partite")}</th>
               <th className="px-3 py-2 text-right">{t("Ultimi 7 gg")}</th>
@@ -73,27 +73,27 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
               <th className="px-3 py-2 w-1/4">{t("Quota")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-border">
             {(() => {
               const maxGame = Math.max(...gameStats.byGame.map((g) => g.plays), 1);
               return gameStats.byGame.map((g) => (
                 <tr key={g.game} className="hover:bg-violet-50/40 transition-colors">
-                  <td className="px-3 py-2 font-semibold text-gray-900">
+                  <td className="px-3 py-2 font-semibold text-foreground">
                     {GAME_LABELS[g.game] ?? g.game}
                   </td>
                   <td className="px-3 py-2 text-right font-bold text-[#003DA5]">
                     {g.plays.toLocaleString("it-IT")}
                   </td>
-                  <td className="px-3 py-2 text-right text-gray-600">
+                  <td className="px-3 py-2 text-right text-muted-foreground">
                     {g.plays7d > 0 ? g.plays7d.toLocaleString("it-IT") : "—"}
                   </td>
-                  <td className="px-3 py-2 text-right text-gray-600">{g.players}</td>
-                  <td className="px-3 py-2 text-right text-gray-600">
+                  <td className="px-3 py-2 text-right text-muted-foreground">{g.players}</td>
+                  <td className="px-3 py-2 text-right text-muted-foreground">
                     {g.avgScore != null ? g.avgScore.toLocaleString("it-IT") : "—"}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">{g.lastPlayed ?? "—"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{g.lastPlayed ?? "—"}</td>
                   <td className="px-3 py-2">
-                    <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                    <div className="h-2 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full rounded-full bg-violet-500/70"
                         style={{ width: `${Math.max((g.plays / maxGame) * 100, 2)}%` }}

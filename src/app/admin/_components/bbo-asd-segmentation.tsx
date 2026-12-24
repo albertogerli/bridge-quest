@@ -7,8 +7,8 @@ import { useT } from "@/contexts/traduzioni-provider";
 export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
   const t = useT();
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 mb-8">
-      <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
+    <div className="bg-card rounded-2xl border border-border p-5 mb-8">
+      <h2 className="text-sm font-semibold text-muted-foreground mb-4">
         {t("Segmentazione BBO / Associazione")}
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

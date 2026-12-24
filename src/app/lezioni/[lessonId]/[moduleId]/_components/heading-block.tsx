@@ -13,10 +13,10 @@ export function HeadingBlock({ block, ctx }: ContentBlockProps) {
       animate={{ opacity: 1, y: 0 }}
       className={isJunior ? "mb-6" : "mb-5"}
     >
-      <h2 className={`font-display font-bold text-foreground leading-tight ${isJunior ? "text-[24px]" : "text-[22px]"}`}>
+      <h2 className={`font-display font-bold text-foreground leading-tight ${isJunior ? "text-3xl" : "text-3xl"}`}>
         {block.content}
       </h2>
-      <div className={`mt-2 h-1 rounded-full ${isJunior ? "w-20 from-pink-400 via-primary to-primary" : "w-12 from-emerald to-emerald-light"}`} />
+      <div className={`mt-2 h-1 rounded-full ${isJunior ? "w-20 bg-primary" : "w-12 bg-primary"}`} />
     </motion.div>
   );
 }

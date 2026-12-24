@@ -13,7 +13,7 @@ export function TextBlock({ block, delay, ctx }: ContentBlockProps) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: delay * profile.animSpeed }}
-      className={`text-foreground/80 leading-relaxed ${isJunior ? "mb-5 text-[15.5px]" : "mb-4"} ${profile.contentClasses || "text-[15px]"}`}
+      className={`text-foreground/80 leading-relaxed ${isJunior ? "mb-5 text-lg" : "mb-4"} ${profile.contentClasses || "text-[17px]"}`}
     >
       <EnrichedText text={block.content} termMap={glossaryTermMap} />
     </motion.div>

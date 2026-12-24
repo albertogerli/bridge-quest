@@ -35,11 +35,11 @@ export function TipBlock({ block, delay, ctx }: ContentBlockProps) {
             </p>
             {!isJunior && <LightbulbIcon className="h-3.5 w-3.5 text-amber-500" />}
           </div>
-          <p className={`font-medium text-[13px] mb-1 ${isJunior ? "text-sky-900 dark:text-sky-200" : "text-foreground/90"}`}>
+          <p className={`font-medium text-[15px] mb-1 ${isJunior ? "text-sky-900 dark:text-sky-200" : "text-foreground/90"}`}>
             {block.content}
           </p>
           {block.explanation && (
-            <p className={`text-[13px] leading-relaxed ${isJunior ? "text-sky-800/80 dark:text-sky-300/80" : "text-amber-900/80 dark:text-amber-200/80"}`}>
+            <p className={`text-[15px] leading-relaxed ${isJunior ? "text-sky-800/80 dark:text-sky-300/80" : "text-amber-900/80 dark:text-amber-200/80"}`}>
               {block.explanation}
             </p>
           )}

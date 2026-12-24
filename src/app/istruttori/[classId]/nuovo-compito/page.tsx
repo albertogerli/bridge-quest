@@ -33,6 +33,7 @@ import {
 } from "@/lib/smazzata-meta";
 import { istante } from "@/lib/novita-insegnante";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import type { Card, Position } from "@/lib/bridge-engine";
 import { handHcp } from "@/lib/deal-generator";
@@ -271,12 +272,7 @@ export default function NuovoCompitoPage({
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 pb-44 sm:px-6 lg:pb-28">
       <BricioleClasse classId={classId} pagina={"Nuovo compito"} />
-      <h1 className="mb-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
-        {t("Nuovo compito")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Gli allievi ricevono un'email con il compito entro la sera, e un promemoria due giorni prima della scadenza.")}
-      </p>
+      <TestataPagina compatta titolo={t("Nuovo compito")} sotto={t("Gli allievi ricevono un'email con il compito entro la sera, e un promemoria due giorni prima della scadenza.")} gettone="esercizi" fondo="fiori" className="mb-5" />
 
       {/* Assignment meta */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
@@ -606,7 +602,7 @@ export default function NuovoCompitoPage({
           onChange={(e) =>
             setLessonFilter(e.target.value === "tutte" ? "tutte" : Number(e.target.value))
           }
-          className={selectClass}
+          className={`${selectClass} min-w-0 max-w-full`}
         >
           <option value="tutte">{t("Tutte le lezioni")}</option>
           {lessonOptions.map((l) => (
@@ -620,7 +616,7 @@ export default function NuovoCompitoPage({
           aria-label={t("Filtra per difficoltà")}
           value={diffFilter}
           onChange={(e) => setDiffFilter(e.target.value as DiffFilter)}
-          className={selectClass}
+          className={`${selectClass} min-w-0 max-w-full`}
         >
           <option value="tutte">{t("Tutte le difficoltà")}</option>
           <option value="facile">{t("Facile")}</option>
@@ -637,7 +633,7 @@ export default function NuovoCompitoPage({
       </div>
 
       <p className="mb-2 text-xs text-muted-foreground">
-        {filtered.length} smazzate · {selected.size} selezionate
+        {t("{n} smazzate · {s} selezionate", { n: filtered.length, s: selected.size })}
       </p>
 
       {/* Smazzata list */}
@@ -715,7 +711,7 @@ export default function NuovoCompitoPage({
 
       {/* Sticky create bar */}
       <div className="fixed inset-x-0 bottom-[76px] z-40 border-t border-border bg-background/95 backdrop-blur lg:bottom-0 lg:left-[88px]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           {/*
             IL PULSANTE SPENTO DEVE DIRE PERCHÉ È SPENTO.
 

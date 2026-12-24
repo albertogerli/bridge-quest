@@ -56,7 +56,7 @@ export function Briciole({ percorso }: { percorso: Briciola[] }) {
           className="-my-2 inline-flex min-h-11 items-center gap-1 py-2 pr-3 hover:text-foreground hover:underline sm:hidden"
         >
           <ChevronLeft className="h-4 w-4" />
-          {ultimoLink.etichetta}
+          {t(ultimoLink.etichetta)}
         </Link>
       )}
 
@@ -67,11 +67,11 @@ export function Briciole({ percorso }: { percorso: Briciola[] }) {
             {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" />}
             {b.href ? (
               <Link href={b.href} className="hover:text-foreground hover:underline">
-                {b.etichetta}
+                {t(b.etichetta)}
               </Link>
             ) : (
               <span className="max-w-[22ch] truncate font-medium text-foreground" aria-current="page">
-                {b.etichetta}
+                {t(b.etichetta)}
               </span>
             )}
           </li>

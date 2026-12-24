@@ -2,13 +2,16 @@
 
 import { motion } from "motion/react";
 import { Lock } from "lucide-react";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
+import { FacciaCarta } from "@/components/bridge/faccia-carta";
+import { cardAriaLabel } from "@/lib/card-labels";
+import type { Rank } from "@/components/bridge/playing-card";
 
 export interface MiniCardData {
   rank: string;
   suit: "spade" | "heart" | "diamond" | "club";
 }
 
+/** La stessa carta del tavolo, grande quanto la colonna che la contiene (al più 72 px). */
 export function MiniCard({
   card,
   onClick,
@@ -17,7 +20,7 @@ export function MiniCard({
   disabled,
   locked,
   delay = 0,
-  size = "normal",
+  fissa = false,
 }: {
   card: MiniCardData;
   onClick?: () => void;
@@ -26,42 +29,38 @@ export function MiniCard({
   disabled?: boolean;
   locked?: boolean;
   delay?: number;
-  size?: "small" | "normal";
+  /** Solo da guardare: non è un tasto. */
+  fissa?: boolean;
 }) {
-  const isRed = card.suit === "heart" || card.suit === "diamond";
-  const px = size === "small" ? "px-3 py-3" : "px-4 py-5";
-  const textSize = size === "small" ? "text-xl" : "text-2xl";
-
+  const spenta = locked || (disabled && !selected);
+  const stile = `relative mx-auto block aspect-[64/92] w-full min-w-11 max-w-18 rounded-lg shadow-lg ${
+    selected ? (correct ? "ring-4 ring-gold" : "ring-4 ring-rose-600") : ""
+  } ${spenta ? "brightness-75" : ""}`;
+  const nome = cardAriaLabel({ suit: card.suit, rank: card.rank as Rank });
+  const faccia = (
+    <>
+      <FacciaCarta seme={card.suit} rango={card.rank} />
+      {locked && (
+        <span className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full bg-foreground text-background" aria-hidden="true">
+          <Lock className="size-3.5" />
+        </span>
+      )}
+    </>
+  );
+  if (fissa) return <div role="img" aria-label={nome} className={stile}>{faccia}</div>;
   return (
     <motion.button
+      type="button"
       initial={{ opacity: 0, y: 20, scale: 0.8 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      onClick={!locked ? onClick : undefined}
-      disabled={disabled || locked}
-      className={`relative min-w-11 rounded-2xl border-2 ${px} text-center transition-all ${
-        locked
-          ? "border-[#c8c0b0] bg-[#e8e2d5] opacity-50 cursor-not-allowed"
-          : selected
-            ? correct
-              ? "border-emerald-400 bg-emerald-50 shadow-[0_8px_24px_rgba(16,185,129,0.18)]"
-              : "border-rose-400 bg-rose-50 shadow-[0_8px_24px_rgba(244,63,94,0.18)]"
-            : disabled
-              ? "border-gray-200 bg-[#f5f0e5] opacity-60"
-              : "border-gray-200 bg-white hover:border-[#003DA5]/40 hover:shadow-lg cursor-pointer"
-      }`}
+      whileTap={spenta ? undefined : { scale: 0.95 }}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={nome}
+      className={`${stile} ${spenta ? "cursor-not-allowed" : "cursor-pointer"}`}
     >
-      {locked && (
-        <div className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#6b7488] text-white" aria-hidden="true">
-          <Lock className="h-3 w-3" />
-        </div>
-      )}
-      <p className={`${textSize} font-black ${isRed ? "text-red-600" : "text-[#12305f]"}`}>
-        {card.rank}
-      </p>
-      <div className="mt-1.5 flex justify-center">
-        <SuitSymbol suit={card.suit} size={size === "small" ? "sm" : "md"} />
-      </div>
+      {faccia}
     </motion.button>
   );
 }

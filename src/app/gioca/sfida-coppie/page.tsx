@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
-import { Swords, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -17,6 +17,7 @@ import { confrontaPunteggi } from "@/lib/sfida-coppie";
 import { StatisticheSfidePannello } from "@/components/bridge/statistiche-sfide";
 import { Stelle } from "@/components/bridge/stelle";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * Sfida 2 contro 2: due coppie, le stesse smazzate.
@@ -159,14 +160,8 @@ export default function SfidaCoppiePage() {
   if (aperta) return <Dettaglio sfida={aperta} onIndietro={() => { setAperta(null); ricarica(); }} />;
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold font-display mb-1 flex items-center gap-2">
-        <Swords className="w-6 h-6 text-figb" aria-hidden="true" />
-        {t("Sfida 2 contro 2")}
-      </h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        {t("Tu e il tuo compagno contro un'altra coppia, sulle stesse smazzate. Si dichiara quando si può: non serve essere collegati insieme.")}
-      </p>
+    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+      <TestataPagina titolo={t("Sfida 2 contro 2")} sotto={t("Tu e il tuo compagno contro un'altra coppia, sulle stesse smazzate. Si dichiara quando si può: non serve essere collegati insieme.")} gettone="coppie" fondo="picche" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
       {/* Le sfide in corso */}
       {elenco === null && <p className="text-sm text-muted-foreground">{t("Carico…")}</p>}
@@ -185,14 +180,14 @@ export default function SfidaCoppiePage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-semibold">
-                    contro {s.avversari.filter(Boolean).join(" e ") || "una coppia"}
+                    {t("contro {avversari}", { avversari: s.avversari.filter(Boolean).join(" · ") || t("una coppia") })}
                   </span>
                   <Badge variant={s.daFare > 0 ? "default" : "secondary"}>
-                    {s.daFare > 0 ? `${s.daFare} da fare` : "finita"}
+                    {s.daFare > 0 ? t("{n} da fare", { n: s.daFare }) : t("finita")}
                   </Badge>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {s.totale} smazzate · coppia {s.miaCoppia}
+                  {t("{n} smazzate · coppia {c}", { n: s.totale, c: s.miaCoppia })}
                 </span>
               </button>
             </li>
@@ -205,7 +200,7 @@ export default function SfidaCoppiePage() {
           risponde `null` finché lo script non è stato eseguito, e una sezione
           che non può funzionare è meglio non mostrarla affatto. */}
       {coda && (
-        <section className="rounded-2xl border border-figb/30 bg-figb/5 p-5 mb-4">
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-sm mb-4">
           <h2 className="font-semibold mb-1 flex items-center gap-2">
             <Users className="w-4 h-4 text-figb" aria-hidden="true" />
             {t("Iscrivetevi in due")}
@@ -348,7 +343,7 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
   );
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
+    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
       <button onClick={onIndietro} className="text-sm text-muted-foreground hover:underline mb-4">
         ← Le mie sfide
       </button>

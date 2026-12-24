@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
-import { motion } from "motion/react";
 import { Users, ArrowRight, Sparkles } from "lucide-react";
 import { RigaLink } from "@/components/home/riga-link";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import { getMyClasses, getClassDetail, ClasseNonTrovata, ETICHETTE_STATO, type C
 import { reportError } from "@/lib/report-error";
 import { Gettone } from "@/components/tre/gettone";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
 
 /**
@@ -104,27 +104,25 @@ export function HomeInsegnante({
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#c8a44e]">
-          {t("Area insegnanti")}
-        </p>
-        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-          {nome ? t("Ciao {nome}", { nome }) : t("Ciao")}
-        </h1>
-        {/* Il nome è quello scritto alla registrazione: chi si è registrato
-            come «insegnante» si sentiva salutare «Ciao insegnante» e non
-            sapeva dove cambiarlo (Trevissoi, 29/10/2026). */}
-        <Link href="/profilo" className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">
-          {nome ? t("Non ti chiami così? Cambia il nome nel profilo") : t("Scrivi il tuo nome nel profilo")}
-        </Link>
-      </motion.div>
+      <TestataPagina
+        titolo={nome ? t("Ciao {nome}", { nome }) : t("Ciao")}
+        gettone="lavagna" fondo="panno" className="mb-6"
+        sotto={
+          /* Il nome è quello scritto alla registrazione: chi si è registrato
+             come «insegnante» si sentiva salutare «Ciao insegnante» e non
+             sapeva dove cambiarlo (Trevissoi, 29/10/2026). */
+          <Link href="/profilo" className="underline underline-offset-4">
+            {nome ? t("Non ti chiami così? Cambia il nome nel profilo") : t("Scrivi il tuo nome nel profilo")}
+          </Link>
+        }
+      />
 
       {totaleInAttesa > 0 && (
         <div className="mb-6 rounded-xl border border-primary/40 bg-primary/5 p-4">
           <p className="text-sm font-bold text-foreground">
             {totaleInAttesa === 1
-              ? "Un allievo aspetta di essere approvato"
-              : `${totaleInAttesa} allievi aspettano di essere approvati`}
+              ? t("Un allievo aspetta di essere approvato")
+              : t("{n} allievi aspettano di essere approvati", { n: totaleInAttesa })}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {t("Finché non decidi non vedono compiti né chat.")}
@@ -174,7 +172,7 @@ export function HomeInsegnante({
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-display text-xl font-bold">{c.name}</span>
                   {inAttesa[c.id] ? (
-                    <Badge className="shrink-0">{inAttesa[c.id]} in attesa</Badge>
+                    <Badge className="shrink-0">{t("{n} in attesa", { n: inAttesa[c.id] })}</Badge>
                   ) : (
                     c.stato !== "aperta" && (
                       <Badge variant="secondary" className="shrink-0">

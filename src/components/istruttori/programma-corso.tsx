@@ -259,12 +259,12 @@ function Riga({
       // Senza permesso agli appunti resta il campo da selezionare a mano.
     }
   }
-  const azione = "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold text-primary hover:bg-primary/10";
+  const azione = "inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-semibold text-primary hover:bg-primary/10";
   return (
-    <div className={`rounded-lg px-2 py-1 text-xs ${assegnato ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-muted/40"}`}>
+    <div className={`rounded-lg px-2 py-1.5 text-sm ${assegnato ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-muted/40"}`}>
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="w-24 shrink-0 font-semibold text-muted-foreground">{nome}</span>
-      <span className="min-w-0 flex-1 truncate">{titolo}</span>
+      <span className="w-20 shrink-0 font-semibold sm:w-24 text-muted-foreground">{nome}</span>
+      <span className="min-w-0 grow basis-[calc(100%-6rem)] sm:basis-0 sm:truncate">{titolo}</span>
       {vediInterno ? (
         <Link href={vedi} className={azione}>
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />

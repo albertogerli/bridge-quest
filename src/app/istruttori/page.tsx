@@ -31,6 +31,8 @@ import { useSharedAuth } from "@/contexts/auth-provider";
 import { StrumentiLezione } from "@/components/istruttori/strumenti-lezione";
 import { ElencoAllieviTutte } from "@/components/istruttori/elenco-allievi-tutte";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
+import { Gettone } from "@/components/tre/gettone";
 import { Briciole } from "@/components/briciole";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -149,38 +151,19 @@ export default function IstruttoriPage() {
       {/* Il percorso anche qui, al primo livello: ogni altra pagina del
           portale lo ha, e qui mancava (Trevissoi, feedback 5). */}
       <Briciole percorso={[{ etichetta: t("Home"), href: "/" }, { etichetta: t("Le tue classi") }]} />
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#7a5a0f] dark:text-[#c8a44e]">
-              {t("Portale Insegnanti")}
-            </p>
-            <span className="rounded-full bg-[#c8a44e]/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#7a5a0f] dark:text-[#c8a44e]">
-              {t("Beta")}
-            </span>
-          </div>
-          <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-            {t("Le tue classi")}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("Crea classi virtuali, assegna smazzate e segui i progressi dei tuoi allievi.")}
-          </p>
+      <TestataPagina compatta titolo={t("Le tue classi")} sotto={t("Crea classi virtuali, assegna smazzate e segui i progressi dei tuoi allievi.")} gettone="corsi" fondo="fiori" className="mb-8">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Button onClick={() => setDialogOpen(true)} className="h-12 rounded-full bg-white px-6 text-base font-bold text-[#1a1a2e] hover:bg-white/90">
+            {t("+ Nuova classe")}
+          </Button>
           {/* Una pagina statica in `public/`, non una rotta: `<a>` e non
               `Link`, che proverebbe a navigarci come a una pagina dell'app. */}
-          <a
-            href="/guida-insegnanti"
-            target="_blank"
-            rel="noopener"
-            className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+          <a href="/guida-insegnanti" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline underline-offset-4">
+            <BookOpen className="size-5" aria-hidden="true" />
             {t("La guida passo passo, con le schermate")}
           </a>
         </div>
-        <Button onClick={() => setDialogOpen(true)} className="shrink-0">
-          + Nuova classe
-        </Button>
-      </div>
+      </TestataPagina>
 
       {/* States */}
       {error && (
@@ -201,7 +184,7 @@ export default function IstruttoriPage() {
       {isLoaded && classes.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <span className="text-4xl">🎓</span>
+            <Gettone nome="corsi" className="size-24" />
             <p className="font-display text-lg font-semibold">{t("Nessuna classe ancora")}</p>
             {/* Un pulsante solo, quello in alto: due pulsanti diversi per la
                 stessa cosa facevano chiedere quale fosse quello giusto
@@ -215,7 +198,7 @@ export default function IstruttoriPage() {
 
       {/* Class grid */}
       {attive.length > 0 && (
-        <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h2 className="mb-3 font-display text-2xl font-bold">
           {t("Classi attive")} ({attive.length})
         </h2>
       )}
@@ -304,7 +287,7 @@ export default function IstruttoriPage() {
       <section className="mb-8 mt-10" aria-labelledby="strumenti-lezione">
         <h2
           id="strumenti-lezione"
-          className="mb-3 text-sm font-bold uppercase tracking-wider text-muted-foreground"
+          className="mb-3 font-display text-2xl font-bold"
         >
           {t("Strumenti per la lezione")}
         </h2>
@@ -313,7 +296,7 @@ export default function IstruttoriPage() {
 
       {archiviate.length > 0 && (
         <div id="storico" className="mt-10 scroll-mt-20">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="mb-3 font-display text-2xl font-bold">
             {t("Storico classi")} ({archiviate.length})
           </h2>
           <div className="divide-y divide-border rounded-lg border border-border">

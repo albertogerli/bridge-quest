@@ -5,6 +5,7 @@ import Link from "@/components/link";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { motion, AnimatePresence } from "motion/react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * Guida all'app — permanent, browsable tutorial ("come funziona BridgeLab").
@@ -221,23 +222,8 @@ export default function GuidaPage() {
   return (
     <div className="px-4 pb-24 pt-6 sm:px-5">
       <div className="mx-auto max-w-4xl">
-        {/* Breadcrumb */}
-        <motion.div {...fadeUp} className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href="/" className="transition-colors hover:text-primary">
-            {t("Home")}
-          </Link>
-          <span>/</span>
-          <span className="font-semibold text-primary">{t("Guida")}</span>
-        </motion.div>
-
-        {/* Hero */}
         <motion.div {...fadeUp} className="mb-8">
-          <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
-            {t("Come funziona BridgeLab")}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {t("La mappa completa dell'app: cosa c'è, dove si trova e da dove conviene iniziare. Cinque minuti di lettura, poi al tavolo!")}
-          </p>
+          <TestataPagina titolo={t("Come funziona BridgeLab")} sotto={t("La mappa completa dell'app: cosa c'è, dove si trova e da dove conviene iniziare. Cinque minuti di lettura, poi al tavolo!")} gettone="guida" fondo="picche" />
 
           {/* Section chips + tour */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -245,20 +231,20 @@ export default function GuidaPage() {
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                className="rounded-full border border-border bg-card inline-flex min-h-11 items-center px-4 text-base font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
               >
                 {t(s.title)}
               </a>
             ))}
             <a
               href="#faq"
-              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              className="rounded-full border border-border bg-card inline-flex min-h-11 items-center px-4 text-base font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               {t("Domande frequenti")}
             </a>
             <button
               onClick={rewatchTour}
-              className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-transform active:scale-95"
+              className="rounded-full bg-primary inline-flex min-h-11 items-center px-4 text-base font-semibold text-primary-foreground transition-transform active:scale-95"
             >
               {t("Rivedi il tour di benvenuto")}
             </button>
@@ -282,18 +268,18 @@ export default function GuidaPage() {
                   {t(section.title)}
                 </h2>
               </div>
-              <p className="mb-4 max-w-2xl text-sm text-muted-foreground">{t(section.intro)}</p>
+              <p className="mb-4 max-w-2xl text-base text-muted-foreground">{t(section.intro)}</p>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {section.features.map((f) => {
                   const inner = (
                     <div className="card-clean card-interactive flex h-full flex-col rounded-2xl bg-card p-4">
                       <div className="mb-1.5 flex items-center gap-2">
-                        <h3 className="text-[15px] font-semibold text-foreground">{t(f.title)}</h3>
+                        <h3 className="text-lg font-bold text-foreground">{t(f.title)}</h3>
                       </div>
-                      <p className="flex-1 text-[13px] leading-relaxed text-muted-foreground">{t(f.desc)}</p>
+                      <p className="flex-1 text-base leading-relaxed text-muted-foreground">{t(f.desc)}</p>
                       {f.href && (
-                        <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                        <span className="mt-3 inline-flex items-center gap-1 text-base font-bold text-primary">
                           {t(f.cta ?? "Provalo")} →
                         </span>
                       )}
@@ -384,7 +370,7 @@ export default function GuidaPage() {
               href="/prima-mano"
               className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              🃏 {t("Gioca la tua prima mano")}
+              {t("Gioca la tua prima mano")}
             </Link>
             <Link
               href="/gioca"

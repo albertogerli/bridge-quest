@@ -4,7 +4,6 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/hooks/use-router-lingua";
-import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -23,6 +22,7 @@ import {
   turnoDi, type RigaElenco, type SessioneLicita,
 } from "@/lib/licita-a-due";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
 const RANK_ORDER = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
@@ -287,20 +287,12 @@ function LicitaAmico() {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6 max-w-lg mx-auto">
-      <header className="mb-5">
-        <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-          <Users className="w-6 h-6 text-figb" aria-hidden="true" />
-          {t("Licita con un amico")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Ognuno vede solo la propria mano e dichiara quando può. Agli avversari pensa il computer.")}
-        </p>
-      </header>
+    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+      <TestataPagina titolo={t("Licita con un amico")} sotto={t("Ognuno vede solo la propria mano e dichiara quando può. Agli avversari pensa il computer.")} gettone="licita-amico" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
       {errore && <p className="text-sm text-destructive mb-3">{errore}</p>}
 
-      <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2">
+      <h2 className="font-display text-xl font-bold mb-2">
         {t("Invita un amico")}
       </h2>
       <div className="mb-3 flex items-center gap-2 text-sm">
@@ -311,7 +303,7 @@ function LicitaAmico() {
             type="button"
             onClick={() => setQuanteMani(n)}
             aria-pressed={quanteMani === n}
-            className={`min-h-10 min-w-10 rounded-lg px-3 font-semibold ${
+            className={`min-h-12 min-w-12 rounded-full px-4 text-lg font-bold ${
               quanteMani === n ? "bg-figb text-white" : "border border-border hover:bg-muted"
             }`}
           >
@@ -346,7 +338,7 @@ function LicitaAmico() {
         </div>
       )}
 
-      <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2">
+      <h2 className="font-display text-xl font-bold mb-2">
         {t("Le tue licite")}
       </h2>
       {elenco === null && <p className="text-sm text-muted-foreground">{t("Carico…")}</p>}

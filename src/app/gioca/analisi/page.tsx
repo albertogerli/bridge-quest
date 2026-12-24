@@ -14,6 +14,8 @@ import { TurningPointPanel } from "@/components/turning-point-panel";
 import { reportError } from "@/lib/report-error";
 import { copiaDaSegnalare, copiaTesto, type EsitoCopia } from "@/lib/appunti";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
+import { TestataPagina } from "@/components/testata-pagina";
 
 interface GameData {
   hands: { north: Card[]; east: Card[]; south: Card[]; west: Card[] };
@@ -179,8 +181,8 @@ Gioca su bridgelab.it`;
   if (!gameData) {
     return (
       <div className="min-h-screen bg-background p-4 flex items-center justify-center">
-        <div className="card-clean max-w-md w-full p-8 text-center">
-          <div className="text-6xl mb-4">🃏</div>
+        <div className="max-w-md w-full rounded-3xl border border-border bg-card p-8 shadow-lg text-center">
+          <Gettone nome="analisi" className="mx-auto mb-4 size-28" />
           <h1 className="text-2xl font-bold text-foreground font-display mb-2">
             {t("Nessuna mano da analizzare")}
           </h1>
@@ -189,7 +191,7 @@ Gioca su bridgelab.it`;
           </p>
           <Link
             href="/gioca"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-figb text-white rounded-xl hover:bg-figb-dark transition-colors font-medium"
+            className="inline-flex items-center gap-2 min-h-13 px-7 bg-primary text-primary-foreground rounded-full text-lg font-bold"
           >
             <ArrowLeft className="w-5 h-5" />
             {t("Vai ai Giochi")}
@@ -206,26 +208,7 @@ Gioca su bridgelab.it`;
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground font-display mb-1">
-              {t("Analisi della Mano")}
-            </h1>
-            <div className="flex items-center gap-3 text-muted-foreground">
-              <span className="text-lg font-semibold">{contractStr}</span>
-              <span className="text-sm">
-                Dichiarante: {gameData.contract.declarer.toUpperCase()}
-              </span>
-            </div>
-          </div>
-          <Link
-            href="/gioca"
-            className="flex items-center gap-2 px-4 py-2 text-foreground/80 hover:bg-card rounded-xl transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            {t("Torna ai Giochi")}
-          </Link>
-        </div>
+        <TestataPagina titolo={t("Analisi della Mano")} sotto={<><strong>{contractStr}</strong> · {t("Dichiarante")}: {gameData.contract.declarer.toUpperCase()}</>} gettone="analisi" fondo="picche" indietro={{ href: "/gioca", testo: t("Gioca") }} />
 
         {/* Overall grade card */}
         <div className="card-clean p-6 bg-card">

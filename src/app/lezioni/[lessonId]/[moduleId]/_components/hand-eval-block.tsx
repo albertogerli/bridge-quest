@@ -33,9 +33,9 @@ export function HandEvalBlock({ block, blockIndex, delay, ctx }: ContentBlockPro
             <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
           </svg>
         </div>
-        <p className="font-bold text-foreground text-[15px]">{t("Valuta la mano")}</p>
+        <p className="font-bold text-foreground text-[17px]">{t("Valuta la mano")}</p>
       </div>
-      <p className="text-[14px] text-foreground/80 mb-3 leading-relaxed">
+      <p className="text-base text-foreground/80 mb-3 leading-relaxed">
         <EnrichedText text={block.content} termMap={glossaryTermMap} />
       </p>
       {block.cards && (
@@ -80,7 +80,7 @@ export function HandEvalBlock({ block, blockIndex, delay, ctx }: ContentBlockPro
             className="mt-4"
           >
             <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-              <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
+              <p className="text-[15px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
             </div>
           </motion.div>
         )}

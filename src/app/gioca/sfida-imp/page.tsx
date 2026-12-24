@@ -26,6 +26,8 @@ import { useSharedAuth } from "@/contexts/auth-provider";
 import { ArrowLeft, Trophy, Clock, Swords, XCircle, Minus } from "lucide-react";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
+import { TestataPagina } from "@/components/testata-pagina";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -427,19 +429,19 @@ function SfidaIMPContent() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mt-20"
           >
-            <div className={`flex h-16 w-16 items-center justify-center rounded-full mx-auto mb-4 ${
-              isNoChallengeId ? "bg-primary/10 dark:bg-primary/15" : "bg-red-50 dark:bg-red-950/40"
+            <div className={`mx-auto mb-4 flex items-center justify-center ${
+              isNoChallengeId ? "size-28" : "size-16 rounded-full bg-red-50 dark:bg-red-950/40"
             }`}>
               {isNoChallengeId ? (
-                <Swords className="w-8 h-8 text-primary" />
+                <Gettone nome="sfida-amico" className="size-28" />
               ) : (
                 <XCircle className="w-8 h-8 text-red-500" />
               )}
             </div>
-            <h1 className="text-lg font-bold text-foreground mb-2">
+            <h1 className="mb-2 font-display text-3xl font-bold">
               {isNoChallengeId ? t("Sfida IMP") : t("Errore")}
             </h1>
-            <p className="text-sm text-muted-foreground mb-6">{error ? t(error) : null}</p>
+            <p className="mb-6 text-lg text-muted-foreground text-pretty">{error ? t(error) : null}</p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               {isNoChallengeId && (
                 <Link href="/amici">
@@ -469,29 +471,7 @@ function SfidaIMPContent() {
     return (
       <div className="pt-6 px-5 pb-24">
         <div className="mx-auto max-w-6xl">
-          {/* Back button */}
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-6"
-          >
-            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-              <Link href="/gioca" className="hover:text-figb dark:hover:text-primary transition-colors font-bold">
-                {t("Gioca")}
-              </Link>
-              <span>/</span>
-              <span className="text-figb dark:text-primary font-semibold">{t("Sfida IMP")}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Link
-                href="/gioca"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:bg-muted/70"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-              <h1 className="text-2xl font-bold text-foreground font-display">{t("Sfida IMP")}</h1>
-            </div>
-          </motion.div>
+          <TestataPagina titolo={t("Sfida IMP")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
           {/* Challenge Info Card */}
           <motion.div

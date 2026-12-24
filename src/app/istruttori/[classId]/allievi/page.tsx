@@ -18,6 +18,8 @@ import {
   type FoglioLetto,
 } from "@/lib/import-allievi";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
+import { NOME_POSTO } from "@/lib/nome-posto";
 import { ClasseNonTrovata, getClassDetail } from "@/lib/instructors";
 
 interface Riga {
@@ -229,11 +231,9 @@ export default function AllieviPage({
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <div className="print:hidden">
         <BricioleClasse classId={classId} pagina={"Allievi e tavoli"} />
-        <h1 className="mb-1 font-display text-3xl font-bold">{t("Allievi e tavoli")}</h1>
-        <p className="mb-6 text-sm text-muted-foreground">
-          {t("Carica il tuo elenco da Excel — salvato come CSV — e componi i tavoli. Di ogni allievo conserviamo")}{" "}
-          <strong>{t("solo il nome")}</strong>{t(": email e telefono restano nel tuo file.")}
-        </p>
+        <TestataPagina compatta titolo={t("Allievi e tavoli")} gettone="amici" fondo="quadri" className="mb-5" sotto={
+          <>{t("Carica il tuo elenco da Excel — salvato come CSV — e componi i tavoli. Di ogni allievo conserviamo")}{" "}<strong>{t("solo il nome")}</strong>{t(": email e telefono restano nel tuo file.")}</>
+        } />
 
         {!foglio ? (
           <label className="mb-6 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border p-4 hover:bg-muted/40">
@@ -403,15 +403,15 @@ export default function AllieviPage({
         </p>
       ) : tavoli.length > 0 ? (
         <div className="space-y-4">
-          {tavoli.map((t) => (
-            <div key={t} className="rounded-xl border border-border p-3">
-              <p className="mb-2 text-sm font-bold">Tavolo {t}</p>
+          {tavoli.map((numero) => (
+            <div key={numero} className="rounded-xl border border-border p-3">
+              <p className="mb-2 text-sm font-bold">{t("Tavolo {n}", { n: numero })}</p>
               <div className="grid gap-1.5 sm:grid-cols-2">
                 {presenti
-                  .filter((r) => r.tavolo === t)
+                  .filter((r) => r.tavolo === numero)
                   .map((r) => (
                     <div key={r.id} className="flex items-center gap-2 text-sm">
-                      <span className="w-14 shrink-0 text-xs text-muted-foreground">{r.posto}</span>
+                      <span className="w-14 shrink-0 text-xs text-muted-foreground">{r.posto && t(NOME_POSTO[r.posto] ?? r.posto)}</span>
                       <span className="min-w-0 flex-1 truncate">{r.nome}</span>
                       <button
                         onClick={() => void aggiorna(r.id, { presente: false, tavolo: null, posto: null })}

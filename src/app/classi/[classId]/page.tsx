@@ -27,6 +27,7 @@ import { useCatalog } from "@/store/use-catalog-store";
 import { SondaggioAllievo } from "@/components/sondaggio-allievo";
 import { BenvenutoCorso } from "@/components/classi/benvenuto-corso";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
 import { statoClasseAllievo, type StatoClasseAllievo } from "@/lib/classe-allievo";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -172,7 +173,7 @@ export default function StudentClassPage({
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
         <Briciole percorso={[{ etichetta: "Le mie classi", href: "/classi" }, { etichetta: nomeClasse }]} />
-        <h1 className="mb-6 font-display text-3xl font-bold text-foreground sm:text-4xl">{nomeClasse}</h1>
+        <TestataPagina titolo={nomeClasse} gettone="corsi" fondo="fiori" className="mb-6" />
         <div className="rounded-2xl border border-amber-400/60 bg-card p-5">
           <p className="font-semibold">
             {iscrizione.stato === "pending"
@@ -206,9 +207,7 @@ export default function StudentClassPage({
           { etichetta: nomeClasse },
         ]}
       />
-      <h1 className="mb-6 font-display text-3xl font-bold text-foreground sm:text-4xl">
-        {nomeClasse}
-      </h1>
+      <TestataPagina titolo={nomeClasse} gettone="corsi" fondo="fiori" className="mb-6" />
 
       {classRoom && <BenvenutoCorso classe={classRoom} />}
 
@@ -296,7 +295,7 @@ export default function StudentClassPage({
       */}
       {attivo && classRoom?.risultati_nominativi && (
         <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="mb-3 font-display text-2xl font-bold">
             {t("Classifica della classe")}
           </h2>
           <ClassLeaderboard classId={classId} highlightUserId={profile?.id} />
@@ -313,7 +312,7 @@ export default function StudentClassPage({
       */}
       {corsiDellaClasse.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <h2 className="mb-3 font-display text-2xl font-bold">
             {t("Materiali del corso")}
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -333,7 +332,7 @@ export default function StudentClassPage({
 
       {/* Class chat */}
       <section className="mt-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        <h2 className="mb-3 font-display text-2xl font-bold">
           {t("Chat della classe")}
         </h2>
         <ClassChat classId={classId} />
@@ -360,7 +359,7 @@ function AssignmentSection({
   const t = useT();
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="mb-3 font-display text-2xl font-bold">
         {label}
       </h2>
       {items.length === 0 ? (
@@ -428,7 +427,7 @@ function MaterialiDelleLezioni({ materiali }: { materiali: MaterialeLezione[] })
   };
   return (
     <section className="mb-8">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="mb-3 font-display text-2xl font-bold">
         {t("Materiali delle lezioni")}
       </h2>
       <div className="space-y-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Download, Library, Search } from "lucide-react";
+import { Check, Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Briciole } from "@/components/briciole";
@@ -19,6 +19,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * La libreria federale.
@@ -117,14 +118,7 @@ export default function LibreriaPage() {
       <Briciole
         percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Libreria" }]}
       />
-      <h1 className="mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <Library className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Libreria")}
-      </h1>
-      <p className="mb-5 text-sm text-muted-foreground">
-        {t("Materiale preparato da altri insegnanti. Quello che importi diventa tuo: puoi cambiarlo senza toccare l’originale, e l’originale non cambia sotto le tue mani.")}
-      </p>
-
+      <TestataPagina compatta titolo={t("Libreria")} sotto={t("Materiale preparato da altri insegnanti. Quello che importi diventa tuo: puoi cambiarlo senza toccare l’originale, e l’originale non cambia sotto le tue mani.")} gettone="libreria" fondo="quadri" className="mb-5" />
       <div className="mb-4 flex flex-wrap gap-2">
         {([["cerca", "Cerca"], ["mie", "Le mie"], ...(curatore ? [["modera", "Da approvare"] as const] : [])] as const).map(
           ([k, etichetta]) => (
@@ -132,11 +126,11 @@ export default function LibreriaPage() {
               key={k}
               onClick={() => setScheda(k)}
               aria-pressed={scheda === k}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`min-h-11 rounded-full px-5 text-base font-bold transition-colors ${
                 scheda === k ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"
               }`}
             >
-              {etichetta}
+              {t(etichetta)}
             </button>
           ),
         )}
@@ -153,14 +147,14 @@ export default function LibreriaPage() {
               value={testo}
               onChange={(e) => setTesto(e.target.value)}
               placeholder={t("Cerca per titolo")}
-              className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm"
+              className="h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm"
             />
           </div>
           <select
             value={lezione}
             onChange={(e) => setLezione(e.target.value === "" ? "" : Number(e.target.value))}
             aria-label={t("Lezione")}
-            className="h-10 rounded-lg border border-border bg-background px-2 text-sm"
+            className="h-11 min-w-0 max-w-full rounded-lg border border-border bg-background px-2 text-base"
           >
             <option value="">{t("Tutte le lezioni")}</option>
             {lezioni.map((l) => (
@@ -173,7 +167,7 @@ export default function LibreriaPage() {
             value={tipo}
             onChange={(e) => setTipo(e.target.value as TipoVoce | "")}
             aria-label={t("Tipo")}
-            className="h-10 rounded-lg border border-border bg-background px-2 text-sm"
+            className="h-11 min-w-0 max-w-full rounded-lg border border-border bg-background px-2 text-base"
           >
             <option value="">{t("Tutti i tipi")}</option>
             {(Object.keys(ETICHETTE_TIPO) as TipoVoce[]).map((t) => (

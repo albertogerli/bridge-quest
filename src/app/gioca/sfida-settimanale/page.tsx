@@ -30,8 +30,9 @@ import { useProfile } from "@/hooks/use-profile";
 import { updateLastActivity } from "@/hooks/use-notifications";
 import { awardGameXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
-import { ArrowLeft, Trophy, Zap, Clock, Play, CheckCircle2 } from "lucide-react";
+import { Trophy, Zap, Clock, Play, CheckCircle2 } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 const HANDS_PER_WEEK = 5;
@@ -143,51 +144,24 @@ export default function SfidaSettimanale() {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className={`bg-primary text-white px-4 pt-6 pb-10`}>
-        <div className="mx-auto max-w-6xl">
-          <Link href="/gioca" className="inline-flex items-center gap-2 text-white/70 hover:text-white text-sm mb-4 transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            {t("Torna a Gioca")}
-          </Link>
-
-          <div className="flex items-start gap-4 mb-6">
-            <div className="text-5xl">{challenge.icon}</div>
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold mb-1">{challenge.name}</h1>
-              <p className="text-white/80 text-base">{challenge.description}</p>
-            </div>
+      <div className="mx-auto max-w-6xl px-4 pt-5">
+        <TestataPagina titolo={t(challenge.name)} sotto={t(challenge.description)} gettone="obiettivi" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }}>
+          <div className="flex flex-wrap gap-2 text-base font-semibold tabular-nums">
+            <span className="flex items-center gap-2 rounded-full bg-black/25 px-3.5 py-1.5"><Clock className="size-4" aria-hidden="true" />{t("Scade tra {g}g {h}h {m}m", { g: timeRemaining.days, h: timeRemaining.hours, m: timeRemaining.minutes })}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5"><Zap className="size-4" aria-hidden="true" />{challenge.xpMultiplier}x XP</span>
           </div>
-
-          {/* Timer + XP */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full text-sm">
-              <Clock className="h-3.5 w-3.5" />
-              Scade tra: {timeRemaining.days}g {timeRemaining.hours}h {timeRemaining.minutes}m
-            </div>
-            <div className="flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full text-sm font-bold">
-              <Zap className="h-3.5 w-3.5" />
-              {challenge.xpMultiplier}x XP
-            </div>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-black/25">
+            <motion.div initial={{ width: 0 }} animate={{ width: `${progressPercent}%` }} transition={{ duration: 0.6 }} className="h-full rounded-full bg-white" />
           </div>
-
-          {/* Progress bar */}
-          <div className="mt-5 bg-white/15 rounded-full h-3 overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPercent}%` }}
-              transition={{ duration: 0.6 }}
-              className="bg-white h-full rounded-full"
-            />
-          </div>
-          <p className="text-sm text-white/70 mt-2">
-            {progress.played}/{progress.target} mani completate
-            {progress.completed && " — Sfida completata!"}
+          <p className="mt-2 text-base text-white/90 tabular-nums">
+            {t("{n} mani giocate su {m}", { n: progress.played, m: progress.target })}
+            {progress.completed && ` · ${t("Sfida completata!")}`}
           </p>
-        </div>
+        </TestataPagina>
       </div>
 
       {/* Hands list */}
-      <div className="px-4 -mt-4">
+      <div className="px-4 mt-5">
         <div className="mx-auto max-w-6xl space-y-3">
           {weeklyHands.map((hand, i) => {
             const isPlayed = i < progress.completedHands.length;

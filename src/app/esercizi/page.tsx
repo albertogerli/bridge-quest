@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "@/components/link";
 import { BricioleMateriale } from "@/components/briciole-materiale";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { SCHEDE_ESERCIZI } from "@/lib/esercizi-commissione";
 
 /**
@@ -21,12 +22,8 @@ export default function EserciziIndicePage() {
     <div className="px-4 pt-6 pb-24">
       <div className="mx-auto max-w-3xl">
         <BricioleMateriale passi={[{ etichetta: t("Esercizi") }]} />
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Corso di Primo Livello")}</p>
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{t("Esercizi")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("Gli esercizi della Commissione del Settore Insegnamento, un argomento per pagina. Rispondi senza aiuti, poi apri la soluzione.")}
-        </p>
-        <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        <TestataPagina titolo={t("Esercizi")} sotto={t("Gli esercizi della Commissione del Settore Insegnamento, un argomento per pagina. Rispondi senza aiuti, poi apri la soluzione.")} gettone="esercizi" fondo="fiori" />
+        <ul className="mt-6 divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           {SCHEDE_ESERCIZI.map((s) => {
             const quanti = s.temi.reduce((n, tema) => n + tema.esercizi.length, 0);
             return (
@@ -36,7 +33,7 @@ export default function EserciziIndicePage() {
                   className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{s.titolo}</p>
+                    <p className="text-lg font-bold">{s.titolo}</p>
                     <p className="text-sm text-muted-foreground tabular-nums">
                       {t("{n} esercizi", { n: quanti })}
                     </p>
@@ -47,7 +44,7 @@ export default function EserciziIndicePage() {
             );
           })}
         </ul>
-        <p className="mt-10 text-xs text-muted-foreground">
+        <p className="mt-10 text-sm text-muted-foreground">
           {t("Testi ed esercizi: Commissione del Settore Insegnamento FIGB · Scuola Bridge FIGB.")}
         </p>
       </div>

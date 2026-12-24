@@ -26,6 +26,7 @@ function ChoiceCard({
   onClick: () => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
     <motion.button
       onClick={onClick}
@@ -38,18 +39,18 @@ function ChoiceCard({
             : {}
       }
       transition={{ duration: 0.4 }}
-      className={`w-full rounded-[24px] border p-4 text-left transition-all ${
+      className={`w-full rounded-2xl border p-4 text-left transition-all ${
         selected
           ? correct
-            ? "border-emerald-300 bg-emerald-50 shadow-[0_10px_30px_rgba(16,185,129,0.12)]"
-            : "border-rose-300 bg-rose-50 shadow-[0_10px_30px_rgba(244,63,94,0.12)]"
+            ? "border-emerald-600 bg-emerald-600/10"
+            : "border-rose-600 bg-rose-600/10"
           : disabled
-            ? "border-gray-200 bg-[#f9f6f0] opacity-50"
-            : "border-gray-200 bg-white hover:border-[#003DA5]/30 hover:bg-[#f7f9ff]"
+            ? "border-border bg-muted opacity-50"
+            : "border-border bg-card hover:border-primary hover:shadow-md"
       }`}
     >
-      <p className="text-sm font-bold text-[#12305f]"><GlossaryText>{label}</GlossaryText></p>
-      <p className="mt-1 text-sm leading-6 text-[#5c677d]"><GlossaryText>{description}</GlossaryText></p>
+      <p className="text-base font-bold text-foreground"><GlossaryText>{t(label)}</GlossaryText></p>
+      <p className="mt-1 text-base leading-6 text-muted-foreground"><GlossaryText>{t(description)}</GlossaryText></p>
     </motion.button>
   );
 }
@@ -59,7 +60,7 @@ const roles = [
     icon: Play,
     title: "Dichiarante",
     description: "Ha vinto la licita e gestisce la strategia. Gioca anche le carte del morto.",
-    color: "text-[#003DA5]",
+    color: "text-primary",
     bg: "bg-blue-50",
     border: "border-blue-200",
     delay: 0.15,
@@ -68,7 +69,7 @@ const roles = [
     icon: Shield,
     title: "Morto",
     description: "Il compagno del dichiarante. Scopre le sue carte sul tavolo e non decide nulla.",
-    color: "text-[#c8a44e]",
+    color: "text-amber-600",
     bg: "bg-amber-50",
     border: "border-amber-200",
     delay: 0.3,
@@ -121,15 +122,15 @@ export function StepRuoli({ onComplete, playSound }: StepProps) {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: role.delay }}
-                className={`rounded-[24px] border ${role.border} ${role.bg} p-4`}
+                className={`rounded-2xl border ${role.border} ${role.bg} p-4`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ${role.border} border`}>
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card shadow-sm ${role.border} border`}>
                     <Icon className={`h-5 w-5 ${role.color}`} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-[#12305f]">{role.title}</p>
-                    <p className="text-sm leading-6 text-[#5c677d]"><GlossaryText>{role.description}</GlossaryText></p>
+                    <p className="text-base font-bold text-foreground">{t(role.title)}</p>
+                    <p className="text-base leading-6 text-muted-foreground"><GlossaryText>{t(role.description)}</GlossaryText></p>
                   </div>
                 </div>
               </motion.div>
@@ -142,9 +143,9 @@ export function StepRuoli({ onComplete, playSound }: StepProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.65 }}
-          className="rounded-[28px] border border-gray-200 bg-white p-5"
+          className="rounded-2xl border border-border bg-card p-5"
         >
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8] mb-3">
+          <p className="text-base font-bold text-foreground mb-3">
             {t("Chi gioca la prima carta della mano?")}
           </p>
           <div className="grid gap-3">
@@ -172,15 +173,15 @@ export function StepRuoli({ onComplete, playSound }: StepProps) {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className={`rounded-[24px] border px-4 py-3 text-sm leading-6 ${
+            className={`rounded-2xl border px-4 py-3 text-base leading-6 ${
               choice === "defender"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-rose-300 bg-rose-50 text-rose-800"
+                ? "border-emerald-600/40 bg-emerald-600/10 text-foreground"
+                : "border-rose-600/40 bg-rose-600/10 text-foreground"
             }`}
           >
             <GlossaryText>{choice === "defender"
-              ? "Esatto! La prima carta (apertura) la gioca il difensore alla sinistra del dichiarante. Solo dopo il morto scopre le sue carte."
-              : "No, il dichiarante non gioca per primo. La prima carta la gioca il difensore alla sua sinistra."}</GlossaryText>
+              ? t("Esatto! La prima carta (apertura) la gioca il difensore alla sinistra del dichiarante. Solo dopo il morto scopre le sue carte.")
+              : t("No, il dichiarante non gioca per primo. La prima carta la gioca il difensore alla sua sinistra.")}</GlossaryText>
           </motion.div>
         )}
 
@@ -191,7 +192,7 @@ export function StepRuoli({ onComplete, playSound }: StepProps) {
             <Button
               onClick={() => onComplete(firstTry.current ? 10 : 5)}
               size="lg"
-              className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+              className="h-14 w-full rounded-full text-lg font-bold"
             >
               {t("Continua")}
               <ArrowRight className="ml-2 h-4 w-4" />

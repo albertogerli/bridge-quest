@@ -21,6 +21,7 @@ import { saveGameForAnalysis } from "@/lib/save-analysis-data";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 // ──────────────────────────────────────────────
 // Challenge encoding/decoding
@@ -137,67 +138,9 @@ function SfidaAmicoContent() {
     return (
       <div className="pt-6 px-5 pb-24">
         <div className="mx-auto max-w-6xl">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-              <Link href="/gioca" className="hover:text-primary transition-colors font-bold">
-                {t("Gioca")}
-              </Link>
-              <span>/</span>
-              <span className="text-figb dark:text-primary font-semibold">{t("Sfida un Amico")}</span>
-            </div>
-            <div className="flex items-center gap-3 mb-2">
-              <Link
-                href="/gioca"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:bg-muted/70"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <polyline points="15,18 9,12 15,6" />
-                </svg>
-              </Link>
-              <div>
-                <h1 className="text-2xl font-bold text-foreground font-display">{t("Sfida un Amico")}</h1>
-                <p className="text-sm text-muted-foreground mt-0.5">{t("Gioca la stessa mano e confronta i risultati")}</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Create Challenge Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mb-4"
-          >
-            <button onClick={startCreate} className="w-full text-left">
-              <div className="relative overflow-hidden rounded-3xl p-6 cursor-pointer transition-all hover:shadow-xl bg-primary">
-                <div className="relative flex items-center gap-5">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-3xl">
-                    {"\u2694\uFE0F"}
-                  </div>
-                  <div className="flex-1">
-                    <h2 className="text-xl font-bold text-white mb-1">{t("Crea una Sfida")}</h2>
-                    <p className="text-sm text-white/70">
-                      {t("Gioca una mano casuale, poi condividi il link con un amico per sfidarlo!")}
-                    </p>
-                  </div>
-                  <svg
-                    className="h-6 w-6 shrink-0 text-white/60"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                  >
-                    <polyline points="9,6 15,12 9,18" />
-                  </svg>
-                </div>
-              </div>
-            </button>
-          </motion.div>
+          <TestataPagina titolo={t("Sfida un Amico")} sotto={t("Gioca una mano casuale, poi condividi il link con un amico per sfidarlo!")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6">
+            <button onClick={startCreate} className="min-h-13 rounded-full bg-white px-7 text-lg font-bold text-[#1a1a2e] shadow-xl transition-transform active:scale-[0.97]">{t("Crea una Sfida")}</button>
+          </TestataPagina>
 
           {/* How it works */}
           <motion.div
@@ -205,34 +148,34 @@ function SfidaAmicoContent() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <div className="rounded-2xl bg-card p-5 border-2 border-border">
-              <h3 className="font-bold text-foreground mb-4">{t("Come funziona")}</h3>
+            <div className="rounded-3xl bg-card p-5 border border-border shadow-sm">
+              <h2 className="font-display text-xl font-bold mb-4">{t("Come funziona")}</h2>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
                     1
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-foreground">{t("Gioca una mano")}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t("Ti viene assegnata una mano casuale. Giocala al meglio!")}</p>
+                    <p className="text-lg font-bold text-foreground">{t("Gioca una mano")}</p>
+                    <p className="text-base text-muted-foreground mt-0.5">{t("Ti viene assegnata una mano casuale. Giocala al meglio!")}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
                     2
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-foreground">{t("Condividi il link")}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t("Ricevi un link unico con il tuo risultato codificato.")}</p>
+                    <p className="text-lg font-bold text-foreground">{t("Condividi il link")}</p>
+                    <p className="text-base text-muted-foreground mt-0.5">{t("Ricevi un link unico con il tuo risultato codificato.")}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-figb/10 dark:bg-primary/15 text-sm font-bold text-figb dark:text-primary">
                     3
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-foreground">{t("Confronta i risultati")}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t("Il tuo amico gioca la stessa mano e confronta le prese!")}</p>
+                    <p className="text-lg font-bold text-foreground">{t("Confronta i risultati")}</p>
+                    <p className="text-base text-muted-foreground mt-0.5">{t("Il tuo amico gioca la stessa mano e confronta le prese!")}</p>
                   </div>
                 </div>
               </div>
@@ -515,7 +458,7 @@ function PastChallenges() {
       transition={{ delay: 0.3 }}
       className="mt-4"
     >
-      <div className="rounded-2xl bg-card p-5 border-2 border-border">
+      <div className="rounded-3xl bg-card p-5 border border-border shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-bold text-foreground">{t("Sfide Create")}</h3>
           <Badge variant="outline" className="text-xs font-bold text-muted-foreground border-border">

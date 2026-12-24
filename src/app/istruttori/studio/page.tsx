@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Archive, Eye, EyeOff, FlaskConical, Percent, Printer, RotateCcw, Save, Undo2 } from "lucide-react";
+import { ArrowLeftRight, Archive, Eye, EyeOff, Percent, Printer, RotateCcw, Save, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
@@ -22,6 +22,7 @@ import { PannelloRipartizioni } from "@/components/istruttori/pannello-ripartizi
 import { apriStampaMano, licitaCheArrivaA } from "@/lib/stampa-mano";
 import { getSavedHands, saveHand } from "@/lib/saved-hands";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
 import { Asta } from "@/components/bridge/asta";
 import { astaFinita, ultimoContratto, dichiarante as dichiaranteAsta } from "@/lib/asta";
@@ -298,15 +299,7 @@ function Studio() {
   return (
     <div className="min-h-screen px-4 py-6 max-w-5xl mx-auto">
       <Briciole percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Tavolo di studio" }]} />
-      <header className="mb-4">
-        <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-          <FlaskConical className="w-6 h-6 text-figb" aria-hidden="true" />
-          {t("Tavolo di studio")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Gioca qualsiasi carta e torna indietro. Ogni carta porta scritto quante prese fa — quando decidi tu di mostrarlo.")}
-        </p>
-      </header>
+      <TestataPagina compatta titolo={t("Tavolo di studio")} sotto={t("Gioca qualsiasi carta e torna indietro. Ogni carta porta scritto quante prese fa — quando decidi tu di mostrarlo.")} gettone="studio" fondo="panno" className="mb-5" />
 
       {/*
         In minibridge il contratto non lo sceglie il solver: lo si legge dalle
@@ -518,7 +511,7 @@ function Studio() {
         27/10/2026). Lì Ovest ed Est stanno affiancati e la presa scende sotto
         di loro, come nel riepilogo delle mani.
       */}
-      <div className="grid grid-cols-2 items-start gap-2 [grid-template-areas:'n_n'_'w_e'_'p_p'_'s_s'] sm:grid-cols-3 sm:[grid-template-areas:'._n_.'_'w_p_e'_'._s_.']">
+      <div className="panno-bg grid grid-cols-2 items-start gap-2 rounded-3xl p-2 shadow-xl sm:gap-3 sm:p-5 [grid-template-areas:'n_n'_'w_e'_'p_p'_'s_s'] sm:grid-cols-3 sm:[grid-template-areas:'._n_.'_'w_p_e'_'._s_.']">
         {(["north", "west", "east", "south"] as const).map((seat) => (
           <div
             key={seat}
@@ -613,13 +606,13 @@ function Studio() {
 function PresaCorrente({ stato }: { stato: GameState | null }) {
   const t = useT();
   return (
-    <div className="rounded-2xl border-2 border-dashed border-border min-h-[7rem] p-2">
+    <div className="min-h-[7rem] rounded-2xl bg-black/20 p-2">
       <div className="mx-auto grid w-fit grid-cols-3 grid-rows-3 place-items-center gap-1">
         <span />
         <CartaDellaPresa stato={stato} seat="north" />
         <span />
         <CartaDellaPresa stato={stato} seat="west" />
-        <span className="text-center text-xs leading-tight text-muted-foreground">
+        <span className="text-center text-xs leading-tight text-white/90">
           {stato && stato.tricks.length > 0 ? t("{n} prese giocate", { n: stato.tricks.length }) : t("inizio mano")}
         </span>
         <CartaDellaPresa stato={stato} seat="east" />
@@ -638,7 +631,7 @@ function CartaDellaPresa({ stato, seat }: { stato: GameState | null; seat: Posit
   return (
     <span
       className={`flex h-12 w-10 flex-col items-center justify-center rounded-md border text-base font-bold ${
-        c ? "border-border bg-card shadow-sm" : "border-dashed border-border/60 text-muted-foreground"
+        c ? "border-border bg-card shadow-sm" : "border-dashed border-white/40 text-white/90"
       }`}
       aria-label={c ? `${t(nome)}: ${c.rank}` : t(nome)}
     >
@@ -678,13 +671,14 @@ function Mano({
   // Con «carte giocate» accese si mostra la mano di partenza e le giocate si
   // spengono al loro posto: il colore resta leggibile per intero.
   const cards = mostraGiocate ? iniziali : inMano;
+  const t = useT();
   const suoTurno = tocca === seat;
 
   return (
-    <div className={`rounded-2xl border-2 p-2 sm:p-3 ${suoTurno ? "border-figb bg-figb/5" : "border-border bg-card"}`}>
+    <div className={`rounded-2xl border-2 p-2 sm:p-3 bg-card ${suoTurno ? "border-gold" : "border-transparent"}`}>
       <p className="font-bold text-sm mb-1">
         {etichetta}
-        {suoTurno && <span className="ml-2 text-xs font-semibold text-figb">tocca a lui</span>}
+        {suoTurno && <span className="ml-2 text-xs font-semibold text-figb">{t("tocca qui")}</span>}
       </p>
       {SUITS.map((suit) => {
         const delSeme = cards

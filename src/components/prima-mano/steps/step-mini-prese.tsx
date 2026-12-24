@@ -144,23 +144,23 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="mt-6 rounded-[28px] border border-gray-200 bg-white p-6 text-center"
+          className="mt-6 rounded-2xl border border-border bg-card p-6 text-center"
         >
-          <p className="text-4xl font-black text-[#12305f]">
+          <p className="text-4xl font-black text-foreground">
             {finalWins}/{MINI_TRICKS.length}
           </p>
-          <p className="mt-2 text-sm font-semibold text-[#5c677d]">prese vinte!</p>
+          <p className="mt-2 text-sm font-semibold text-muted-foreground">{t("prese vinte!")}</p>
           {perfect && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
-              className="mt-3 text-sm font-bold text-[#c8a44e]"
+              className="mt-3 text-sm font-bold text-amber-600"
             >
               {t("Perfetto! Nessun errore.")}
             </motion.p>
           )}
-          <p className="mt-4 text-lg font-bold text-[#c8a44e]">+{finalWins * 5} XP</p>
+          <p className="mt-4 text-lg font-bold text-amber-600">+{finalWins * 5} XP</p>
         </motion.div>
 
         <motion.div
@@ -173,7 +173,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
           <Button
             onClick={() => onComplete(finalWins * 5)}
             size="lg"
-            className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+            className="h-14 w-full rounded-full text-lg font-bold"
           >
             {t("Vai alla partita vera")}
             <ArrowRight className="ml-2 h-4 w-4" />
@@ -197,7 +197,7 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
             initial={{ opacity: 0, y: 20, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10 }}
-            className="fixed top-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#c8a44e] px-4 py-2 text-sm font-bold text-white shadow-lg"
+            className="fixed top-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gold px-4 py-2 text-sm font-bold text-[#1a1a2e] shadow-lg"
           >
             +5 XP
           </motion.div>
@@ -211,10 +211,10 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
             key={i}
             className={`h-2.5 w-2.5 rounded-full transition-all ${
               i < trickIndex
-                ? "bg-[#c8a44e]"
+                ? "bg-gold"
                 : i === trickIndex
-                  ? "bg-[#003DA5] scale-125"
-                  : "bg-[#d8d0c0]"
+                  ? "bg-primary scale-125"
+                  : "bg-border"
             }`}
           />
         ))}
@@ -226,41 +226,41 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
           key={miniWins}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="mt-3 text-center text-sm font-bold text-[#c8a44e]"
+          className="mt-3 text-center text-sm font-bold text-amber-600"
         >
-          {miniWins} su {trickIndex}! {miniWins === trickIndex ? "\uD83D\uDD25" : ""}
+          {t("{n} su {m}!", { n: miniWins, m: trickIndex })}
         </motion.div>
       )}
 
       {/* Table cards */}
-      <div className="mt-4 rounded-[28px] border border-gray-200 bg-white p-5">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#8a94a8]">
+      <div className="mt-4 rounded-2xl panno-bg p-4">
+        <p className="mb-3 text-base font-bold text-white">
           {t("Carte sul tavolo")}
         </p>
         <div className="grid grid-cols-3 gap-3">
           <div className="text-center">
-            <p className="mb-1 text-xs font-bold text-[#8a94a8]">{t("Ovest")}</p>
+            <p className="mb-1 text-sm font-semibold text-white/90">{t("Ovest")}</p>
             <div className="flex justify-center">
-              <MiniCard card={trick.west} disabled locked={false} delay={0.1} size="small" />
+              <MiniCard card={trick.west} fissa />
             </div>
           </div>
           <div className="text-center">
-            <p className="mb-1 text-xs font-bold text-[#8a94a8]">{t("Nord")}</p>
+            <p className="mb-1 text-sm font-semibold text-white/90">{t("Nord")}</p>
             <div className="flex justify-center">
-              <MiniCard card={trick.north} disabled locked={false} delay={0.25} size="small" />
+              <MiniCard card={trick.north} fissa />
             </div>
           </div>
           <div className="text-center">
-            <p className="mb-1 text-xs font-bold text-[#8a94a8]">Est</p>
+            <p className="mb-1 text-sm font-semibold text-white/90">{t("Est")}</p>
             <div className="flex justify-center">
-              <MiniCard card={trick.east} disabled locked={false} delay={0.4} size="small" />
+              <MiniCard card={trick.east} fissa />
             </div>
           </div>
         </div>
       </div>
 
       {/* Hint */}
-      <p className="mt-3 text-center text-sm italic text-[#5c677d]"><GlossaryText>{trick.hint}</GlossaryText></p>
+      <p className="mt-3 text-center text-base text-foreground"><GlossaryText>{t(trick.hint)}</GlossaryText></p>
 
       {/* South options */}
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -284,13 +284,13 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className={`mt-3 rounded-[24px] border px-4 py-3 text-sm leading-6 ${
+            className={`mt-3 rounded-2xl border px-4 py-3 text-base leading-6 ${
               isCorrect
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-rose-300 bg-rose-50 text-rose-800"
+                ? "border-emerald-600/40 bg-emerald-600/10 text-foreground"
+                : "border-rose-600/40 bg-rose-600/10 text-foreground"
             }`}
           >
-            <GlossaryText>{isCorrect ? trick.winMessage : trick.loseMessage}</GlossaryText>
+            <GlossaryText>{isCorrect ? t(trick.winMessage) : t(trick.loseMessage)}</GlossaryText>
           </motion.div>
         )}
       </AnimatePresence>
@@ -302,9 +302,9 @@ export function StepMiniPrese({ onComplete, playSound }: StepProps) {
           <Button
             onClick={handleNext}
             size="lg"
-            className="h-14 w-full rounded-[22px] bg-[#003DA5] text-base font-semibold hover:bg-[#002d7a]"
+            className="h-14 w-full rounded-full text-lg font-bold"
           >
-            {trickIndex < MINI_TRICKS.length - 1 ? "Prossima presa" : "Vedi risultato"}
+            {trickIndex < MINI_TRICKS.length - 1 ? t("Prossima presa") : t("Vedi risultato")}
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
           </InVista>

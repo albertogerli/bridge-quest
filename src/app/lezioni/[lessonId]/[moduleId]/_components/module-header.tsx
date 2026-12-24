@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, Flame, Zap } from "lucide-react";
+import { useT } from "@/contexts/traduzioni-provider";
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +34,7 @@ export function ModuleHeader({
   moduleTitle: string;
   profile: ProfileConfig;
 }) {
+  const t = useT();
   return (
     <>
       {/* Top bar with progress */}
@@ -82,11 +84,11 @@ export function ModuleHeader({
               animate={{ scale: 1, rotate: 0 }}
               className="flex items-center gap-0.5 bg-gold-dark rounded-full px-2 py-0.5 shadow-lg shadow-orange-200"
             >
-              <span className="text-xs text-white font-bold">{correctStreak}x</span>
+              <span className="text-sm text-white font-bold">{correctStreak}x</span>
               <Flame className="size-4 shrink-0" aria-hidden="true" />
             </motion.div>
           )}
-          <span className={`font-bold text-muted-foreground ${profile.profile === "senior" ? "text-sm" : "text-xs"}`}>
+          <span className={`font-bold text-muted-foreground ${profile.profile === "senior" ? "text-sm" : "text-sm"}`}>
             {currentStep + 1}/{totalSteps}
           </span>
           {xpEarned > 0 && (
@@ -96,7 +98,7 @@ export function ModuleHeader({
               className="flex items-center gap-0.5 bg-amber-50 dark:bg-amber-950/40 rounded-full px-2 py-0.5"
             >
               <Zap className="size-4 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{xpEarned} {profile.xpLabel}</span>
+              <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{xpEarned} {profile.xpLabel}</span>
             </motion.div>
           )}
         </div>
@@ -112,10 +114,10 @@ export function ModuleHeader({
           <BookOpen className="text-xl size-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="text-sm font-bold text-blue-800 dark:text-blue-200">
-              Passo {currentStep + 1} di {totalSteps}
+              {t("Passo {n} di {tot}", { n: currentStep + 1, tot: totalSteps })}
             </p>
-            <p className="text-xs text-blue-600 dark:text-blue-300">
-              {isLastStep ? "Ultimo passo! Quasi finito." : "Prosegui al tuo ritmo, senza fretta."}
+            <p className="text-sm text-blue-600 dark:text-blue-300">
+              {isLastStep ? t("Ultimo passo! Quasi finito.") : t("Prosegui al tuo ritmo, senza fretta.")}
             </p>
           </div>
         </motion.div>
@@ -127,10 +129,10 @@ export function ModuleHeader({
         animate={{ opacity: 1, y: 0 }}
         className="mb-3 flex items-center gap-2"
       >
-        <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold border-0">
-          Lezione {lessonNumber}
+        <Badge className="bg-primary/10 text-primary text-sm font-bold border-0">
+          {t("Lezione {n}", { n: lessonNumber })}
         </Badge>
-        <span className="text-xs text-muted-foreground font-medium">{moduleTitle}</span>
+        <span className="text-base font-semibold">{moduleTitle}</span>
       </motion.div>
     </>
   );

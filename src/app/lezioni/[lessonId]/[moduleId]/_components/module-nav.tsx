@@ -50,12 +50,12 @@ export function ModuleNav({
             </button>
           </div>
         )}
-        <div className="bg-card/90 backdrop-blur-md rounded-2xl border border-border shadow-sm p-3 flex gap-3">
+        <div className="flex gap-3 rounded-full border border-border bg-card/95 p-2 shadow-lg backdrop-blur-md">
           {currentStep > 0 && (
             <Button
               variant="outline"
               onClick={() => onStepAdvance(currentStep - 1)}
-              className={`flex-1 rounded-xl font-bold ${profile.profile === "senior" ? "h-14 text-base" : "h-12"}`}
+              className={`flex-1 rounded-full text-lg font-bold ${profile.profile === "senior" ? "h-16" : "h-14"}`}
             >
               {t("Indietro")}
             </Button>
@@ -64,11 +64,11 @@ export function ModuleNav({
             <Button
               onClick={() => onStepAdvance(currentStep + 1)}
               disabled={!canAdvance}
-              className={`flex-1 rounded-xl font-bold shadow-lg ${
+              className={`flex-1 rounded-full text-lg font-bold shadow-lg ${
                 canAdvance
-                  ? "bg-primary hover:bg-primary/90 shadow-emerald/25"
+                  ? "bg-primary hover:bg-primary/90"
                   : "bg-muted-foreground/30 cursor-not-allowed shadow-none"
-              } ${profile.profile === "senior" ? "h-14 text-base" : "h-12"}`}
+              } ${profile.profile === "senior" ? "h-16" : "h-14"}`}
             >
               {t("Avanti")}
             </Button>
@@ -81,7 +81,7 @@ export function ModuleNav({
               }
               className="flex-1"
             >
-              <Button className="w-full rounded-xl bg-primary hover:bg-primary/90 h-12 font-bold shadow-lg shadow-emerald/25">
+              <Button className="w-full rounded-full bg-primary hover:bg-primary/90 h-14 text-lg font-bold">
                 {nextModule ? t("Prossimo modulo") : t("Completa lezione")}
               </Button>
             </Link>

@@ -39,6 +39,7 @@ import { reportError } from "@/lib/report-error";
 import { useSpacedReview } from "@/hooks/use-spaced-review";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 export default function SmazzataBrowserPage() {
@@ -147,26 +148,7 @@ function SmazzataBrowserContent() {
   return (
     <div className="pt-6 px-4 sm:px-5">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-5"
-        >
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-            <Link href="/gioca" className="hover:text-primary transition-colors">
-              {t("Gioca")}
-            </Link>
-            <span>/</span>
-            <span className="text-primary font-semibold">{t("Smazzate")}</span>
-          </div>
-          <h1 className="text-2xl font-bold text-foreground font-display">
-            {t("Smazzate del Corso")}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {allSmazzate.filter((s) => courseLessonIds.includes(s.lesson)).length} mani pratiche dalle lezioni FIGB
-          </p>
-        </motion.div>
+        <TestataPagina titolo={t("Smazzate del Corso")} sotto={t("{n} mani dalle lezioni FIGB", { n: allSmazzate.filter((s) => courseLessonIds.includes(s.lesson)).length })} gettone="scegli" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
         {/* Lesson tabs - grouped by course */}
         <motion.div
@@ -198,7 +180,7 @@ function SmazzataBrowserContent() {
             return courseGroups.map((group) => (
               <div key={group.courseName}>
                 {courseGroups.length > 1 && (
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5 ml-1">
+                  <p className="text-base font-bold mb-1.5">
                     {group.courseName}
                   </p>
                 )}
@@ -210,13 +192,13 @@ function SmazzataBrowserContent() {
                         setSelectedLesson(lesson.id);
                         setSelectedSmazzata(null);
                       }}
-                      className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
+                      className={`shrink-0 min-h-11 rounded-full px-4 text-base font-bold transition-all ${
                         selectedLesson === lesson.id
                           ? "bg-primary text-primary-foreground shadow-md"
-                          : "bg-muted text-muted-foreground hover:bg-muted/70"
+                          : "border border-border bg-card text-foreground hover:bg-muted"
                       }`}
                     >
-                      Lez. {getLessonDisplayNumber(lesson.id)}
+                      {t("Lez. {n}", { n: getLessonDisplayNumber(lesson.id) })}
                     </button>
                   ))}
                 </div>
@@ -232,11 +214,11 @@ function SmazzataBrowserContent() {
           animate={{ opacity: 1, x: 0 }}
           className="mb-4"
         >
-          <h2 className="text-lg font-bold text-foreground">
-            Lezione {selectedLessonNumber}
+          <h2 className="font-display text-2xl font-bold">
+            {t("Lezione {n}", { n: selectedLessonNumber })}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {titleFor(selectedLesson)} · {lessonSmazzate.length} mani
+            {titleFor(selectedLesson)} · {t("{n} mani", { n: lessonSmazzate.length })}
           </p>
         </motion.div>
 

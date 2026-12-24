@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Minus, Share2, TrendingDown, TrendingUp, Trophy } from "lucide-react";
+import { ArrowLeft, Minus, Share2, TrendingDown, TrendingUp, } from "lucide-react";
 import Link from "@/components/link";
 import { shareContent } from "@/lib/share";
 import { useGameStore } from "@/store/use-game-store";
 import { reportError } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 interface GameRecord {
@@ -43,7 +44,6 @@ const GRADIENTS = [
   "from-cyan-600 to-cyan-800",
 ];
 
-const SUIT_SYMBOLS = ["♠", "♥", "♦", "♣"];
 
 const MONTH_NAMES = [
   "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
@@ -206,7 +206,7 @@ export default function WrappedPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-primary">
+      <div className="flex min-h-screen items-center justify-center panno-bg">
         <div className="text-white text-xl">{t("Caricamento...")}</div>
       </div>
     );
@@ -214,23 +214,23 @@ export default function WrappedPage() {
 
   if (!stats) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-primary p-6 text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center panno-bg p-6 text-white">
         <div className="card-clean max-w-md rounded-2xl bg-white/10 p-8 text-center backdrop-blur">
-          <div className="mb-4 text-6xl">🃏</div>
-          <h1 className="mb-4 text-3xl font-bold">{t("Nessuna Statistica")}</h1>
-          <p className="mb-6 text-lg text-white/80">
+          <Gettone nome="classifica" className="mx-auto mb-4 size-28" />
+          <h1 className="mb-4 font-display text-3xl font-bold">{t("Nessuna Statistica")}</h1>
+          <p className="mb-6 text-lg text-white/90">
             {t("Gioca qualche mano per sbloccare il tuo Wrapped!")}
           </p>
           <Link
             href="/gioca"
-            className="inline-block rounded-xl bg-white px-6 py-3 font-semibold text-indigo-600 transition hover:bg-white/90"
+            className="inline-block rounded-full bg-white px-7 py-3.5 text-lg font-bold text-[#1a1a2e] transition hover:bg-white/90"
           >
             {t("Inizia a Giocare")}
           </Link>
         </div>
         <Link
           href="/profilo"
-          className="mt-8 flex items-center gap-2 text-white/80 hover:text-white"
+          className="mt-8 flex items-center gap-2 text-white/90 hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
           {t("Torna al Profilo")}
@@ -245,25 +245,25 @@ export default function WrappedPage() {
   // Opening screen
   if (!hasStarted) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-primary p-6 text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center panno-bg p-6 text-white">
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           className="text-center"
         >
-          <div className="mb-6 text-7xl">🃏</div>
-          <h1 className="mb-4 text-5xl font-bold">{t("Il Tuo Mese di Bridge")}</h1>
-          <p className="mb-8 text-2xl text-white/80">{monthName} {now.getFullYear()}</p>
+          <Gettone nome="classifica" className="mx-auto mb-6 size-36" />
+          <h1 className="mb-4 font-display text-4xl sm:text-5xl font-bold text-balance">{t("Il Tuo Mese di Bridge")}</h1>
+          <p className="mb-8 text-2xl text-white/90">{t(monthName)} {now.getFullYear()}</p>
           <button
             onClick={() => setHasStarted(true)}
-            className="rounded-xl bg-white px-8 py-4 text-xl font-semibold text-indigo-600 transition hover:bg-white/90"
+            className="rounded-full bg-white px-8 py-4 text-xl font-bold text-[#1a1a2e] transition hover:bg-white/90"
           >
             {t("Scopri le Statistiche")}
           </button>
         </motion.div>
         <Link
           href="/profilo"
-          className="mt-12 flex items-center gap-2 text-white/80 hover:text-white"
+          className="mt-12 flex items-center gap-2 text-white/90 hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
           {t("Torna al Profilo")}
@@ -278,7 +278,7 @@ export default function WrappedPage() {
       title: "Hai giocato",
       value: stats.handsPlayed,
       suffix: stats.handsPlayed === 1 ? "mano" : "mani",
-      subtitle: `questo mese`,
+      subtitle: "questo mese",
       gradient: GRADIENTS[0],
     },
     {
@@ -286,9 +286,9 @@ export default function WrappedPage() {
       value: stats.winRate,
       suffix: "%",
       subtitle: stats.trend === "up"
-        ? `+${stats.trendValue}% rispetto al mese scorso`
+        ? t("+{n}% rispetto al mese scorso", { n: stats.trendValue })
         : stats.trend === "down"
-        ? `${stats.trendValue}% rispetto al mese scorso`
+        ? t("{n}% rispetto al mese scorso", { n: stats.trendValue })
         : "Stabile rispetto al mese scorso",
       gradient: GRADIENTS[1],
       icon: stats.trend === "up" ? "up" : stats.trend === "down" ? "down" : "stable",
@@ -323,7 +323,7 @@ export default function WrappedPage() {
     },
     {
       title: "Il tuo giorno preferito",
-      value: stats.favoriteDay,
+      value: t(stats.favoriteDay),
       suffix: "",
       subtitle: "Giorno della settimana più attivo",
       gradient: GRADIENTS[6],
@@ -333,12 +333,12 @@ export default function WrappedPage() {
   const isLastCard = currentCard >= 7;
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-primary">
+    <div className="relative flex min-h-screen flex-col panno-bg">
       {/* Back button */}
       <div className="absolute left-4 top-4 z-10">
         <Link
           href="/profilo"
-          className="flex items-center gap-2 text-white/80 hover:text-white"
+          className="flex items-center gap-2 text-white/90 hover:text-white"
         >
           <ArrowLeft className="h-5 w-5" />
           <span className="hidden sm:inline">{t("Profilo")}</span>
@@ -375,27 +375,11 @@ export default function WrappedPage() {
               onClick={() => setCurrentCard((prev) => Math.min(prev + 1, 7))}
             >
               <div
-                className={`card-clean relative overflow-hidden rounded-2xl bg-gradient-to-br ${cards[currentCard].gradient} p-12 text-white shadow-2xl`}
+                className={`card-clean relative overflow-hidden rounded-2xl bg-gradient-to-br ${cards[currentCard].gradient} p-8 sm:p-12 text-white shadow-2xl`}
               >
-                {/* Decorative suits background */}
-                {SUIT_SYMBOLS.map((suit, idx) => (
-                  <div
-                    key={idx}
-                    className="absolute text-white/10"
-                    style={{
-                      fontSize: "8rem",
-                      left: `${15 + idx * 25}%`,
-                      top: `${20 + (idx % 2) * 40}%`,
-                      transform: `rotate(${idx * 30}deg)`,
-                    }}
-                  >
-                    {suit}
-                  </div>
-                ))}
-
                 <div className="relative z-10">
                   <h2 className="mb-6 text-2xl font-semibold text-white/90">
-                    {cards[currentCard].title}
+                    {t(cards[currentCard].title)}
                   </h2>
 
                   {cards[currentCard].icon && (
@@ -418,16 +402,16 @@ export default function WrappedPage() {
                     transition={{ delay: 0.3, duration: 0.5, type: "spring" }}
                     className="mb-4"
                   >
-                    <div className="text-7xl font-bold">
+                    <div className="font-display text-6xl sm:text-7xl font-bold">
                       <CountUp value={cards[currentCard].value} />
                       {cards[currentCard].suffix && (
-                        <span className="ml-2 text-5xl">{cards[currentCard].suffix}</span>
+                        <span className="ml-2 text-5xl">{t(cards[currentCard].suffix)}</span>
                       )}
                     </div>
                   </motion.div>
 
-                  <p className="text-lg text-white/80">
-                    {cards[currentCard].subtitle}
+                  <p className="text-lg text-white/90">
+                    {t(cards[currentCard].subtitle)}
                   </p>
                 </div>
 
@@ -453,33 +437,33 @@ export default function WrappedPage() {
               className="w-full max-w-lg"
             >
               <div className="card-clean rounded-2xl bg-card p-8 shadow-2xl">
-                <Trophy className="mb-6 text-center size-10 shrink-0" aria-hidden="true" />
+                <Gettone nome="classifica" className="mx-auto mb-4 size-20" />
                 <h2 className="mb-6 text-center text-3xl font-bold text-foreground font-display">
-                  Il Tuo {monthName} in Numeri
+                  {t("Il tuo mese in numeri: {mese}", { mese: t(monthName) })}
                 </h2>
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <span className="text-muted-foreground">{t("Mani giocate")}</span>
-                    <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-2xl font-bold text-primary">
                       {stats.handsPlayed}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <span className="text-muted-foreground">{t("Percentuale vittoria")}</span>
-                    <span className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                    <span className="text-2xl font-bold text-primary">
                       {stats.winRate}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <span className="text-muted-foreground">{t("Contratto preferito")}</span>
-                    <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                    <span className="text-2xl font-bold text-primary">
                       {stats.favoriteContract}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-border pb-3">
                     <span className="text-muted-foreground">{t("XP guadagnati")}</span>
-                    <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-2xl font-bold text-primary">
                       {stats.xpGained}
                     </span>
                   </div>
@@ -491,8 +475,8 @@ export default function WrappedPage() {
                   </div>
                   <div className="flex items-center justify-between pb-3">
                     <span className="text-muted-foreground">{t("Giorno preferito")}</span>
-                    <span className="text-xl font-bold text-rose-600 dark:text-rose-400">
-                      {stats.favoriteDay}
+                    <span className="text-xl font-bold text-primary">
+                      {t(stats.favoriteDay)}
                     </span>
                   </div>
                 </div>

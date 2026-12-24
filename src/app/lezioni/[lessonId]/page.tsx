@@ -15,6 +15,9 @@ import { useGameStore } from "@/store/use-game-store";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 
+/** Il panno di ogni corso, gli stessi della pagina Lezioni. */
+const FONDO_CORSO: Record<string, string> = { fiori: "corso-fiori", quadri: "corso-quadri", "cuori-gioco": "corso-cuori", "cuori-licita": "corso-picche" };
+
 export default function LessonDetailPage({
   params,
 }: {
@@ -102,44 +105,37 @@ export default function LessonDetailPage({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex items-center gap-2 text-xs text-muted-foreground mb-4"
+          className="flex items-center gap-2 text-base text-muted-foreground mb-3"
         >
           <Link href="/lezioni" className="hover:text-primary transition-colors">
             {t("Lezioni")}
           </Link>
           <span>/</span>
-          <span className="text-primary font-semibold">Lezione {lessonNumber}</span>
+          <span className="text-primary font-semibold">{t("Lezione {n}", { n: lessonNumber })}</span>
         </motion.div>
 
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 mb-6"
+          className={`relative mb-6 overflow-hidden rounded-3xl p-5 text-white shadow-xl sm:p-8 ${FONDO_CORSO[course?.id ?? "fiori"] ?? "corso-fiori"}`}
         >
           <div className="relative">
-            <div className="flex items-center gap-2 mb-2">
-              <Badge className="bg-primary/10 text-foreground text-xs font-bold border-0">
-                Lezione {lessonNumber}
-              </Badge>
-              <Badge className="bg-primary/10 text-muted-foreground text-xs font-bold border-0">
-                {totalDuration} min
-              </Badge>
-            </div>
-            <h1 className="font-display text-2xl font-bold text-foreground">{lesson.title}</h1>
-            <p className="text-sm text-muted-foreground mt-1">{lesson.subtitle}</p>
-            <p className="text-xs font-semibold text-muted-foreground mt-2">
+            <p className="text-base font-semibold text-white/90">{t("Lezione {n}", { n: lessonNumber })} · {totalDuration} min</p>
+            <h1 className="mt-1 font-display text-3xl font-bold text-balance sm:text-4xl">{lesson.title}</h1>
+            <p className="mt-1 text-lg text-white/90 text-pretty">{lesson.subtitle}</p>
+            <p className="mt-2 text-sm text-white/85">
               {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
             </p>
 
             <div className="mt-4 flex items-center gap-3">
-              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+              <div className="flex-1 h-3 rounded-full bg-black/25 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-primary transition-all"
+                  className="h-full rounded-full bg-white transition-all"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <span className="text-sm font-bold text-muted-foreground tabular-nums">
+              <span className="text-base font-bold tabular-nums">
                 {completedModules}/{totalModules}
               </span>
             </div>
@@ -147,7 +143,7 @@ export default function LessonDetailPage({
             {prossimo && (
               <Link
                 href={hrefModulo(prossimo)}
-                className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-base font-bold text-primary-foreground transition-transform active:scale-[0.98] sm:w-auto sm:inline-flex"
+                className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-7 text-lg font-bold text-[#1a1a2e] shadow-xl transition-transform active:scale-[0.98] sm:w-auto sm:inline-flex"
               >
                 <Play className="size-5" aria-hidden="true" />
                 {completedModules === 0 ? t("Comincia la lezione") : t("Continua: {titolo}", { titolo: prossimo.title })}
@@ -156,73 +152,8 @@ export default function LessonDetailPage({
           </div>
         </motion.div>
 
-        {/* Maestro YouTube video */}
-        {youtubeEmbed && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 }}
-            className="card-clean rounded-2xl bg-card overflow-hidden mb-4"
-          >
-            <div className="relative w-full" style={{ aspectRatio: "9/16" }}>
-              <iframe
-                src={youtubeEmbed}
-                className="absolute inset-0 w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title={`Maestro Franci - ${lesson.title}`}
-              />
-            </div>
-            <div className="p-3 flex items-center gap-2">
-              <GraduationCap className="size-5 text-primary" aria-hidden="true" />
-              <p className="text-sm font-bold text-foreground/80">
-                {t("Maestro Franci introduce la lezione")}
-              </p>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Infografica / Dispensa */}
-        {infographic && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: infographicLoaded ? 1 : 0, y: infographicLoaded ? 0 : 8 }}
-            transition={{ delay: 0.12 }}
-            className={`card-clean rounded-2xl bg-card overflow-hidden mb-4 ${infographicLoaded ? "" : "hidden"}`}
-          >
-            <div className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={infographic.image}
-                alt={`Infografica Lezione ${lessonNumber}`}
-                className="w-full"
-                onLoad={() => setInfographicLoaded(true)}
-                onError={() => setInfographicLoaded(false)}
-              />
-            </div>
-            <div className="p-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileText className="size-5 text-primary" aria-hidden="true" />
-                <p className="text-sm font-bold text-foreground/80">
-                  Dispensa — {maestroName}
-                </p>
-              </div>
-              <a
-                href={infographic.pdf}
-                download
-                className="flex items-center gap-1.5 rounded-xl bg-[#0098D4]/10 px-3 py-1.5 text-xs font-bold text-[#0098D4] hover:bg-[#0098D4]/20 transition-colors active:scale-95"
-              >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                  <polyline points="7,10 12,15 17,10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                PDF
-              </a>
-            </div>
-          </motion.div>
-        )}
-
+        <div className="gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+        <div>
         {/* XP reward banner */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -278,7 +209,7 @@ export default function LessonDetailPage({
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-sm font-bold tabular-nums">
                     {index + 1}
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-pretty">{module.title}</span>
+                  <span className="min-w-0 flex-1 text-base font-semibold text-pretty">{module.title}</span>
                   <span className="shrink-0 text-xs tabular-nums">{module.duration} min</span>
                 </motion.div>
               );
@@ -326,7 +257,7 @@ export default function LessonDetailPage({
                         {module.duration} min
                       </span>
                     </div>
-                    <h3 className="font-bold text-foreground text-[15px]">
+                    <h3 className="text-lg font-bold text-foreground">
                       {module.title}
                     </h3>
                     {isLocked ? (
@@ -404,20 +335,19 @@ export default function LessonDetailPage({
               <div className="group card-clean card-interactive cursor-pointer rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900 p-4">
                 <div className="flex items-center gap-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground text-xl">
-                    🃏
+                    <Spade className="size-5" aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <Badge className="text-xs font-bold border-0 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                        🃏 Pratica
+                        {t("Pratica")}
                       </Badge>
                     </div>
-                    <h3 className="font-bold text-foreground text-[15px]">
+                    <h3 className="text-lg font-bold text-foreground">
                       {t("Esercitati con questa lezione")}
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {lessonSmazzateCount}{" "}
-                      {lessonSmazzateCount === 1 ? "mano pratica" : "mani pratiche"} FIGB da giocare
+                      {lessonSmazzateCount === 1 ? t("1 mano da giocare") : t("{n} mani da giocare", { n: lessonSmazzateCount })}
                     </p>
                   </div>
                   <svg
@@ -434,6 +364,78 @@ export default function LessonDetailPage({
             </Link>
           </motion.div>
         )}
+        </div>
+        {/* Video e dispensa dopo i moduli: prima quello che si fa (24/12/2026). */}
+        <aside className="mt-8 lg:mt-0">
+        {/* Maestro YouTube video */}
+        {youtubeEmbed && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08 }}
+            className="card-clean rounded-2xl bg-card overflow-hidden mb-4"
+          >
+            <div className="relative w-full" style={{ aspectRatio: "9/16" }}>
+              <iframe
+                src={youtubeEmbed}
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                title={`Maestro Franci - ${lesson.title}`}
+              />
+            </div>
+            <div className="p-3 flex items-center gap-2">
+              <GraduationCap className="size-5 text-primary" aria-hidden="true" />
+              <p className="text-sm font-bold text-foreground/80">
+                {t("Maestro Franci introduce la lezione")}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Infografica / Dispensa */}
+        {infographic && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: infographicLoaded ? 1 : 0, y: infographicLoaded ? 0 : 8 }}
+            transition={{ delay: 0.12 }}
+            className={`card-clean rounded-2xl bg-card overflow-hidden mb-4 ${infographicLoaded ? "" : "hidden"}`}
+          >
+            <div className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={infographic.image}
+                alt={`Infografica Lezione ${lessonNumber}`}
+                className="w-full"
+                onLoad={() => setInfographicLoaded(true)}
+                onError={() => setInfographicLoaded(false)}
+              />
+            </div>
+            <div className="p-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="size-5 text-primary" aria-hidden="true" />
+                <p className="text-sm font-bold text-foreground/80">
+                  {t("Dispensa")} — {maestroName}
+                </p>
+              </div>
+              <a
+                href={infographic.pdf}
+                download
+                className="flex items-center gap-1.5 rounded-xl bg-primary/10 min-h-11 px-4 text-sm font-bold text-primary hover:bg-primary/20 transition-colors active:scale-95"
+              >
+                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="7,10 12,15 17,10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                PDF
+              </a>
+            </div>
+          </motion.div>
+        )}
+
+        </aside>
+        </div>
       </div>
     </div>
   );

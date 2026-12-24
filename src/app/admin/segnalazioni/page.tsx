@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "@/components/link";
-import { Bug, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 type Stato = "nuova" | "presa-in-carico" | "risolta" | "archiviata";
 
@@ -93,16 +93,15 @@ export default function SegnalazioniPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <Link href="/admin" className="text-sm text-muted-foreground hover:underline">
-        ← Amministrazione
-      </Link>
-      <h1 className="mt-3 mb-1 flex items-center gap-2 font-display text-3xl font-bold">
-        <Bug className="h-6 w-6 text-primary" aria-hidden="true" />
-        {t("Segnalazioni")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Ognuna porta con sé pagina, mano, browser ed errori: non serve richiamare chi l’ha mandata.")}
-      </p>
+      <TestataPagina
+        compatta
+        className="mb-6"
+        titolo={t("Segnalazioni")}
+        sotto={t("Ognuna porta con sé pagina, mano, browser ed errori: non serve richiamare chi l’ha mandata.")}
+        gettone="errore"
+        fondo="picche"
+        indietro={{ href: "/admin", testo: t("Amministrazione") }}
+      />
 
       <div className="mb-4 flex flex-wrap gap-2">
         {(["nuova", "presa-in-carico", "risolta", "tutte"] as const).map((f) => (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 
 /**
  * Il Wrapped dentro il sito: la stessa impaginazione dell'email, senza il piè
@@ -53,7 +54,8 @@ export default function WrappedPage() {
   if (stato !== "pronto") {
     return (
       <div className="mx-auto grid max-w-md gap-4 px-5 pt-16 text-center">
-        <h1 className="font-display text-2xl font-bold text-balance">
+        <Gettone nome="collezione" className="mx-auto size-28" />
+        <h1 className="font-display text-3xl font-bold text-balance">
           {stato === "errore" ? t("Non siamo riusciti a preparare il tuo anno") : t("Il tuo anno al tavolo è appena cominciato")}
         </h1>
         <p className="text-muted-foreground text-pretty">
@@ -61,7 +63,7 @@ export default function WrappedPage() {
             ? t("Riprova tra qualche minuto.")
             : t("Il riepilogo si prepara quando hai giocato o studiato per qualche giorno. Gioca qualche mano e torna a vederlo.")}
         </p>
-        <Link href="/" className="font-semibold text-primary underline underline-offset-4">
+        <Link href="/" className="mx-auto inline-flex min-h-12 items-center rounded-full bg-primary px-6 text-lg font-bold text-primary-foreground">
           {t("Torna alla home")}
         </Link>
       </div>

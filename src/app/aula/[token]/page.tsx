@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 import { accountDaProteggere } from "@/lib/aula-sessione";
 
 /**
@@ -144,29 +145,27 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
     return (
       <div className="flex min-h-screen items-center justify-center px-5">
         <div className="w-full max-w-sm text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c8a44e]">
-            {t("BridgeLab")}
-          </p>
+          <Gettone nome="lavagna" className="mx-auto mb-3 size-28" />
           <h1 className="mb-2 font-display text-3xl font-bold">{t("Sei già dentro")}</h1>
-          <p className="mb-2 text-sm text-muted-foreground">
+          <p className="mb-2 text-base text-muted-foreground">
             {giaDentro
               ? t("In questo browser sei entrato come {nome}.", { nome: giaDentro })
               : t("In questo browser sei già entrato con il tuo account.")}
           </p>
-          <p className="mb-6 text-sm text-muted-foreground">
+          <p className="mb-6 text-base text-muted-foreground">
             {t("Questo link fa entrare gli allievi come ospiti. Se vuoi vedere cosa vedono loro, aprilo in una finestra in incognito: il tuo account resta dov'è.")}
           </p>
 
           {errore && <p className="mb-3 text-sm text-destructive">{errore}</p>}
 
-          <Button onClick={() => router.replace("/")} className="mb-3 h-12 w-full text-base">
+          <Button onClick={() => router.replace("/")} className="mb-3 h-14 w-full rounded-full text-lg font-bold">
             {t("Resta nel tuo account")}
           </Button>
           <Button
             variant="outline"
             onClick={() => void esciEdEntraComeOspite()}
             disabled={esco}
-            className="h-12 w-full text-base"
+            className="h-14 w-full rounded-full text-lg font-bold"
           >
             {esco && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {t("Esci ed entra come ospite")}
@@ -179,11 +178,9 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
   return (
     <div className="flex min-h-screen items-center justify-center px-5">
       <div className="w-full max-w-sm text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c8a44e]">
-          {t("BridgeLab")}
-        </p>
+        <Gettone nome="lavagna" className="mx-auto mb-3 size-28" />
         <h1 className="mb-1 font-display text-3xl font-bold">{t("Benvenuto in aula")}</h1>
-        <p className="mb-6 text-sm text-muted-foreground">
+        <p className="mb-6 text-base text-muted-foreground">
           {t("Scrivi il tuo nome: serve al tuo insegnante per darti il posto.")}
         </p>
 
@@ -194,7 +191,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
           placeholder={t("Il tuo nome")}
           autoFocus
           autoComplete="given-name"
-          className="mb-3 w-full rounded-xl border border-border bg-background px-4 py-3 text-center text-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="mb-3 w-full rounded-2xl border-2 border-border bg-card px-4 py-4 text-center text-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
 
         {errore && <p className="mb-3 text-sm text-destructive">{errore}</p>}
@@ -202,10 +199,10 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
         <Button
           onClick={() => void entra()}
           disabled={inCorso || nome.trim().length < 2}
-          className="h-12 w-full text-base"
+          className="h-14 w-full rounded-full text-lg font-bold"
         >
           {inCorso && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-          {inCorso ? "Entro…" : "Entra"}
+          {inCorso ? t("Entro…") : t("Entra")}
         </Button>
 
         <p className="mt-4 text-xs text-muted-foreground">

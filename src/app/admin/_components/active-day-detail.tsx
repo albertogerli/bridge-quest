@@ -24,21 +24,21 @@ export function ActiveDayDetail({
   const dayUsers = resolveDayUsers(day.activeUsers, users);
 
   return (
-    <div className="border-t border-gray-100 pt-3">
+    <div className="border-t border-border pt-3">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-gray-900 capitalize">{dayLabel}</h3>
+        <h3 className="text-sm font-bold text-foreground capitalize">{dayLabel}</h3>
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">
             {dayUsers.length} utenti
           </span>
-          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600">✕</button>
+          <button onClick={onClose} className="text-xs text-muted-foreground hover:text-muted-foreground">✕</button>
         </div>
       </div>
       {dayUsers.length > 0 ? (
         <div className="overflow-x-auto max-h-80 overflow-y-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">
+              <tr className="bg-muted text-left text-xs font-semibold text-muted-foreground">
                 <th className="px-3 py-2">{t("Utente")}</th>
                 <th className="px-3 py-2">{t("Tipo")}</th>
                 <th className="px-3 py-2">BBO</th>
@@ -50,20 +50,20 @@ export function ActiveDayDetail({
                 <th className="px-3 py-2">{t("Accesso")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-border">
               {dayUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-blue-50/50 cursor-pointer transition-colors" onClick={() => onSelectUser(u.id)}>
-                  <td className="px-3 py-2 font-semibold text-gray-900">{u.display_name || "—"}</td>
+                  <td className="px-3 py-2 font-semibold text-foreground">{u.display_name || "—"}</td>
                   <td className="px-3 py-2">{PROFILE_EMOJI[u.profile_type]} {u.profile_type}</td>
-                  <td className="px-3 py-2 text-gray-500">{u.bbo_username || "—"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{u.bbo_username || "—"}</td>
                   <td className="px-3 py-2 text-right font-bold text-[#003DA5]">{u.xp.toLocaleString("it-IT")}</td>
                   <td className="px-3 py-2 text-right">{u.streak > 0 ? `🔥 ${u.streak}` : "—"}</td>
-                  <td className="px-3 py-2 text-right text-gray-600">{u.hands_played}</td>
-                  <td className="px-3 py-2 text-gray-500 max-w-[120px] truncate" title={u.asd_name || ""}>{u.asd_name || "—"}</td>
-                  <td className="px-3 py-2 text-right text-gray-600">
+                  <td className="px-3 py-2 text-right text-muted-foreground">{u.hands_played}</td>
+                  <td className="px-3 py-2 text-muted-foreground max-w-[120px] truncate" title={u.asd_name || ""}>{u.asd_name || "—"}</td>
+                  <td className="px-3 py-2 text-right text-muted-foreground">
                     {formatMinutes(u.total_minutes || 0)}
                   </td>
-                  <td className="px-3 py-2 text-gray-500">
+                  <td className="px-3 py-2 text-muted-foreground">
                     {isFullTimestamp(u.login_time) ? new Date(u.login_time).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : u.login_time}
                   </td>
                 </tr>
@@ -72,7 +72,7 @@ export function ActiveDayDetail({
           </table>
         </div>
       ) : (
-        <p className="text-xs text-gray-400">{t("Nessun utente attivo questo giorno")}</p>
+        <p className="text-xs text-muted-foreground">{t("Nessun utente attivo questo giorno")}</p>
       )}
     </div>
   );

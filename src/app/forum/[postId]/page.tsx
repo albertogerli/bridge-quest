@@ -415,14 +415,14 @@ export default function PostDetailPage() {
       <div key={comment.id}>
         <div
           className={`bg-card rounded-xl p-4 card-elevated ${
-            isReply ? "ml-6 sm:ml-10 border-l-2 border-emerald-200 dark:border-emerald-900" : ""
+            isReply ? "ml-6 sm:ml-10 border-l-2 border-primary/25 " : ""
           }`}
         >
           <div className="flex items-center gap-2 mb-2">
             <div
               className={`${
                 isReply ? "h-6 w-6 text-xs" : "h-7 w-7 text-xs"
-              } rounded-full bg-emerald-700 flex items-center justify-center text-white font-bold overflow-hidden flex-shrink-0`}
+              } rounded-full bg-primary flex items-center justify-center text-white font-bold overflow-hidden flex-shrink-0`}
             >
               {comment.profiles?.avatar_url ? (
                 <Image
@@ -476,8 +476,8 @@ export default function PostDetailPage() {
                 }}
                 className={`flex items-center gap-1 text-xs font-bold transition-colors ${
                   replyingTo === comment.id
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-muted-foreground hover:text-emerald-500"
+                    ? "text-primary "
+                    : "text-muted-foreground hover:text-primary"
                 }`}
               >
                 <svg
@@ -497,7 +497,7 @@ export default function PostDetailPage() {
             {!isReply && hasReplies && (
               <button
                 onClick={() => toggleThread(comment.id)}
-                className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+                className="flex items-center gap-1 text-xs font-bold text-primary  hover:text-primary  transition-colors"
               >
                 <svg
                   className={`w-3 h-3 transition-transform ${isExpanded ? "rotate-90" : ""}`}
@@ -546,10 +546,10 @@ export default function PostDetailPage() {
             exit={{ opacity: 0, height: 0 }}
             className="ml-6 sm:ml-10 mt-1"
           >
-            <div className="bg-emerald-50/50 dark:bg-emerald-950/30 rounded-xl p-3 border border-emerald-100 dark:border-emerald-900">
+            <div className="bg-primary/10  rounded-xl p-3 border border-primary/25 ">
               <div className="flex items-center gap-1.5 mb-2">
                 <svg
-                  className="w-3 h-3 text-emerald-500"
+                  className="w-3 h-3 text-primary"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -557,7 +557,7 @@ export default function PostDetailPage() {
                 >
                   <path d="M3 10l7-7v4c8 0 12 4 12 11-2-5-6-7-12-7v4l-7-7z" />
                 </svg>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-bold text-primary ">
                   Rispondi a {comment.profiles?.display_name || "Anonimo"}
                 </span>
               </div>
@@ -584,7 +584,7 @@ export default function PostDetailPage() {
                 <Button
                   onClick={() => handleReply(comment.id)}
                   disabled={!replyText.trim() || submitting}
-                  className="h-7 px-3 rounded-lg bg-emerald-700 font-bold text-xs disabled:opacity-40"
+                  className="h-7 px-3 rounded-lg bg-primary font-bold text-xs disabled:opacity-40"
                 >
                   {submitting ? "Invio..." : "Rispondi"}
                 </Button>
@@ -659,7 +659,7 @@ export default function PostDetailPage() {
         {/* Back */}
         <Link
           href="/forum"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors mb-4"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary  transition-colors mb-4"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <polyline points="15,18 9,12 15,6" />
@@ -675,7 +675,7 @@ export default function PostDetailPage() {
         >
           {/* Author */}
           <div className="flex items-center gap-3 mb-4">
-            <div className="h-10 w-10 rounded-full bg-emerald-700 flex items-center justify-center text-white font-bold overflow-hidden">
+            <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold overflow-hidden">
               {post.profiles?.avatar_url ? (
                 <Image src={post.profiles.avatar_url} alt={t("Avatar utente")} width={40} height={40} className="h-full w-full object-cover" />
               ) : (
@@ -696,7 +696,7 @@ export default function PostDetailPage() {
           </div>
 
           {/* Category badge */}
-          <span className="inline-block text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded-lg mb-3 uppercase">
+          <span className="inline-block text-xs font-bold text-primary  bg-primary/10  px-2 py-1 rounded-lg mb-3 uppercase">
             {post.category}
           </span>
 
@@ -861,7 +861,7 @@ export default function PostDetailPage() {
                 <Button
                   onClick={handleComment}
                   disabled={!commentText.trim() || submitting}
-                  className="h-9 px-4 rounded-xl bg-emerald-700 font-bold text-xs disabled:opacity-40"
+                  className="h-9 px-4 rounded-xl bg-primary font-bold text-xs disabled:opacity-40"
                 >
                   {submitting ? "Invio..." : "Commenta"}
                 </Button>
@@ -870,7 +870,7 @@ export default function PostDetailPage() {
           ) : (
             <div className="mt-4 text-center bg-muted/50 rounded-2xl p-4">
               <p className="text-sm text-muted-foreground">
-                <Link href="/login" className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">{t("Accedi")}</Link>
+                <Link href="/login" className="text-primary  font-bold hover:underline">{t("Accedi")}</Link>
                 {" "}per commentare
               </p>
             </div>

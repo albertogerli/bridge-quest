@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
-import { Download, RefreshCw, Wand2, AlertTriangle } from "lucide-react";
+import { Download, RefreshCw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
@@ -34,6 +34,7 @@ import {
 } from "@/lib/modelli-mani";
 import { proponi } from "@/lib/libreria";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { Briciole } from "@/components/briciole";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
 
@@ -416,16 +417,7 @@ export default function GeneraManiPage() {
   return (
     <div className="min-h-screen px-4 py-6 max-w-4xl mx-auto">
       <Briciole percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Genera mani" }]} />
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-          <Wand2 className="w-6 h-6 text-figb" aria-hidden="true" />
-          {t("Genera mani")}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t("Scegli cosa deve avere la mano e ottieni tutte le distribuzioni che servono, senza aspettare che esca quella giusta per caso.")}
-        </p>
-      </header>
-
+      <TestataPagina compatta titolo={t("Genera mani")} sotto={t("Scegli cosa deve avere la mano e ottieni tutte le distribuzioni che servono, senza aspettare che esca quella giusta per caso.")} gettone="genera" fondo="cuori" className="mb-5" />
       <div className="rounded-2xl border border-border bg-card p-5 mb-6">
         <label
           htmlFor="modello"

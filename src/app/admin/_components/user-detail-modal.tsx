@@ -41,7 +41,7 @@ export function UserDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-user-dialog-title"
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto m-4"
+        className="bg-card rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto m-4"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -85,41 +85,41 @@ export function UserDetailModal({
           </div>
 
           {/* Info table */}
-          <div className="bg-gray-50 rounded-xl p-4 mb-6">
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t("Dettagli profilo")}</h3>
+          <div className="bg-muted rounded-xl p-4 mb-6">
+            <h3 className="text-xs font-semibold text-muted-foreground mb-3">{t("Dettagli profilo")}</h3>
             <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">{t("Registrato")}</span>
-                <span className="font-semibold text-gray-900">{new Date(u.created_at).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span>
+                <span className="text-muted-foreground">{t("Registrato")}</span>
+                <span className="font-semibold text-foreground">{new Date(u.created_at).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">{t("Ultimo accesso")}</span>
-                <span className="font-semibold text-gray-900">{formatLastLogin(u.last_login)}</span>
+                <span className="text-muted-foreground">{t("Ultimo accesso")}</span>
+                <span className="font-semibold text-foreground">{formatLastLogin(u.last_login)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">ASD</span>
-                <span className="font-semibold text-gray-900">{u.asd_name || "Nessuno"}</span>
+                <span className="text-muted-foreground">ASD</span>
+                <span className="font-semibold text-foreground">{u.asd_name || "Nessuno"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">{t("Marketing")}</span>
-                <span className={`font-semibold ${u.marketing_consent === true ? "text-emerald-600" : u.marketing_consent === false ? "text-red-500" : "text-gray-400"}`}>
+                <span className="text-muted-foreground">{t("Marketing")}</span>
+                <span className={`font-semibold ${u.marketing_consent === true ? "text-emerald-600" : u.marketing_consent === false ? "text-red-500" : "text-muted-foreground"}`}>
                   {u.marketing_consent === true ? "✅ Accettato" : u.marketing_consent === false ? "❌ Rifiutato" : "Non chiesto"}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">{t("Giorni dall'iscrizione")}</span>
-                <span className="font-semibold text-gray-900">{daysSinceReg}</span>
+                <span className="text-muted-foreground">{t("Giorni dall'iscrizione")}</span>
+                <span className="font-semibold text-foreground">{daysSinceReg}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">ID</span>
-                <span className="font-mono text-xs text-gray-400 max-w-[160px] truncate" title={u.id}>{u.id}</span>
+                <span className="text-muted-foreground">ID</span>
+                <span className="font-mono text-xs text-muted-foreground max-w-[160px] truncate" title={u.id}>{u.id}</span>
               </div>
             </div>
           </div>
 
           {/* Activity heatmap - last 30 days */}
           <div className="mb-6">
-            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t("Attività ultimi 30 giorni")}</h3>
+            <h3 className="text-xs font-semibold text-muted-foreground mb-3">{t("Attività ultimi 30 giorni")}</h3>
             <div className="flex gap-1 flex-wrap">
               {last30Days().map((d, i) => {
                 const key = d.toISOString().split("T")[0];
@@ -134,19 +134,19 @@ export function UserDetailModal({
                       wasActive
                         ? "bg-emerald-500 text-white"
                         : isToday
-                          ? "bg-gray-200 text-gray-500 ring-2 ring-gray-300"
-                          : "bg-gray-100 text-gray-300"
+                          ? "bg-muted text-muted-foreground ring-2 ring-gray-300"
+                          : "bg-muted text-muted-foreground"
                     }`}>
                       {dayNum}
                     </div>
-                    {(i === 0 || isFirstOfWeek) && <span className="text-xs text-gray-400">{dayName}</span>}
+                    {(i === 0 || isFirstOfWeek) && <span className="text-xs text-muted-foreground">{dayName}</span>}
                   </div>
                 );
               })}
             </div>
-            <div className="mt-2 flex items-center gap-3 text-xs text-gray-400">
+            <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500" /> {t("Attivo")}</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-gray-100" /> {t("Inattivo")}</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-muted" /> {t("Inattivo")}</span>
               <span className="ml-auto font-semibold">{activeDaySet.size} giorni attivi su 30</span>
             </div>
           </div>
@@ -154,21 +154,21 @@ export function UserDetailModal({
           {/* Activity log from login_history */}
           {activeDaysLog.length > 0 && (
             <div>
-              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Log accessi ({activeDaysLog.length} giorni)</h3>
+              <h3 className="text-xs font-semibold text-muted-foreground mb-3">Log accessi ({activeDaysLog.length} giorni)</h3>
               <div className="space-y-1 max-h-64 overflow-y-auto">
                 {activeDaysLog.map(ad => {
                   const isRegistration = ad.date === createdDay;
                   return (
-                    <div key={ad.date} className="flex items-center justify-between text-xs bg-gray-50 rounded-lg px-3 py-2">
-                      <span className="font-semibold text-gray-700">
+                    <div key={ad.date} className="flex items-center justify-between text-xs bg-muted rounded-lg px-3 py-2">
+                      <span className="font-semibold text-foreground">
                         {new Date(ad.date + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" })}
                         {isRegistration && <span className="ml-1.5 text-xs font-bold text-blue-500">registrazione</span>}
                       </span>
-                      <span className="text-gray-400 flex items-center gap-1.5">
+                      <span className="text-muted-foreground flex items-center gap-1.5">
                         {ad.logins.map((login, i) => {
                           if (!isFullTimestamp(login)) return <span key={i}>—</span>;
                           const t = new Date(login);
-                          return <span key={i} className="bg-white rounded px-1.5 py-0.5 text-gray-600">{t.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>;
+                          return <span key={i} className="bg-card rounded px-1.5 py-0.5 text-muted-foreground">{t.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</span>;
                         })}
                       </span>
                     </div>

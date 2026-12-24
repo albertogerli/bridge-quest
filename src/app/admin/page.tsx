@@ -119,7 +119,7 @@ export default function AdminPage() {
   const selectedUser = selectedUserId ? users.find(usr => usr.id === selectedUserId) : undefined;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <AdminHeader
         lastUpdated={lastUpdated}

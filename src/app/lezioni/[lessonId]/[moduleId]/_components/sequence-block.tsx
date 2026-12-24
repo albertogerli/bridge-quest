@@ -20,19 +20,19 @@ export function SequenceBlock({ block, delay }: ContentBlockProps) {
             <path d="M4 6h16M4 12h16M4 18h10" />
           </svg>
         </div>
-        <p className="font-bold text-foreground text-[15px]">{t("Metti in ordine")}</p>
+        <p className="font-bold text-foreground text-[17px]">{t("Metti in ordine")}</p>
       </div>
-      <p className="text-[14px] text-foreground/80 mb-4 leading-relaxed">{block.content}</p>
+      <p className="text-base text-foreground/80 mb-4 leading-relaxed">{block.content}</p>
       <div className="space-y-2">
         {(block.correctOrder ?? []).map((origIdx, step) => (
           <div
             key={step}
             className="flex items-center gap-3 rounded-xl bg-muted/50 border border-border p-3"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
               {step + 1}
             </span>
-            <span className="text-[14px] text-foreground/80 font-medium">
+            <span className="text-base text-foreground/80 font-medium">
               {block.options?.[origIdx]}
             </span>
           </div>

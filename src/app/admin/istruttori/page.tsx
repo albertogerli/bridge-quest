@@ -18,6 +18,7 @@ import {
   type InstructorRequestStatus,
 } from "@/lib/instructors";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { reportError } from "@/lib/report-error";
 
 const FILTERS: { value: InstructorRequestStatus | "all"; label: string }[] = [
@@ -95,12 +96,15 @@ export default function AdminInstructorRequestsPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="mb-1 font-display text-3xl font-bold text-foreground sm:text-4xl">
-        {t("Richieste insegnanti")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Approva o rifiuta le candidature al Portale Istruttori.")}
-      </p>
+      <TestataPagina
+        compatta
+        className="mb-6"
+        titolo={t("Richieste insegnanti")}
+        sotto={t("Approva o rifiuta le candidature al Portale Istruttori.")}
+        gettone="lavagna"
+        fondo="picche"
+        indietro={{ href: "/admin", testo: t("Amministrazione") }}
+      />
 
       {/* Filter tabs */}
       <div className="mb-5 flex flex-wrap gap-2">

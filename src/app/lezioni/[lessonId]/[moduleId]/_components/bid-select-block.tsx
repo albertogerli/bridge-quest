@@ -46,9 +46,9 @@ export function BidSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             <path d="M9 8h6M9 12h6M9 16h4" />
           </svg>
         </div>
-        <p className="font-bold text-foreground text-[15px]">{t("Bidding Box")}</p>
+        <p className="font-bold text-foreground text-[17px]">{t("Bidding Box")}</p>
       </div>
-      <p className="text-[14px] text-foreground/80 mb-3 leading-relaxed">
+      <p className="text-base text-foreground/80 mb-3 leading-relaxed">
         <EnrichedText text={block.content} termMap={glossaryTermMap} />
       </p>
       {block.cards && (
@@ -119,7 +119,7 @@ export function BidSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             )}
             {block.explanation && (
               <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-                <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
+                <p className="text-[15px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
               </div>
             )}
           </motion.div>

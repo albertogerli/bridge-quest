@@ -84,7 +84,7 @@ export function GamificationBar({
           {/* Power-ups */}
           <div className="flex items-center gap-1.5">
             {powerups.fiftyFifty > 0 && (
-              <div className="flex h-8 items-center justify-center rounded-lg bg-primary/10 px-2 text-xs font-bold text-primary dark:bg-primary/15" title={t("Aiuto 50/50: toglie due risposte sbagliate")}>
+              <div className="flex h-8 items-center justify-center rounded-lg bg-primary/10 px-2 text-sm font-bold text-primary dark:bg-primary/15" title={t("Aiuto 50/50: toglie due risposte sbagliate")}>
                 50/50
               </div>
             )}

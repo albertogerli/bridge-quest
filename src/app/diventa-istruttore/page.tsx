@@ -19,6 +19,7 @@ import {
   type InstructorRequest,
 } from "@/lib/instructors";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 export default function DiventaIstruttorePage() {
   const t = useT();
@@ -73,21 +74,8 @@ export default function DiventaIstruttorePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <div className="flex items-center gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#c8a44e]">
-          {t("Portale Insegnanti")}
-        </p>
-        <span className="rounded-full bg-[#c8a44e]/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#7a5a0f] dark:text-[#c8a44e]">
-          {t("Beta")}
-        </span>
-      </div>
-      <h1 className="mb-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
-        {t("Diventa insegnante")}
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        {t("Il Portale Insegnanti ti permette di creare classi virtuali, assegnare compiti (mani da giocare e materiale da studiare) e seguire i progressi dei tuoi allievi. Le richieste vengono approvate manualmente dallo staff FIGB.")}
-      </p>
+    <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-5 sm:px-6">
+      <TestataPagina titolo={t("Diventa insegnante")} sotto={t("Il Portale Insegnanti ti permette di creare classi virtuali, assegnare compiti (mani da giocare e materiale da studiare) e seguire i progressi dei tuoi allievi. Le richieste vengono approvate manualmente dallo staff FIGB.")} gettone="lavagna" fondo="picche" className="mb-6" />
 
       {(loading || authLoading) && (
         <div className="flex justify-center py-12">

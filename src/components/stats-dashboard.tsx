@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { motion } from "motion/react";
 import type { GameStats, ContractType } from "@/hooks/use-game-history";
 import { useT } from "@/contexts/traduzioni-provider";
+import { Gettone } from "@/components/tre/gettone";
 
 // ===== Color helpers =====
 
@@ -198,7 +199,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
   if (stats.totalGames === 0) {
     return (
       <div className="rounded-2xl bg-card border-2 border-border shadow-sm p-6 text-center">
-        <span className="text-4xl mb-3 block">🃏</span>
+        <Gettone nome="classifica" className="mx-auto mb-3 size-24" />
         <p className="text-sm font-bold text-foreground mb-1">
           {t("Nessuna partita registrata")}
         </p>

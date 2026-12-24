@@ -8,6 +8,7 @@ import { BricioleMateriale } from "@/components/briciole-materiale";
 import { FiguraEsercizio } from "@/components/esercizi/figura-esercizio";
 import { TestoConSemi } from "@/components/esercizi/testo-con-semi";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { useLingua } from "@/hooks/use-lingua";
 import { schedaEsercizi, type EsercizioCommissione } from "@/lib/esercizi-commissione";
 import { eserciziDellaLezione } from "@/lib/materiali-corso";
@@ -35,9 +36,8 @@ export default function EserciziPage({ params }: { params: Promise<{ slug: strin
     <div className="px-4 pt-6 pb-24">
       <div className="mx-auto max-w-3xl">
         <BricioleMateriale passi={[{ etichetta: t("Esercizi"), href: "/esercizi" }, { etichetta: scheda.titolo }]} />
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t("Esercizi")}</p>
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{scheda.titolo}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <TestataPagina compatta className="mt-3" titolo={scheda.titolo} gettone="esercizi" fondo="fiori" />
+        <p className="mt-4 text-base text-muted-foreground">
           {t("Rispondi senza aiuti, poi apri la soluzione. Se un esercizio ti mette in difficoltà, chiedi in aula.")}
           {lingua === "en" && <> {t("Gli esercizi sono in italiano.")}</>}
         </p>

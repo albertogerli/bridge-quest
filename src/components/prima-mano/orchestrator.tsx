@@ -7,7 +7,6 @@ import { BookOpen } from "lucide-react";
 import { useSounds } from "@/hooks/use-sounds";
 import { awardGameXp } from "@/lib/xp-utils";
 import { awardActivityBadge } from "@/lib/activity-badges";
-import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { ProgressSidebar } from "./progress-sidebar";
 import { STEPS, type StepId, type HandResult } from "./types";
 
@@ -192,36 +191,7 @@ export function PrimaManoV2({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[radial-gradient(circle_at_top,_#ffffff_0%,_#f7f1e5_42%,_#eee2c8_100%)]">
-      {/* Decorative floating suits */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {(
-          [
-            { suit: "club" as const, top: "12%", left: "8%" },
-            { suit: "diamond" as const, top: "22%", right: "10%" },
-            { suit: "heart" as const, bottom: "22%", left: "9%" },
-            { suit: "spade" as const, bottom: "14%", right: "12%" },
-          ] as const
-        ).map((item, i) => {
-          const { suit, ...pos } = item;
-          return (
-            <motion.div
-              key={suit}
-              className="absolute opacity-[0.08]"
-              style={pos}
-              animate={{ y: [0, -10, 0], rotate: [0, 6, 0] }}
-              transition={{
-                duration: 5 + i,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            >
-              <SuitSymbol suit={suit} size="xl" />
-            </motion.div>
-          );
-        })}
-      </div>
-
+    <div className="fixed inset-0 z-[100] overflow-y-auto panno-bg">
       {/*
         L'USCITA STA IN ALTO E RESTA FERMA. Prima «Salta» era sotto il passo,
         ma la colonna dei nove passi a sinistra allunga la griglia e lo
@@ -237,7 +207,7 @@ export function PrimaManoV2({
         scritto nella scheda sotto.
       */}
       {stepId !== "vittoria" && (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 bg-[#fdfbf5]/90 px-4 py-2.5 backdrop-blur-sm sm:px-6 lg:bg-transparent lg:backdrop-blur-none">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 bg-panno/95 px-4 py-2.5 backdrop-blur-sm sm:px-6 lg:bg-transparent lg:backdrop-blur-none">
           {!isManoVera && (
             <div
               className={`flex min-w-0 flex-1 items-center gap-3 lg:hidden ${conAccount ? "order-last basis-full" : ""}`}
@@ -247,14 +217,14 @@ export function PrimaManoV2({
               aria-valuenow={currentStep + 1}
               aria-label={t("Passo {n} di {totale}", { n: currentStep + 1, totale: STEPS.length })}
             >
-              <div className="h-2.5 min-w-0 flex-1 rounded-full bg-[#d8d0c0]/50">
+              <div className="h-2.5 min-w-0 flex-1 rounded-full bg-white/25">
                 <motion.div
-                  className="h-full rounded-full bg-gold-dark"
+                  className="h-full rounded-full bg-white"
                   initial={false}
                   animate={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
                 />
               </div>
-              <span className="shrink-0 text-sm font-semibold tabular-nums text-[#5c677d]">
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-white/90">
                 {currentStep + 1}/{STEPS.length}
               </span>
               {totalXp > 0 && (
@@ -262,7 +232,7 @@ export function PrimaManoV2({
                   key={totalXp}
                   initial={{ scale: 1.4 }}
                   animate={{ scale: 1 }}
-                  className="shrink-0 text-sm font-bold tabular-nums text-[#7a5a0f]"
+                  className="shrink-0 text-sm font-bold tabular-nums text-gold-light"
                 >
                   +{totalXp} XP
                 </motion.span>
@@ -272,14 +242,14 @@ export function PrimaManoV2({
           {conAccount && (
             <button
               onClick={vaiAlPortaleInsegnanti}
-              className="min-h-11 rounded-[22px] border border-gray-200 bg-white/90 px-4 text-sm font-semibold text-[#12305f] transition-colors hover:bg-white"
+              className="min-h-11 rounded-full border border-white/40 px-4 text-base font-semibold text-white transition-colors hover:bg-white/15"
             >
               {t("Sono un insegnante")}
             </button>
           )}
           <button
             onClick={handleSkip}
-            className="min-h-11 rounded-[22px] border border-gray-200 bg-white/90 px-5 text-sm font-semibold text-[#5c677d] transition-colors hover:text-[#12305f]"
+            className="min-h-11 rounded-full border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-white/15"
           >
             {t("Salta")}
           </button>
@@ -334,8 +304,8 @@ export function PrimaManoV2({
 
               {/* FIGB footer — hidden on vittoria; «Salta» sta in alto */}
               {stepId !== "vittoria" && (
-                <div className="mt-4 hidden items-center gap-2 text-xs text-[#6b7280] sm:flex">
-                  <BookOpen className="h-4 w-4 text-[#8f6b16]" />
+                <div className="mt-4 hidden items-center gap-2 text-sm text-white/80 sm:flex">
+                  <BookOpen className="h-4 w-4" />
                   <span>{t("Ispirato alla logica FIGB dell'ingresso morbido al tavolo.")}</span>
                 </div>
               )}
