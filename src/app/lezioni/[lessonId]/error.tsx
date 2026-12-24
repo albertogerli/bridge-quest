@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen } from "lucide-react";
 import { useEffect } from "react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
@@ -27,7 +28,7 @@ export default function LessonError({
         className="w-full max-w-md bg-card rounded-2xl border border-border shadow-sm p-8 text-center"
       >
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-card">
-          <span className="text-3xl">📘</span>
+          <BookOpen className="size-8 shrink-0" aria-hidden="true" />
         </div>
 
         <h1 className="text-xl font-bold text-foreground font-display mb-2">

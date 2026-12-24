@@ -39,7 +39,7 @@ import { reportError } from "@/lib/report-error";
 import { useSpacedReview } from "@/hooks/use-spaced-review";
 import Link from "@/components/link";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 export default function SmazzataBrowserPage() {
   const t = useT();
@@ -51,6 +51,7 @@ export default function SmazzataBrowserPage() {
 }
 
 function SmazzataBrowserContent() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { courses } = useCatalog();
   const { smazzate: allSmazzate } = useSmazzate();
@@ -346,6 +347,7 @@ function PlayingView({
   /** La mano dopo, della stessa lezione. Manca sull'ultima. */
   onNext?: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   /**
    * Il commento della mano non viaggia più con il catalogo: lo si chiede, e

@@ -22,7 +22,7 @@ import { VideoTavolo } from "@/components/bridge/video-tavolo";
 import { createClient } from "@/lib/supabase/client";
 import { nomiDellaClasse } from "@/lib/aula";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { statoMiaIscrizione } from "@/lib/instructors";
 import { segnalaSalvoRete } from "@/lib/report-error";
 
@@ -51,6 +51,7 @@ export default function TavoloAllievoPage({
 }: {
   params: Promise<{ classId: string }>;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { classId } = use(params);
   const { user, loading } = useSharedAuth();

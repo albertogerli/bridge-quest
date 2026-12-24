@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import type { Smazzata } from "@/lib/catalog";
 import { formatDate } from "@/lib/daily-hand";
 import { getDailyResult } from "../_storage";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 /** Mano di ieri: esito già registrato (con rigioco) oppure invito a giocarla. */
 export function YesterdayHandCard({
@@ -21,6 +22,7 @@ export function YesterdayHandCard({
   yesterdayHand: Smazzata;
   onPlay: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const yResult = mounted ? getDailyResult(yesterday) : null;
 
@@ -77,7 +79,7 @@ export function YesterdayHandCard({
                         : "grayscale opacity-30"
                     }`}
                   >
-                    {"⭐"}
+                    <Star className="size-4 fill-current text-[#e0a92e]" aria-hidden="true" />
                   </span>
                 ))}
               </div>

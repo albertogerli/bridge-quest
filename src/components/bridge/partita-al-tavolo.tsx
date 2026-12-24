@@ -16,7 +16,7 @@ import {
   type Position,
 } from "@/lib/bridge-engine";
 import type { BiddingData, Vulnerability } from "@/lib/catalog";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useT } from "@/contexts/traduzioni-provider";
 
 const LETTERA: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
@@ -58,6 +58,7 @@ export function PartitaAlTavolo({
   licita?: BiddingData | null;
   children?: ReactNode;
 } & Omit<SchermataTavoloProps, "game" | "contratto" | "prese" | "pannello" | "tavolo" | "difesa" | "licita">) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { declarer, contract } = mano;
   const { tricksNeeded, trumpSuit } = parseContract(contract);

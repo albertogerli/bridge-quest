@@ -13,13 +13,13 @@ import { useBloccati } from "@/components/moderazione/azioni-contenuto";
 type Category = "lezioni" | "strategia" | "tornei" | "generale" | "off-topic";
 type SortBy = "recenti" | "votati" | "commentati";
 
-const CATEGORIES: { key: Category | "tutti"; label: string; emoji: string }[] = [
-  { key: "tutti", label: "Tutti", emoji: "📋" },
-  { key: "lezioni", label: "Lezioni", emoji: "📚" },
-  { key: "strategia", label: "Strategia", emoji: "🧠" },
-  { key: "tornei", label: "Tornei", emoji: "🏆" },
-  { key: "generale", label: "Generale", emoji: "💬" },
-  { key: "off-topic", label: "Off-topic", emoji: "🎲" },
+const CATEGORIES: { key: Category | "tutti"; label: string }[] = [
+  { key: "tutti", label: "Tutti" },
+  { key: "lezioni", label: "Lezioni" },
+  { key: "strategia", label: "Strategia" },
+  { key: "tornei", label: "Tornei" },
+  { key: "generale", label: "Generale" },
+  { key: "off-topic", label: "Off-topic" },
 ];
 
 interface ForumPost {
@@ -115,9 +115,6 @@ export default function ForumPage() {
     [now],
   );
 
-  const categoryEmoji = (cat: Category) =>
-    CATEGORIES.find((c) => c.key === cat)?.emoji || "💬";
-
   return (
     <div className="pt-6 px-4 sm:px-5 pb-24">
       <div className="mx-auto max-w-6xl">
@@ -139,7 +136,7 @@ export default function ForumPage() {
 
         {/* Category Filter */}
         <div className="flex gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar">
-          {CATEGORIES.map(({ key, label, emoji }) => (
+          {CATEGORIES.map(({ key, label }) => (
             <button
               key={key}
               onClick={() => setCategory(key)}
@@ -149,7 +146,6 @@ export default function ForumPage() {
                   : "bg-muted/50 text-muted-foreground hover:bg-muted"
               }`}
             >
-              <span>{emoji}</span>
               {label}
             </button>
           ))}
@@ -192,7 +188,6 @@ export default function ForumPage() {
             animate={{ opacity: 1 }}
             className="text-center py-16"
           >
-            <span className="text-5xl block mb-4">💬</span>
             <p className="text-lg font-bold text-foreground">{t("Nessun post ancora")}</p>
             <p className="text-sm text-muted-foreground mt-1">{t("Sii il primo a scrivere!")}</p>
             <Link href="/forum/nuovo">
@@ -242,7 +237,7 @@ export default function ForumPage() {
                               </span>
                             )}
                             <span className="text-xs text-muted-foreground">
-                              {categoryEmoji(post.category)} {post.category}
+                              {post.category}
                             </span>
                           </div>
 

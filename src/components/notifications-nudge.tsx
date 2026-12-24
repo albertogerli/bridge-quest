@@ -68,7 +68,7 @@ export function NotificationsNudge({ show = true }: { show?: boolean }) {
             >
               <Bell className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
               <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-                {t("Avvisi attivi! Li vedrai mentre giochi. 🔥")}
+                {t("Avvisi attivi! Li vedrai mentre giochi.")}
               </p>
             </motion.div>
           ) : (
@@ -84,7 +84,7 @@ export function NotificationsNudge({ show = true }: { show?: boolean }) {
               </div>
               <div className="min-w-0 flex-1 pr-6">
                 <h3 className="font-display text-sm font-bold text-foreground">
-                  {t("Non perdere la striscia 🔥")}
+                  {t("Non perdere la striscia")}
                 </h3>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {t("Attiva gli avvisi: mentre giochi ti diciamo subito quando arriva una sfida o il risultato di una tua sfida.")}

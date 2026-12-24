@@ -25,7 +25,7 @@ export function ExampleBlock({ block, delay, ctx }: ContentBlockProps) {
         <div className={`flex shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
           isJunior ? "h-10 w-10 bg-gold-dark text-lg" : "h-8 w-8 bg-figb"
         }`}>
-          {isJunior ? "👀" : <CardsIcon className="h-4 w-4" />}
+          {<CardsIcon className="h-4 w-4" />}
         </div>
         <div className="flex-1 min-w-0">
           <p className={`font-bold uppercase tracking-widest mb-1 ${

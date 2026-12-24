@@ -1,5 +1,6 @@
 "use client";
 
+import { Flame, Target, Zap, GraduationCap, Trophy, Star } from "lucide-react";
 import { useEffect } from "react";
 import { forseChiediRecensione } from "@/lib/chiedi-recensione";
 import { motion } from "motion/react";
@@ -12,7 +13,8 @@ import {
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Emoji dei coriandoli, assegnate a giro sui 30 pezzi. */
-const CONFETTI_EMOJI = ["🎉", "🎊", "⭐", "✨", "🏆", "💫", "🎯", "♠", "♥", "♦", "♣", "🃏", "👑", "🔥"];
+/** Pioggia di semi: i colori sono quelli del mazzo. */
+const CORIANDOLI = [["♠", "spade"], ["♥", "heart"], ["♦", "diamond"], ["♣", "club"]] as const;
 
 /**
  * Riepilogo di fine modulo: coriandoli, stelle in base al punteggio, XP
@@ -73,7 +75,7 @@ export function CompletionCard({
               ease: "easeOut",
             }}
           >
-            {CONFETTI_EMOJI[i % 14]}
+            <span style={{ color: `var(--seme-${CORIANDOLI[i % 4][1]})` }}>{CORIANDOLI[i % 4][0]}</span>
           </motion.div>
         ))}
       </div>
@@ -102,7 +104,7 @@ export function CompletionCard({
           transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
           className="text-5xl mb-3"
         >
-          {isLessonComplete ? "🎓" : "🏆"}
+          {isLessonComplete ? <GraduationCap className="mx-auto size-14 text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> : <Trophy className="mx-auto size-14 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />}
         </motion.div>
         <h3 className="text-xl font-semibold text-emerald-dark dark:text-emerald-300">
           {isLessonComplete ? "Lezione completata!" : "Modulo completato!"}
@@ -119,7 +121,7 @@ export function CompletionCard({
                 transition={{ delay: 0.5 + i * 0.2, type: "spring", stiffness: 300 }}
                 className="text-3xl"
               >
-                {i < stars ? "⭐" : "☆"}
+                <Star className={`size-8 ${i < stars ? "fill-current text-[#e0a92e]" : "text-muted-foreground/40"}`} aria-hidden="true" />
               </motion.span>
             ))}
           </div>
@@ -173,7 +175,7 @@ export function CompletionCard({
               transition={{ delay: 0.5, type: "spring" }}
               className="inline-flex items-center gap-1 bg-primary/10 dark:bg-primary/15 border border-primary/20 dark:border-primary/20 rounded-full px-3 py-1"
             >
-              <span>🎯</span>
+              <Target className="size-5 shrink-0" aria-hidden="true" />
               <span className="text-xs font-bold text-primary dark:text-primary">{t("Punteggio Perfetto")}</span>
             </motion.div>
           )}
@@ -184,7 +186,7 @@ export function CompletionCard({
               transition={{ delay: 0.7, type: "spring" }}
               className="inline-flex items-center gap-1 bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900 rounded-full px-3 py-1"
             >
-              <span>🔥</span>
+              <Flame className="size-5 shrink-0" aria-hidden="true" />
               <span className="text-xs font-bold text-orange-700 dark:text-orange-300">Streak {bestStreak}x</span>
             </motion.div>
           )}
@@ -195,7 +197,7 @@ export function CompletionCard({
               transition={{ delay: 0.9, type: "spring" }}
               className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-full px-3 py-1"
             >
-              <span>⚡</span>
+              <Zap className="size-5 shrink-0" aria-hidden="true" />
               <span className="text-xs font-bold text-amber-700 dark:text-amber-300">{t("XP Master")}</span>
             </motion.div>
           )}

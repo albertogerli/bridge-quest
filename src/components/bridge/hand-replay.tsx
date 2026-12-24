@@ -17,7 +17,7 @@ import {
 import { cardAriaLabel, handAriaLabel, suitAriaLabel } from "@/lib/card-labels";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 // ── helpers ──────────────────────────────────────────────────────
 
@@ -252,6 +252,7 @@ export function HandReplay({
   inBasso?: Position;
   onClose: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const ancora = inBasso ?? gameState.declarer;
   const [currentTrickIdx, setCurrentTrickIdx] = useState(0);

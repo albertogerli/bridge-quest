@@ -27,7 +27,7 @@ export function RuleBlock({ block, delay, ctx }: ContentBlockProps) {
         <div className={`flex shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
           isJunior ? "h-10 w-10 bg-primary text-lg" : "h-8 w-8 bg-emerald"
         }`}>
-          {isJunior ? "📌" : <ShieldIcon className="h-4 w-4" />}
+          {<ShieldIcon className="h-4 w-4" />}
         </div>
         <div>
           <p className={`font-bold uppercase tracking-widest mb-1 ${

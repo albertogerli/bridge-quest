@@ -20,7 +20,7 @@ import type { Vulnerability } from "@/lib/catalog";
 import { BiddingPanel } from "@/components/bridge/bidding-panel";
 import { segnalaSalvoRete } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 const COLONNE: { p: Position; l: string }[] = [
   { p: "west", l: "Ovest" }, { p: "north", l: "Nord" }, { p: "east", l: "Est" }, { p: "south", l: "Sud" },
@@ -71,6 +71,7 @@ export function GiornaleMano({
   /** La presa su cui si è fermi (da 0), per chi mostra accanto un commento. */
   onPresa?: (n: number) => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const tutte = useMemo(() => sequenza(prese), [prese]);
   /** Dove comincia ogni presa nella sequenza delle carte: serve al clic. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { Scissors, SkipForward } from "lucide-react";
+import { Scissors, SkipForward, Flame, Lightbulb } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { hintLetter } from "@/lib/lesson-module";
 import type { ContentBlockProps } from "../_types";
@@ -61,7 +61,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             animate={{ scale: 1 }}
             className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 rounded-full px-2 py-0.5"
           >
-            <span className="text-xs">🔥</span>
+            <Flame className="size-4 shrink-0" aria-hidden="true" />
             <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{correctStreak}x</span>
           </motion.div>
         )}
@@ -71,7 +71,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
         <div className={`flex items-center justify-center rounded-xl ${
           isJunior ? "h-10 w-10 bg-primary text-lg" : "h-8 w-8 bg-primary/10 text-primary dark:bg-primary/15 dark:text-primary"
         }`}>
-          {isJunior ? "🧠" : <BrainIcon className="h-4 w-4" />}
+          {<BrainIcon className="h-4 w-4" />}
         </div>
         <div>
           <p className={`font-bold text-foreground ${isJunior ? "text-[16px]" : "text-[15px]"}`}>
@@ -129,7 +129,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               onClick={() => revealHint(blockIndex)}
               className="flex items-center gap-2 text-sm font-semibold text-blue-500 hover:text-blue-700 transition-colors"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950/40">💡</span>
+              <Lightbulb className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950/40 size-5 shrink-0" aria-hidden="true" />
               {t("Mostra suggerimento")}
             </button>
           ) : (
@@ -139,7 +139,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3"
             >
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                💡 Suggerimento: la risposta corretta è la {hintLetter(shuffledQuizOptions[blockIndex], block.correctAnswer)}
+                Suggerimento: la risposta corretta è la {hintLetter(shuffledQuizOptions[blockIndex], block.correctAnswer)}
               </p>
             </motion.div>
           )}
@@ -223,7 +223,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
             {block.explanation && (
               <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
                 <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">
-                  💡 {block.explanation}
+                  {block.explanation}
                 </p>
               </div>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { Smazzata } from "@/lib/catalog";
@@ -90,7 +91,7 @@ export function TournamentSummary({
               }}
               className="text-5xl mb-3"
             >
-              {totalDelta >= 3 ? "🏆" : totalDelta >= 0 ? "🎉" : "😔"}
+              <Trophy className={`mx-auto size-14 ${totalDelta >= 0 ? "text-[#e0a92e]" : "text-muted-foreground"}`} aria-hidden="true" />
             </motion.div>
 
             {/* Star Rating */}

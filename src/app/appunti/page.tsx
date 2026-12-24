@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAppunti } from "@/hooks/use-appunti";
@@ -50,7 +51,7 @@ export default function AppuntiPage() {
             animate={{ opacity: 1, y: 0 }}
             className="rounded-2xl bg-card border border-border shadow-sm p-8 text-center"
           >
-            <span className="text-5xl block mb-4">📖</span>
+            <BookOpen className="block mb-4 mx-auto size-12 shrink-0" aria-hidden="true" />
             <h3 className={`font-bold text-foreground ${isSenior ? "text-lg" : "text-base"}`}>
               {t("Nessun appunto ancora")}
             </h3>

@@ -20,7 +20,7 @@ import {
   type EsitoEsercizio,
 } from "@/lib/esercizi-posizione";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { leggiFigura } from "@/lib/figura-domanda";
 import { FiguraDomanda } from "@/components/figura-domanda";
 import { OpzioniCorrette } from "@/components/classi/opzioni-corrette";
@@ -47,6 +47,7 @@ export default function EsercizioPage({
 }: {
   params: Promise<{ classId: string; esercizioId: string }>;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { classId, esercizioId } = use(params);
   const cerca = useSearchParams();

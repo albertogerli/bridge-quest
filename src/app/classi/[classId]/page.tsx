@@ -273,7 +273,7 @@ export default function StudentClassPage({
             items={todo}
             classId={classId}
             progress={progress}
-            emptyText="Tutto fatto! 🎉"
+            emptyText="Tutto fatto!"
           />
           {completed.length > 0 && (
             <AssignmentSection
@@ -297,7 +297,7 @@ export default function StudentClassPage({
       {attivo && classRoom?.risultati_nominativi && (
         <section className="mt-8">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            🏆 {t("Classifica della classe")}
+            {t("Classifica della classe")}
           </h2>
           <ClassLeaderboard classId={classId} highlightUserId={profile?.id} />
         </section>

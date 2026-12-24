@@ -67,7 +67,7 @@ export function TrueFalseBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             className="mt-4"
           >
             <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-              <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">💡 {block.explanation}</p>
+              <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
             </div>
           </motion.div>
         )}

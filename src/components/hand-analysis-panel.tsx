@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { useMemo } from "react";
 import type { Card } from "@/lib/bridge-engine";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -393,11 +394,11 @@ export function HandAnalysisPanel({
   const gradeIcon = (grade: Grade) => {
     switch (grade) {
       case "good":
-        return "✅";
+        return <CircleCheck className="size-5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />;
       case "questionable":
-        return "⚠️";
+        return <CircleAlert className="size-5 text-amber-700 dark:text-amber-300" aria-hidden="true" />;
       case "mistake":
-        return "❌";
+        return <CircleX className="size-5 text-red-700 dark:text-red-300" aria-hidden="true" />;
     }
   };
 

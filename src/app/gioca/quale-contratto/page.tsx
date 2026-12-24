@@ -6,7 +6,7 @@ import { TestoSemi } from "@/components/bridge/testo-semi";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useTestoSA } from "@/hooks/use-testo-sa";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { calcTableAndPar, strainOf } from "@/lib/dds-table";
 import { DEAL_TEMPLATES, generateDeals, handHcp } from "@/lib/deal-generator";
 import { preseNs, valutaScelte, type SceltaId } from "@/lib/quale-contratto";
@@ -42,6 +42,7 @@ const SCELTE: { id: SceltaId; etichetta: string }[] = [
  * valutazione della propria forza, non l'interferenza.
  */
 export default function QualeContrattoPage() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const sa = useTestoSA();
   const { saveGameResult } = useGameResults();

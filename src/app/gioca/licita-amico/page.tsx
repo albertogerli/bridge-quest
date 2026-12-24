@@ -14,7 +14,7 @@ import { votoLicitaChiusa } from "@/lib/voto-licita-chiusa";
 import { Stelle } from "@/components/bridge/stelle";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
 import { EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { reportError , segnalaSalvoRete } from "@/lib/report-error";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import { generateDeals, handHcp } from "@/lib/deal-generator";
@@ -54,6 +54,7 @@ export default function LicitaAmicoPage() {
 }
 
 function LicitaAmico() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { user, loading } = useSharedAuth();
   const params = useSearchParams();
@@ -407,6 +408,7 @@ function formatSuit(hand: readonly Card[], suit: Suit): string {
  * metà, e si vede quanto manca.
  */
 function RiepilogoSerie({ serie, attuale }: { serie: string; attuale: string }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const [righe, setRighe] = useState<{ id: string; numero: number; contratto: string | null; stelle: number | null }[] | null>(null);
 

@@ -32,7 +32,7 @@ import { awardGameXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
 import { ArrowLeft, Trophy, Zap, Clock, Play, CheckCircle2 } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 const HANDS_PER_WEEK = 5;
 
@@ -49,6 +49,7 @@ function getWeeklySmazzate(pool: Smazzata[]): Smazzata[] {
 }
 
 export default function SfidaSettimanale() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const challenge = useCurrentWeeklyChallenge();
   const sfideCaricate = useWeeklyChallengesStore((st) => st.isLoaded);
@@ -267,7 +268,7 @@ export default function SfidaSettimanale() {
         <div className="mx-auto max-w-6xl">
           <div className="bg-card rounded-2xl p-5 shadow-sm border border-border">
             <h2 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-              💡 {t("Suggerimenti per questa settimana")}
+              {t("Suggerimenti per questa settimana")}
             </h2>
             <ul className="space-y-2">
               {challenge.tips.map((tip, i) => (

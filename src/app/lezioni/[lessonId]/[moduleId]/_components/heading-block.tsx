@@ -14,7 +14,7 @@ export function HeadingBlock({ block, ctx }: ContentBlockProps) {
       className={isJunior ? "mb-6" : "mb-5"}
     >
       <h2 className={`font-display font-bold text-foreground leading-tight ${isJunior ? "text-[24px]" : "text-[22px]"}`}>
-        {isJunior && "🎯 "}{block.content}
+        {block.content}
       </h2>
       <div className={`mt-2 h-1 rounded-full ${isJunior ? "w-20 from-pink-400 via-primary to-primary" : "w-12 from-emerald to-emerald-light"}`} />
     </motion.div>

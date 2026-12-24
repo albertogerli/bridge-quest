@@ -7,7 +7,7 @@ import type { Smazzata } from "@/lib/catalog";
 import { computeHandTotals } from "@/lib/tournament-stats";
 import { type HandResult } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 /**
  * Schermata fra una mano e la successiva: esito appena ottenuto e totale parziale.
@@ -26,6 +26,7 @@ export function HandTransition({
   onNextHand: () => void;
   onBack: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const lastResult = handResults[handResults.length - 1];
   const completedCount = handResults.length;

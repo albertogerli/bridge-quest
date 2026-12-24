@@ -25,7 +25,7 @@ import { useGameResults } from "@/hooks/use-game-results";
 import { useSchermoPieno } from "@/hooks/use-schermo-pieno";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 
 type Role = "declare" | "defend";
@@ -121,6 +121,7 @@ function Annuncio({ prepared, onDeclare, onDefend, onExit }: {
   onDefend: () => void;
   onExit: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const pieno = useSchermoPieno();
   const { analysis, role, deal, declarer } = prepared;

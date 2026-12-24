@@ -640,7 +640,6 @@ export default function PostDetailPage() {
   if (!post) {
     return (
       <div className="pt-6 px-4 sm:px-5 pb-24 text-center">
-        <span className="text-5xl block mb-4">🔍</span>
         <p className="text-lg font-bold text-foreground">{t("Post non trovato")}</p>
         <Link href="/forum">
           <Button variant="outline" className="mt-4">{t("Torna al forum")}</Button>
@@ -830,7 +829,6 @@ export default function PostDetailPage() {
 
           {comments.length === 0 ? (
             <div className="text-center py-8">
-              <span className="text-3xl block mb-2">💬</span>
               <p className="text-sm text-muted-foreground">{t("Nessun commento ancora. Sii il primo!")}</p>
             </div>
           ) : (

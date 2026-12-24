@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -11,12 +12,12 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 type Category = "lezioni" | "strategia" | "tornei" | "generale" | "off-topic";
 
-const CATEGORIES: { key: Category; label: string; emoji: string }[] = [
-  { key: "lezioni", label: "Lezioni", emoji: "📚" },
-  { key: "strategia", label: "Strategia", emoji: "🧠" },
-  { key: "tornei", label: "Tornei", emoji: "🏆" },
-  { key: "generale", label: "Generale", emoji: "💬" },
-  { key: "off-topic", label: "Off-topic", emoji: "🎲" },
+const CATEGORIES: { key: Category; label: string }[] = [
+  { key: "lezioni", label: "Lezioni" },
+  { key: "strategia", label: "Strategia" },
+  { key: "tornei", label: "Tornei" },
+  { key: "generale", label: "Generale" },
+  { key: "off-topic", label: "Off-topic" },
 ];
 
 export default function NuovoPostPage() {
@@ -102,7 +103,7 @@ export default function NuovoPostPage() {
   if (!user) {
     return (
       <div className="pt-6 px-4 sm:px-5 pb-24 text-center">
-        <span className="text-5xl block mb-4 mt-12">🔒</span>
+        <Lock className="block mb-4 mt-12 mx-auto size-12 shrink-0" aria-hidden="true" />
         <p className="text-lg font-bold text-foreground">{t("Devi accedere per scrivere")}</p>
         <Link href="/login">
           <Button className="mt-4 h-10 px-6 rounded-xl font-bold text-sm">
@@ -140,7 +141,7 @@ export default function NuovoPostPage() {
                 {t("Categoria")}
               </label>
               <div className="flex flex-wrap gap-2">
-                {CATEGORIES.map(({ key, label, emoji }) => (
+                {CATEGORIES.map(({ key, label }) => (
                   <button
                     key={key}
                     type="button"
@@ -151,7 +152,6 @@ export default function NuovoPostPage() {
                         : "bg-muted/50 text-muted-foreground hover:bg-muted"
                     }`}
                   >
-                    <span>{emoji}</span>
                     {label}
                   </button>
                 ))}

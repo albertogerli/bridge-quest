@@ -1,5 +1,6 @@
 "use client";
 
+import { Brain, Star } from "lucide-react";
 import { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -83,9 +84,6 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
         animate={{ opacity: 1, scale: 1 }}
         className="bg-card rounded-3xl p-6 text-center shadow-xl border border-border"
       >
-        <div className="text-5xl mb-3">
-          {stars === 3 ? "🌟" : stars === 2 ? "⭐" : "💪"}
-        </div>
         <h3 className="text-xl font-semibold text-foreground">
           {stars === 3 ? "Perfetto!" : stars === 2 ? "Ben fatto!" : "Continua a studiare!"}
         </h3>
@@ -94,9 +92,7 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
         </p>
         <div className="flex justify-center gap-1 mt-3">
           {[1, 2, 3].map((s) => (
-            <span key={s} className={`text-2xl ${s <= stars ? "" : "opacity-20"}`}>
-              ⭐
-            </span>
+            <Star key={s} className={`size-10 ${s <= stars ? "fill-current text-[#e0a92e]" : "text-muted-foreground/40"}`} aria-hidden="true" />
           ))}
         </div>
         <Button
@@ -118,7 +114,7 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <span className="text-lg">🧠</span>
+          <Brain className="size-5 shrink-0" aria-hidden="true" />
           <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
             {t("Verifica comprensione")}
           </span>

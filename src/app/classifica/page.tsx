@@ -506,7 +506,7 @@ export default function ClassificaPage() {
           >
             <div className="flex items-center justify-between mb-2">
               <p className="text-xs font-bold text-foreground/80">
-                Prossima lega: {nextLeague.name} {nextLeague.icon}
+                {t("Prossima lega: {lega}", { lega: t(nextLeague.name) })} {nextLeague.icon}
               </p>
               <p className="text-xs font-bold text-muted-foreground">
                 {userXp}/{nextLeague.minXp} XP
@@ -549,7 +549,7 @@ export default function ClassificaPage() {
                   onClick={() => handleTabChange(tab.id)}
                   role="tab"
                   aria-selected={isActive}
-                  aria-label={`Classifica ${tab.label}`}
+                  aria-label={`Classifica ${t(tab.label)}`}
                   className={`relative flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                     isActive
                       ? "bg-primary text-white shadow-md shadow-indigo-200"
@@ -558,7 +558,7 @@ export default function ClassificaPage() {
                   whileTap={{ scale: 0.96 }}
                 >
                   <tab.icon className="size-4" aria-hidden="true" />
-                  {tab.label}
+                  {t(tab.label)}
                   {isActive && (
                     <motion.div
                       layoutId="activeTabIndicator"
@@ -594,7 +594,7 @@ export default function ClassificaPage() {
                       onClick={() => setSelectedCourse(course.id)}
                       role="tab"
                       aria-selected={isActive}
-                      aria-label={`Corso ${course.label}`}
+                      aria-label={`Corso ${t(course.label)}`}
                       className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                         isActive
                           ? course.activeColor + " shadow-sm"
@@ -603,7 +603,7 @@ export default function ClassificaPage() {
                       whileTap={{ scale: 0.96 }}
                     >
                       <span className={isActive ? "text-white" : course.color} aria-hidden="true">{course.icon}</span>
-                      {course.label}
+                      {t(course.label)}
                     </motion.button>
                   );
                 })}
@@ -633,7 +633,7 @@ export default function ClassificaPage() {
                       onClick={() => setSelectedGame(game.id)}
                       role="tab"
                       aria-selected={isActive}
-                      aria-label={`Gioco ${game.label}`}
+                      aria-label={`Gioco ${t(game.label)}`}
                       className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors flex-shrink-0 ${
                         isActive
                           ? "bg-primary text-primary-foreground" + " shadow-sm"
@@ -641,7 +641,7 @@ export default function ClassificaPage() {
                       }`}
                       whileTap={{ scale: 0.96 }}
                     >
-                      {game.label}
+                      {t(game.label)}
                     </motion.button>
                   );
                 })}

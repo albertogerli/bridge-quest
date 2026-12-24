@@ -1,5 +1,6 @@
 "use client";
 
+import { Medal, Trophy, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { pickParticleSpin } from "@/lib/lesson-module";
 import type { FloatingXp, Particle } from "../_types";
@@ -72,14 +73,14 @@ export function ModuleEffects({
                 className="text-6xl mb-3"
                 aria-hidden="true"
               >
-                🎉
+<Trophy className="mx-auto size-16 text-amber-900" />
               </motion.div>
               <h3 id="level-up-title" className="text-2xl font-bold text-amber-900">{levelUpTitle}</h3>
               <p className="text-amber-800 font-bold mt-2 text-lg">
                 Livello {levelUpLevel}
               </p>
               <div className="mt-4 flex justify-center gap-2" aria-hidden="true">
-                {["⭐", "⭐", "⭐"].map((s, i) => (
+                {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
                     initial={{ opacity: 0, y: 20 }}
@@ -87,7 +88,7 @@ export function ModuleEffects({
                     transition={{ delay: 0.3 + i * 0.15 }}
                     className="text-3xl"
                   >
-                    {s}
+                    <Star className="size-8 fill-current text-amber-900" />
                   </motion.span>
                 ))}
               </div>
@@ -143,7 +144,7 @@ export function ModuleToasts({
             exit={{ opacity: 0, y: -20, scale: 0.8 }}
             className="fixed top-20 right-5 z-50 bg-amber-400 text-white font-bold text-lg px-4 py-2 rounded-2xl shadow-xl"
           >
-            ⚡ +{xpPopAmount} {xpLabel}
+            +{xpPopAmount} {xpLabel}
           </motion.div>
         )}
       </AnimatePresence>
@@ -174,7 +175,7 @@ export function ModuleToasts({
             exit={{ opacity: 0, y: -20, scale: 0.9 }}
             className="fixed top-32 left-1/2 -translate-x-1/2 z-50 bg-figb text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2"
           >
-            <span className="text-xl">🏅</span>
+            <Medal className="text-xl size-5 shrink-0" aria-hidden="true" />
             {achievement}
           </motion.div>
         )}

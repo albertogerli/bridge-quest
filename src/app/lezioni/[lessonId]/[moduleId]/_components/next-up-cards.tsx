@@ -1,5 +1,6 @@
 "use client";
 
+import { GraduationCap } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
@@ -102,7 +103,7 @@ export function NextUpCards({
           transition={{ delay: 0.8 }}
           className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-5 text-center"
         >
-          <span className="text-3xl">🎓</span>
+          <GraduationCap className="size-8 shrink-0" aria-hidden="true" />
           <h4 className="text-lg font-semibold text-amber-800 dark:text-amber-300 mt-2">{t("Corso di Primo Livello completato!")}</h4>
           <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">{t("Sei pronto per il circolo FIGB!")}</p>
         </motion.div>

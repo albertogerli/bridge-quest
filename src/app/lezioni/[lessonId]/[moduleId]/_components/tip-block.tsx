@@ -1,5 +1,6 @@
 "use client";
 
+import { Lightbulb } from "lucide-react";
 import { motion } from "motion/react";
 import type { ContentBlockProps } from "../_types";
 import { LightbulbIcon } from "./block-icons";
@@ -25,7 +26,7 @@ export function TipBlock({ block, delay, ctx }: ContentBlockProps) {
             ? "bg-primary text-white text-lg"
             : "bg-emerald-700 text-white"
         }`}>
-          {isJunior ? "💡" : "M"}
+          {isJunior ? <Lightbulb className="size-5" aria-hidden="true" /> : "M"}
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">

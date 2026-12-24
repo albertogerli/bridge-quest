@@ -1,5 +1,6 @@
 "use client";
 
+import { type LucideIcon, Sparkles, GraduationCap, Gamepad2, User } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -25,7 +26,7 @@ const SEEN_KEY = "bq_guide_v3_seen";
 const RIORGANIZZAZIONE = "2026-09-28T00:00:00Z";
 
 interface Slide {
-  emoji: string;
+  icona: LucideIcon;
   title: string;
   body: string;
   href?: string;
@@ -35,13 +36,13 @@ interface Slide {
 
 const SLIDES: Slide[] = [
   {
-    emoji: "✨",
+    icona: Sparkles,
     title: "BridgeLab è cambiata",
     body: "La barra ha quattro voci: Home, Percorso, Gioca e Profilo. Se sei iscritto a una classe, compare anche Classe. Ecco dove sono le cose che usavi.",
     accent: "bg-emerald-700",
   },
   {
-    emoji: "🎓",
+    icona: GraduationCap,
     title: "Percorso",
     body: "Il tuo corso, lezione dopo lezione, con il punto da cui riprendere. Qui trovi anche la Prima Mano, le dispense e il ripasso.",
     href: "/lezioni",
@@ -49,7 +50,7 @@ const SLIDES: Slide[] = [
     accent: "bg-emerald-700",
   },
   {
-    emoji: "🎮",
+    icona: Gamepad2,
     title: "Gioca",
     body: "Tornei, sfide, la mano contro il computer, il MiniBridge e i giochi per allenare una singola abilità.",
     href: "/gioca",
@@ -57,7 +58,7 @@ const SLIDES: Slide[] = [
     accent: "bg-primary",
   },
   {
-    emoji: "👤",
+    icona: User,
     title: "Profilo",
     body: "I tuoi progressi, i premi, gli amici e le impostazioni. Se insegni, da qui chiedi l'accesso al portale insegnanti.",
     href: "/profilo",
@@ -126,7 +127,7 @@ export function NewVersionGuide() {
           >
             {/* header band */}
             <div className={`flex flex-col items-center gap-2 ${slide.accent} px-6 pb-6 pt-8 text-center text-white`}>
-              <span className="text-5xl" aria-hidden="true">{slide.emoji}</span>
+              <slide.icona className="size-14 text-primary" aria-hidden="true" />
               <h2 id="new-version-guide-title" className="font-display text-2xl font-bold">{t(slide.title)}</h2>
             </div>
 

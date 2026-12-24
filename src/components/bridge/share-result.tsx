@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 interface ShareResultProps {
   contract: string;
@@ -52,6 +52,7 @@ function buildShareText({
 }
 
 export function ShareResult(props: ShareResultProps) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { contract, tricksMade, tricksNeeded, result, stars, defended } = props;
   const [copied, setCopied] = useState(false);

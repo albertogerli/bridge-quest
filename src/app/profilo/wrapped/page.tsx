@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowLeft, Share2, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { ArrowLeft, Minus, Share2, TrendingDown, TrendingUp, Trophy } from "lucide-react";
 import Link from "@/components/link";
 import { shareContent } from "@/lib/share";
 import { useGameStore } from "@/store/use-game-store";
 import { reportError } from "@/lib/report-error";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 interface GameRecord {
   date: string;
@@ -157,6 +157,7 @@ function calculateMonthStats(records: GameRecord[]): MonthStats | null {
 }
 
 export default function WrappedPage() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const [stats, setStats] = useState<MonthStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -452,7 +453,7 @@ export default function WrappedPage() {
               className="w-full max-w-lg"
             >
               <div className="card-clean rounded-2xl bg-card p-8 shadow-2xl">
-                <div className="mb-6 text-center text-4xl">🏆</div>
+                <Trophy className="mb-6 text-center size-10 shrink-0" aria-hidden="true" />
                 <h2 className="mb-6 text-center text-3xl font-bold text-foreground font-display">
                   Il Tuo {monthName} in Numeri
                 </h2>

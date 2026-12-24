@@ -1,5 +1,6 @@
 "use client";
 
+import { GraduationCap } from "lucide-react";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { getYouTubeEmbedUrl } from "@/components/maestro-video";
@@ -49,7 +50,7 @@ export function MaestroVideoInline({ lessonId, moduleIndex, currentStep, profile
         </button>
       </div>
       <div className="p-3 flex items-center gap-2">
-        <span className="text-lg">🎓</span>
+        <GraduationCap className="size-5 shrink-0" aria-hidden="true" />
         <p className="text-sm font-bold text-foreground/80">
           {t("Maestro Franci introduce la lezione")}
         </p>

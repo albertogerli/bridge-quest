@@ -1,5 +1,6 @@
 "use client";
 
+import { Dumbbell, Target } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { CardDisplay } from "@/components/bridge/card-display";
 import type { ContentBlockProps } from "../_types";
@@ -105,12 +106,12 @@ export function BidSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
           >
             {bsCorrect ? (
               <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3 flex items-center gap-2">
-                <span className="text-lg">🎯</span>
+                <Target className="size-5 shrink-0" aria-hidden="true" />
                 <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">{t("Licita corretta! +20 XP")}</p>
               </div>
             ) : (
               <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 p-3 flex items-center gap-2">
-                <span className="text-lg">💪</span>
+                <Dumbbell className="size-5 shrink-0" aria-hidden="true" />
                 <p className="text-sm font-semibold text-red-800 dark:text-red-300">
                   {t("La risposta corretta era")} <span className="font-bold">{bidOptions[block.correctAnswer ?? 0]}</span>
                 </p>
@@ -118,7 +119,7 @@ export function BidSelectBlock({ block, blockIndex, delay, ctx }: ContentBlockPr
             )}
             {block.explanation && (
               <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3">
-                <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">💡 {block.explanation}</p>
+                <p className="text-[13px] text-blue-800 dark:text-blue-200 leading-relaxed">{block.explanation}</p>
               </div>
             )}
           </motion.div>

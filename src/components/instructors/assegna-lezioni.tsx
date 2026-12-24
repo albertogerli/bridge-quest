@@ -22,7 +22,7 @@ import { reportError } from "@/lib/report-error";
 import { compitoAssegnatoWhatsApp, materialiLezioneWhatsApp } from "@/lib/whatsapp";
 import { MandaMessaggio } from "@/components/istruttori/manda-messaggio";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { getYouTubeWatchUrl } from "@/components/maestro-video";
 
 /**
@@ -43,6 +43,7 @@ import { getYouTubeWatchUrl } from "@/components/maestro-video";
  * serve — due schede aperte non si parlerebbero comunque.
  */
 export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCambiato?: () => void }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { courses } = useCatalog();
   const { smazzate } = useSmazzate();

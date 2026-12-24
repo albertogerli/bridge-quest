@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Clock, Heart, SkipForward } from "lucide-react";
+import { Clock, Heart, SkipForward, HeartCrack, Flame, Zap } from "lucide-react";
 import { useGameStore } from "@/store/use-game-store";
 import type { Powerups } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -75,7 +75,7 @@ export function GamificationBar({
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 0.5, repeat: Infinity }}
               >
-                {xpMultiplier >= 3 ? "🔥" : "⚡"}
+                {xpMultiplier >= 3 ? <Flame className="size-4 fill-current" aria-hidden="true" /> : <Zap className="size-4 fill-current" aria-hidden="true" />}
               </motion.span>
               {xpMultiplier}x XP
             </motion.div>
@@ -115,7 +115,7 @@ export function GamificationBar({
           animate={{ opacity: 1, scale: 1 }}
           className="mb-5 rounded-2xl bg-red-50 dark:bg-red-950/30 border-2 border-red-200 dark:border-red-900 p-5 text-center"
         >
-          <span className="text-3xl">💔</span>
+          <HeartCrack className="size-8 shrink-0" aria-hidden="true" />
           <p className="text-base font-bold text-red-800 dark:text-red-300 mt-2">{t("Vite esaurite!")}</p>
           <p className="text-sm text-red-600 dark:text-red-400 mt-1">{t("Puoi continuare, ma non guadagnerai XP bonus.")}</p>
         </motion.div>

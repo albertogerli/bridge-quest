@@ -1,5 +1,6 @@
 "use client";
 
+import { Bot, Users, Star } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "@/components/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -7,7 +8,7 @@ import type { DailyFieldStats } from "@/hooks/use-daily-field";
 import { resultHeadline } from "@/lib/daily-hand";
 import type { DailyResult } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 // Pannello di condivisione: esiste solo nella schermata di fine mano.
 const ShareResult = dynamic(
@@ -34,6 +35,7 @@ export function DailyResultCard({
   fieldStats: DailyFieldStats | null;
   xpLabel: string;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   return (
     <AnimatePresence>
@@ -69,7 +71,7 @@ export function DailyResultCard({
                       : "grayscale opacity-30"
                   }`}
                 >
-                  {"⭐"}
+                  <Star className="size-7 fill-current text-[#e0a92e]" aria-hidden="true" />
                 </motion.span>
               ))}
             </div>
@@ -142,7 +144,7 @@ export function DailyResultCard({
               className="mt-4 card-elevated rounded-2xl bg-card border border-border p-5"
             >
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-lg">👥</span>
+                <Users className="size-5 shrink-0" aria-hidden="true" />
                 <h4 className="text-sm font-bold text-foreground">
                   {t("Il campo di oggi")}
                 </h4>
@@ -238,7 +240,7 @@ export function DailyResultCard({
               <div className="card-elevated card-interactive rounded-2xl bg-card border border-primary/20 dark:border-primary/20 p-4 cursor-pointer">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 dark:bg-primary/15 dark:border-primary/20">
-                    <span className="text-lg">🤖</span>
+                    <Bot className="size-5 shrink-0" aria-hidden="true" />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-bold text-foreground">{t("Analizza con l'AI")}</p>

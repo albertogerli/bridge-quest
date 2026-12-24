@@ -1,5 +1,6 @@
 "use client";
 
+import { type LucideIcon, Backpack, GraduationCap, Hand, FolderOpen, ClipboardList, Bug, Flag } from "lucide-react";
 import Link from "@/components/link";
 import { motion } from "motion/react";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -7,7 +8,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 interface HubCard {
   href: string;
-  emoji: string;
+  icona: LucideIcon;
   title: string;
   desc: string;
   highlight?: boolean;
@@ -22,7 +23,7 @@ export default function ScuolaPage() {
   const cards: HubCard[] = [
     {
       href: "/classi",
-      emoji: "🎒",
+      icona: Backpack,
       title: "Le mie classi",
       desc: "I compiti assegnati dai tuoi insegnanti e la chat di classe.",
     },
@@ -31,7 +32,7 @@ export default function ScuolaPage() {
   if (isInstructor) {
     cards.push({
       href: "/istruttori",
-      emoji: "👨‍🏫",
+      icona: GraduationCap,
       title: "Portale Insegnanti",
       desc: "Crea classi, assegna compiti e segui i progressi degli allievi.",
       highlight: true,
@@ -39,7 +40,7 @@ export default function ScuolaPage() {
   } else {
     cards.push({
       href: "/diventa-istruttore",
-      emoji: "✋",
+      icona: Hand,
       title: "Diventa insegnante",
       desc: "Insegni bridge? Richiedi l'accesso al portale insegnanti.",
     });
@@ -48,25 +49,25 @@ export default function ScuolaPage() {
   if (isAdmin) {
     cards.push({
       href: "/admin/classi",
-      emoji: "🗂️",
+      icona: FolderOpen,
       title: "Tutte le classi (admin)",
       desc: "Vedi tutte le classi create, con insegnante, allievi e compiti.",
     });
     cards.push({
       href: "/admin/istruttori",
-      emoji: "📋",
+      icona: ClipboardList,
       title: "Richieste insegnanti",
       desc: "Approva o rifiuta le candidature a insegnante.",
     });
     cards.push({
       href: "/admin/segnalazioni",
-      emoji: "🐞",
+      icona: Bug,
       title: "Segnalazioni",
       desc: "Cosa non ha funzionato, con pagina, mano, browser e foto dello schermo.",
     });
     cards.push({
       href: "/admin/moderazione",
-      emoji: "🚩",
+      icona: Flag,
       title: "Contenuti segnalati",
       desc: "Post, commenti e messaggi segnalati dagli utenti: lasciarli o toglierli.",
     });
@@ -103,7 +104,7 @@ export default function ScuolaPage() {
                       c.highlight ? "bg-white/20" : "bg-muted"
                     }`}
                   >
-                    {c.emoji}
+                    <c.icona className="size-6" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`font-semibold ${c.highlight ? "text-white" : ""}`}>{t(c.title)}</p>

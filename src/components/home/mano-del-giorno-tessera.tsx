@@ -8,7 +8,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { getSmazzataForDate, getTodayString } from "@/lib/daily-hand";
 import { getDailyResult } from "@/app/gioca/mano-del-giorno/_storage";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
 import { toGamePosition } from "@/lib/bridge-engine";
 
@@ -17,6 +17,7 @@ import { toGamePosition } from "@/lib/bridge-engine";
  * sotto c'è un tasto solo. Sta in Gioca e nella home, con lo stesso aspetto.
  */
 export function ManoDelGiornoTessera({ pool }: { pool: Parameters<typeof getSmazzataForDate>[1] }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { lingua } = useLingua();
   // La data si legge dopo il primo disegno: sul server sarebbe un altro giorno.

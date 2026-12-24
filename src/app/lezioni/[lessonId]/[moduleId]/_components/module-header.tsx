@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, Flame, Zap } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +70,7 @@ export function ModuleHeader({
               animate={{ y: [0, -3, 0], scale: [1, 1.2, 1] }}
               transition={{ duration: 0.5, repeat: Infinity }}
             >
-              🔥
+<Flame className="size-4 fill-current text-orange-500" />
             </motion.span>
           )}
         </div>
@@ -82,7 +83,7 @@ export function ModuleHeader({
               className="flex items-center gap-0.5 bg-gold-dark rounded-full px-2 py-0.5 shadow-lg shadow-orange-200"
             >
               <span className="text-xs text-white font-bold">{correctStreak}x</span>
-              <span className="text-xs">🔥</span>
+              <Flame className="size-4 shrink-0" aria-hidden="true" />
             </motion.div>
           )}
           <span className={`font-bold text-muted-foreground ${profile.profile === "senior" ? "text-sm" : "text-xs"}`}>
@@ -94,7 +95,7 @@ export function ModuleHeader({
               animate={{ scale: 1 }}
               className="flex items-center gap-0.5 bg-amber-50 dark:bg-amber-950/40 rounded-full px-2 py-0.5"
             >
-              <span className="text-xs">⚡</span>
+              <Zap className="size-4 shrink-0" aria-hidden="true" />
               <span className="text-xs font-bold text-amber-600 dark:text-amber-400">{xpEarned} {profile.xpLabel}</span>
             </motion.div>
           )}
@@ -108,7 +109,7 @@ export function ModuleHeader({
           animate={{ opacity: 1 }}
           className="mb-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 px-4 py-2.5 flex items-center gap-3"
         >
-          <span className="text-xl">📖</span>
+          <BookOpen className="text-xl size-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="text-sm font-bold text-blue-800 dark:text-blue-200">
               Passo {currentStep + 1} di {totalSteps}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dumbbell, TrendingUp, MoveRight, TrendingDown } from "lucide-react";
 import { useMemo } from "react";
 import { motion } from "motion/react";
 import type { GameStats, ContractType } from "@/hooks/use-game-history";
@@ -186,11 +187,11 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
   const trendDisplay = useMemo(() => {
     switch (stats.recentTrend) {
       case "improving":
-        return { label: "In miglioramento", icon: "📈", color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/40" };
+        return { label: "In miglioramento", icon: TrendingUp, color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/40" };
       case "declining":
-        return { label: "In calo", icon: "📉", color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/40" };
+        return { label: "In calo", icon: TrendingDown, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/40" };
       default:
-        return { label: "Stabile", icon: "➡️", color: "text-muted-foreground", bg: "bg-muted/50" };
+        return { label: "Stabile", icon: MoveRight, color: "text-muted-foreground", bg: "bg-muted/50" };
     }
   }, [stats.recentTrend]);
 
@@ -311,7 +312,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
           transition={{ delay: 0.35 }}
           className={`rounded-2xl border-2 border-border shadow-sm p-4 ${trendDisplay.bg}`}
         >
-          <span className="text-3xl block mb-1">{trendDisplay.icon}</span>
+          <trendDisplay.icon className={`mx-auto mb-1 size-8 ${trendDisplay.color}`} aria-hidden="true" />
           <p className={`text-sm font-semibold ${trendDisplay.color}`}>
             {trendDisplay.label}
           </p>
@@ -343,7 +344,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
             </>
           ) : (
             <>
-              <span className="text-3xl block mb-1">💪</span>
+              <Dumbbell className="block mb-1 mx-auto size-8 shrink-0" aria-hidden="true" />
               <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                 {t("Ottimo lavoro!")}
               </p>

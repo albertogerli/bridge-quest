@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { useBeginnerStatus } from "@/hooks/use-beginner-status";
-import { BookOpen, Target, Brain, ChevronRight, CheckCircle2 } from "lucide-react";
+import { BookOpen, Brain, CheckCircle2, ChevronRight, Target, Compass } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
 
 interface GuidedPathProps {
@@ -58,7 +58,7 @@ export function GuidedPath({ variant = "compact" }: GuidedPathProps) {
       {/* Header */}
       <div className={`px-5 ${isFull ? "pt-5 pb-3" : "pt-4 pb-2"}`}>
         <div className="flex items-center gap-2">
-          <span className="text-base">🧭</span>
+          <Compass className="size-5 shrink-0" aria-hidden="true" />
           <h3 className={`font-bold text-foreground ${isFull ? "text-lg" : "text-sm"}`}>
             {t("Percorso Consigliato")}
           </h3>
@@ -148,7 +148,7 @@ export function GuidedPath({ variant = "compact" }: GuidedPathProps) {
       {activeIdx >= STEPS.length && (
         <div className="border-t border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 px-5 py-3 text-center">
           <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-            ✨ Percorso completato! Sei pronto per il corso completo.
+            Percorso completato! Sei pronto per il corso completo.
           </p>
         </div>
       )}

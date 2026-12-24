@@ -2,10 +2,7 @@
 
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  Check, Crown, Flame, Gamepad2, GraduationCap, Globe, Medal,
-  Share2, Spade, Star, Target, Trophy, BookOpenCheck,
-} from "lucide-react";
+import { BookOpenCheck, Check, Crown, Flame, Gamepad2, Globe, GraduationCap, Medal, Share2, Spade, Star, Target, Trophy, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { SecretAchievement } from "@/hooks/use-secret-achievements";
 import type { BadgeIconKey, ProfileBadge } from "../_types";
@@ -137,7 +134,7 @@ export function BadgesSection({
           </div>
         ) : (
           <div className="flex items-center gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 px-4 py-3">
-            <span className="text-lg">🔒</span>
+            <Lock className="size-5 shrink-0" aria-hidden="true" />
             <p className="text-xs text-amber-700 dark:text-amber-300">
               {t("Ci sono")} <span className="font-bold">{totalSecretAchievements} {t("achievement nascosti")}</span> {t("da scoprire. Gioca, esplora e completa sfide per sbloccarli!")}
             </p>

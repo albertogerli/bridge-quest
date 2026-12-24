@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -99,11 +100,11 @@ export default function DiventaIstruttorePage() {
           {isInstructor ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-                <span className="text-4xl">✅</span>
+                <CircleCheck className="size-10 shrink-0" aria-hidden="true" />
                 <p className="font-display text-lg font-semibold">{t("Sei già insegnante")}</p>
                 {request?.review_message && (
                   <p className="max-w-sm rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm text-foreground">
-                    💬 {request.review_message}
+                    {request.review_message}
                   </p>
                 )}
                 <Link href="/istruttori">
@@ -132,7 +133,7 @@ export default function DiventaIstruttorePage() {
               <CardContent>
                 {request?.review_message && (
                   <p className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
-                    💬 {request.review_message}
+                    {request.review_message}
                   </p>
                 )}
                 <RequestForm

@@ -1,5 +1,6 @@
 "use client";
 
+import { NotebookPen } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
 import { collectRuleTexts } from "@/lib/lesson-module";
@@ -29,7 +30,7 @@ export function LearnedRulesCard({
       className="rounded-2xl bg-card border border-blue-200 dark:border-blue-900 p-5"
     >
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-2xl">📝</span>
+        <NotebookPen className="size-7 shrink-0" aria-hidden="true" />
         <h4 className="text-base font-semibold text-blue-900 dark:text-blue-200">{t("Cosa hai imparato")}</h4>
       </div>
       <ul className="space-y-2">

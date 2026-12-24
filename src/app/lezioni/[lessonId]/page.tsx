@@ -3,7 +3,7 @@
 import { use, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, FileText, GraduationCap, HelpCircle, PencilLine, Play, Spade, Zap } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, HelpCircle, PencilLine, Play, Spade, Zap, Lock } from "lucide-react";
 import { useCatalog } from "@/store/use-catalog-store";
 import { useSmazzate } from "@/store/use-smazzate-store";
 import { getLessonDisplayNumber } from "@/data/lesson-meta";
@@ -305,7 +305,7 @@ export default function LessonDetailPage({
                         <polyline points="20,6 9,17 4,12" />
                       </svg>
                     ) : isLocked ? (
-                      <span className="text-base">🔒</span>
+                      <Lock className="size-5 shrink-0" aria-hidden="true" />
                     ) : (
                       <span className="text-sm font-bold">{index + 1}</span>
                     )}
@@ -332,7 +332,7 @@ export default function LessonDetailPage({
                     </h3>
                     {isLocked ? (
                       <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5 flex items-center gap-1">
-                        <span>🔒</span> {t("Completa il modulo precedente per sbloccare")}
+                        <Lock className="size-5 shrink-0" aria-hidden="true" /> {t("Completa il modulo precedente per sbloccare")}
                       </p>
                     ) : (
                       <p className="text-xs text-muted-foreground mt-0.5">

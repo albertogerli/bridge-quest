@@ -237,7 +237,7 @@ Gioca su bridgelab.it`;
               <p className="text-muted-foreground">
                 {gameData.result >= 0 ? (
                   <span className="text-green-600 dark:text-green-400 font-semibold">
-                    ✅ Contratto mantenuto{" "}
+                    Contratto mantenuto{" "}
                     {gameData.result > 0 && `+${gameData.result}`}
                   </span>
                 ) : (
@@ -273,7 +273,7 @@ Gioca su bridgelab.it`;
 
         {showShareSuccess && (
           <div className="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 animate-in fade-in slide-in-from-top-2">
-            ✅ Copiato negli appunti!
+            Copiato negli appunti!
           </div>
         )}
 

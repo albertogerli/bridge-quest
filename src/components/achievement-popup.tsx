@@ -1,5 +1,6 @@
 "use client";
 
+import { Medal } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ConfettiBurst } from "@/components/celebration-effects";
@@ -9,7 +10,6 @@ import { useT } from "@/contexts/traduzioni-provider";
 export interface BadgeDef {
   id: string;
   name: string;
-  icon: string;
   desc: string;
   check: (stats: AchievementStats) => boolean;
 }
@@ -23,20 +23,20 @@ export interface AchievementStats {
 }
 
 export const allBadges: BadgeDef[] = [
-  { id: "first_module", name: "Prima Presa", icon: "🃏", desc: "Completa il primo modulo", check: (s) => s.modulesCompleted >= 1 },
-  { id: "student", name: "Studente", icon: "📖", desc: "Completa 5 moduli", check: (s) => s.modulesCompleted >= 5 },
-  { id: "finesse", name: "Impasse Riuscita", icon: "🎯", desc: "Completa 10 moduli", check: (s) => s.modulesCompleted >= 10 },
-  { id: "player_10", name: "Praticante", icon: "🎴", desc: "Gioca 10 mani", check: (s) => s.handsPlayed >= 10 },
-  { id: "streak_7", name: "Streak 7gg", icon: "🔥", desc: "7 giorni di fila", check: (s) => s.streak >= 7 },
-  { id: "advanced", name: "Colpo in Bianco", icon: "🎱", desc: "Completa 20 moduli", check: (s) => s.modulesCompleted >= 20 },
-  { id: "veteran", name: "Veterano", icon: "🎖️", desc: "Gioca 50 mani", check: (s) => s.handsPlayed >= 50 },
-  { id: "small_slam", name: "Piccolo Slam", icon: "⭐", desc: "Raggiungi 500 XP", check: (s) => s.xp >= 500 },
-  { id: "world_done", name: "Mondo Completo", icon: "🌍", desc: "Completa un mondo intero", check: (s) => s.worldsCompleted >= 1 },
-  { id: "grand_slam", name: "Grande Slam", icon: "👑", desc: "Raggiungi 2000 XP", check: (s) => s.xp >= 2000 },
+  { id: "first_module", name: "Prima Presa", desc: "Completa il primo modulo", check: (s) => s.modulesCompleted >= 1 },
+  { id: "student", name: "Studente", desc: "Completa 5 moduli", check: (s) => s.modulesCompleted >= 5 },
+  { id: "finesse", name: "Impasse Riuscita", desc: "Completa 10 moduli", check: (s) => s.modulesCompleted >= 10 },
+  { id: "player_10", name: "Praticante", desc: "Gioca 10 mani", check: (s) => s.handsPlayed >= 10 },
+  { id: "streak_7", name: "Streak 7gg", desc: "7 giorni di fila", check: (s) => s.streak >= 7 },
+  { id: "advanced", name: "Colpo in Bianco", desc: "Completa 20 moduli", check: (s) => s.modulesCompleted >= 20 },
+  { id: "veteran", name: "Veterano", desc: "Gioca 50 mani", check: (s) => s.handsPlayed >= 50 },
+  { id: "small_slam", name: "Piccolo Slam", desc: "Raggiungi 500 XP", check: (s) => s.xp >= 500 },
+  { id: "world_done", name: "Mondo Completo", desc: "Completa un mondo intero", check: (s) => s.worldsCompleted >= 1 },
+  { id: "grand_slam", name: "Grande Slam", desc: "Raggiungi 2000 XP", check: (s) => s.xp >= 2000 },
   // Awarded only by actual tutorial/guided-hand completion events, never generic counters.
-  { id: "prima_mano", name: "Prima Mano", icon: "🎴", desc: "Completa il tutorial Prima Mano", check: () => false },
-  { id: "guided_master", name: "Maestro Guidato", icon: "🎯", desc: "Completa entrambe le Mani Guidate", check: () => false },
-  { id: "first_week", name: "Prima Settimana", icon: "📅", desc: "7 giorni consecutivi di pratica", check: (s) => s.streak >= 7 },
+  { id: "prima_mano", name: "Prima Mano", desc: "Completa il tutorial Prima Mano", check: () => false },
+  { id: "guided_master", name: "Maestro Guidato", desc: "Completa entrambe le Mani Guidate", check: () => false },
+  { id: "first_week", name: "Prima Settimana", desc: "7 giorni consecutivi di pratica", check: (s) => s.streak >= 7 },
 ];
 
 function getEarnedBadgeIds(): Set<string> {
@@ -140,7 +140,7 @@ export function AchievementPopup({
             <div className="relative" aria-hidden="true">
               <div className="absolute inset-0 bg-amber-400/30 rounded-full blur-md" />
               <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/30 text-2xl">
-                {badge.icon}
+                <Medal className="size-6 text-amber-700 dark:text-amber-300" />
               </div>
             </div>
             <div>

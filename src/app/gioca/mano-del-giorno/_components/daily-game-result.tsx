@@ -14,7 +14,7 @@ import {
 } from "@/lib/daily-hand";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useCommento } from "@/hooks/use-commento";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 type GameOutcome = NonNullable<BridgeGameHook["result"]>;
 
@@ -28,6 +28,7 @@ export function DailyGameResult({
   result: GameOutcome;
   showCelebration: boolean;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   /**
    * Il commento della mano non viaggia più con il catalogo: lo si chiede, e

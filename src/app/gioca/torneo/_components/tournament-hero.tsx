@@ -1,5 +1,6 @@
 "use client";
 
+import { Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import type { Smazzata } from "@/lib/catalog";
 import { formatDateShort, handResultFor } from "@/lib/tournament-stats";
 import { TOURNAMENT_HAND_COUNT, type TournamentResult } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 /**
  * Card principale del torneo: stato della settimana, anteprima delle mani e
@@ -47,6 +48,7 @@ export function TournamentHero({
   xpLabel: string;
   onPlay: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   // Mani realmente in programma questa settimana; finché la pool non è
   // arrivata (0 mani, CTA disabilitata) si mostra il numero nominale.
@@ -66,7 +68,7 @@ export function TournamentHero({
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="flex flex-col items-center justify-center h-14 w-14 rounded-2xl bg-card shadow-md dark:shadow-none border border-primary/20 dark:border-primary/20">
-                <span className="text-2xl">🏆</span>
+                <Trophy className="size-7 shrink-0" aria-hidden="true" />
               </div>
               <div>
                 <h1 className="text-xl font-bold text-foreground font-display">

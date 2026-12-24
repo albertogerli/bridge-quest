@@ -10,7 +10,7 @@ import {
   suggestStrain,
   type Strain,
 } from "@/lib/minibridge";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 const NOME: Record<Position, string> = {
   north: "Nord",
@@ -52,6 +52,7 @@ export function PannelloMinibridge({
   contrattoScelto?: string | null;
   compatto?: boolean;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const analisi = useMemo(() => analyzeDeal(mani), [mani]);
   const consigliato = suggestStrain(analisi.fits, analisi.expectedTricks);
   const scelte = strainChoices(analisi.fits);

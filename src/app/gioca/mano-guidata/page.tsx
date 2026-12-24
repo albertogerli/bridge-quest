@@ -19,9 +19,9 @@ import { awardGameXp } from "@/lib/xp-utils";
 import { useGameResults } from "@/hooks/use-game-results";
 import { CelebrationCombo } from "@/components/celebration-effects";
 import { useSound } from "@/hooks/use-sound";
-import { ArrowLeft, Target, CheckCircle2, ChevronRight , Lightbulb } from "lucide-react";
+import { ArrowLeft, Target, CheckCircle2, ChevronRight, Lightbulb, Swords } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 function isHandCompleted(handId: number): boolean {
   try {
@@ -47,6 +47,7 @@ function HandSelector({
   onSelect: (hand: GuidedHand) => void;
   hands: GuidedHand[];
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   return (
     <div className="min-h-screen bg-background">
@@ -112,7 +113,7 @@ function HandSelector({
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">{hand.difficulty === "facile" ? "🎯" : "⚔️"}</span>
+                      {hand.difficulty === "facile" ? <Target className="size-6" aria-hidden="true" /> : <Swords className="size-6" aria-hidden="true" />}
                       <span className="text-sm font-bold text-white">Mano {hand.id}</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -142,7 +143,7 @@ function HandSelector({
                       <span>{t("Contratto:")} <span className="font-bold text-foreground/80">{contrattoLeggibile(hand.contract)}</span></span>
                       <span>{hand.tricksNeeded} prese</span>
                       {hand.hints.length > 0 && (
-                        <span className="text-cyan-500 font-semibold">💡 Con suggerimenti</span>
+                        <span className="text-cyan-500 font-semibold">Con suggerimenti</span>
                       )}
                     </div>
                     <div className="flex items-center gap-1 text-figb dark:text-primary font-bold text-xs">

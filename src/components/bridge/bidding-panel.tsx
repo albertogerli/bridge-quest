@@ -1,7 +1,7 @@
 "use client";
 
 import { SegnoSeme } from "@/components/bridge/faccia-carta";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { bidAriaLabel, normalizeSuit, positionAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
 
@@ -29,6 +29,7 @@ const CHIAMATE: Record<string, { testo: string; classe: string }> = {
 
 /** Una dichiarazione, con il seme disegnato e i colori del mazzo. */
 function BidCell({ bid }: { bid: string }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   if (bid === "—") return <span className="text-muted-foreground/50" aria-hidden="true">—</span>;
   const chiamata = CHIAMATE[bid];
   const seme = chiamata ? null : normalizeSuit(bid.slice(1));

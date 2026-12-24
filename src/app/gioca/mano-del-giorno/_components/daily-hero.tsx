@@ -13,7 +13,7 @@ import { Ventaglio } from "@/components/bridge/ventaglio";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
 import { useLingua } from "@/hooks/use-lingua";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 /**
  * Scheda principale: data, contratto della mano di oggi, anteprima della mano
@@ -36,6 +36,7 @@ export function DailyHero({
   xpLabel: string;
   onPlay: () => void;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { lingua } = useLingua();
   const contratto = contrattoLeggibile(todayHand.contract);

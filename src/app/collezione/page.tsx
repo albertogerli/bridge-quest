@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { motion, AnimatePresence } from "motion/react";
@@ -328,7 +329,7 @@ export default function CollezionePage() {
                           animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }}
                           transition={{ duration: 1.5, repeat: Infinity }}
                         >
-                          <span className="text-lg">✨</span>
+                          <Sparkles className="size-5 shrink-0" aria-hidden="true" />
                         </motion.div>
                       )}
 
@@ -488,7 +489,7 @@ export default function CollezionePage() {
                                 left: "50%",
                               }}
                             >
-                              ✨
+<Sparkles className="size-5 text-[#e0a92e]" aria-hidden="true" />
                             </motion.span>
                           ))}
                         </>

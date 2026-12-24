@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AvvisoLicita, EsitoAsta, TavoloLicita } from "@/components/bridge/tavolo-licita";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { AttesaDichiarazione } from "@/components/bridge/attesa-dichiarazione";
 import { RiepilogoMano } from "@/components/bridge/riepilogo-mano";
 import { RisultatoDoppioMorto } from "@/components/bridge/risultato-doppio-morto";
@@ -86,6 +86,7 @@ function spiegazioneMuto(motivo: MotivoBen | null, t: (frase: string) => string)
  * farle fare a nessuno.
  */
 export default function TorneoLicitaPage() {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { user, loading } = useSharedAuth();
   const [tipo, setTipo] = useState<Tipo>("giornaliero");

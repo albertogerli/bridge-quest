@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { History } from "lucide-react";
+import { History, Star } from "lucide-react";
 import { calcStars, formatDateShort, getWeekDates } from "@/lib/tournament-stats";
 import type { TournamentHistoryEntry } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -103,7 +103,7 @@ function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
         <p className="text-xs" aria-label={`${stelle} stelle su 3`}>
           {[1, 2, 3].map((s) => (
             <span key={s} className={s <= stelle ? "" : "grayscale opacity-30"} aria-hidden="true">
-              {"⭐"}
+              <Star className="size-4 fill-current text-[#e0a92e]" aria-hidden="true" />
             </span>
           ))}
         </p>

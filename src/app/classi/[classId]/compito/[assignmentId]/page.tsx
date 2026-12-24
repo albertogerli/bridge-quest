@@ -46,7 +46,7 @@ import {
 } from "@/lib/instructors";
 import { Play, CheckCircle2, XCircle, Lightbulb, RotateCcw, MessageSquareText, Eye, EyeOff } from "lucide-react";
 import { useT } from "@/contexts/traduzioni-provider";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { CompitoLicitaMano, type ContrattoDaGiocare } from "@/components/classi/compito-licita-mano";
 import { licitaInAscii, stelleScritte } from "@/lib/compito-licita";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -62,6 +62,7 @@ export default function CompitoPage({
 }: {
   params: Promise<{ classId: string; assignmentId: string }>;
 }) {
+  const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const { classId, assignmentId } = use(params);
 
@@ -388,7 +389,7 @@ export default function CompitoPage({
         </h1>
         {assignment.instructor_note && (
           <p className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-            📝 {assignment.instructor_note}
+            {assignment.instructor_note}
           </p>
         )}
       </div>
@@ -439,7 +440,7 @@ export default function CompitoPage({
           {downCount > 0 && !assignment.licita && (
             <span className="font-bold text-red-600"> · {downCount} {downCount === 1 ? "caduta" : "cadute"} da rigiocare</span>
           )}
-          {allDone && downCount === 0 && " — Compito completato! 🎉"}
+          {allDone && downCount === 0 && " — Compito completato!"}
         </p>
       </div>
       )}
