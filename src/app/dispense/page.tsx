@@ -363,7 +363,7 @@ function InfographicCard({
         {/* Lesson number badge */}
         <div className="absolute top-2 left-2">
           <Badge className={`${colors.active} text-xs font-bold border-0 shadow-sm`}>
-            Lez. {lessonNumber}
+            {t("Lez. {n}", { n: lessonNumber })}
           </Badge>
         </div>
 

@@ -913,7 +913,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
           {/* Terms count */}
           <p className="text-xs text-muted-foreground mb-3 font-medium">
             {filteredTerms.length}{" "}
-            {filteredTerms.length === 1 ? "termine" : "termini"}
+            {filteredTerms.length === 1 ? t("termine") : t("termini")}
           </p>
 
           {/* Empty state */}

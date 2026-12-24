@@ -202,7 +202,7 @@ export default function SfidaCoppiePage() {
       {coda && (
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm mb-4">
           <h2 className="font-semibold mb-1 flex items-center gap-2">
-            <Users className="w-4 h-4 text-figb" aria-hidden="true" />
+            <Users className="w-4 h-4 text-primary" aria-hidden="true" />
             {t("Iscrivetevi in due")}
           </h2>
 
@@ -235,16 +235,16 @@ export default function SfidaCoppiePage() {
               </p>
               {friends.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  Prima serve almeno un amico da mettere in coppia:{" "}
-                  <Link href="/amici" className="text-figb hover:underline">
-                    aggiungine uno
+                  {t("Prima serve almeno un amico da mettere in coppia:")}{" "}
+                  <Link href="/amici" className="text-primary hover:underline">
+                    {t("aggiungine uno")}
                   </Link>
                   .
                 </p>
               ) : (
                 <div className="space-y-3">
                   <Scelta
-                    etichetta="Il tuo compagno"
+                    etichetta={t("Il tuo compagno")}
                     valore={compagnoCoda}
                     onCambia={setCompagnoCoda}
                     amici={friends}
@@ -262,8 +262,8 @@ export default function SfidaCoppiePage() {
       {/* Nuova sfida */}
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="font-semibold mb-1 flex items-center gap-2">
-          <Users className="w-4 h-4 text-figb" aria-hidden="true" />
-          {coda ? "Oppure scegli tu tutti e quattro" : "Nuova sfida"}
+          <Users className="w-4 h-4 text-primary" aria-hidden="true" />
+          {coda ? t("Oppure scegli tu tutti e quattro") : t("Nuova sfida")}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
           {t("Il compagno dev'essere un amico. Gli avversari no: al circolo si sfida anche chi si conosce appena.")}
@@ -271,14 +271,14 @@ export default function SfidaCoppiePage() {
 
         {friends.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Prima serve almeno un amico:{" "}
-            <Link href="/amici" className="text-figb hover:underline">aggiungine uno</Link>.
+            {t("Prima serve almeno un amico:")}{" "}
+            <Link href="/amici" className="text-primary hover:underline">{t("aggiungine uno")}</Link>.
           </p>
         ) : (
           <div className="space-y-3">
-            <Scelta etichetta="Il tuo compagno" valore={compagno} onCambia={setCompagno} amici={friends} />
-            <Scelta etichetta="Primo avversario" valore={avv1} onCambia={setAvv1} amici={friends} />
-            <Scelta etichetta="Secondo avversario" valore={avv2} onCambia={setAvv2} amici={friends} />
+            <Scelta etichetta={t("Il tuo compagno")} valore={compagno} onCambia={setCompagno} amici={friends} />
+            <Scelta etichetta={t("Primo avversario")} valore={avv1} onCambia={setAvv1} amici={friends} />
+            <Scelta etichetta={t("Secondo avversario")} valore={avv2} onCambia={setAvv2} amici={friends} />
             <Button onClick={crea} disabled={!compagno || !avv1 || !avv2 || creando}>
               {creando ? "Preparo le mani…" : "Lancia la sfida (4 smazzate)"}
             </Button>
@@ -361,7 +361,7 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
         </div>
         <div>
           <p className="text-xs text-muted-foreground uppercase tracking-wider">{t("Le tue stelle")}</p>
-          <p className="text-2xl font-bold text-figb flex items-center gap-2">
+          <p className="text-2xl font-bold text-primary flex items-center gap-2">
             {confronto.stelle}
             <Stelle quante={1} su={1} className="[&_svg]:w-6 [&_svg]:h-6" />
           </p>

@@ -88,7 +88,7 @@ export function InvitoAmico({ onTrovato }: { onTrovato?: (id: string, nome: stri
   return (
     <section className="rounded-2xl border border-border bg-card p-5" aria-labelledby="invito-amico">
       <h2 id="invito-amico" className="font-semibold mb-1 flex items-center gap-2">
-        <UserPlus className="w-4 h-4 text-figb" aria-hidden="true" />
+        <UserPlus className="w-4 h-4 text-primary" aria-hidden="true" />
         {t("Aggiungi un amico")}
       </h2>
       <p className="text-sm text-muted-foreground mb-4">

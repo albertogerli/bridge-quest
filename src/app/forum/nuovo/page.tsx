@@ -142,7 +142,7 @@ export default function NuovoPostPage() {
                         : "bg-muted/50 text-muted-foreground hover:bg-muted"
                     }`}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>

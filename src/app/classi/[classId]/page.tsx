@@ -268,15 +268,15 @@ export default function StudentClassPage({
       ) : (
         <div className="space-y-8">
           <AssignmentSection
-            label="Da fare"
+            label={t("Da fare")}
             items={todo}
             classId={classId}
             progress={progress}
-            emptyText="Tutto fatto!"
+            emptyText={t("Tutto fatto!")}
           />
           {completed.length > 0 && (
             <AssignmentSection
-              label="Completati"
+              label={t("Completati")}
               items={completed}
               classId={classId}
               progress={progress}

@@ -149,7 +149,7 @@ function BeginnerTip({ def, children }: { def: TermDef; children: ReactNode }) {
         }}
       >
         {children}
-        <span className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-current text-[10px] font-bold align-text-top">
+        <span className="ml-0.5 inline-flex size-4 items-center justify-center rounded-full border border-current text-xs font-bold align-text-top">
           ?
         </span>
       </span>

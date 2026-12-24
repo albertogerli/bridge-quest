@@ -21,7 +21,7 @@ export function Dichiarazione({ voce }: { voce: VoceLicita }) {
     case "contro":
       return <span className="font-bold text-[#B91C1C]">{t("Contro")}</span>;
     case "surcontro":
-      return <span className="font-bold text-[#003DA5]">{t("Surcontro")}</span>;
+      return <span className="font-bold text-primary">{t("Surcontro")}</span>;
     case "contratto":
       return voce.seme ? (
         <span className="inline-flex items-center justify-center gap-0.5 font-mono font-bold">

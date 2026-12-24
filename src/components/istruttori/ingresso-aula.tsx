@@ -77,7 +77,7 @@ export function IngressoAula({ classId }: { classId: string }) {
         <span className="text-sm font-bold">{t("Ingresso senza registrazione")}</span>
         {invito && (
           <Badge variant="secondary">
-            scade alle{" "}
+            {t("scade alle")}{" "}
             {new Date(invito.scade_il).toLocaleTimeString("it-IT", {
               hour: "2-digit",
               minute: "2-digit",
@@ -105,9 +105,9 @@ export function IngressoAula({ classId }: { classId: string }) {
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-start gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div
-              className="w-40 shrink-0"
+              className="mx-auto w-52 shrink-0 sm:mx-0 sm:w-40"
               // Generato in casa: i codici delle classi non escono da qui.
               dangerouslySetInnerHTML={{ __html: svg }}
             />
@@ -126,7 +126,7 @@ export function IngressoAula({ classId }: { classId: string }) {
                   <p className="text-sm text-muted-foreground">
                     {t("Senza QR: su {sito} si scrive il codice", { sito: indirizzoAula("").replace(/^https?:\/\//, "").replace(/\/$/, "") })}
                   </p>
-                  <p className="font-mono text-4xl font-bold tracking-[0.3em] text-foreground" aria-label={t("Codice dell'aula {codice}", { codice: invito.codice.split("").join(" ") })}>
+                  <p className="font-mono text-4xl font-bold tracking-[0.2em] sm:tracking-[0.3em] text-foreground" aria-label={t("Codice dell'aula {codice}", { codice: invito.codice.split("").join(" ") })}>
                     {invito.codice}
                   </p>
                 </div>
@@ -175,7 +175,7 @@ export function IngressoAula({ classId }: { classId: string }) {
 
           <div className="mt-4 border-t border-border pt-3">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              In aula adesso ({ospiti.length})
+              {t("In aula adesso")} ({ospiti.length})
             </p>
             {ospiti.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("Nessuno ancora. Il codice è lì.")}</p>

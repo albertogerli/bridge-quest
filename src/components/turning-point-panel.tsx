@@ -61,7 +61,7 @@ export function TurningPointPanel({
     return (
       <div className="rounded-2xl border border-border bg-card p-5">
         <h3 className="font-bold mb-1 flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-figb" aria-hidden="true" />
+          <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
           {t("Dove è cambiata la mano")}
         </h3>
         <p className="text-sm text-muted-foreground mb-4">
@@ -86,7 +86,7 @@ export function TurningPointPanel({
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <h3 className="font-bold mb-3 flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-figb" aria-hidden="true" />
+        <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
         {t("Dove è cambiata la mano")}
       </h3>
 

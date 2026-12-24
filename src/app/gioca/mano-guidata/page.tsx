@@ -127,7 +127,7 @@ function HandSelector({
           className="pt-2 text-center"
         >
           <Link href="/gioca" className="text-xs text-muted-foreground hover:text-muted-foreground transition-colors">
-            ← Torna a Gioca
+            ← {t("Torna a Gioca")}
           </Link>
         </motion.div>
       </div>

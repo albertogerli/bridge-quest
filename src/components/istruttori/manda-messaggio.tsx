@@ -33,19 +33,22 @@ export function MandaMessaggio({
   const t = useT();
   const menu = useRef<HTMLDetailsElement>(null);
   const [copiato, setCopiato] = useState(false);
+  // Vicino al bordo destro del telefono il menu si apre verso sinistra.
+  const [aDestra, setADestra] = useState(false);
+  const allinea = () => setADestra((menu.current?.getBoundingClientRect().left ?? 0) + 232 > window.innerWidth);
   const chiudi = () => menu.current?.removeAttribute("open");
 
   const voce = "flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted";
 
   return (
-    <details ref={menu} className="relative inline-block">
+    <details ref={menu} className="relative inline-block" onToggle={allinea}>
       <summary
         className={`${buttonVariants({ size: "sm", variant: variante })} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
       >
         {etichetta}
         <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
       </summary>
-      <div className="absolute left-0 z-30 mt-1 w-56 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg">
+      <div className={`absolute z-30 mt-1 w-56 ${aDestra ? "right-0" : "left-0"} rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg`}>
         <a href={linkWhatsApp(testo)} target="_blank" rel="noopener noreferrer" className={voce} onClick={chiudi}>
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           {t("WhatsApp")}

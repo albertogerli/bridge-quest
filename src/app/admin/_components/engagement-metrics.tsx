@@ -12,13 +12,13 @@ export function EngagementMetrics({ stats }: { stats: Stats | null }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("XP totale")}</div>
-          <div className="text-2xl font-bold text-[#003DA5] mt-1">
+          <div className="text-2xl font-bold text-primary mt-1">
             {(stats?.totalXp ?? 0).toLocaleString("it-IT")}
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("XP medio/utente")}</div>
-          <div className="text-2xl font-bold text-[#003DA5] mt-1">
+          <div className="text-2xl font-bold text-primary mt-1">
             {(stats?.avgXp ?? 0).toLocaleString("it-IT")}
           </div>
         </div>
@@ -40,7 +40,7 @@ export function EngagementMetrics({ stats }: { stats: Stats | null }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("Tempo totale app")}</div>
-          <div className="text-2xl font-bold text-[#003DA5] mt-1">
+          <div className="text-2xl font-bold text-primary mt-1">
             {Math.round((stats?.totalMinutesAll ?? 0) / 60)}h {(stats?.totalMinutesAll ?? 0) % 60}m
           </div>
         </div>
@@ -51,7 +51,7 @@ export function EngagementMetrics({ stats }: { stats: Stats | null }) {
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">
-          <div className="text-xs font-semibold text-muted-foreground">{t("Marketing ✅/❌")}</div>
+          <div className="text-xs font-semibold text-muted-foreground">{t("Marketing sì/no")}</div>
           <div className="text-2xl font-bold mt-1">
             <span className="text-emerald-600">{stats?.marketingAccepted ?? 0}</span>
             <span className="text-muted-foreground mx-1">/</span>

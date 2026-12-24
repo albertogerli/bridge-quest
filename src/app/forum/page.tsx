@@ -105,15 +105,15 @@ export default function ForumPage() {
     () => (date: string) => {
       const diff = now - new Date(date).getTime();
       const mins = Math.floor(diff / 60000);
-      if (mins < 1) return "ora";
-      if (mins < 60) return `${mins}m fa`;
+      if (mins < 1) return t("ora");
+      if (mins < 60) return t("{n} min fa", { n: mins });
       const hours = Math.floor(mins / 60);
-      if (hours < 24) return `${hours}h fa`;
+      if (hours < 24) return t("{n} h fa", { n: hours });
       const days = Math.floor(hours / 24);
-      if (days < 30) return `${days}g fa`;
-      return `${Math.floor(days / 30)}mesi fa`;
+      if (days < 30) return t("{n} g fa", { n: days });
+      return t("{n} mesi fa", { n: Math.floor(days / 30) });
     },
-    [now],
+    [now, t],
   );
 
   return (
@@ -135,7 +135,7 @@ export default function ForumPage() {
                   : "bg-muted/50 text-muted-foreground hover:bg-muted"
               }`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -156,7 +156,7 @@ export default function ForumPage() {
                   : "text-muted-foreground hover:text-muted-foreground"
               }`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -226,7 +226,7 @@ export default function ForumPage() {
                               </span>
                             )}
                             <span className="text-xs text-muted-foreground">
-                              {post.category}
+                              {t(CATEGORIES.find((c) => c.key === post.category)?.label ?? post.category)}
                             </span>
                           </div>
 
@@ -252,7 +252,7 @@ export default function ForumPage() {
                                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                                 </svg>
-                                {post.comments_count} {post.comments_count === 1 ? "risposta" : "risposte"}
+                                {post.comments_count} {post.comments_count === 1 ? t("risposta") : t("risposte")}
                               </span>
                             ) : (
                               <span className="flex items-center gap-0.5">

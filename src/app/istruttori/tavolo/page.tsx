@@ -533,16 +533,16 @@ function Tavolo() {
       <TornaIndietro
         href={daAula && classId ? `/istruttori/${classId}/aula` : classId ? `/istruttori/${classId}` : "/istruttori"}
         etichetta={daAula ? t("Torna all'aula") : classId ? t("Torna alla classe") : t("Torna al portale")}
-        className="mb-2"
+        className="mb-2 sm:hidden"
       />
-      <Briciole
+      <div className="max-sm:hidden"><Briciole
         percorso={[
           { etichetta: "Le tue classi", href: "/istruttori" },
           ...(classId && nomeClasse ? [{ etichetta: nomeClasse, href: `/istruttori/${classId}` }] : []),
           ...(daAula && classId ? [{ etichetta: "Aula", href: `/istruttori/${classId}/aula` }] : []),
           { etichetta: "Tavolo condiviso" },
         ]}
-      />
+      /></div>
       {daAula && classId && (
         <TavoliAula
           classId={classId}

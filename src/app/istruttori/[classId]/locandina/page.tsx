@@ -17,6 +17,7 @@ import { altezzaLogo, valutaLogo } from "@/lib/logo-asd";
 import { reportError } from "@/lib/report-error";
 import { useAsdClub } from "@/store/use-asd-store";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 
 /**
  * La locandina che l'ASD stampa e appende.
@@ -182,6 +183,7 @@ export default function LocandinaPage({ params }: { params: Promise<{ classId: s
           { etichetta: "Locandina" },
         ]}
       />
+      <TestataPagina compatta className="mb-6 print:hidden" titolo={t("Locandina")} sotto={t("Compila i campi, poi stampala o mandala.")} gettone="foglio" fondo="quadri" />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
         {/* ── Il modulo ─────────────────────────────────────────────────── */}

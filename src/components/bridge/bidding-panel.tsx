@@ -179,7 +179,7 @@ export function BiddingPanel({
                 <span aria-hidden="true">{POS_LABELS[pos]}</span>
                 <span className="sr-only">
                   {positionAriaLabel(pos)}
-                  {pos === dealer ? " (dichiarante di mano)" : ""}
+                  {pos === dealer ? ` (${t("dichiarante di mano")})` : ""}
                 </span>
               </th>
             ))}

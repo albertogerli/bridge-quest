@@ -167,13 +167,6 @@ export interface AsdRow {
 /** Utente attivo in un giorno, arricchito con l'orario dell'accesso. */
 export type DayUserRow = UserRow & { login_time: string };
 
-export const PROFILE_EMOJI: Record<string, string> = {
-  junior: "🧒",
-  giovane: "🎮",
-  adulto: "🃏",
-  senior: "🏆",
-};
-
 export const PLATFORM_LABEL: Record<PlatformKey, string> = {
   ios: "iOS",
   android: "Android",

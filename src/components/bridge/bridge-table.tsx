@@ -376,7 +376,7 @@ export function BridgeTable({
             <span
               className="absolute left-2 top-2 z-[15] rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold tabular-nums text-white"
               role="img"
-              aria-label={`Prese: dichiarante ${trickCount.ns}, difesa ${trickCount.ew}`}
+              aria-label={t("Prese: dichiarante {n}, difesa {m}", { n: trickCount.ns, m: trickCount.ew })}
             >
               {t("Prese")} {trickCount.ns} – {trickCount.ew}
             </span>

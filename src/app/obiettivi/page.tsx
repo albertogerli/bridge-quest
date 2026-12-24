@@ -58,7 +58,7 @@ function getWeekDisplay(): string {
   const jan1 = new Date(now.getFullYear(), 0, 1);
   const days = Math.floor((now.getTime() - jan1.getTime()) / 86400000);
   const week = Math.ceil((days + jan1.getDay() + 1) / 7);
-  return `Sett. ${week}`;
+  return String(week);
 }
 
 // Calculate time remaining until end of week (Sunday 23:59)
@@ -83,7 +83,7 @@ export default function ObiettiviPage() {
   const [bonusXp, setBonusXp] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(getTimeRemaining);
-  const weekDisplay = useMemo(() => getWeekDisplay(), []);
+  const weekDisplay = useMemo(() => t("Sett. {n}", { n: getWeekDisplay() }), [t]);
 
   useEffect(() => {
     setMounted(true);
@@ -169,7 +169,7 @@ export default function ObiettiviPage() {
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-semibold text-foreground">{t("Progresso Globale")}</p>
             <p className="text-xs font-bold text-muted-foreground">
-              {completedCount} di 3 completati
+              {t("{n} di 3 completati", { n: completedCount })}
             </p>
           </div>
           <div className="flex gap-2">
@@ -241,7 +241,7 @@ export default function ObiettiviPage() {
                         obj.completed ? "text-emerald-700 dark:text-emerald-300" : "text-foreground"
                       }`}
                     >
-                      {obj.title}
+                      {t(obj.title)}
                     </h3>
                     <Badge
                       className={`text-xs font-bold shrink-0 ml-2 ${
@@ -253,7 +253,7 @@ export default function ObiettiviPage() {
                       +{obj.xpReward} XP
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-3">{obj.description}</p>
+                  <p className="text-xs text-muted-foreground mb-3">{t(obj.description.replace(String(obj.target), "{n}"), { n: obj.target })}</p>
 
                   {/* Progress bar */}
                   <div className="relative">
@@ -375,10 +375,10 @@ export default function ObiettiviPage() {
                     }`}
                   >
                     {bonusClaimed
-                      ? "Complimenti, ci vediamo la prossima settimana!"
+                      ? t("Complimenti, ci vediamo la prossima settimana!")
                       : allCompleted
-                        ? "Tutti gli obiettivi completati! Riscuoti il premio"
-                        : `Completa tutti e 3 gli obiettivi (${completedCount}/3)`}
+                        ? t("Tutti gli obiettivi completati! Riscuoti il premio")
+                        : t("Completa tutti e 3 gli obiettivi ({n}/3)", { n: completedCount })}
                   </p>
                 </div>
               </div>
@@ -482,10 +482,10 @@ export default function ObiettiviPage() {
         >
           <p className="text-xs text-muted-foreground">
             {allCompleted && bonusClaimed
-              ? "Tutti gli obiettivi completati! Torna lunedi per nuove sfide."
+              ? t("Tutti gli obiettivi completati! Torna lunedì per nuove sfide.")
               : allCompleted
-                ? "Incredibile! Hai completato tutto. Riscuoti il tuo premio!"
-                : "Gli obiettivi si rinnovano ogni lunedi. Buona fortuna!"}
+                ? t("Incredibile! Hai completato tutto. Riscuoti il tuo premio!")
+                : t("Gli obiettivi si rinnovano ogni lunedì. Buona fortuna!")}
           </p>
         </motion.div>
       </div>

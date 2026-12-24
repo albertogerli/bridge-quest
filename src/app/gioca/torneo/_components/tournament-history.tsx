@@ -61,6 +61,7 @@ export function TournamentHistory({
 }
 
 function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
+  const t = useT();
   const { start, end } = getWeekDates(entry.weekNum);
   const delta = entry.totalTricks - entry.totalNeeded;
   const riuscito = delta >= 0;
@@ -70,13 +71,13 @@ function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
     <li className="flex items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">
-          Settimana #{entry.weekNum}
+          {t("Settimana n. {n}", { n: entry.weekNum })}
           <span className="ml-2 font-normal text-muted-foreground">
             {formatDateShort(start)} – {formatDateShort(end)}
           </span>
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {entry.totalTricks} prese su {entry.totalNeeded} necessarie
+          {t("{n} prese su {m} necessarie", { n: entry.totalTricks, m: entry.totalNeeded })}
           {/* La posizione manca quando il risultato viene dal solo
               dispositivo: meglio tacerla che inventare un «1º su 1». */}
           {entry.posizione !== null && entry.partecipanti !== null && (

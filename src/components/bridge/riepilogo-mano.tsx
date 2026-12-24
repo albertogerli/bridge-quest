@@ -145,7 +145,7 @@ export function RiepilogoMano({
               {contratti.map((c) => (
                 <tr
                   key={`${c.etichetta}-${c.declarer}`}
-                  className={`border-t border-border ${c.tuo ? "font-bold text-figb" : ""}`}
+                  className={`border-t border-border ${c.tuo ? "font-bold text-primary" : ""}`}
                 >
                   <td className="py-2">
                     {nomeContratto(c)}

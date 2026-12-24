@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { linguaServer } from "@/lib/traduzioni-server";
 
 /**
  * Il tavolo dell'allievo stava sotto `/classe/` — singolare — mentre tutta
@@ -15,5 +16,6 @@ export default async function TavoloVecchioPercorso({
   params: Promise<{ classId: string }>;
 }) {
   const { classId } = await params;
-  redirect(`/classi/${classId}/tavolo`);
+  const prefisso = (await linguaServer()) === "en" ? "/en" : "";
+  redirect(`${prefisso}/classi/${classId}/tavolo`);
 }

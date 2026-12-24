@@ -1,7 +1,7 @@
 "use client";
 
 import { formatMinutes } from "@/lib/admin-stats";
-import { PROFILE_EMOJI, type SortDir, type SortKey, type UserRow } from "../_types";
+import { type SortDir, type SortKey, type UserRow } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Tabella utenti con ricerca e ordinamento per colonna. */
@@ -61,7 +61,7 @@ export function UsersTable({
                 {/* L'email sta sotto il nome invece che in una colonna sua:
                     la tabella ha già dieci colonne e un indirizzo è lungo. */}
                 <td className="px-5 py-3 font-semibold text-foreground">
-                  <span className="hover:text-[#003DA5] hover:underline">{u.display_name || "—"}</span>
+                  <span className="hover:text-primary hover:underline">{u.display_name || "—"}</span>
                   {u.email && (
                     <span className="block font-normal text-xs text-muted-foreground truncate max-w-[15rem]" title={u.email}>
                       {u.email}
@@ -70,18 +70,17 @@ export function UsersTable({
                 </td>
                 <td className="px-5 py-3">
                   <span className="inline-flex items-center gap-1">
-                    {PROFILE_EMOJI[u.profile_type] || "❓"}
                     <span className="capitalize text-muted-foreground">{u.profile_type}</span>
                   </span>
                 </td>
                 <td className="px-5 py-3 text-muted-foreground">
                   {u.bbo_username || "—"}
                 </td>
-                <td className="px-5 py-3 text-right font-bold text-[#003DA5]">
+                <td className="px-5 py-3 text-right font-bold text-primary">
                   {u.xp.toLocaleString("it-IT")}
                 </td>
                 <td className="px-5 py-3 text-right">
-                  {u.streak > 0 ? `🔥 ${u.streak}` : "—"}
+                  {u.streak > 0 ? `${u.streak}` : "—"}
                 </td>
                 <td className="px-5 py-3 text-right text-muted-foreground">
                   {u.hands_played}

@@ -678,7 +678,7 @@ function Mano({
     <div className={`rounded-2xl border-2 p-2 sm:p-3 bg-card ${suoTurno ? "border-gold" : "border-transparent"}`}>
       <p className="font-bold text-sm mb-1">
         {etichetta}
-        {suoTurno && <span className="ml-2 text-xs font-semibold text-figb">{t("tocca qui")}</span>}
+        {suoTurno && <span className="ml-2 text-xs font-semibold text-primary">{t("tocca qui")}</span>}
       </p>
       {SUITS.map((suit) => {
         const delSeme = cards

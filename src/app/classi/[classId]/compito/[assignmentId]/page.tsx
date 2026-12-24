@@ -435,7 +435,7 @@ export default function CompitoPage({
           />
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          {completedCount}/{hands.length} mani completate
+          {t("{n}/{m} mani completate", { n: completedCount, m: hands.length })}
           {downCount > 0 && !assignment.licita && (
             <span className="font-bold text-red-600"> · {downCount} {downCount === 1 ? "caduta" : "cadute"} da rigiocare</span>
           )}

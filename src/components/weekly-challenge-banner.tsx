@@ -124,7 +124,7 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
             <span className="font-semibold">{t("Progresso settimanale")}</span>
           </div>
           <span className="text-sm bg-white/20 px-3 py-1 rounded-full">
-            {progress.played}/{progress.target} mani completate
+            {t("{n}/{m} mani completate", { n: progress.played, m: progress.target })}
           </span>
         </div>
 

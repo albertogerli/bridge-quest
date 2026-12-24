@@ -29,7 +29,7 @@ export function AvvisoRichiesteAmicizia({ className = "" }: { className?: string
       <span className="flex-1 text-sm font-semibold">
         {n === 1 ? t("Hai una richiesta di amicizia") : t("Hai {n} richieste di amicizia", { n })}
       </span>
-      <span className="text-sm font-bold text-figb">{t("Rispondi")} →</span>
+      <span className="text-sm font-bold text-primary">{t("Rispondi")} →</span>
     </Link>
   );
 }

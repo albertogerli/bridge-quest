@@ -395,13 +395,13 @@ export default function PostDetailPage() {
     // eslint-disable-next-line react-hooks/purity -- formattazione tempo-relativo ("x min fa"): dipende intrinsecamente dall'ora corrente
     const diff = Date.now() - new Date(date).getTime();
     const mins = Math.floor(diff / 60000);
-    if (mins < 1) return "ora";
-    if (mins < 60) return `${mins}m fa`;
+    if (mins < 1) return t("ora");
+    if (mins < 60) return t("{n} min fa", { n: mins });
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours}h fa`;
+    if (hours < 24) return t("{n} h fa", { n: hours });
     const days = Math.floor(hours / 24);
-    if (days < 30) return `${days}g fa`;
-    return `${Math.floor(days / 30)}mesi fa`;
+    if (days < 30) return t("{n} g fa", { n: days });
+    return t("{n} mesi fa", { n: Math.floor(days / 30) });
   };
 
   // Render a single comment card
@@ -824,7 +824,7 @@ export default function PostDetailPage() {
         {/* Comments Section */}
         <div className="mt-6">
           <h2 className="text-sm font-bold text-foreground mb-3">
-            Commenti ({comments.filter((c) => !bloccati.has(c.user_id)).length})
+            {t("Commenti")} ({comments.filter((c) => !bloccati.has(c.user_id)).length})
           </h2>
 
           {comments.length === 0 ? (
@@ -857,7 +857,7 @@ export default function PostDetailPage() {
                 className="w-full text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none"
               />
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs text-muted-foreground">+5 XP per ogni commento</span>
+                <span className="text-xs text-muted-foreground">{t("+5 XP per ogni commento")}</span>
                 <Button
                   onClick={handleComment}
                   disabled={!commentText.trim() || submitting}

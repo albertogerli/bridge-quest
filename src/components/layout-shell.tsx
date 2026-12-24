@@ -75,7 +75,7 @@ const FULL_SCREEN_ROUTES = ["/login", "/admin", "/istruttori/lavagna", "/istrutt
 // dopo aver detto cosa succede.
 // `/elimina-account` è pubblica per Google Play: chi ha tolto l'app o non
 // ricorda la password deve poter leggere come chiedere la cancellazione.
-const PUBLIC_ROUTES = ["/", "/login", "/registrati", "/auth", "/reset-password", "/privacy", "/termini", "/elimina-account", "/accessibilita", "/glossario", "/corsi", "/esercizi", "/istruttori/proiezione", "/aula", "/evento", "/stampa-mano"];
+const PUBLIC_ROUTES = ["/", "/login", "/registrati", "/auth", "/reset-password", "/privacy", "/termini", "/elimina-account", "/accessibilita", "/glossario", "/corsi", "/esercizi", "/istruttori/proiezione", "/aula", "/evento", "/stampa-mano", "/~offline"];
 
 export function LayoutShell({ children }: { children: React.ReactNode }) {
   return (

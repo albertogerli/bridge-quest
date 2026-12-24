@@ -277,7 +277,7 @@ export default function TrovaCompagnoPage() {
                           className="w-12 h-12 rounded-full object-cover shrink-0"
                         />
                       ) : (
-                        <div className="w-12 h-12 rounded-full bg-figb/10 text-figb flex items-center justify-center font-bold shrink-0">
+                        <div className="w-12 h-12 rounded-full bg-figb/10 text-primary flex items-center justify-center font-bold shrink-0">
                           {(c.display_name || "?")[0].toUpperCase()}
                         </div>
                       )}
@@ -297,7 +297,7 @@ export default function TrovaCompagnoPage() {
                             {describeAvailability(c.availability)}
                           </span>
                         </p>
-                        {reason && <p className="text-xs text-figb mt-1">{reason}</p>}
+                        {reason && <p className="text-xs text-primary mt-1">{reason}</p>}
                       </div>
 
                       <Button

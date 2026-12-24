@@ -450,7 +450,7 @@ export default function TorneoLicitaPage() {
       </p>
 
       <div className="flex gap-2 mb-5" role="group" aria-label={t("Quale torneo")}>
-        {([["giornaliero", "Oggi · 8 mani"], ["settimanale", "Settimana · 24 mani"]] as [Tipo, string][])
+        {([["giornaliero", t("Oggi · 8 mani")], ["settimanale", t("Settimana · 24 mani")]] as [Tipo, string][])
           .map(([quale, etichetta]) => (
             <button
               key={quale}
@@ -533,7 +533,7 @@ export default function TorneoLicitaPage() {
                 {classifica.righe.map((r, i) => (
                   <tr
                     key={`${r.posizione}-${i}`}
-                    className={`border-t border-border ${r.sonoIo ? "font-bold text-figb" : ""}`}
+                    className={`border-t border-border ${r.sonoIo ? "font-bold text-primary" : ""}`}
                   >
                     <td className="py-2">{r.posizione}</td>
                     <td className="py-2">

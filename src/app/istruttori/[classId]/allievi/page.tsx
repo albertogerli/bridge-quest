@@ -310,7 +310,7 @@ export default function AllieviPage({
         {righe.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void componiTavoli()}>
-              Componi i tavoli ({presenti.length} presenti)
+              {t("Componi i tavoli")} ({t("{n} presenti", { n: presenti.length })})
             </Button>
             <Link href={`/istruttori/${classId}/tagliandi`}>
               <Button variant="outline">

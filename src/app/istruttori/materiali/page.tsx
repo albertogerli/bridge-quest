@@ -36,7 +36,7 @@ export default function MaterialiPage() {
           href="/istruttori/domande"
           className="mb-8 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted"
         >
-          <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-figb/10 text-primary flex items-center justify-center shrink-0">
             <ListChecks className="w-5 h-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ function Gruppo({ titolo, icona: Icona, materiali }: { titolo: string; icona: Lu
               rel="noopener"
               className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:bg-muted transition-colors"
             >
-              <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-figb/10 text-primary flex items-center justify-center shrink-0">
                 <Icona className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ function GruppoMani({ mani }: { mani: ManiCommissione[] }) {
       <ul className="grid gap-2 sm:grid-cols-2">
         {mani.map((m) => (
           <li key={m.file} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
-            <div className="w-10 h-10 rounded-full bg-figb/10 text-figb flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-figb/10 text-primary flex items-center justify-center shrink-0">
               <Spade className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">

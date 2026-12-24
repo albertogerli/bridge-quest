@@ -123,7 +123,8 @@ function Serie({ gioco, titolo, livelli, prepara, pronta = true, aFine }: Props)
         if (vivo) setCaricata({ di, dati: null });
       });
     return () => { vivo = false; };
-  }, [di, pronta, riprova, fase, gioco]);
+    // `t` cambia quando arriva il dizionario: senza, sotto /en la prima domanda resta in italiano.
+  }, [di, pronta, riprova, fase, gioco, t]);
 
   const giusta = scelta !== null && !!domanda?.giuste.includes(scelta);
   const diFila = (lista: boolean[]) => lista.length - 1 - lista.lastIndexOf(false);

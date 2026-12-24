@@ -886,8 +886,8 @@ export default function AssignmentResultsPage({
                 <div key={r.studentId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
                   <span className="text-sm font-medium">{r.name}</span>
                   <span className="text-xs text-muted-foreground">
-                    {formattaDurata(r.totaleMs)} in tutto · {r.voci.length}{" "}
-                    {r.voci.length === 1 ? "mano" : "mani"}
+                    {formattaDurata(r.totaleMs)} {t("in tutto")} · {r.voci.length}{" "}
+                    {r.voci.length === 1 ? t("mano") : t("mani")}
                   </span>
                   <span className="ml-auto flex flex-wrap gap-1.5">
                     {r.daGuardare.map((v) => (
@@ -905,7 +905,7 @@ export default function AssignmentResultsPage({
                         }
                       >
                         {nomeMano(v.smazzataId)}:{" "}
-                        {v.segnale === "lento-e-sbagliato" ? "ci ha pensato" : "di getto"}
+                        {v.segnale === "lento-e-sbagliato" ? t("ci ha pensato") : t("di getto")}
                       </span>
                     ))}
                   </span>

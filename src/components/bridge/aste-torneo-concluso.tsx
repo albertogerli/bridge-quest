@@ -91,7 +91,7 @@ export function AsteTorneoConcluso({ tipo }: { tipo: TipoTorneo }) {
   return (
     <section className="mt-8" aria-labelledby="aste-torneo-concluso">
       <div className="mb-3 flex items-start gap-2">
-        <Eye className="mt-0.5 size-5 shrink-0 text-figb" aria-hidden="true" />
+        <Eye className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
         <div>
           <h2 id="aste-torneo-concluso" className="text-balance font-semibold">
             {t("Aste a confronto")}

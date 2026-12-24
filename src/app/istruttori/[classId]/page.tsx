@@ -905,8 +905,8 @@ export default function ClassDetailPage({
               <span className="font-medium">{t("Approvo io ogni iscrizione")}</span>
               <span className="block text-xs text-muted-foreground">
                 {classRoom.approvazione_automatica
-                  ? "Adesso chiunque abbia il codice entra subito."
-                  : "Le richieste ti arrivano qui sotto e la classe non si vede finché non approvi."}
+                  ? t("Adesso chiunque abbia il codice entra subito.")
+                  : t("Le richieste ti arrivano qui sotto e la classe non si vede finché non approvi.")}
               </span>
             </span>
           </label>

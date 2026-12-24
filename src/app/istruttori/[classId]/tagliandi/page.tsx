@@ -9,6 +9,7 @@ import { reportError } from "@/lib/report-error";
 import { invitoAttivo, indirizzoAula } from "@/lib/inviti-aula";
 import { qrSvg } from "@/lib/qr";
 import { useT } from "@/contexts/traduzioni-provider";
+import { TestataPagina } from "@/components/testata-pagina";
 import { NOME_POSTO } from "@/lib/nome-posto";
 
 interface Riga {
@@ -97,14 +98,12 @@ export default function TagliandiPage({
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
       <div className="print:hidden">
         <BricioleClasse classId={classId} pagina={"Tagliandi"} />
+        <TestataPagina compatta className="mb-5" titolo={t("Tagliandi")} sotto={t("Uno per allievo, da posare sul tavolo.")} gettone="foglio" fondo="picche" />
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <Button onClick={() => window.print()}>
             <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
             {t("Stampa")}
           </Button>
-          <p className="text-sm text-muted-foreground">
-            {t("Uno per allievo, da posare sul tavolo.")}
-          </p>
         </div>
         {!token && (
           <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
@@ -134,7 +133,7 @@ export default function TagliandiPage({
               <p className="truncate font-display text-lg font-bold">{r.nome}</p>
               {r.tavolo !== null && (
                 <p className="text-sm text-muted-foreground print:text-black">
-                  Tavolo {r.tavolo}
+                  {t("Tavolo {n}", { n: r.tavolo })}
                   {r.posto && ` · ${t(NOME_POSTO[r.posto] ?? r.posto)}`}
                 </p>
               )}

@@ -48,7 +48,7 @@ export function Briciole({ percorso }: { percorso: Briciola[] }) {
   // L'etichetta è comunque migliore così: a un lettore di schermo «Percorso»
   // da solo non dice di che percorso si tratta.
   return (
-    <nav data-briciole aria-label={t("Percorso di navigazione")} className="mb-3 text-sm text-muted-foreground">
+    <nav data-briciole aria-label={t("Percorso di navigazione")} className={`mb-3 text-sm text-muted-foreground ${ritornoInCornice ? "max-sm:hidden" : ""}`}>
       {/* Telefono: solo il passo indietro, se la cornice non lo dà già. */}
       {ultimoLink && !ritornoInCornice && (
         <Link

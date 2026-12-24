@@ -48,13 +48,13 @@ export function ConfrontoClasse({
       </p>
 
       <p className="mb-3 text-sm text-muted-foreground">
-        {mantenuti} su {quanti} l&rsquo;hanno mantenuto
+        {t("{n} su {m} l'hanno mantenuto", { n: mantenuti, m: quanti })}
         {mio && (
           <>
             {" · "}
             <span className={mio.mantenuto ? "font-semibold text-emerald-600" : "font-semibold text-red-600"}>
-              tu {mio.mantenuto ? "sì" : "no"}
-              {mio.prese !== null && `, ${mio.prese} prese`}
+              {mio.mantenuto ? t("tu sì") : t("tu no")}
+              {mio.prese !== null && `, ${t("{n} prese", { n: mio.prese })}`}
             </span>
           </>
         )}
@@ -70,7 +70,7 @@ export function ConfrontoClasse({
           >
             <span className="min-w-0 flex-1 truncate">{r.e_mio ? "Tu" : r.nome}</span>
             <span className="tabular-nums text-muted-foreground">
-              {r.prese !== null ? `${r.prese} prese` : "—"}
+              {r.prese !== null ? t("{n} prese", { n: r.prese }) : "—"}
             </span>
             <span className={r.mantenuto ? "text-emerald-600" : "text-red-600"}>
               {r.mantenuto ? "✓" : "✗"}

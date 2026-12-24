@@ -307,7 +307,6 @@ export default function GuidaPage() {
           viewport={{ once: true, margin: "-60px" }}
         >
           <div className="mb-1 flex items-center gap-2">
-            <span className="text-2xl">❓</span>
             <h2 className="font-display text-2xl font-bold text-foreground">{t("Domande frequenti")}</h2>
           </div>
           <p className="mb-4 text-sm text-muted-foreground">

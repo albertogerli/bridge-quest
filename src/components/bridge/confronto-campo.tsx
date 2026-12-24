@@ -119,7 +119,7 @@ export function ConfrontoCampoPannello({
                 (dati.mio?.contratto === null && c.contratto === "passo");
               return (
                 <li key={c.contratto} className="flex items-center gap-2 text-sm">
-                  <span className={`w-16 shrink-0 font-mono ${mio ? "font-bold text-figb" : ""}`}>
+                  <span className={`w-16 shrink-0 font-mono ${mio ? "font-bold text-primary" : ""}`}>
                     {c.contratto}
                   </span>
                   <span className="flex-1 h-2 rounded-full bg-muted overflow-hidden" aria-hidden="true">

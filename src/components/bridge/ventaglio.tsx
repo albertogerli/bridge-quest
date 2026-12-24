@@ -51,7 +51,7 @@ export function Ventaglio({
   return (
     <div
       ref={box}
-      className="flex justify-center overflow-hidden px-6 pt-3"
+      className="flex w-full min-w-0 justify-center overflow-hidden px-6 pt-3"
       style={{ height: Math.round(larghezza * 1.45) + 24 }}
       aria-hidden={!carte}
       aria-label={carte ? etichetta : undefined}

@@ -169,7 +169,7 @@ export default function CombinazionePage() {
   function carica(c: Combinazione) {
     setHands(c.hands);
     setAtout(c.atout);
-    setDescrizione(`${c.nome} — ${c.obiettivo}`);
+    setDescrizione(`${t(c.nome)} — ${t(c.obiettivo)}`);
     setGioca(false);
   }
 
@@ -198,7 +198,7 @@ export default function CombinazionePage() {
               className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted/60"
               title={c.descrizione}
             >
-              {c.nome}
+              {t(c.nome)}
             </button>
           ))}
         </div>
@@ -219,7 +219,7 @@ export default function CombinazionePage() {
                     : "bg-muted hover:bg-muted/70"
                 }`}
               >
-                {p.nome} ({hands[p.key].length})
+                {t(p.nome)} ({hands[p.key].length})
               </button>
             ))}
             <span className="ml-auto flex items-center gap-2 text-sm">

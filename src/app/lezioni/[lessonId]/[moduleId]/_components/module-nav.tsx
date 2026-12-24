@@ -67,7 +67,7 @@ export function ModuleNav({
               className={`flex-1 rounded-full text-lg font-bold shadow-lg ${
                 canAdvance
                   ? "bg-primary hover:bg-primary/90"
-                  : "bg-muted-foreground/30 cursor-not-allowed shadow-none"
+                  : "bg-muted text-muted-foreground disabled:opacity-100 cursor-not-allowed shadow-none"
               } ${profile.profile === "senior" ? "h-16" : "h-14"}`}
             >
               {t("Avanti")}

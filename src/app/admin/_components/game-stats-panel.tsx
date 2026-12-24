@@ -10,12 +10,12 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
   return (
     <div className="bg-card rounded-2xl border border-border p-5 mb-8">
       <h2 className="text-sm font-semibold text-muted-foreground mb-4">
-        🎮 Statistiche giochi
+        Statistiche giochi
       </h2>
 
       {/* Counters */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <MiniCard label="Partite totali" value={gameStats.totals.plays} color="text-[#003DA5]" />
+        <MiniCard label="Partite totali" value={gameStats.totals.plays} color="text-primary" />
         <MiniCard label="Partite oggi" value={gameStats.totals.playsToday} color="text-emerald-600" />
         <MiniCard label="Partite 7 giorni" value={gameStats.totals.plays7d} color="text-purple-600" />
         <MiniCard label="Giocatori unici" value={gameStats.totals.players} color="text-teal-600" />
@@ -81,7 +81,7 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
                   <td className="px-3 py-2 font-semibold text-foreground">
                     {GAME_LABELS[g.game] ?? g.game}
                   </td>
-                  <td className="px-3 py-2 text-right font-bold text-[#003DA5]">
+                  <td className="px-3 py-2 text-right font-bold text-primary">
                     {g.plays.toLocaleString("it-IT")}
                   </td>
                   <td className="px-3 py-2 text-right text-muted-foreground">

@@ -1,7 +1,7 @@
 "use client";
 
 import { formatMinutes, isFullTimestamp, resolveDayUsers } from "@/lib/admin-stats";
-import { PROFILE_EMOJI, type DailyActivity, type UserRow } from "../_types";
+import { type DailyActivity, type UserRow } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Tabella di dettaglio degli utenti attivi in un singolo giorno. */
@@ -54,10 +54,10 @@ export function ActiveDayDetail({
               {dayUsers.map((u) => (
                 <tr key={u.id} className="hover:bg-blue-50/50 cursor-pointer transition-colors" onClick={() => onSelectUser(u.id)}>
                   <td className="px-3 py-2 font-semibold text-foreground">{u.display_name || "—"}</td>
-                  <td className="px-3 py-2">{PROFILE_EMOJI[u.profile_type]} {u.profile_type}</td>
+                  <td className="px-3 py-2">{u.profile_type}</td>
                   <td className="px-3 py-2 text-muted-foreground">{u.bbo_username || "—"}</td>
-                  <td className="px-3 py-2 text-right font-bold text-[#003DA5]">{u.xp.toLocaleString("it-IT")}</td>
-                  <td className="px-3 py-2 text-right">{u.streak > 0 ? `🔥 ${u.streak}` : "—"}</td>
+                  <td className="px-3 py-2 text-right font-bold text-primary">{u.xp.toLocaleString("it-IT")}</td>
+                  <td className="px-3 py-2 text-right">{u.streak > 0 ? `${u.streak}` : "—"}</td>
                   <td className="px-3 py-2 text-right text-muted-foreground">{u.hands_played}</td>
                   <td className="px-3 py-2 text-muted-foreground max-w-[120px] truncate" title={u.asd_name || ""}>{u.asd_name || "—"}</td>
                   <td className="px-3 py-2 text-right text-muted-foreground">

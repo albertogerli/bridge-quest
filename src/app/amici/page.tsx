@@ -232,7 +232,7 @@ export default function AmiciPage() {
               }`}
             >
               {tab.icon}
-              {tab.label}
+              {t(tab.label)}
               {tab.badge !== undefined && tab.badge > 0 && (
                 <Badge
                   variant="destructive"

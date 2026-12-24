@@ -32,7 +32,7 @@ export function TournamentLeaderboard({
             variant="outline"
             className="text-xs font-bold text-muted-foreground border-border"
           >
-            Settimana #{weekNum}
+            {t("Settimana n. {n}", { n: weekNum })}
           </Badge>
         </div>
 

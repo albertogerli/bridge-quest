@@ -11,7 +11,7 @@ export function HomeFooter() {
       <div className="mx-auto max-w-lg">
         <div className="rounded-2xl bg-figb/5 dark:bg-primary/10 border border-figb/15 dark:border-primary/20 p-5 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- SVG: next/image non ottimizza gli SVG */}
-          <img src="/logo-bridgelab.svg" alt={t("Logo BridgeLab")} className="h-10 mx-auto mb-4" />
+          <img src="/logo-bridgelab.svg" alt={t("Logo BridgeLab")} className="dark:rounded-lg dark:bg-foreground dark:px-2 dark:py-1 h-10 mx-auto mb-4" />
           <div className="flex items-center justify-center gap-5 mb-3">
             <Image src="/icons/logo-figb.png" alt={t("Logo FIGB - Federazione Italiana Gioco Bridge")} width={400} height={355} className="h-12 w-auto" />
             <Image src="/icons/logo-coni.png" alt={t("Logo CONI - Comitato Olimpico Nazionale Italiano")} width={400} height={146} className="h-9 w-auto" />

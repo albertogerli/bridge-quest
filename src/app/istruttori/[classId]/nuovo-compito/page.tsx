@@ -290,7 +290,7 @@ export default function NuovoCompitoPage({
         </div>
         <div className="space-y-1.5">
           <label htmlFor="due" className="text-sm font-medium">
-            {t("Scadenza")} <span className="text-muted-foreground">(facoltativa)</span>
+            {t("Scadenza")} <span className="text-muted-foreground">({t("facoltativa")})</span>
           </label>
           <input
             id="due"
@@ -358,7 +358,7 @@ export default function NuovoCompitoPage({
         )}
         <div className="space-y-1.5">
           <label htmlFor="note" className="text-sm font-medium">
-            {t("Nota per gli allievi")} <span className="text-muted-foreground">(facoltativa)</span>
+            {t("Nota per gli allievi")} <span className="text-muted-foreground">({t("facoltativa")})</span>
           </label>
           <input
             id="note"
@@ -413,6 +413,7 @@ export default function NuovoCompitoPage({
                     key={m.file}
                     type="button"
                     size="sm"
+                    className="h-auto min-h-9 max-w-full whitespace-normal py-1.5 text-left"
                     variant={caricata ? "default" : "outline"}
                     aria-pressed={caricata}
                     onClick={() => void alternaFile(m.file, t(m.titolo))}
@@ -453,6 +454,7 @@ export default function NuovoCompitoPage({
                       key={g}
                       type="button"
                       size="sm"
+                      className="h-auto min-h-9 max-w-full whitespace-normal py-1.5 text-left"
                       variant={tutti ? "default" : "outline"}
                       onClick={() =>
                         setEserciziScelti((prev) => {

@@ -345,7 +345,7 @@ export default function TavoloAllievoPage({
         <section className="mb-4 rounded-2xl border-2 border-figb/30 bg-card p-3 sm:p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             {stato?.contract ? (
-            <p className="text-2xl font-bold text-figb font-display">
+            <p className="text-2xl font-bold text-primary font-display">
               {contrattoLeggibile(stato.contract)}
               {stato.declarer && (
                 <span className="ml-2 text-sm font-semibold text-muted-foreground">
@@ -374,7 +374,7 @@ export default function TavoloAllievoPage({
                   : "col-start-3 row-start-2";
                 return (
                   <div key={pos} className={`${area} flex flex-col items-center leading-tight`}>
-                    <span className={`text-xs font-semibold uppercase tracking-wide ${pos === stato.seat ? "text-figb" : "text-muted-foreground"}`}>
+                    <span className={`text-xs font-semibold uppercase tracking-wide ${pos === stato.seat ? "text-primary" : "text-muted-foreground"}`}>
                       {pos === stato.seat ? t("Tu") : t(ETICHETTA[pos])}
                     </span>
                     <span className="flex min-h-8 items-center gap-0.5 text-xl font-bold">
@@ -396,7 +396,7 @@ export default function TavoloAllievoPage({
                 non ha modo di accorgersene. `polite`: non interrompe.
               */}
               <p
-                className={`col-start-2 row-start-2 text-center font-semibold ${tocca ? "text-figb" : ""}`}
+                className={`col-start-2 row-start-2 text-center font-semibold ${tocca ? "text-primary" : ""}`}
                 aria-live="polite"
                 role="status"
               >
@@ -410,7 +410,7 @@ export default function TavoloAllievoPage({
           {miaVisibile && stato?.seat && (
             <div>
               <p className="mb-1 flex items-baseline justify-between text-sm">
-                <span className="font-semibold text-figb">
+                <span className="font-semibold text-primary">
                   {t("La tua mano")} · {t(ETICHETTA[stato.seat])}
                 </span>
                 <span className="text-xs text-muted-foreground">{handHcp(stato.hands[stato.seat] ?? [])} PO</span>

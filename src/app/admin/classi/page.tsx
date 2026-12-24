@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GraduationCap, Medal, type LucideIcon } from "lucide-react";
 import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -111,7 +112,7 @@ export default function AdminClassesPage() {
           {/* Highlights */}
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             <Highlight
-              emoji="🏅"
+              icona={Medal}
               label="Miglior allievo"
               name={stats?.bestStudent?.name ?? null}
               detail={
@@ -121,7 +122,7 @@ export default function AdminClassesPage() {
               }
             />
             <Highlight
-              emoji="🎓"
+              icona={GraduationCap}
               label="Miglior maestro"
               name={stats?.bestTeacher?.name ?? null}
               detail={
@@ -249,23 +250,23 @@ function Stat({
 }
 
 function Highlight({
-  emoji,
+  icona: Icona,
   label,
   name,
   detail,
 }: {
-  emoji: string;
+  icona: LucideIcon;
   label: string;
   name: string | null;
   detail: string;
 }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#c8a44e]/15 text-xl">
-        {emoji}
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/20">
+        <Icona className="size-5" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#c8a44e]">{label}</p>
+        <p className="text-sm font-semibold text-muted-foreground">{label}</p>
         <p className="truncate font-display text-lg font-bold text-foreground">{name ?? "—"}</p>
         <p className="text-xs text-muted-foreground">{detail}</p>
       </div>

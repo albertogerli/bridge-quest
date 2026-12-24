@@ -447,7 +447,7 @@ export default function GeneraManiPage() {
                 .map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.lesson_id !== null ? `Lezione ${getLessonDisplayNumber(m.lesson_id)} — ` : ""}
-                    {m.nome}
+                    {t(m.nome)}
                   </option>
                 ))}
             </optgroup>
@@ -458,7 +458,7 @@ export default function GeneraManiPage() {
                 .filter((m) => !m.ufficiale)
                 .map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.nome}
+                    {t(m.nome)}
                   </option>
                 ))}
             </optgroup>
@@ -712,7 +712,7 @@ export default function GeneraManiPage() {
 
           {!perLicita &&
             (analisi?.length === result.deals.length ? (
-              <p className="text-sm text-figb font-medium mb-4">
+              <p className="text-sm text-primary font-medium mb-4">
                 {t("Ogni mano porta il proprio contratto: lo trovi sotto le carte, qui sotto, e puoi cambiarlo mano per mano. Contratto e dichiarante di riserva servono solo alle mani il cui par non è interpretabile.")}
               </p>
             ) : (
@@ -889,7 +889,7 @@ export default function GeneraManiPage() {
                 {analisi?.[i] && (
                   <div className="mb-3 rounded-xl bg-figb/5 border border-figb/20 px-3 py-2">
                     <p className="text-xs">
-                      <span className="font-bold text-figb">{t("Par:")}</span>{" "}
+                      <span className="font-bold text-primary">{t("Par:")}</span>{" "}
                       {analisi[i].letto
                         ? describePar(analisi[i].letto, analisi[i].par.score)
                         : analisi[i].par.contracts.join(", ")}

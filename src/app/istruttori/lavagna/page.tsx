@@ -278,14 +278,14 @@ function Lavagna() {
       )}
 
       {soluzioneVisibile && mano?.soluzione && (
-        <p className="text-center text-2xl font-bold text-figb mt-4">{mano.soluzione}</p>
+        <p className="text-center text-2xl font-bold text-primary mt-4">{mano.soluzione}</p>
       )}
 
       <PulsanteSegnalazione zona="lavagna" contestoExtra={{ smazzataId: mano?.titolo ?? null }} />
 
       <p className="text-center text-xs text-muted-foreground mt-6">
-        {t("Tastiera:")} <strong>N</strong> <strong>E</strong> <strong>S</strong> <strong>O</strong> scoprono un posto ·{" "}
-        <strong>T</strong> tutte · <strong>X</strong> copri · <strong>C</strong> contratto · frecce per cambiare mano
+        {t("Tastiera:")} <strong>N</strong> <strong>E</strong> <strong>S</strong> <strong>O</strong> {t("scoprono un posto")} ·{" "}
+        <strong>T</strong> {t("tutte")} · <strong>X</strong> {t("copri")} · <strong>C</strong> {t("contratto · frecce per cambiare mano")}
       </p>
     </div>
   );

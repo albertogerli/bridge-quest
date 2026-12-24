@@ -655,6 +655,16 @@
   }
 }
 
+/* Sotto il «← Torna alla classe» della cornice la pagina non lascia un altro
+   vuoto: ogni pagina ha il suo `py-8`, che serve quando la cornice non c'è. */
+@media (max-width: 639px) {
+  /* In mezzo c'è il contenitore dell'animazione d'ingresso (template.tsx). */
+  [data-torna-cornice] + div:not([data-striscia]) > div:first-child,
+  [data-torna-cornice] + [data-striscia] + div > div:first-child {
+    padding-top: 0.5rem;
+  }
+}
+
 /* Sul telefono un tocco su un link o un pulsante non aspetta il doppio tocco
    per lo zoom (18/11/2026, giro mobile). Lo zoom con due dita resta. */
 @layer base {

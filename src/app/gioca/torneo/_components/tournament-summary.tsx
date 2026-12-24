@@ -130,7 +130,7 @@ export function TournamentSummary({
             </h2>
 
             <p className="text-sm text-muted-foreground mt-2">
-              Settimana #{weekNum} · {playedCount} mani giocate
+              {t("Settimana n. {n}", { n: weekNum })} · {t("{n} mani giocate", { n: playedCount })}
             </p>
 
             {/* Total tricks */}

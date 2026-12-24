@@ -351,7 +351,7 @@ export default function IstruttoriPage() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="class-desc" className="text-sm font-medium">
-                {t("Descrizione")} <span className="text-muted-foreground">(facoltativa)</span>
+                {t("Descrizione")} <span className="text-muted-foreground">({t("facoltativa")})</span>
               </label>
               <textarea
                 id="class-desc"

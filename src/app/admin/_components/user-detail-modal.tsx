@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 import { UserStatBox } from "./cards";
 import { buildUserActivity, daysSince, isFullTimestamp, last30Days, rankBy } from "@/lib/admin-stats";
-import { PROFILE_EMOJI, type LoginRecord, type UserRow } from "../_types";
+import { type LoginRecord, type UserRow } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Scheda di dettaglio di un singolo utente (modale). */
@@ -54,7 +54,7 @@ export function UserDetailModal({
               <div>
                 <h2 id="admin-user-dialog-title" className="text-xl font-bold">{u.display_name || "Anonimo"}</h2>
                 <div className="flex items-center gap-3 mt-1 text-sm text-white/80">
-                  <span>{PROFILE_EMOJI[u.profile_type]} {u.profile_type}</span>
+                  <span>{u.profile_type}</span>
                   {u.bbo_username && <span>BBO: {u.bbo_username}</span>}
                 </div>
                 {/* Link mailto: da qui si scrive all'utente senza passare per
@@ -78,8 +78,8 @@ export function UserDetailModal({
         {/* Stats grid */}
         <div className="p-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-            <UserStatBox label="XP" value={u.xp.toLocaleString("it-IT")} sub={`#${xpRank} su ${users.length}`} color="text-[#003DA5]" />
-            <UserStatBox label="Streak" value={u.streak > 0 ? `🔥 ${u.streak}` : "0"} sub={u.streak > 0 ? "giorni" : "—"} color="text-orange-500" />
+            <UserStatBox label="XP" value={u.xp.toLocaleString("it-IT")} sub={`#${xpRank} su ${users.length}`} color="text-primary" />
+            <UserStatBox label="Streak" value={u.streak > 0 ? `${u.streak}` : "0"} sub={u.streak > 0 ? "giorni" : "—"} color="text-orange-500" />
             <UserStatBox label="Mani giocate" value={u.hands_played.toLocaleString("it-IT")} sub={`#${handsRank} su ${users.length}`} color="text-emerald-600" />
             <UserStatBox label="Tempo in app" value={(u.total_minutes || 0) >= 60 ? `${Math.floor(u.total_minutes / 60)}h ${u.total_minutes % 60}m` : `${u.total_minutes || 0}m`} sub={daysSinceReg > 0 ? `${Math.round((u.total_minutes || 0) / daysSinceReg)} min/giorno` : "—"} color="text-violet-600" />
           </div>
@@ -103,7 +103,7 @@ export function UserDetailModal({
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t("Marketing")}</span>
                 <span className={`font-semibold ${u.marketing_consent === true ? "text-emerald-600" : u.marketing_consent === false ? "text-red-500" : "text-muted-foreground"}`}>
-                  {u.marketing_consent === true ? "✅ Accettato" : u.marketing_consent === false ? "❌ Rifiutato" : "Non chiesto"}
+                  {u.marketing_consent === true ? "Accettato" : u.marketing_consent === false ? "Rifiutato" : "Non chiesto"}
                 </span>
               </div>
               <div className="flex justify-between">

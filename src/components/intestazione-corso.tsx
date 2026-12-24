@@ -58,7 +58,7 @@ export function IntestazioneCorso() {
         </button>
         <Link href="/" aria-label={t("BridgeLab - Impara il Bridge giocando")} className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- SVG: next/image non ottimizza gli SVG */}
-          <img src="/logo-bridgelab.svg" alt="" className="h-8 w-auto" />
+          <img src="/logo-bridgelab.svg" alt="" className="dark:rounded-lg dark:bg-foreground dark:px-2 dark:py-1 h-8 w-auto" />
         </Link>
 
         <div className="ml-auto flex min-w-0 items-center gap-2">

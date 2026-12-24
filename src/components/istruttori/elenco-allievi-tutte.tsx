@@ -69,7 +69,7 @@ export function ElencoAllieviTutte({ classi }: { classi: ClassRoom[] }) {
   return (
     <section className="mb-8 rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Users className="h-5 w-5 text-figb" aria-hidden="true" />
+        <Users className="h-5 w-5 text-primary" aria-hidden="true" />
         <h2 className="font-semibold">{t("Allievi di tutte le classi")}</h2>
         {righe === null ? (
           <Button

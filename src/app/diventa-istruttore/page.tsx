@@ -183,7 +183,7 @@ function RequestForm({
       />
       {error && <p className="text-sm text-destructive">{error}</p>}
       <Button onClick={onSubmit} disabled={submitting} className="w-full sm:w-auto">
-        {submitting ? "Invio…" : "Invia richiesta"}
+        {submitting ? t("Invio…") : t("Invia richiesta")}
       </Button>
     </div>
   );

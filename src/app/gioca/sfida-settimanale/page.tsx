@@ -201,14 +201,14 @@ export default function SfidaSettimanale() {
                   {/* Hand info */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-foreground truncate">
-                      Mano {i + 1}: {hand.title}
+                      {t("Mano {n}", { n: i + 1 })}: {t(hand.title)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Contratto {contrattoLeggibile(hand.contract)} · Lezione {getLessonDisplayNumber(hand.lesson)}
+                      {t("Contratto")} {contrattoLeggibile(hand.contract)} · {t("Lezione {n}", { n: getLessonDisplayNumber(hand.lesson) })}
                     </p>
                     {isPlayed && completedData && (
                       <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                        +{completedData.xpGained} XP · Punteggio: {completedData.score}
+                        +{completedData.xpGained} XP · {t("Punteggio")}: {completedData.score}
                       </p>
                     )}
                   </div>
@@ -218,7 +218,7 @@ export default function SfidaSettimanale() {
                     <Button
                       onClick={() => setCurrentHandIndex(i)}
                       size="sm"
-                      className="rounded-xl bg-figb hover:bg-figb-dark font-bold text-xs h-9 px-4 shrink-0"
+                      className="rounded-xl bg-figb text-white hover:bg-figb-dark font-bold text-xs h-9 px-4 shrink-0"
                     >
                       <Play className="w-3.5 h-3.5 mr-1" />
                       {t("Gioca")}
@@ -238,7 +238,7 @@ export default function SfidaSettimanale() {
       </div>
 
       {/* Tips */}
-      <div className="px-4 mt-6">
+      <div className={challenge.tips.length ? "px-4 mt-6" : "hidden"}>
         <div className="mx-auto max-w-6xl">
           <div className="bg-card rounded-2xl p-5 shadow-sm border border-border">
             <h2 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">

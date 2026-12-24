@@ -87,7 +87,7 @@ export function SceltaPosto({
 
   const chiSiede = (posto: Position): string | null => {
     const id = Object.keys(postiOccupati).find((k) => postiOccupati[k] === posto);
-    return id ? (nomi.get(id) ?? "Un compagno") : null;
+    return id ? (nomi.get(id) ?? t("Un compagno")) : null;
   };
   const mioPosto = ioSono ? postiOccupati[ioSono] : undefined;
 

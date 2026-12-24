@@ -58,7 +58,7 @@ export function StrisciaWrapped({ percorso }: { percorso: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-3">
+    <div data-striscia className="mx-auto w-full max-w-6xl px-4 pt-3">
       <div className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-card px-4 py-3 shadow-sm">
         <Sparkles className="size-5 shrink-0 text-gold-dark" aria-hidden="true" />
         <Link href="/wrapped" className="min-w-0 flex-1 font-semibold text-foreground text-pretty hover:underline">

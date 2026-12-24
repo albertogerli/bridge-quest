@@ -171,7 +171,7 @@ function ClassiContent() {
               className="w-full rounded-md border border-border bg-background px-3 py-2 text-center font-mono text-lg font-semibold uppercase tracking-[0.4em] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:max-w-[200px]"
             />
             <Button onClick={handleJoin} disabled={joining || code.trim().length < 6}>
-              {joining ? "Iscrizione…" : "Iscriviti"}
+              {joining ? t("Iscrizione…") : t("Iscriviti")}
             </Button>
           </div>
           {joinError && <p className="mt-2 text-sm text-destructive">{joinError}</p>}

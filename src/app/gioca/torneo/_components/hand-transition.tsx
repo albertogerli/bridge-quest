@@ -62,7 +62,7 @@ export function HandTransition({
               ))}
             </div>
             <p className="text-xs font-bold text-muted-foreground">
-              {completedCount} / {totalHands} mani completate
+              {t("{n}/{m} mani completate", { n: completedCount, m: totalHands })}
             </p>
           </div>
 

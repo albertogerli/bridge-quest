@@ -89,7 +89,7 @@ export function AsdDistributionPanel({
                         {row.lowEngagement && (
                           <span className="text-xs font-bold text-orange-600 bg-orange-100 rounded-full px-2 py-0.5">RIATTIVARE</span>
                         )}
-                        <span className="text-sm font-bold text-[#003DA5]">{row.count}</span>
+                        <span className="text-sm font-bold text-primary">{row.count}</span>
                       </div>
                     </div>
 

@@ -250,17 +250,17 @@ function SmazzataBrowserContent() {
                     >
                       Board {smazzata.board}
                     </Badge>
-                    <span className="text-lg font-bold text-emerald-dark">
+                    <span className="text-lg font-bold text-emerald-dark dark:text-emerald-300">
                       {contrattoLeggibile(smazzata.contract)}
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-foreground/80 leading-tight mt-1 mb-1 line-clamp-2">
-                    {smazzata.title}
+                    {t(smazzata.title)}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Dich: {smazzata.declarer === "north" ? "N" : smazzata.declarer === "south" ? "S" : smazzata.declarer === "east" ? "E" : "O"}
+                    {t("Dich:")} {smazzata.declarer === "north" ? "N" : smazzata.declarer === "south" ? "S" : smazzata.declarer === "east" ? "E" : t("O")}
                     {" · "}
-                    {tricksNeeded} prese
+                    {t("{n} prese", { n: tricksNeeded })}
                   </p>
                 </button>
               </motion.div>
@@ -631,7 +631,7 @@ function PlayingView({
         indietro={onBack}
         etichettaIndietro={t("Torna alle smazzate")}
         occhiello={`${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)} · ${t("Mano")} ${smazzata.board}`}
-        titolo={smazzata.title}
+        titolo={t(smazzata.title)}
         prima={
           <>
             {smazzata.biddingUnderReview && (

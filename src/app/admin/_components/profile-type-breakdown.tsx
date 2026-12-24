@@ -1,6 +1,6 @@
 "use client";
 
-import { PROFILE_EMOJI, type Stats } from "../_types";
+import { type Stats } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Ripartizione degli iscritti per tipo di profilo. */
@@ -17,7 +17,6 @@ export function ProfileTypeBreakdown({ stats }: { stats: Stats | null }) {
           const pct = stats && stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
           return (
             <div key={type} className="flex items-center gap-3">
-              <span className="text-2xl">{PROFILE_EMOJI[type]}</span>
               <div className="flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-bold text-foreground">{count}</span>

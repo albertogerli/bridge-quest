@@ -408,7 +408,7 @@ export default function LicitaPage() {
     return (
       <div className="min-h-screen px-4 py-12 max-w-sm mx-auto text-center">
         <h1 className="text-2xl font-bold font-display mb-2">{t("Finito")}</h1>
-        <p className="text-4xl font-bold text-figb my-6 flex items-center justify-center gap-2">
+        <p className="text-4xl font-bold text-primary my-6 flex items-center justify-center gap-2">
           {stelleTotali}
           <Stelle quante={Math.min(3, stelleTotali)} className="[&_svg]:w-7 [&_svg]:h-7" />
         </p>
