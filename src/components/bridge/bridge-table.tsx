@@ -350,7 +350,7 @@ export function BridgeTable({
         background: cosmetics.tableBg,
         // IL TAVOLO STA NELLO SCHERMO, senza scorrere fra il morto e la mano
         // (controllo esterno, 28/09/2026): l'altezza segue quella visibile.
-        ...(pieno ? {} : { height: "clamp(27rem, calc(100svh - 13rem), 54rem)" }),
+        ...(pieno ? {} : { height: "clamp(25rem, calc(100svh - 19rem), 54rem)" }),
         ["--carta-w" as string]: `${d.carta}px`,
         ["--centro" as string]: `translate3d(${L / 2 - d.carta / 2}px, ${latoY - (d.carta * RAPPORTO) / 2}px, 0) scale(.6)`,
       }}

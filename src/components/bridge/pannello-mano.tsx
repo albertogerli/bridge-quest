@@ -5,6 +5,8 @@ import { ChevronDown, X } from "lucide-react";
 import type { Position, Trick, TrickPlay } from "@/lib/bridge-engine";
 import type { BiddingData } from "@/lib/catalog";
 import { BiddingPanel } from "@/components/bridge/bidding-panel";
+import { SegnoSeme } from "@/components/bridge/faccia-carta";
+import { suitAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /**
@@ -21,12 +23,6 @@ import { useT } from "@/contexts/traduzioni-provider";
  */
 
 const COLONNE: Position[] = ["west", "north", "east", "south"];
-const SEMI: Record<string, { s: string; c: string }> = {
-  spade: { s: "♠", c: "suit-spade" },
-  heart: { s: "♥", c: "suit-heart" },
-  diamond: { s: "♦", c: "suit-diamond" },
-  club: { s: "♣", c: "suit-club" },
-};
 
 export interface PannelloManoProps {
   /** Le prese finite. */
@@ -111,7 +107,7 @@ export function PannelloMano({ prese, presaInCorso, licita, intestazione, soloUl
                         {g ? (
                           <span className={`${primo ? "underline decoration-muted-foreground/50 underline-offset-4" : ""}`}>
                             {g.card.rank}
-                            <span className={SEMI[g.card.suit].c}>{SEMI[g.card.suit].s}</span>
+                            <span style={{ color: `var(--seme-${g.card.suit})` }}><SegnoSeme seme={g.card.suit} className="ml-px inline-block size-[0.85em] align-[-0.06em]" /><span className="sr-only">{suitAriaLabel(g.card.suit)}</span></span>
                           </span>
                         ) : (
                           <span className="text-muted-foreground/50">·</span>

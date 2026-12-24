@@ -17,6 +17,9 @@ import { BenvenutoCorso } from "@/components/classi/benvenuto-corso";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { BookOpen, ChevronRight, FileText, MessageSquareText, Users } from "lucide-react";
+import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
+import { useNascosti } from "@/hooks/use-permessi";
+import { useSmazzate } from "@/store/use-smazzate-store";
 import { CompitoInEvidenza } from "@/components/home/compito-in-evidenza";
 
 /**
@@ -46,6 +49,9 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
   const { lingua } = useLingua();
   const { classes } = useEnrolledClasses();
   const { courses } = useCatalog();
+  const { playable, isLoaded: smazzateCaricate } = useSmazzate();
+  const { nascosti, pronto } = useNascosti();
+  const manoAperta = smazzateCaricate && pronto && !nascosti.has("/gioca") && !nascosti.has("/gioca/mano-del-giorno");
   const [compiti, setCompiti] = useState<Map<string, Assignment[]>>(new Map());
   const [fatti, setFatti] = useState<Map<string, Set<string>>>(new Map());
   /** Per compito, le mani su cui l'insegnante ha scritto qualcosa di non ancora visto. */
@@ -190,6 +196,8 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
               conClasse={piuCorsi}
             />
           )}
+          {/* Compiti finiti: la home non resta vuota, se il corso lascia giocare. */}
+          {!primo && manoAperta && <ManoDelGiornoTessera pool={playable} />}
           {altri.length > 0 && (
             <section>
               <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Dopo")}</h2>

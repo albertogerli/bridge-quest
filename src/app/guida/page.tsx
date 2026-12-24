@@ -18,7 +18,6 @@ const fadeUp = {
 };
 
 interface Feature {
-  emoji: string;
   title: string;
   desc: string;
   href?: string;
@@ -27,7 +26,6 @@ interface Feature {
 
 interface Section {
   id: string;
-  emoji: string;
   title: string;
   intro: string;
   features: Feature[];
@@ -36,27 +34,23 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     id: "primi-passi",
-    emoji: "🚀",
     title: "Primi passi",
     intro:
       "Mai giocato a bridge? Nessun problema: in 5 minuti giochi la tua prima mano, senza regole da studiare prima.",
     features: [
       {
-        emoji: "🃏",
         title: "Prima Mano",
         desc: "Il punto di partenza: giochi subito una mano vera, guidato carta per carta. Niente teoria, solo gioco.",
         href: "/prima-mano",
         cta: "Gioca la tua prima mano",
       },
       {
-        emoji: "🎓",
         title: "MiniBridge",
         desc: "Una mano completa senza la licita: conti i punti, scegli il contratto e giochi. Il ponte perfetto verso il bridge vero.",
         href: "/gioca/minibridge",
         cta: "Prova MiniBridge",
       },
       {
-        emoji: "📚",
         title: "Corso di Primo Livello",
         desc: "Il primo dei 4 corsi: lezioni brevi con quiz, pensate per chi parte da zero. Ogni modulo si sblocca col precedente.",
         href: "/lezioni",
@@ -66,31 +60,26 @@ const SECTIONS: Section[] = [
   },
   {
     id: "impara",
-    emoji: "🎓",
     title: "Impara",
     intro:
       "Il percorso di studio: corsi, lezioni con quiz, mani guidate e gli strumenti per fissare quello che impari.",
     features: [
       {
-        emoji: "📚",
         title: "Corsi e lezioni",
         desc: "4 corsi progressivi (Fiori, Quadri, Cuori gioco e licita). Ogni lezione ha moduli teorici, quiz e smazzate da giocare.",
         href: "/lezioni",
       },
       {
-        emoji: "🎬",
         title: "Mani guidate",
         desc: "Il Maestro gioca con te: a ogni presa ti spiega perché una carta è giusta o sbagliata.",
         href: "/gioca/mano-guidata",
       },
       {
-        emoji: "🔁",
         title: "Ripasso intelligente",
         desc: "Le domande che sbagli (e gli errori che fai giocando!) tornano al momento giusto, con la ripetizione spaziata. Controlla qui ogni tanto: è il modo più rapido per migliorare.",
         href: "/ripasso",
       },
       {
-        emoji: "📄",
         title: "Dispense e Glossario",
         desc: "Materiale da scaricare e tutti i termini del bridge spiegati in parole semplici.",
         href: "/glossario",
@@ -99,37 +88,31 @@ const SECTIONS: Section[] = [
   },
   {
     id: "gioca",
-    emoji: "🎮",
     title: "Gioca",
     intro:
       "Tutti i modi per metterti alla prova: dalla mano quotidiana ai minigiochi che allenano una singola abilità.",
     features: [
       {
-        emoji: "🎯",
         title: "Mano del Giorno",
         desc: "Ogni giorno una mano nuova, uguale per tutti. Alla fine scopri come sei andato rispetto al resto del campo.",
         href: "/gioca/mano-del-giorno",
       },
       {
-        emoji: "♠️",
         title: "Smazzate",
-        desc: "Le mani delle lezioni, da giocare quando vuoi. Hai un piano di gioco da scegliere prima della prima carta, aiuti progressivi (💡 tre livelli, dall'indizio alla carta consigliata), la possibilità di ritirare una carta in modalità pratica e di reclamare le prese quando la mano è fatta.",
+        desc: "Le mani delle lezioni, da giocare quando vuoi. Hai un piano di gioco da scegliere prima della prima carta, aiuti progressivi (tre livelli, dall'indizio alla carta consigliata), la possibilità di ritirare una carta in modalità pratica e di reclamare le prese quando la mano è fatta.",
         href: "/gioca/smazzata",
       },
       {
-        emoji: "🧩",
         title: "Su cosa lavorare",
         desc: "A fine mano l'app riconosce gli errori tipici (un taglio mancato, una vincente scartata…) e li aggiunge al tuo ripasso, collegandoli alla lezione giusta.",
         href: "/ripasso",
       },
       {
-        emoji: "⚡",
         title: "Minigiochi",
-        desc: "Quiz Lampo, Conta Veloce, Impasse o Drop?, Trova l'Errore, Memory, Dichiara!, Pratica Licita e il nuovo Segnali in Difesa: 2 minuti per allenare un'abilità precisa.",
+        desc: "Quiz Lampo, Conta Veloce, Impasse o Drop?, Trova l'Errore, Memory, Dichiara!, Pratica Licita e Segnali in Difesa: due minuti per allenare un'abilità precisa.",
         href: "/gioca",
       },
       {
-        emoji: "⚔️",
         title: "Sfide e classifiche",
         desc: "La Sfida Settimanale, le sfide con gli amici e la classifica generale: il bridge è più bello in compagnia.",
         href: "/classifica",
@@ -138,19 +121,16 @@ const SECTIONS: Section[] = [
   },
   {
     id: "scuola",
-    emoji: "🏫",
     title: "Scuola e classi",
     intro:
       "BridgeLab funziona anche come classe virtuale, per chi segue un corso in un circolo o con un insegnante.",
     features: [
       {
-        emoji: "🧑‍🎓",
         title: "Per gli allievi",
         desc: "Entri nella classe con il codice del tuo insegnante, giochi le mani assegnate come compito, chatti con i compagni e vedi la classifica di classe.",
         href: "/classi",
       },
       {
-        emoji: "👨‍🏫",
         title: "Per gli insegnanti",
         desc: "Il Portale Insegnanti: crei classi, assegni compiti (anche importando le tue smazzate da file PBN), rivedi le mani giocate carta per carta e scopri gli errori ricorrenti di ogni allievo.",
         href: "/diventa-istruttore",
@@ -160,30 +140,25 @@ const SECTIONS: Section[] = [
   },
   {
     id: "progressi",
-    emoji: "📈",
     title: "Progressi e profilo",
     intro: "Tutto quello che fai lascia un segno: punti, serie, obiettivi e ricompense.",
     features: [
       {
-        emoji: "⭐",
         title: "XP e livelli",
         desc: "Ogni quiz, mano o minigioco ti dà punti esperienza. Salendo di livello sblocchi nuove ricompense.",
         href: "/profilo",
       },
       {
-        emoji: "🔥",
         title: "Streak",
         desc: "Gioca almeno una volta al giorno e la tua serie cresce. Nel negozio trovi i congela-streak per i giorni di pausa.",
         href: "/profilo",
       },
       {
-        emoji: "🎯",
         title: "Obiettivi settimanali",
         desc: "Ogni settimana piccole missioni (quiz, mani, XP…) con bonus alla fine.",
         href: "/obiettivi",
       },
       {
-        emoji: "🃏",
         title: "Collezione e negozio",
         desc: "Carte da collezionare giocando e un negozio dove spendere i punti guadagnati.",
         href: "/collezione",
@@ -199,11 +174,15 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Non ho mai giocato a bridge. Da dove comincio?",
-    a: "Da Prima Mano: giochi subito una mano vera, guidato passo passo. Poi MiniBridge e il Corso di Primo Livello. L'app ti suggerisce sempre il prossimo passo nella sezione Impara.",
+    a: "Da Prima Mano: giochi subito una mano vera, guidato passo passo. Poi MiniBridge e il Corso di Primo Livello. L'app ti suggerisce sempre il prossimo passo nella sezione Percorso.",
   },
   {
-    q: "Cosa fa la lampadina 💡 durante una mano?",
+    q: "Cosa fa la lampadina durante una mano?",
     a: "Sono gli aiuti progressivi: il primo tocco dà un indizio generale, il secondo restringe la scelta, il terzo indica la carta consigliata. Usarli costa un po' di XP, ma è il modo migliore per imparare quando sei bloccato.",
+  },
+  {
+    q: "Come cambio il modo di giocare le carte?",
+    a: "In Impostazioni, alla voce «Al tavolo»: un tocco o due per giocare la carta, due o quattro colori per i semi, il ritmo e la bravura degli avversari, suoni e vibrazione.",
   },
   {
     q: "Ho giocato una carta per sbaglio, posso ritirarla?",
@@ -219,7 +198,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Seguo un corso in un circolo: come uso l'app con la mia classe?",
-    a: "Chiedi al tuo insegnante il codice della classe e inseriscilo nella sezione Scuola. Da lì trovi i compiti assegnati, la chat e la classifica di classe.",
+    a: "Chiedi al tuo insegnante il codice della classe e inseriscilo nella sezione Classe. Da lì trovi i compiti assegnati, la chat e la classifica di classe.",
   },
   {
     q: "Posso usare BridgeLab su telefono e tablet?",
@@ -268,20 +247,20 @@ export default function GuidaPage() {
                 href={`#${s.id}`}
                 className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
               >
-                {s.emoji} {t(s.title)}
+                {t(s.title)}
               </a>
             ))}
             <a
               href="#faq"
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
-              ❓ Domande frequenti
+              {t("Domande frequenti")}
             </a>
             <button
               onClick={rewatchTour}
               className="rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-transform active:scale-95"
             >
-              ✨ Rivedi il tour di benvenuto
+              {t("Rivedi il tour di benvenuto")}
             </button>
           </div>
         </motion.div>
@@ -299,7 +278,6 @@ export default function GuidaPage() {
               transition={{ delay: si * 0.03 }}
             >
               <div className="mb-1 flex items-center gap-2">
-                <span className="text-2xl">{section.emoji}</span>
                 <h2 className="font-display text-2xl font-bold text-foreground">
                   {t(section.title)}
                 </h2>
@@ -311,7 +289,6 @@ export default function GuidaPage() {
                   const inner = (
                     <div className="card-clean card-interactive flex h-full flex-col rounded-2xl bg-card p-4">
                       <div className="mb-1.5 flex items-center gap-2">
-                        <span className="text-xl">{f.emoji}</span>
                         <h3 className="text-[15px] font-semibold text-foreground">{t(f.title)}</h3>
                       </div>
                       <p className="flex-1 text-[13px] leading-relaxed text-muted-foreground">{t(f.desc)}</p>
@@ -413,7 +390,7 @@ export default function GuidaPage() {
               href="/gioca"
               className="rounded-xl border border-border px-5 py-2.5 text-sm font-bold transition-colors hover:bg-muted"
             >
-              🎮 Vai a Gioca
+              {t("Vai a Gioca")}
             </Link>
           </div>
         </motion.div>

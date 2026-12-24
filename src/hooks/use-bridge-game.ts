@@ -18,6 +18,7 @@ import { preseDelDichiarante } from "@/lib/dds-table";
 import { useSounds } from "@/hooks/use-sounds";
 import type { Vulnerability, BiddingData } from "@/lib/catalog";
 import { checkBenHealth, benPlay } from "@/lib/ben-client";
+import { misuraMano } from "@/lib/misura-mani";
 import { reportError } from "@/lib/report-error";
 import { leggiManoInCorso, salvaManoInCorso, scordaManoInCorso, firmaMano } from "@/lib/mano-in-corso";
 import { leggiPreferenza } from "@/lib/preferenze-gioco";
@@ -398,6 +399,10 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameState?.currentPlayer, gameState?.currentTrick.length, phase]);
 
+  useEffect(() => {
+    if (phase === "finished") misuraMano("finita");
+  }, [phase]);
+
   const startGame = useCallback(() => {
     const state = createGame(
       config.hands,
@@ -409,6 +414,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
     historyRef.current = [];
     scordaManoInCorso();
     setRipresa(null);
+    misuraMano("iniziata");
     gameStateRef.current = state;
     setClaimStatus(null);
     setGameState(state);
@@ -457,6 +463,7 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
       return startGame();
     }
     historyRef.current = ripresa;
+    misuraMano("ripresa");
     gameStateRef.current = state;
     setRipresa(null);
     setClaimStatus(null);

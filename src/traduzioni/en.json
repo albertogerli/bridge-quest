@@ -3859,5 +3859,13 @@
   "Esperto": "Expert",
   "Prossima lega: {lega}": "Next league: {lega}",
   "Non perdere la striscia": "Don't break your streak",
-  "Avvisi attivi! Li vedrai mentre giochi.": "Alerts on! You'll see them while you play."
+  "Avvisi attivi! Li vedrai mentre giochi.": "Alerts on! You'll see them while you play.",
+  "Rivedi il tour di benvenuto": "Watch the welcome tour again",
+  "Le mani delle lezioni, da giocare quando vuoi. Hai un piano di gioco da scegliere prima della prima carta, aiuti progressivi (tre livelli, dall'indizio alla carta consigliata), la possibilità di ritirare una carta in modalità pratica e di reclamare le prese quando la mano è fatta.": "The lesson hands, to play whenever you like. You choose a game plan before the first card, with progressive hints (three levels, from a clue to the recommended card), the chance to take back a card in practice mode, and to claim the tricks when the hand is made.",
+  "Quiz Lampo, Conta Veloce, Impasse o Drop?, Trova l'Errore, Memory, Dichiara!, Pratica Licita e Segnali in Difesa: due minuti per allenare un'abilità precisa.": "Quick Quiz, Speed Count, Finesse or Drop?, Find the Mistake, Memory, Bid!, Bidding Practice and Defensive Signals: 2 minutes to train one specific skill.",
+  "Cosa fa la lampadina durante una mano?": "What does the light bulb do during a hand?",
+  "Chiedi al tuo insegnante il codice della classe e inseriscilo nella sezione Classe. Da lì trovi i compiti assegnati, la chat e la classifica di classe.": "Ask your teacher for the class code and enter it in the Class section. From there you'll find the assigned homework, the chat and the class leaderboard.",
+  "Da Prima Mano: giochi subito una mano vera, guidato passo passo. Poi MiniBridge e il Corso di Primo Livello. L'app ti suggerisce sempre il prossimo passo nella sezione Percorso.": "With First Hand: you play a real hand right away, guided step by step. Then MiniBridge and the First Level Course. The app always suggests the next step in the Path section.",
+  "Come cambio il modo di giocare le carte?": "How do I change the way cards are played?",
+  "In Impostazioni, alla voce «Al tavolo»: un tocco o due per giocare la carta, due o quattro colori per i semi, il ritmo e la bravura degli avversari, suoni e vibrazione.": "In Settings, under “At the table”: one or two taps to play a card, two or four suit colors, the opponents' pace and skill, sounds and vibration."
 }
