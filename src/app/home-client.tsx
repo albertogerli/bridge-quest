@@ -541,6 +541,9 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
         )}
       </div>
 
+      {/* Prima le carte, poi lo studio: la mano di oggi è già sul tavolo, a tutta larghezza. */}
+      {!principiante && <div className="mt-6"><ManoDelGiornoTessera pool={manoPool} scena /></div>}
+
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-6">
           <div className="grid gap-3 empty:hidden">{avvisi}</div>
@@ -548,8 +551,6 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
             <PrimoPasso primaManoDaFare={notOnboarded} nextModule={nextModule} />
           ) : (
             <>
-              {/* Prima le carte, poi lo studio: la mano di oggi è già sul panno. */}
-              <ManoDelGiornoTessera pool={manoPool} />
               <RiprendiLezione hasStarted={hasStarted} nextModule={nextModule} />
               {richiesta === "ospite" && <GuestLoginReminder />}
               {hasStarted && !isGuidedMode && <SuggestedNextStep />}

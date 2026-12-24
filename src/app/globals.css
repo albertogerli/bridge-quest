@@ -90,7 +90,8 @@
 
 :root {
   --radius: 1rem;
-  --background: #F7F5F0;
+  /* Bianco freddo dal 24/12/2026: l'avorio accanto a panno e smalto ingialliva. */
+  --background: #f2f4f8;
   --foreground: #1a1a2e;
   --card: #ffffff;
   --card-foreground: #1a1a2e;
@@ -98,17 +99,16 @@
   --popover-foreground: #1a1a2e;
   --primary: #003DA5;
   --primary-foreground: #ffffff;
-  --secondary: #f0f1f4;
+  --secondary: #e7ebf1;
   --secondary-foreground: #1a1a2e;
-  --muted: #f0f1f4;
-  /* WCAG AA: #64748b dava 4.37:1 sull'avorio #F7F5F0 (sotto la soglia 4.5).
-     #5b6779 porta il testo secondario a 5.26:1 su avorio e 5.74:1 su bianco. */
-  --muted-foreground: #5b6779;
+  --muted: #e7ebf1;
+  /* WCAG AA (4.5:1) sul fondo e su `muted`, che è più scuro. */
+  --muted-foreground: #556173;
   --accent: #c8a44e;
   --accent-foreground: #1a1a2e;
   --destructive: #be123c;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
+  --border: #dde2ea;
+  --input: #dde2ea;
   --ring: #003DA5;
   --chart-1: #003DA5;
   --chart-2: #0052CC;

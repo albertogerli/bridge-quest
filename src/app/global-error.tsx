@@ -29,7 +29,7 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#F7F5F0",
+          backgroundColor: "#f2f4f8",
           fontFamily:
             "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
           color: "#1a1a2e",

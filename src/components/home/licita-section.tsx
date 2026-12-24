@@ -57,13 +57,13 @@ export function LicitaSection() {
           {t("Tutti i giochi")}
         </Link>
       </div>
-      <ul className="mt-3 divide-y divide-border border-t border-border">
+      <ul className="mt-3 divide-y divide-border border-t border-border xl:grid xl:grid-cols-3 xl:divide-x xl:divide-y-0">
         {PORTE.map((p) => (
           <li key={p.href}>
-            <Link href={p.href} className="flex min-h-16 items-center gap-4 px-4 py-2.5 transition-colors hover:bg-muted/40">
-              <Gettone nome={p.icona} className="size-14" />
+            <Link href={p.href} className="group flex min-h-16 items-center gap-4 px-4 py-2.5 transition-colors hover:bg-muted/40 xl:h-full xl:flex-col xl:gap-3 xl:px-5 xl:py-6 xl:text-center">
+              <Gettone nome={p.icona} className="size-14 transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none xl:size-28" />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2 xl:flex-wrap xl:justify-center">
                   <span className="text-lg font-semibold leading-tight">{t(p.titolo)}</span>
                   {p.nuovo && (
                     <span className="rounded-full bg-gold/25 px-2 py-0.5 text-xs font-bold text-foreground">{t("Nuovo")}</span>
@@ -71,7 +71,7 @@ export function LicitaSection() {
                 </span>
                 <span className="block text-sm text-muted-foreground text-pretty">{t(p.desc)}</span>
               </span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground xl:hidden" aria-hidden="true" />
             </Link>
           </li>
         ))}

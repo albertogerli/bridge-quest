@@ -127,7 +127,7 @@ export default function GiocaPage() {
     <div className="px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pt-10">
       <h1 className="mb-3 font-display text-3xl font-bold lg:mb-6 lg:text-4xl">{t("Gioca")}</h1>
       <AvvisoRichiesteAmicizia className="mb-4" />
-      <div className="lg:max-w-2xl"><ManoDelGiornoTessera pool={playableSmazzate} /></div>
+      <ManoDelGiornoTessera pool={playableSmazzate} scena />
       {gruppi.map((g) => <Gruppo key={g.titolo} titolo={g.titolo} voci={g.voci.filter((v) => !sociali.has(v.href))} />)}
     </div>
   );

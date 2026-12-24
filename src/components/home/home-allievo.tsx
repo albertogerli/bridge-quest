@@ -174,45 +174,49 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
         </p>
       </header>
 
+      {/* Cosa fare, a tutta larghezza: sul computer è la scena del tavolo. */}
+      <div className="mb-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:mb-10">
+      <AvvisoInsegnante compiti={compiti} novita={novita} classi={piuCorsi ? attivi : []} />
+      {!primo ? (
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Da fare adesso")}</p>
+          <p className="mt-2 text-muted-foreground">{t("Niente da fare in questo momento. Te lo diremo quando arriva.")}</p>
+        </section>
+      ) : (
+        /* «Riprendi» solo a chi ha cominciato: era scritto anche su un
+           compito mai aperto (Trevissoi, feedback 5). */
+        <CompitoInEvidenza
+          assignment={primo.assignment}
+          classe={primo.classe}
+          giocate={giocateDi(primo.assignment)}
+          prossima={primo.assignment.smazzata_ids.find((id) => !fatti.get(primo.assignment.id)?.has(id)) ?? null}
+          conClasse={piuCorsi}
+        />
+      )}
+      {/* Compiti finiti: la home non resta vuota, se il corso lascia giocare. */}
+      {!primo && manoAperta && <ManoDelGiornoTessera pool={playable} scena />}
+      </div>
+
       {/* minmax(0, …): una colonna di griglia senza minimo si allarga quanto la
           sua parola più lunga, e sul telefono la home usciva di 140 pixel dallo
           schermo (titoli dei compiti e del corso tagliati a destra). */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
-        {/* ── Da fare adesso ─────────────────────────────────────────────── */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <AvvisoInsegnante compiti={compiti} novita={novita} classi={piuCorsi ? attivi : []} />
-          {!primo ? (
-            <section className="rounded-2xl border border-border bg-card p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Da fare adesso")}</p>
-              <p className="mt-2 text-muted-foreground">{t("Niente da fare in questo momento. Te lo diremo quando arriva.")}</p>
-            </section>
-          ) : (
-            /* «Riprendi» solo a chi ha cominciato: era scritto anche su un
-               compito mai aperto (Trevissoi, feedback 5). */
-            <CompitoInEvidenza
-              assignment={primo.assignment}
-              classe={primo.classe}
-              giocate={giocateDi(primo.assignment)}
-              prossima={primo.assignment.smazzata_ids.find((id) => !fatti.get(primo.assignment.id)?.has(id)) ?? null}
-              conClasse={piuCorsi}
-            />
-          )}
-          {/* Compiti finiti: la home non resta vuota, se il corso lascia giocare. */}
-          {!primo && manoAperta && <ManoDelGiornoTessera pool={playable} />}
+        {/* ── Dopo ───────────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 empty:hidden">
           {altri.length > 0 && (
             <section>
-              <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Dopo")}</h2>
-              <ul className="divide-y divide-border">
+              <h2 className="mb-3 font-display text-2xl font-bold">{t("Dopo")}</h2>
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
                 {altri.map(({ assignment, classe }) => {
                   const giocate = giocateDi(assignment);
                   return (
                     <li key={assignment.id}>
                       <Link
                         href={`/classi/${classe.id}/compito/${assignment.id}`}
-                        className="flex min-h-14 items-center gap-3 py-3"
+                        className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-sm transition-shadow hover:shadow-md"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{assignment.title}</span>
+                          <span className="block truncate text-lg font-semibold">{assignment.title}</span>
                           <span className="block text-sm text-muted-foreground tabular-nums">
                             {piuCorsi ? `${classe.name} · ` : ""}
                             {giocate === 0
@@ -241,7 +245,7 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
             if (righe.length === 0) return null;
             return (
               <section key={classe.id}>
-                <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="mb-1 font-display text-2xl font-bold">
                   {piuCorsi ? classe.name : t("Il tuo percorso")}
                 </h2>
                 <ol className="divide-y divide-border">
@@ -290,7 +294,7 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
 
           {/* ── Materiali e classe ─────────────────────────────────────── */}
           <section>
-            <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("Per il corso")}</h2>
+            <h2 className="mb-1 font-display text-2xl font-bold">{t("Per il corso")}</h2>
             <ul className="divide-y divide-border">
               {attivi.map((c) => (
                 // La classe viaggia nell'indirizzo: chi ci torna da un link non deve
