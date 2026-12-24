@@ -17,7 +17,7 @@ export function ScenaTavolo({ sopra, titolo, carte, etichetta, children }: {
   children: ReactNode;
 }) {
   return (
-    <section className="relative isolate hidden overflow-hidden rounded-[2rem] px-8 py-9 text-center text-white shadow-2xl lg:block">
+    <section className="relative isolate hidden overflow-hidden rounded-[2rem] bg-panno-scuro px-8 py-9 text-center text-white shadow-2xl lg:block">
       <Image src="/3d/panno-largo.webp" alt="" fill unoptimized className="-z-10 origin-[50%_60%] scale-[1.32] object-cover object-[50%_60%]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-transparent to-black/40" />
       <p className="text-lg font-semibold text-white/90">{sopra}</p>
