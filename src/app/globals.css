@@ -277,6 +277,11 @@
   background: radial-gradient(120% 100% at 50% 0%, #13704B 0%, #0E5A3C 50%, #0A4630 100%);
 }
 
+/* Il velluto della bacheca: medaglie e premi. */
+.velluto-bg {
+  background: radial-gradient(110% 90% at 50% 0%, #17408f 0%, #0d2a66 50%, #081a42 100%);
+}
+
 /* Card table felt - for the play area only */
 .felt-bg {
   background: radial-gradient(ellipse at 50% 40%, #16a34a 0%, #15803d 40%, #14532d 100%);

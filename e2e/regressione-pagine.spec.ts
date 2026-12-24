@@ -281,20 +281,20 @@ test.describe("regressione pagine monolitiche", () => {
     await expect(
       page.getByTestId("profilo-stat-moduli"),
       "il riquadro dei moduli non mostra un numero"
-    ).toHaveText(/^\d+\s*Moduli$/);
+    ).toHaveText(/^Moduli\s*[\d.]+$/);
     await expect(
       page.getByTestId("profilo-stat-mani"),
       "il riquadro delle mani non mostra un numero"
-    ).toHaveText(/^\d+\s*Mani$/);
+    ).toHaveText(/^Mani\s*[\d.]+$/);
     await expect(
       page.getByTestId("profilo-stat-completato"),
       "il riquadro del completamento non mostra una percentuale"
-    ).toHaveText(/^\d+%\s*Completato$/);
+    ).toHaveText(/^Completato\s*\d+%$/);
 
     // Sezioni principali presenti (il refactoring non deve perderne pezzi).
     await expect(
-      page.getByRole("heading", { name: "Badge Collezionati" }),
-      "manca la sezione «Badge Collezionati» su /profilo"
+      page.getByRole("heading", { name: "Le tue medaglie" }),
+      "manca la sezione «Le tue medaglie» su /profilo"
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Progresso per Corso" }),

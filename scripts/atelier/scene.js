@@ -1,0 +1,90 @@
+/** Le inquadrature dello studio. Ognuna restituisce scena, camera e, se si muove, `muovi(t)` con t da 0 a 1. */
+const luce = (THREE, w, h, colore, forza, pos, verso = [0, 0, 0]) => { const l = new THREE.RectAreaLight(colore, forza, w, h); l.position.set(...pos); l.lookAt(...verso); return l; };
+
+/** Lo sfondo che si riflette: una stanza calda e scura, due finestre di luce. */
+function ambiente(THREE, forza = 1, tinte = ["#1a2420", "#0a100d"]) {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, tinte[0]); g.addColorStop(1, tinte[1]); x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
+  const macchia = (a, b, w, h, col) => { x.save(); x.filter = "blur(14px)"; x.fillStyle = col; x.fillRect(a, b, w, h); x.restore(); };
+  macchia(140, 70, 210, 110, "#fff3dc"); macchia(620, 40, 260, 70, "#ffe2b0"); macchia(880, 200, 60, 180, "#cfe0ff"); macchia(420, 210, 40, 120, "#ffd89a");
+  const d = x.getImageData(0, 0, 1024, 512).data, f = new Float32Array(1024 * 512 * 4);
+  for (let i = 0; i < 1024 * 512; i++) { const r = Math.floor(i / 1024), k = ((511 - r) * 1024 + (i % 1024)) * 4; for (let j = 0; j < 3; j++) { const v = d[i * 4 + j] / 255; f[k + j] = Math.pow(v, 2.2) * (v > 0.6 ? 6 : 1) * forza; } f[k + 3] = 1; }
+  const t = new THREE.DataTexture(f, 1024, 512, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
+
+const SMALTO = { spade: "#10161d", heart: "#b3121c", diamond: "#d2600a", club: "#0d6b35" };
+
+export const scene = {
+  /** Un seme scolpito, su fondo trasparente. */
+  async seme({ THREE, SVGLoader, M, opz }) {
+    const s = new THREE.Scene(); s.environment = opz.senza === 'env' ? null : ambiente(THREE, 1.5);
+    const g = M.scolpisci(THREE, SVGLoader, M.TRACCIATI[opz.seme], { lato: 1.6, mezzo: 2.1, raggio: 1.7, cupola: 1.1 });
+    const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: SMALTO[opz.seme], roughness: 0.09, ior: 1.6 })); m.rotation.set(-0.12, -0.42, 0.04);
+    s.add(m); if (opz.senza !== 'luci') s.add(luce(THREE, 2, 2, "#fff1dc", 9, [-2.2, 2.6, 2.6]), luce(THREE, 0.6, 2.4, "#ffd9a0", 14, [2.6, 0.4, 0.6]));
+    const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 4.6); return { scena: s, camera: c };
+  },
+
+  /**
+   * Una medaglia: bordo zigrinato, campo di smalto, rilievo dell'icona.
+   * `opz.icona`: tracciati (`d`), `tratto` se è un disegno a linee; `opz.metallo`.
+   */
+  async medaglia({ THREE, SVGLoader, M, opz }) {
+    const s = new THREE.Scene(); s.environment = ambiente(THREE, opz.metallo === "grezza" ? 0.9 : 1.7);
+    s.add(medaglia(THREE, SVGLoader, M, opz), luce(THREE, 2.4, 2.4, "#fff1dc", 7, [-2.4, 2.8, 2.8]), luce(THREE, 0.5, 2.6, "#ffd9a0", 14, [2.7, 0.2, 0.8]));
+    const c = new THREE.PerspectiveCamera(24, 1, 0.1, 30); c.position.set(0, 0, 4.9); return { scena: s, camera: c };
+  },
+
+  /** Il tavolo di notte: una mano a ventaglio, il mazzo, i quattro semi scolpiti. `opz.taglio`: "largo" o "alto". */
+  async tavolo({ THREE, PhysicalCamera, SVGLoader, M, tex, opz, rapporto }) {
+    const s = new THREE.Scene(); s.environment = ambiente(THREE, 0.42, ["#141d1a", "#050807"]); s.background = new THREE.Color("#04100b");
+    const p = M.panno(THREE, "#0c5237", 30); p.rotation.x = -Math.PI / 2; s.add(p);
+    const retro = await tex("dorso"), alto = opz.taglio === "alto";
+    // La mano: in piedi, tenuta come la tiene chi gioca, appoggiata all'indietro.
+    const mano = new THREE.Group(), giri = [], scolpiti = [], carte = opz.mano ?? ["AS", "QC", "JD", "TS", "KH"], n = carte.length;
+    for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, k = M.carta(THREE, await tex(carte[i]), retro, (x, y) => 0.09 * x * x); k.position.set(0, 0.86, 0); const g = new THREE.Group(); g.add(k); g.userData.u = u; giri.push(g); g.position.z = i * 0.021; mano.add(g); }
+    mano.rotation.set(-0.3, -0.12, 0.03); mano.position.set(0, -0.06, 0); mano.scale.setScalar(1.12); s.add(mano);
+    // Il mazzo, un po' scomposto.
+    const mazzo = new THREE.Group(); for (let i = 0; i < 30; i++) { const k = M.carta(THREE, retro, retro); k.rotation.set(-Math.PI / 2, 0, Math.sin(i * 7.3) * 0.03 + i * 0.006); k.position.set(Math.sin(i * 3.1) * 0.008, 0.004 + i * 0.0072, Math.cos(i * 5.7) * 0.008); mazzo.add(k); }
+    mazzo.position.set(-0.75, 0, -1.5); mazzo.rotation.y = -0.6; s.add(mazzo);
+    const semi = [["heart", -1.22, 0.86, 0.4, 0.44], ["club", 1.05, 0.62, -0.35, 0.42], ["diamond", -1.75, -0.35, 0.6, 0.46], ["spade", 0.1, 1.15, 0.15, 0.34]];
+    for (const [q, x, z, ry, l] of semi) { const m = new THREE.Mesh(M.scolpisci(THREE, SVGLoader, M.TRACCIATI[q], { lato: l * 1.15, mezzo: 2.1, raggio: 1.7, cupola: 1.1, n: 96 }), new THREE.MeshPhysicalMaterial({ color: SMALTO[q], roughness: 0.1, ior: 1.6 })); m.geometry.computeBoundingBox(); m.rotation.set(-0.12, ry, 0); m.position.set(x, -m.geometry.boundingBox.min.y - 0.012, z); m.userData.ry = ry; scolpiti.push(m); s.add(m); }
+    // Le lampade degli altri tavoli, lontane e fuori fuoco.
+    let r = 11; const caso = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 20; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16 + caso() * 0.24, 14, 10), new THREE.MeshStandardMaterial({ color: "#000", emissive: new THREE.Color(["#ffb45a", "#ffd08a", "#ff9440", "#8fd6b0"][i % 4]), emissiveIntensity: 0.7 + caso() * 1.6 })); b.position.set(-9 + caso() * 18, 1.0 + caso() * 3.0, -8 - caso() * 7); s.add(b); }
+    s.add(luce(THREE, 1.3, 1.3, "#ffdfae", 36, [-0.9, 3.7, 1.5], [0.1, 0.4, 0.1]), luce(THREE, 0.5, 2.2, "#9cc4ff", 9, [3.4, 1.3, -1.6], [0, 0.7, 0]), luce(THREE, 2.2, 0.4, "#ff9d45", 13, [-3.0, 1.1, -2.2], [0, 0.6, 0]));
+    const c = new PhysicalCamera(alto ? 33 : 26, rapporto, 0.1, 60); c.fStop = 0.55; c.apertureBlades = 0;
+    if (alto) { c.position.set(0.25, 1.2, 6.3); c.lookAt(0, 1.0, 0); } else { c.position.set(-0.45, 0.92, 5.2); c.lookAt(-0.72, 0.84, 0); }
+    c.focusDistance = c.position.distanceTo(new THREE.Vector3(0, 0.9, 0.05)); c.updateProjectionMatrix();
+    const p0 = c.position.clone(), mira = alto ? new THREE.Vector3(0, 1.0, 0) : new THREE.Vector3(-0.72, 0.84, 0), y0 = mano.position.y;
+    const liscia = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * k * (k * (k * 6 - 15) + 10); };
+    /** Un giro che si richiude: il ventaglio respira, a due terzi si chiude e si riapre. */
+    const muovi = (t) => {
+      const a = t * Math.PI * 2, chiuso = liscia(0.58, 0.7, t) * (1 - liscia(0.74, 0.92, t));
+      giri.forEach((g) => { g.rotation.z = -g.userData.u * (0.3 + 0.012 * Math.sin(a) - 0.27 * chiuso); });
+      mano.position.y = y0 + 0.022 * Math.sin(a) + 0.05 * chiuso; mano.rotation.set(-0.3 + 0.02 * Math.cos(a), -0.12 + 0.09 * Math.sin(a) + 0.16 * chiuso, 0.03);
+      scolpiti.forEach((m, i) => { m.rotation.y = m.userData.ry + 0.16 * Math.sin(a + i * 1.7); });
+      c.position.set(p0.x + 0.22 * Math.sin(a), p0.y + 0.05 * Math.cos(a), p0.z); c.lookAt(mira);
+    };
+    muovi(0); return { scena: s, camera: c, esposizione: 0.98, muovi };
+  },
+};
+
+const METALLI = {
+  oro: { metallo: "#e0a93f", campo: "#0d4a31" }, argento: { metallo: "#cfd4d8", campo: "#123a7a" }, bronzo: { metallo: "#b87445", campo: "#5b1a1c" },
+  /** Non ancora vinta: lo stampo in legno scuro, da riempire. */
+  grezza: { metallo: "#6d6a60", campo: "#4c4a43", ruvido: 0.75, opaco: true },
+};
+function medaglia(THREE, SVGLoader, M, { icona, tratto = 0, metallo = "oro", giro = [-0.16, -0.34, 0.03], scala = 0.56, campo }) {
+  const t = METALLI[metallo], k = new THREE.Group();
+  const met = new THREE.MeshPhysicalMaterial({ color: t.metallo, metalness: t.opaco ? 0 : 1, roughness: t.ruvido ?? 0.2 });
+  const smalto = new THREE.MeshPhysicalMaterial({ color: campo ?? t.campo, roughness: t.opaco ? 0.9 : 0.24, ior: 1.42 });
+  // Profilo tornito: labbro tondo, gola, campo incavato.
+  const pr = [[0, 0.02], [0.63, 0.02], [0.645, 0.035], [0.655, 0.075], [0.675, 0.092], [0.70, 0.092], [0.715, 0.08], [0.725, 0.075], [0.80, 0.075], [0.83, 0.066], [0.85, 0.045], [0.857, 0.015], [0.857, -0.05], [0.84, -0.08], [0, -0.08]].map(([x, y]) => new THREE.Vector2(x, y)).reverse();
+  const curva = new THREE.LatheGeometry(pr, 128); curva.rotateX(Math.PI / 2); k.add(new THREE.Mesh(curva, met));
+  const disco = new THREE.CircleGeometry(0.632, 96); disco.translate(0, 0, 0.0215); k.add(new THREE.Mesh(disco, smalto));
+  // Perline sul giro, come sulle monete vere.
+  const perla = new THREE.SphereGeometry(0.0155, 10, 7); for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, m = new THREE.Mesh(perla, met); m.position.set(Math.cos(a) * 0.763, Math.sin(a) * 0.763, 0.078); k.add(m); }
+  if (icona) { const g = M.scolpisci(THREE, SVGLoader, icona, { lato: scala * 1.6, mezzo: tratto ? 1.5 : 1.7, raggio: tratto ? Math.min(1, tratto * 0.95) : 0.9, cupola: tratto ? 0 : 0.8, tratto, n: 110 }); const m = new THREE.Mesh(g, met); m.position.z = 0.03; k.add(m); }
+  k.rotation.set(...giro); return k;
+}
+export { ambiente, luce, SMALTO };

@@ -16,13 +16,12 @@ const SecretAchievementPopup = dynamic(
 );
 import { reportError } from "@/lib/report-error";
 import { toast } from "sonner";
+import { MAX_LEVEL } from "@/lib/xp-levels";
 import { BQ_KEYS_PREFIX } from "./_types";
 import { useProfileData } from "./_use-profile-data";
 import { useProfileEdit } from "./_use-profile-edit";
 import { LoginCta } from "./_components/login-cta";
-import { ProfileHeader } from "./_components/profile-header";
-import { LevelProgressCard } from "./_components/level-progress-card";
-import { QuickStats } from "./_components/quick-stats";
+import { ProfileHero } from "./_components/profile-hero";
 import { AdvancedStatsSection } from "./_components/advanced-stats-section";
 import { ChallengeHistorySection } from "./_components/challenge-history-section";
 import { BadgesSection } from "./_components/badges-section";
@@ -188,13 +187,21 @@ export default function ProfiloPage() {
         {/* Login/Register CTA */}
         {!authLoading && !user && <LoginCta />}
 
-        {/* Profile header */}
-        <ProfileHeader
+        <ProfileHero
           user={user}
           authProfile={authProfile}
           cosmetics={data.cosmetics}
           level={data.level}
           levelName={data.levelName}
+          nextLevelName={data.nextLevelName}
+          levelProgress={data.levelProgress}
+          xpMancanti={data.level >= MAX_LEVEL ? 0 : data.xpForNext - data.xpInLevel}
+          streak={data.streak}
+          xp={data.xp}
+          moduli={data.totalModulesCompleted}
+          mani={data.handsPlayed}
+          completato={data.completionPercent}
+          conCarta={vista === "progressi"}
         />
 
         <Linguette
@@ -206,28 +213,7 @@ export default function ProfiloPage() {
         />
 
         {vista === "progressi" && (<>
-        {/* Stats Card with Progress Ring */}
-        <LevelProgressCard
-          level={data.level}
-          levelName={data.levelName}
-          nextLevelName={data.nextLevelName}
-          streak={data.streak}
-          levelProgress={data.levelProgress}
-          xpInLevel={data.xpInLevel}
-          xpForNext={data.xpForNext}
-          xp={data.xp}
-        />
-
-        {/* Quick stats */}
-        <QuickStats
-          totalModulesCompleted={data.totalModulesCompleted}
-          handsPlayed={data.handsPlayed}
-          completionPercent={data.completionPercent}
-          worldsCompleted={data.worldsCompleted}
-          totalWorldsCount={data.totalWorldsCount}
-        />
-
-        <div className="my-6 grid grid-cols-[minmax(0,1fr)] gap-6">
+        <div className="my-6 grid grid-cols-[minmax(0,1fr)] gap-8">
         <BadgesSection
           badges={data.badges}
           earnedCount={data.earnedCount}

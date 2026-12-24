@@ -181,7 +181,7 @@ test("le aree principali sono in inglese", async ({ page }) => {
   await login(page);
   for (const [percorso, atteso] of [
     ["/en/lezioni", "The Path"],
-    ["/en/profilo", "Badges collected"],
+    ["/en/profilo", "Your medals"],
     ["/en/classifica", "Leaderboard"],
     ["/en/impostazioni", "Notifications"],
   ] as const) {

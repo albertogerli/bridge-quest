@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/","three/examples/jsm/":"/nm/three/examples/jsm/","three-mesh-bvh":"/nm/three-mesh-bvh/build/index.module.js","three-gpu-pathtracer":"/nm/three-gpu-pathtracer/build/index.module.js"}}</script>
+<script type="module">
+import * as THREE from "three"; import { SVGLoader } from "three/addons/loaders/SVGLoader.js"; import { WebGLPathTracer, PhysicalCamera } from "three-gpu-pathtracer";
+import * as M from "./mondo.js"; import { scene as SCENE } from "./scene.js";
+const tl = new THREE.TextureLoader(), cache = {};
+const tex = (n) => (cache[n] ??= tl.loadAsync(`/facce/${n}.png`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; }));
+let r, pt, attuale, vista;
+window.prepara = async (nome, w, h, opz = {}) => {
+  r ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  if (!r.domElement.isConnected) document.body.append(r.domElement);
+  r.setSize(w, h, true); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = opz.esposizione ?? 1;
+  attuale = await SCENE[nome]({ THREE, PhysicalCamera, SVGLoader, M, tex, opz, rapporto: w / h }); r.toneMappingExposure = attuale.esposizione ?? 1;
+  pt ??= new WebGLPathTracer(r); pt.renderToCanvas = true; pt.tiles.set(opz.piastre ?? 3, opz.piastre ?? 3); pt.bounces = opz.rimbalzi ?? 6; pt.filterGlossyFactor = 0.4; pt.minSamples = 1; pt.fadeDuration = 0; pt.rasterizeScene = false; pt.dynamicLowRes = false; pt.renderDelay = 0;
+  vista = false;
+};
+window.scatta = async (t, campioni) => {
+  attuale.muovi?.(t); attuale.scena.updateMatrixWorld(true); attuale.camera.updateMatrixWorld(true);
+  if (campioni === 0) { r.render(attuale.scena, attuale.camera); return r.domElement.toDataURL("image/png"); }
+  pt.setScene(attuale.scena, attuale.camera); pt.reset();
+  let g = 0; while (pt.samples < campioni && g++ < campioni * 80) { pt.renderSample(); if (g % 3 === 0) await new Promise((f) => requestAnimationFrame(f)); }
+  return r.domElement.toDataURL("image/png");
+};
+window.pronto = true;
+</script>

@@ -88,10 +88,15 @@ export type BadgeIconKey =
   | "trophy";
 
 export interface ProfileBadge {
+  /** Nome dell'immagine e del disegno 3D: `/3d/medaglie/<slug>.webp`, `lib/tre/medaglie.json`. */
+  slug: string;
   name: string;
   icon: BadgeIconKey;
   desc: string;
   earned: boolean;
+  /** A che punto è (mai oltre `soglia`) e quanto serve; assenti se non si misura. */
+  fatto?: number;
+  soglia?: number;
 }
 
 // ── Progresso mondi / sfide ─────────────────────────────────────────────────

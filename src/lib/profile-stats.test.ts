@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  badgeVicini,
   buildBadges,
   buildGamesPerDay,
   challengeWinRate,
@@ -292,6 +293,19 @@ describe("resolveLevelNames", () => {
 });
 
 // ── Badge ──────────────────────────────────────────────────────────────────
+
+describe("badgeVicini", () => {
+  const base = { totalModulesCompleted: 0, handsPlayed: 0, streak: 0, xp: 0, worldsCompleted: 0, completionPercent: 0 };
+  it("mette davanti quello a cui manca meno e salta quelli presi", () => {
+    const v = badgeVicini(buildBadges({ ...base, handsPlayed: 9, streak: 2, totalModulesCompleted: 1 }));
+    expect(v.map((b) => b.slug)).toEqual(["praticante", "streak", "studente"]);
+    expect(v[0]).toMatchObject({ fatto: 9, soglia: 10 });
+  });
+  it("da zero propone i primi della lista, mai quello che non si misura", () => {
+    expect(badgeVicini(buildBadges(base)).map((b) => b.slug)).toEqual(["prima-presa", "studente", "impasse"]);
+    expect(badgeVicini(buildBadges(base), 99).some((b) => b.slug === "campione")).toBe(false);
+  });
+});
 
 describe("buildBadges / countEarnedBadges", () => {
   const zero = {

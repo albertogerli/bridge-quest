@@ -1,37 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { BookOpenCheck, Check, Crown, Flame, Gamepad2, Globe, GraduationCap, Medal, Share2, Spade, Star, Target, Trophy, Lock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import type { SecretAchievement } from "@/hooks/use-secret-achievements";
-import type { BadgeIconKey, ProfileBadge } from "../_types";
+import { useState } from "react";
+import Image from "next/image";
+import { Check, Share2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { immagineMedaglia, MedagliaViva } from "@/components/tre/medaglia-viva";
 import { useT } from "@/contexts/traduzioni-provider";
+import { useLingua } from "@/hooks/use-lingua";
+import type { SecretAchievement } from "@/hooks/use-secret-achievements";
+import { badgeVicini } from "@/lib/profile-stats";
+import type { ProfileBadge } from "../_types";
 
-/** Icona di ciascun badge: i dati (nome/descrizione/sblocco) stanno in `@/lib/profile-stats`. */
-const BADGE_ICONS: Record<BadgeIconKey, ReactNode> = {
-  "spade": <Spade className="w-6 h-6" />,
-  "book-open-check": <BookOpenCheck className="w-6 h-6" />,
-  "target": <Target className="w-6 h-6" />,
-  "gamepad": <Gamepad2 className="w-6 h-6" />,
-  "flame": <Flame className="w-6 h-6" />,
-  "medal": <Medal className="w-6 h-6" />,
-  "star": <Star className="w-6 h-6" />,
-  "globe": <Globe className="w-6 h-6" />,
-  "crown": <Crown className="w-6 h-6" />,
-  "graduation-cap": <GraduationCap className="w-6 h-6" />,
-  "trophy": <Trophy className="w-6 h-6" />,
-};
-
-/** Griglia dei badge collezionati + blocco degli achievement segreti. */
-export function BadgesSection({
-  badges,
-  earnedCount,
-  sharedBadge,
-  onShareBadge,
-  earnedSecretAchievements,
-  totalSecretAchievements,
-}: {
+/**
+ * LA BACHECA (24/12/2026). Medaglie di metallo su velluto blu al posto dei
+ * cerchi grigi: prima le tre più vicine, con quanto manca; poi tutte. Un
+ * tocco apre la medaglia in 3D, da girare. Quelle non prese sono ancora da
+ * coniare — stesso disegno, metallo grezzo.
+ */
+export function BadgesSection({ badges, earnedCount, sharedBadge, onShareBadge, earnedSecretAchievements, totalSecretAchievements }: {
   badges: ProfileBadge[];
   earnedCount: number;
   sharedBadge: string | null;
@@ -40,107 +26,100 @@ export function BadgesSection({
   totalSecretAchievements: number;
 }) {
   const t = useT();
+  const { lingua } = useLingua();
+  const [aperta, setAperta] = useState<string | null>(null);
+  const scelta = badges.find((b) => b.slug === aperta) ?? null;
+  const n = (v: number) => v.toLocaleString(lingua === "en" ? "en-US" : "it-IT");
+  const quanto = (b: ProfileBadge) => t("{fatto} di {soglia}", { fatto: n(b.fatto ?? 0), soglia: n(b.soglia ?? 1) });
+  const vicini = badgeVicini(badges);
+  const nascosti = totalSecretAchievements - earnedSecretAchievements.length;
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.3 }}
-    >
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">
-          {t("Badge Collezionati")}
-        </h2>
-        <Badge
-          variant="outline"
-          className="text-xs text-muted-foreground border-border"
-        >
-          {earnedCount} / {badges.length}
-        </Badge>
+    <section className="velluto-bg rounded-3xl p-5 text-white shadow-xl sm:p-8">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-2xl font-bold">{t("Le tue medaglie")}</h2>
+        <p className="text-sm tabular-nums text-white/80">{t("{fatto} di {soglia}", { fatto: earnedCount, soglia: badges.length })}</p>
       </div>
-      <div className="grid grid-cols-4 gap-3">
-        {badges.map((badge, i) => (
-          <motion.div
-            key={badge.name}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.35 + i * 0.03 }}
-            className={`relative flex flex-col items-center gap-1.5 ${
-              !badge.earned ? "opacity-25 grayscale" : ""
-            }`}
-          >
-            <div
-              className="flex h-16 w-16 items-center justify-center rounded-full shadow-md"
-              style={{ background: badge.earned ? "radial-gradient(circle at 30% 30%, #ffd700, #b8860b)" : "radial-gradient(circle at 30% 30%, #d1d5db, #9ca3af)" }}
-            >
-              <span className="text-white/80">{BADGE_ICONS[badge.icon]}</span>
-            </div>
-            {badge.earned && (
-              <button
-                onClick={(e) => { e.stopPropagation(); onShareBadge(badge.name); }}
-                className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-figb text-white shadow-sm hover:bg-figb-dark transition-colors"
-                title={t("Condividi badge")}
-              >
-                {sharedBadge === badge.name ? (
-                  <Check className="w-2.5 h-2.5" />
-                ) : (
-                  <Share2 className="w-2.5 h-2.5" />
-                )}
-              </button>
-            )}
-            <span className="text-xs text-center text-muted-foreground font-semibold leading-tight">
-              {badge.name}
-            </span>
-          </motion.div>
-        ))}
-      </div>
-      {/* Badge share toast */}
-      <AnimatePresence>
-        {sharedBadge && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="mt-3 text-center"
-          >
-            <span className="inline-flex items-center gap-1.5 bg-figb/10 dark:bg-primary/15 text-figb dark:text-primary text-xs font-bold rounded-full px-3 py-1.5">
-              <Check className="h-3.5 w-3.5" />
-              {t("Badge condiviso!")}
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Secret Achievements */}
-      <div className="mt-6">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-foreground/80 flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-amber-500" />
-            {t("Achievement Segreti")}
-          </h3>
-          <Badge variant="outline" className="text-xs text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900">
-            {earnedSecretAchievements.length} / {totalSecretAchievements}
-          </Badge>
-        </div>
-        {earnedSecretAchievements.length > 0 ? (
-          <div className="grid grid-cols-5 gap-2">
-            {earnedSecretAchievements.map((a) => (
-              <div key={a.id} className="flex flex-col items-center gap-1">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xl">
-                  {a.icon}
-                </div>
-                <span className="text-xs text-center text-amber-700 dark:text-amber-300 font-semibold leading-tight">{a.name}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900 px-4 py-3">
-            <Lock className="size-5 shrink-0" aria-hidden="true" />
-            <p className="text-xs text-amber-700 dark:text-amber-300">
-              {t("Ci sono")} <span className="font-bold">{totalSecretAchievements} {t("achievement nascosti")}</span> {t("da scoprire. Gioca, esplora e completa sfide per sbloccarli!")}
-            </p>
-          </div>
-        )}
+      {vicini.length > 0 && (
+        <ul className="mt-5 grid gap-3 md:grid-cols-3" aria-label={t("Le più vicine")}>
+          {vicini.map((b) => (
+            <li key={b.slug}>
+              <button
+                type="button"
+                onClick={() => setAperta(b.slug)}
+                className="flex w-full items-center gap-4 rounded-2xl bg-white/8 p-3 text-left transition-colors hover:bg-white/14 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+              >
+                {/* Si vede com'è una volta presa: è quella che si vuole. */}
+                <Image src={immagineMedaglia(b.slug, true)} alt="" width={320} height={320} unoptimized className="size-20 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{t(b.name)}</span>
+                  <span className="block text-sm text-white/80">{t(b.desc)}</span>
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/35">
+                    <span className="block h-full rounded-full bg-gold" style={{ width: `${((b.fatto ?? 0) / (b.soglia ?? 1)) * 100}%` }} />
+                  </span>
+                  <span className="mt-1 block text-sm tabular-nums text-white/80">{quanto(b)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+        {badges.map((b) => (
+          <li key={b.slug}>
+            <button
+              type="button"
+              onClick={() => setAperta(b.slug)}
+              aria-label={`${t(b.name)}. ${b.earned ? t("Conquistata") : t("Da conquistare")}`}
+              className="group flex w-full flex-col items-center gap-1.5 rounded-2xl p-1 text-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+            >
+              <Image src={immagineMedaglia(b.slug, b.earned)} alt="" width={320} height={320} unoptimized loading="lazy" className="w-full max-w-28 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-active:scale-95 motion-reduce:transition-none" />
+              <span className={`text-sm leading-tight ${b.earned ? "font-semibold" : "text-white/75"}`}>{t(b.name)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-7 border-t border-white/15 pt-5">
+        <h3 className="font-display text-lg font-bold">{t("Medaglie segrete")}</h3>
+        <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 lg:grid-cols-6">
+          {earnedSecretAchievements.map((a) => (
+            <li key={a.id} className="flex flex-col items-center gap-1.5 text-center">
+              <Image src={immagineMedaglia("segreta", true)} alt="" width={320} height={320} unoptimized loading="lazy" className="w-full max-w-28" />
+              <span className="text-sm font-semibold leading-tight">{t(a.name)}</span>
+              <span className="text-sm leading-tight text-white/75">{t(a.description)}</span>
+            </li>
+          ))}
+          {nascosti > 0 && (
+            <li className="col-span-3 flex items-center gap-4">
+              <Image src={immagineMedaglia("segreta", false)} alt="" width={320} height={320} unoptimized loading="lazy" className="size-20 shrink-0" />
+              <p className="text-sm text-white/85 text-pretty">{t("{n} da scoprire. Nessuno ti dice come: si trovano giocando.", { n: nascosti })}</p>
+            </li>
+          )}
+        </ul>
       </div>
-    </motion.div>
+
+      <Dialog open={scelta !== null} onOpenChange={(si) => !si && setAperta(null)}>
+        <DialogContent className="velluto-bg max-w-sm rounded-3xl border-white/15 text-center text-white">
+          {scelta && (
+            <>
+              <MedagliaViva key={scelta.slug} slug={scelta.slug} presa={scelta.earned} etichetta={t("Medaglia {nome}. Trascinala o toccala per girarla.", { nome: t(scelta.name) })} className="mx-auto h-72 w-full" />
+              <DialogTitle className="font-display text-2xl font-bold">{t(scelta.name)}</DialogTitle>
+              <DialogDescription className="text-base text-white/85">
+                {t(scelta.desc)}
+                {!scelta.earned && scelta.soglia ? <span className="mt-1 block tabular-nums">{quanto(scelta)}</span> : null}
+              </DialogDescription>
+              {scelta.earned && (
+                <button type="button" onClick={() => onShareBadge(t(scelta.name))} className="mx-auto flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-figb-dark transition-transform active:scale-[0.98]">
+                  {sharedBadge ? <Check className="size-5" aria-hidden="true" /> : <Share2 className="size-5" aria-hidden="true" />}
+                  <span aria-live="polite">{sharedBadge ? t("Badge condiviso!") : t("Condividi")}</span>
+                </button>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }

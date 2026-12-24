@@ -168,7 +168,7 @@ export function IlTuoLivello({
         </div>
         <div className="min-w-0">
           <h2 className="font-display text-lg font-bold">{t("Livello {n}", { n: stats.level })}</h2>
-          <p className="text-sm font-semibold">{stats.levelName}</p>
+          <p className="text-sm font-semibold">{t(stats.levelName)}</p>
           <p className="text-sm text-muted-foreground tabular-nums">
             {t("{p}% verso il livello {n}", { p: stats.levelProgress, n: stats.level + 1 })}
           </p>

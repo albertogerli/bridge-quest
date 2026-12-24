@@ -15,6 +15,7 @@ import {
   type GamePerformanceStats,
   type GamesDay,
   type GamesPerDay,
+  type BadgeIconKey,
   type ProfileBadge,
   type WorldProgress,
 } from "@/app/profilo/_types";
@@ -251,25 +252,36 @@ export function buildBadges(params: {
     worldsCompleted,
     completionPercent: percent,
   } = params;
+  const badge = (slug: string, name: string, icon: BadgeIconKey, desc: string, valore: number, soglia: number): ProfileBadge =>
+    ({ slug, name, icon, desc, earned: valore >= soglia, fatto: Math.min(valore, soglia), soglia });
   return [
-    { name: "Prima Presa", icon: "spade", desc: "Completa 1 modulo", earned: totalModulesCompleted >= 1 },
-    { name: "Studente", icon: "book-open-check", desc: "Completa 5 moduli", earned: totalModulesCompleted >= 5 },
-    { name: "Impasse Riuscita", icon: "target", desc: "Completa 10 moduli", earned: totalModulesCompleted >= 10 },
-    { name: "Praticante", icon: "gamepad", desc: "Gioca 10 mani", earned: handsPlayed >= 10 },
-    { name: "Streak 7gg", icon: "flame", desc: "Streak di 7 giorni", earned: streak >= 7 },
-    { name: "Colpo in Bianco", icon: "target", desc: "Completa 20 moduli", earned: totalModulesCompleted >= 20 },
-    { name: "Veterano", icon: "medal", desc: "Gioca 50 mani", earned: handsPlayed >= 50 },
-    { name: "Piccolo Slam", icon: "star", desc: "Raggiungi 500 XP", earned: xp >= 500 },
-    { name: "Mondo Completo", icon: "globe", desc: "Completa un mondo", earned: worldsCompleted >= 1 },
-    { name: "Grande Slam", icon: "crown", desc: "Raggiungi 2000 XP", earned: xp >= 2000 },
-    { name: "Diplomato", icon: "graduation-cap", desc: "100% completamento", earned: percent >= 100 },
-    { name: "Campione", icon: "trophy", desc: "Top della classifica", earned: false },
+    badge("prima-presa", "Prima Presa", "spade", "Completa 1 modulo", totalModulesCompleted, 1),
+    badge("studente", "Studente", "book-open-check", "Completa 5 moduli", totalModulesCompleted, 5),
+    badge("impasse", "Impasse Riuscita", "target", "Completa 10 moduli", totalModulesCompleted, 10),
+    badge("praticante", "Praticante", "gamepad", "Gioca 10 mani", handsPlayed, 10),
+    badge("streak", "Streak 7gg", "flame", "Streak di 7 giorni", streak, 7),
+    badge("colpo", "Colpo in Bianco", "target", "Completa 20 moduli", totalModulesCompleted, 20),
+    badge("veterano", "Veterano", "medal", "Gioca 50 mani", handsPlayed, 50),
+    badge("piccolo-slam", "Piccolo Slam", "star", "Raggiungi 500 XP", xp, 500),
+    badge("mondo", "Mondo Completo", "globe", "Completa un mondo", worldsCompleted, 1),
+    badge("grande-slam", "Grande Slam", "crown", "Raggiungi 2000 XP", xp, 2000),
+    badge("diplomato", "Diplomato", "graduation-cap", "100% completamento", percent, 100),
+    { slug: "campione", name: "Campione", icon: "trophy", desc: "Top della classifica", earned: false },
   ];
 }
 
 /** Quanti badge sono stati sbloccati. */
 export function countEarnedBadges(badges: ProfileBadge[]): number {
   return badges.filter((b) => b.earned).length;
+}
+
+/** Le medaglie non ancora prese più vicine: prima quelle già cominciate, poi le più facili. */
+export function badgeVicini(badges: ProfileBadge[], quanti = 3): ProfileBadge[] {
+  const quota = (b: ProfileBadge) => (b.fatto ?? 0) / (b.soglia ?? 1);
+  return badges
+    .filter((b) => !b.earned && b.soglia)
+    .sort((a, b) => quota(b) - quota(a))
+    .slice(0, quanti);
 }
 
 // ── Sfide IMP ───────────────────────────────────────────────────────────────
