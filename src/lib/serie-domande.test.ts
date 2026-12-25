@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { casuale, mescola, pesca, puntiRisposta, stelleSerie } from "./serie-domande";
+import { casuale, mescola, numeriVicini, pesca, puntiRisposta, stelleSerie } from "./serie-domande";
 
 describe("serie di domande", () => {
   it("i punti crescono con il tempo rimasto e con la serie", () => {
@@ -23,5 +23,23 @@ describe("serie di domande", () => {
     expect(serie.slice(0, 5).every((v) => v < 5)).toBe(true);
     expect(new Set(serie).size).toBe(12);
     expect(pesca([], () => true, 1, 0)).toBeUndefined();
+  });
+});
+
+describe("numeriVicini", () => {
+  it.each([[4, 5, 40], [4, 3, 40], [6, 2, 40], [4, 3, 13]])("%i risposte, scarto %i: la giusta cade in ogni posto più o meno lo stesso numero di volte", (quanti, scarto, massimo) => {
+    const posti = Array<number>(quanti).fill(0);
+    for (let seme = 0; seme < 6000; seme++) posti[numeriVicini(8, quanti, scarto, casuale(seme * 101), massimo).indexOf(8)]++;
+    for (const n of posti) expect(Math.abs(n / 6000 - 1 / quanti)).toBeLessThan(0.03);
+  });
+  it("ai bordi restano numeri diversi, in ordine e dentro i limiti", () => {
+    for (let giusto = 0; giusto <= 13; giusto++) for (let seme = 0; seme < 50; seme++) {
+      const n = numeriVicini(giusto, 6, 2, casuale(seme), 13);
+      expect(n).toContain(giusto);
+      expect(new Set(n).size).toBe(6);
+      expect(n).toEqual([...n].sort((a, b) => a - b));
+      expect(n[0]).toBeGreaterThanOrEqual(0);
+      expect(n[5]).toBeLessThanOrEqual(13);
+    }
   });
 });

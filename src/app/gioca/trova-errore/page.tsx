@@ -7,7 +7,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 import { useLingua } from "@/hooks/use-lingua";
-import { pesca } from "@/lib/serie-domande";
+import { casuale, mescola, pesca } from "@/lib/serie-domande";
 import { useErrorScenarios } from "@/store/use-trova-errore-store";
 
 const LIVELLI = {
@@ -56,7 +56,7 @@ export default function TrovaErrorePage() {
             </>
           ),
           testo: (inglese && s.situationEn) || sa(s.situation),
-          risposte: s.options.map((o, i) => ({ id: String(i), etichetta: sa(t(o)) })),
+          risposte: mescola(s.options.map((o, i) => ({ id: String(i), etichetta: sa(t(o)) })), casuale(seme + indice * 31 + 7)),
           giuste: [String(s.correctAnswer)],
           colonne: 1,
           spiegazione: (inglese && s.explanationEn) || sa(s.explanation),

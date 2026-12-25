@@ -2,14 +2,17 @@ import type { Card, Position, Suit } from "@/lib/bridge-engine";
 import type { PresaGiocata } from "@/lib/giornale-mano";
 import type { Vulnerability } from "@/lib/catalog";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { linguaDaPercorso, localizzaHref } from "@/lib/lingua";
 
 /**
  * La mano da stampare passa alla pagina di stampa attraverso il browser.
  *
- * Non per indirizzo: una mano intera con il gioco sono centinaia di caratteri
- * e finirebbe nei log del server. Non per database: stampare non deve
- * richiedere di essere collegati. `localStorage` perché la scheda nuova non
- * eredita sempre la `sessionStorage` di quella che l'ha aperta.
+ * Non per database: stampare non deve richiedere di essere collegati. Viaggia
+ * nel frammento dell'indirizzo (dopo il `#`), che il browser non manda al
+ * server: dall'app e dal sito messo sulla schermata Home il foglio si apre in
+ * un altro browser, che non vede il `localStorage` di qui, e diceva «Non trovo
+ * la mano» (25/12/2026). Il `localStorage` resta per ricaricare la pagina e
+ * per le cartelle troppo grandi per un indirizzo.
  */
 export const CHIAVE_STAMPA = "bq_stampa_mano";
 
@@ -110,21 +113,58 @@ export function righeLicita(licita: LicitaDaStampare | null | undefined): VoceLi
   return righe;
 }
 
+const FRAMMENTO_MASSIMO = 200_000;
+
+/** Testo → base64 per indirizzi. */
+export function inFrammento(testo: string): string {
+  let binario = "";
+  for (const b of new TextEncoder().encode(testo)) binario += String.fromCharCode(b);
+  return btoa(binario).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function daFrammento(frammento: string): string {
+  const binario = atob(frammento.replace(/-/g, "+").replace(/_/g, "/"));
+  return new TextDecoder().decode(Uint8Array.from(binario, (c) => c.charCodeAt(0)));
+}
+
+/**
+ * La mano arrivata con l'indirizzo passa nel `localStorage` di questo browser
+ * e l'indirizzo torna pulito. Se non si può salvare, resta dov'è.
+ */
+function manoDallIndirizzo(): string | null {
+  const frammento = window.location.hash.slice(1);
+  if (!frammento) return null;
+  try {
+    const testo = daFrammento(frammento);
+    if (!Array.isArray(JSON.parse(testo))) return null;
+    try {
+      localStorage.setItem(CHIAVE_STAMPA, testo);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    } catch {}
+    return testo;
+  } catch {
+    return null;
+  }
+}
+
 /** Una mano, o una cartella intera: una per pagina. */
 export function apriStampaMano(mano: ManoDaStampare | ManoDaStampare[]): void {
+  const quando = new Date().toISOString();
+  const lista = Array.isArray(mano) ? mano : [mano];
+  const testo = JSON.stringify(lista.map((m) => ({ ...m, quando })));
   try {
-    const quando = new Date().toISOString();
-    const lista = Array.isArray(mano) ? mano : [mano];
-    localStorage.setItem(CHIAVE_STAMPA, JSON.stringify(lista.map((m) => ({ ...m, quando }))));
+    localStorage.setItem(CHIAVE_STAMPA, testo);
   } catch {
-    // Senza memoria del browser la pagina di stampa dirà che non ha la mano.
+    // Memoria del browser piena o negata: la mano è comunque nell'indirizzo.
   }
-  window.open("/stampa-mano", "_blank", "noopener");
+  const frammento = inFrammento(testo);
+  const pagina = localizzaHref("/stampa-mano", linguaDaPercorso(window.location.pathname));
+  window.open(frammento.length <= FRAMMENTO_MASSIMO ? `${pagina}#${frammento}` : pagina, "_blank", "noopener");
 }
 
 export function leggiManiDaStampare(): (ManoDaStampare & { quando?: string })[] | null {
   try {
-    const grezzo = localStorage.getItem(CHIAVE_STAMPA);
+    const grezzo = manoDallIndirizzo() ?? localStorage.getItem(CHIAVE_STAMPA);
     if (!grezzo) return null;
     const dati = JSON.parse(grezzo);
     // Il formato di prima era una mano sola: la si accetta ancora.

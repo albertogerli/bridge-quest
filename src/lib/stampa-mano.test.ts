@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leggiDichiarazione, licitaCheArrivaA, righeLicita } from "./stampa-mano";
+import { daFrammento, inFrammento, leggiDichiarazione, licitaCheArrivaA, righeLicita } from "./stampa-mano";
 
 describe("la licita sul foglio da stampare", () => {
   it("legge le due scritture: quella delle smazzate e quella del tavolo di studio", () => {
@@ -50,5 +50,14 @@ describe("la licita sul foglio da stampare", () => {
     expect(licitaCheArrivaA({ dealer: "south", bids: ["1H", "P", "2H", "P"] }, "2H")).toBeNull();
     expect(licitaCheArrivaA(null, "4H")).toBeNull();
     expect(licitaCheArrivaA(corso, null)).toBeNull();
+  });
+});
+
+describe("la mano nell'indirizzo", () => {
+  it("torna uguale, simboli e accenti compresi, senza caratteri da indirizzo", () => {
+    const testo = JSON.stringify([{ titolo: "Così è — 4♠", mani: {}, n: "ÿ?>~".repeat(50) }]);
+    const f = inFrammento(testo);
+    expect(f).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(daFrammento(f)).toBe(testo);
   });
 });

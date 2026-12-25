@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { CarteDaTesto } from "@/components/giochi/carte-scena";
 import { SerieDomande, premia } from "@/components/giochi/serie-domande";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useGameResults } from "@/hooks/use-game-results";
 import type { ContentBlock, Course } from "@/lib/catalog";
@@ -41,6 +42,7 @@ function numeriIntorno(giusto: number, caso: () => number): number[] {
 /** «Quiz lampo»: le domande delle lezioni, pescate da tutti i corsi. */
 export default function QuizLampoPage() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { courses } = useCatalog();
   const { saveGameResult } = useGameResults();
   const voci = useMemo(() => domandeDei(courses), [courses]);
@@ -56,12 +58,14 @@ export default function QuizLampoPage() {
         const { blocco: b, corso } = voce;
         const numeri = b.type === "hand-eval" ? numeriIntorno(b.correctValue!, casuale(seme + indice)) : null;
         const opzioni = numeri?.map(String) ?? (b.type === "true-false" ? [t("Vero"), t("Falso")] : b.options!);
+        // Le dichiarazioni nei dati sono «1S», «2H»: a video 1♠, 2♥, come nella lezione.
+        const risposte = opzioni.map((o, i) => ({ id: String(i), etichetta: contrattoLeggibile(o) }));
         const carte = b.cards || manoNelTesto(b.content);
         return {
           occhiello: corso,
           scena: carte ? <CarteDaTesto testo={carte} /> : null,
           testo: b.content,
-          risposte: opzioni.map((o, i) => ({ id: String(i), etichetta: o })),
+          risposte: b.type === "true-false" ? risposte : mescola(risposte, casuale(seme + indice * 31 + 7)),
           giuste: [String(numeri ? numeri.indexOf(b.correctValue!) : b.correctAnswer)],
           spiegazione: b.explanation ?? "",
         };

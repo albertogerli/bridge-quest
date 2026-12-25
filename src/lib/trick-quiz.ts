@@ -21,6 +21,7 @@
  */
 
 import type { Suit } from "./bridge-engine";
+import { casuale, numeriVicini } from "./serie-domande";
 import { traduci } from "./traduzioni";
 
 /** `t` di `useT()`, o l'italiano se non si passa niente. */
@@ -84,23 +85,9 @@ export function strainLabel(strain: QuizStrain): string {
  * tecnica. Restano dentro 0-13 e non contengono doppioni.
  */
 export function buildOptions(correct: number, seed: number): number[] {
-  const options = new Set<number>([correct]);
-  // Si allarga a ventaglio attorno alla risposta finché non si hanno quattro
-  // valori legali: vicino agli estremi (0 o 13) il ventaglio è asimmetrico.
-  for (let delta = 1; options.size < 4 && delta <= 13; delta++) {
-    for (const candidate of [correct - delta, correct + delta]) {
-      if (candidate >= 0 && candidate <= 13) options.add(candidate);
-      if (options.size === 4) break;
-    }
-  }
-  const list = [...options];
-  // Mescolamento deterministico: la posizione della risposta giusta non deve
-  // essere prevedibile, ma la stessa domanda deve riproporsi identica.
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = (Math.imul(seed + i, 0x9e3779b1) >>> 0) % (i + 1);
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
+  // Il posto della giusta non deve dire niente: prima era solo il primo o il
+  // terzo, e sempre il secondo numero più alto dei quattro.
+  return numeriVicini(correct, 4, 3, casuale(seed), 13);
 }
 
 export interface QuizScore {

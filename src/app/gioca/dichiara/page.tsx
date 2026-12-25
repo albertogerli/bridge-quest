@@ -7,7 +7,7 @@ import { openingScenarios } from "@/data/opening-scenarios";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 import { carteDaTesto } from "@/lib/mani-testo";
-import { pesca } from "@/lib/serie-domande";
+import { casuale, mescola, pesca } from "@/lib/serie-domande";
 
 const LIVELLI = {
   facile: { nome: "Facile", quante: 10, xp: 0.8 },
@@ -38,7 +38,7 @@ export default function DichiaraPage() {
           occhiello: t("Sei Sud e parli per primo"),
           scena: <ManoScena carte={mano} nota={livello === "facile" ? `${punti} · ${s.distribution}` : livello === "medio" ? punti : undefined} />,
           testo: t("Che cosa dichiari?"),
-          risposte: s.options.map((o) => ({ id: o, etichetta: t(sa(o)) })),
+          risposte: mescola(s.options, casuale(seme + indice * 31 + 7)).map((o) => ({ id: o, etichetta: t(sa(o)) })),
           giuste: [s.correctBid],
           spiegazione: `${sa(s.explanation)}. ${t("Riferimento: FIGB Fiori 2022, quinta maggiore e quadri quarto. 2SA 21–23; 2♣ bilanciata da 24.")}`,
           ripasso: s.hand,

@@ -40,6 +40,21 @@ export function mescola<T>(voci: readonly T[], caso: () => number): T[] {
 }
 
 /**
+ * `quanti` numeri in ordine, uno dei quali è il giusto, che può stare in
+ * qualunque posto. Si estrae prima il posto e poi si scelgono i vicini:
+ * prendendo i vicini a caso e ordinandoli, il giusto finiva quasi sempre in
+ * mezzo, e nel livello difficile di «Conta Veloce» sempre al terzo posto.
+ */
+export function numeriVicini(giusto: number, quanti: number, scarto: number, caso: () => number, massimo = 40): number[] {
+  const primo = Math.max(0, quanti - 1 - (massimo - giusto));
+  const ultimo = Math.min(quanti - 1, giusto);
+  const sotto = primo + Math.floor(caso() * (ultimo - primo + 1));
+  const scegli = (n: number, spazio: number, verso: 1 | -1) =>
+    mescola(Array.from({ length: Math.min(spazio, Math.max(scarto, n)) }, (_, i) => giusto + verso * (i + 1)), caso).slice(0, n);
+  return [...scegli(sotto, giusto, -1), giusto, ...scegli(quanti - 1 - sotto, massimo - giusto, 1)].sort((a, b) => a - b);
+}
+
+/**
  * La voce numero `indice` di una serie pescata a caso: prima quelle del
  * livello chiesto, poi le altre, e solo alla fine si ricomincia.
  */
