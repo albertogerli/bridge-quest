@@ -136,6 +136,8 @@ export function disposizioneTavolo(larghezza: number, altezza: number, mani: Rec
 
   // ── Ai lati ──
   const meta = (sopra + sotto) / 2;
+  // A carte tutte scoperte le due mani di lato si stringono: in mezzo ci deve stare la presa.
+  const scoperti = [mani.west, mani.east].every((m) => !m.coperta && totale(m) > 0);
   let sinistra = 0;
   let destra = L;
   for (const posto of ["west", "east"] as const) {
@@ -156,13 +158,18 @@ export function disposizioneTavolo(larghezza: number, altezza: number, mani: Rec
       else destra = L - occupa;
     } else {
       // Scoperto di lato (il morto quando si difende): una riga per seme.
-      const scala = L < 560 ? 0.74 : 0.8;
-      const w = carta * scala;
       const righe = m.semi.length;
+      // Con le due mani scoperte si tiene il posto dell'etichetta, e se non c'è altezza
+      // le carte rimpiccioliscono: di ogni riga si deve leggere l'angolo.
+      const testa = scoperti ? etichetta + 4 : 0;
+      const spazio = sotto - sopra - 16 - testa;
+      const intera = L < 560 ? 0.74 : 0.8;
+      const scala = scoperti ? limita(0.5, spazio / (h * (1 + 0.46 * (righe - 1))), intera) : intera;
+      const w = carta * scala;
       const piu = Math.max(1, ...m.semi);
-      const stretto = Math.min(24 * k * scala + 2, (L * 0.44 - w) / Math.max(1, piu - 1));
-      const alto = Math.min(h * scala * 0.56, (sotto - sopra - 16 - h * scala) / Math.max(1, righe - 1));
-      const cima = meta - (alto * (righe - 1)) / 2;
+      const stretto = Math.min(24 * k * scala + 2, (L * (scoperti ? 0.34 : 0.44) - w) / Math.max(1, piu - 1));
+      const alto = Math.min(h * scala * 0.56, (spazio - h * scala) / Math.max(1, righe - 1));
+      const cima = meta + testa / 2 - (alto * (righe - 1)) / 2;
       const inizio = posto === "west" ? 8 + w / 2 : L - 8 - w / 2 - stretto * (piu - 1);
       m.semi.forEach((quante, r) => {
         for (let i = 0; i < quante; i++)
@@ -180,7 +187,9 @@ export function disposizioneTavolo(larghezza: number, altezza: number, mani: Rec
   const dy = limita(h * 0.2, (libero - h) / 2, h * 0.52);
   const dx = limita(carta * 0.45, (destra - sinistra - carta) / 2, carta * 0.78);
   const cy = (sopra + sotto - 26) / 2;
-  const posa = (x: number, y: number, rot: number): PostoCarta => ({ x, y, rot, scala: inPiedi ? 1.12 : 1, z: 100 });
+  const piena = inPiedi ? 1.12 : 1;
+  const scala = scoperti ? limita(0.7, dx / (carta * 0.68), piena) : piena;
+  const posa = (x: number, y: number, rot: number): PostoCarta => ({ x, y, rot, scala, z: 100 });
   const presa = {
     north: posa(cx, cy - dy, -2),
     east: posa(cx + dx, cy, 3),

@@ -22,6 +22,18 @@ describe("disposizione del tavolo", () => {
     }
   });
 
+  it.each([[320, 440], [360, 500], [390, 690], [430, 780], [844, 420], [1100, 760]] as const)("a %i×%i, a carte scoperte, ai lati resta il posto dell'etichetta e la presa non ci finisce sopra", (L, A) => {
+    const otto = mano([2, 2, 2, 2]);
+    const d = disposizioneTavolo(L, A, { north: otto, south: otto, east: otto, west: otto });
+    const h = d.carta * RAPPORTO;
+    for (const lato of ["east", "west"] as const) {
+      expect(Math.min(...d.mani[lato].map((p) => p.y - (h * p.scala) / 2))).toBeGreaterThanOrEqual(d.sopra + 24);
+      expect(Math.max(...d.mani[lato].map((p) => p.y + (h * p.scala) / 2))).toBeLessThanOrEqual(d.sotto);
+    }
+    const bordo = Math.max(...d.mani.west.map((p) => p.x + (d.carta * p.scala) / 2));
+    expect(d.presa.west.x - (d.carta * d.presa.west.scala) / 2).toBeGreaterThan(bordo - d.carta * 0.1);
+  });
+
   it.each(SCHERMI)("a %i×%i il morto non copre la mano", (L, A) => {
     const d = disposizioneTavolo(L, A, dichiarante);
     const h = d.carta * RAPPORTO;

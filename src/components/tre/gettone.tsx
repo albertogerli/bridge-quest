@@ -4,6 +4,7 @@ import Image from "next/image";
 export type NomeGettone =
   | "caso" | "scegli" | "licita" | "minibridge" | "guidata" | "analisi"
   | "apri" | "prese" | "contratto" | "impasse" | "segnali" | "errore" | "conta" | "dichiara" | "pratica" | "lampo" | "memory"
+  | "finale" | "affondali" | "detective" | "scalata"
   | "sfida" | "torneo" | "torneo-licita" | "classifica"
   | "licita-amico" | "sfida-amico" | "coppie" | "link" | "amici" | "compagno" | "forum"
   | "ripasso" | "obiettivi" | "dispense" | "glossario" | "guida" | "prima-mano"

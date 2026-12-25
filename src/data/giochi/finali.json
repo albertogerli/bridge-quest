@@ -1,0 +1,22 @@
+[
+  {"id":"sblocca","livello":1,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"S3S6S5S7C8C7CACKDJD6D8DQH9H5H2H7D3D9C2DTDADKD4C4C5C9H6C3CJD5S4CTC6D7H8CQ","resto":"KQ2.A.. T8.JT.. A.43.2. J9.KQ.."},
+  {"id":"corta","livello":1,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"D3D9DAD2C9C4C7C5STS7SKS5CACQH8C2C6C8H5CJD6C3DKDQCKD5S6CTD8D7DTS2DJH4S9D4","resto":"4.AQ3.. 8.JT9.. A3.K2.. QJ.76.."},
+  {"id":"sorpassa","livello":1,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"DTD4DJDQHJHTH9H8C5C3C6CQD6D5D7C8S5S2S4S6H5C4H2H6CJC7CTC9H3HQD8H7HAD9S3H4","resto":"AKJ...2 T9.K.K. Q..32.A 87..A.K"},
+  {"id":"libera","livello":1,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"H4H6H7H8D7D5D9D8C3CQCJC4DTDJD6H3C2CTC9C5S7S4S3S6C6HJCKCAC8C7H5S5","resto":"KQ2.A2.. JT8.Q.K. A.K.432. 9.T9.AQ."},
+  {"id":"atout-prima","livello":1,"contratto":"4S","primo":"S","obiettivo":4,"storia":"S9S2S6S3S8S4S5STC4C8CQC9HJHTH8H7HQH4H5H6C6C5D6C7D4D9D7D3C3CJDTCTS7SJD8H9","resto":".2.AK.2 Q.K.5.K AK.3.2. .A.QJ.A"},
+  {"id":"caduta","livello":2,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"CKCQCJC2S8S6S4S7D5DKDADTCAC3C6C7D4D6D3D8DJS5D2D7D9C5DQS9H7H4H6H5CTC8C9C4","resto":"AQ.32.. K.QJT.. 32.AK.. JT.98.."},
+  {"id":"ripeti","livello":2,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"C5CKC2C3CACTCJC7HTH4H8H7D9D6D5DTCQH3C4C8D7D8DQDJC9S7C6S8H6H5H9HJD2D4DAD3","resto":"AQT.2.. 65.K.K. 432.A.. KJ9.Q.."},
+  {"id":"da-che-parte","livello":2,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"S5S7S8S6D9D7DTD8C6C5C2C4C3C9C7CJHJH4H7HTD2D5D4DJCQCKH8CTH9H3H5H6CAD6S4C8","resto":"32.A.3. K9.K.K. AQ.2.A. JT.Q.Q."},
+  {"id":"impasse-taglio","livello":2,"contratto":"4S","primo":"S","obiettivo":4,"storia":"S7S4S6SJCJC4CQC8D4D3D7D9HJH7H5H8H4H6H3D8C6CTC9C3S3S8S5S2STC5S9C7DJD5DTD6","resto":"Q.KQ.A. .A2.K.K AK..2.2 .T9.Q.A"},
+  {"id":"taglia","livello":2,"contratto":"4S","primo":"S","obiettivo":4,"storia":"D8D5D4D9H9H8H7H2DJD7DTD6CAC2CQCTSTC4S7S4C8CKC9C5C6C3C7H4S8S2CJS3S5S9H6S6","resto":"Q.5.32. J.JT.Q. AK.A3.. .KQ.AK."},
+  {"id":"in-presa","livello":3,"contratto":"3NT","primo":"S","obiettivo":3,"storia":"C4CKCJC8HQHAH9H8D8DKD9D7D6D5D3D4C9C5C2H7S9S7S5S6C6CACQDTHTH6H5H4C3C7S8CT","resto":"32.2.2. JT.J.J. AQ.3.A. K4.K.Q."},
+  {"id":"taglio-e-scarto","livello":3,"contratto":"4S","primo":"S","obiettivo":3,"storia":"S9STS3S2H6H8H9H5C4C6C7C3D4DTDAD5D7D9DQDJCAC9D8C5C8CTH7C2S8S7SQS4S5S6D6SJ","resto":"K.32.2. .JT..QJ A.AQ.3. .K4.K.K"},
+  {"id":"en-passant","livello":3,"contratto":"4S","primo":"S","obiettivo":3,"storia":"S6SAS4S2H7HTH9HJC8CJC6C5H8DTHQH3H6H4HAD7DJD9D6D8C2C7C9CTS5S3S8SQSTH5S7S9","resto":".2.AK.4 K..54.K J..32.3 .K.Q.AQ"},
+  {"id":"gran-colpo","livello":3,"contratto":"4S","primo":"S","obiettivo":5,"storia":"STS4S7S5S6S3S8SJH9H7HTH8H4H5C5H6DTD7D6D8CTC4C3CQDJC9DQD9C8C6CJC7","resto":".32.AK.2 K9.A.54. AQ2..32. .KQJ..AK"},
+  {"id":"liscia","livello":3,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"D7D5DADKCACKC3CQH3H7H9H4D8DQS8D6CTHJC4C5C8H6C7C6HTH5H8S2D4S7DTD3","resto":"AK43.2.. QJT.KQ.. 65.A.2.2 9..J9.J9"},
+  {"id":"compressione","livello":4,"contratto":"3NT","primo":"S","obiettivo":3,"storia":"DTD8D4D7C8C3CTCJS7S3STS8H8HTH3H4DJD2D9D6H6H9H7HJCKC5CQS6DQDAD3D5C2C4H5C7C6S4C9S5","resto":"AJ.K.. 9.Q.K. 2.2..A KQ.A.."},
+  {"id":"vienna","livello":4,"contratto":"6NT","primo":"S","obiettivo":4,"storia":"D9DJD7D2C9C8CQC7S8S5STS6HTH6H9H8DAS3D3D4DTH5DQD5CTCJC6S4C4C3S7C5D8D6H2HJ","resto":"AJ.A..2 KQ.K4.. 2.Q3..A 9.7.K.K"},
+  {"id":"incrociata","livello":4,"contratto":"3NT","primo":"S","obiettivo":4,"storia":"S6S8SJS2D7D6D5DTC3C2C9C4H9HJHTH7CTS3CJCQD4DJD9S7C7H5C5C6D3D8STDACKH4H2C8","resto":"A.Q3.2. K5.K6.. Q4.A..A 9.8.KQ."},
+  {"id":"spoglia","livello":4,"contratto":"3NT","primo":"S","obiettivo":3,"storia":"C7CJC5C9DAD6DQD8DKD5D7DTC3CTCQD9H5HTH9H4S7S6S8S5H6H8H7HAC4C8C6DJD2D4D3S9","resto":"32.2..2 JT.J..K AQ.3..A K4.KQ.."},
+  {"id":"doppia","livello":4,"contratto":"3NT","primo":"S","obiettivo":3,"storia":"D4D8DKD9S6S3S7S8CTC7C4CKH9HAS4HKH5C6H8H6HTH4H2S5D6D7DAD2C2C3CJCQC9H3C5C8D3H7D5DT","resto":"AT.J.. QJ..Q. 2..J.A K9.Q.."}
+]

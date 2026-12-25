@@ -78,7 +78,7 @@ const LUDICI: Record<Gruppo, string[]> = {
     "/gioca/segnali", "/gioca/cosa-apri", "/gioca/trova-errore",
     "/gioca/smazzata", "/gioca/analisi",
   ],
-  minigiochi: ["/gioca/allenamento", "/gioca/allenamento/misto", "/gioca/memory", "/gioca/conta-veloce", "/gioca/quiz-lampo", "/gioca/minibridge"],
+  minigiochi: ["/gioca/allenamento", "/gioca/allenamento/misto", "/gioca/memory", "/gioca/conta-veloce", "/gioca/quiz-lampo", "/gioca/minibridge", "/gioca/finale", "/gioca/affondali", "/gioca/detective", "/gioca/scalata"],
   sfide: [
     "/gioca/torneo", "/gioca/torneo-licita", "/gioca/sfida", "/gioca/sfida-amico",
     "/gioca/sfida-coppie", "/gioca/sfida-imp", "/gioca/sfida-link", "/gioca/sfide",

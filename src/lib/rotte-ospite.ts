@@ -47,6 +47,10 @@ const GIOCHI_OSPITE = [
   "pratica",
   "pratica-licita",
   "analisi",
+  "finale",
+  "affondali",
+  "detective",
+  "scalata",
 ] as const;
 
 /** `percorso` senza prefisso di lingua (vedi `usePercorso`). */

@@ -13,10 +13,11 @@ const MEDAGLIE = [
 ];
 const PODIO = [["1", "M8.300 8 12.800 4.500 12.800 19.500", "oro", VERDE], ["2", "M7.500 8.400a4.600 4.600 0 1 1 8.200 2.900L7.300 19.500h9.700", "argento", BLU], ["3", "M7.600 6.200A4.400 4.400 0 1 1 12 11.700 4.200 4.200 0 1 1 7.200 17.600", "bronzo", ROSSO]];
 // Le icone delle pagine: una tinta per gruppo.
-const PRATO = "#0f6a42", MARE = "#0b46b8", FUOCO = "#a8141f", SOLE = "#c25708", PRUGNA = "#5a2a86";
+const PRATO = "#0f6a42", MARE = "#0b46b8", FUOCO = "#a8141f", SOLE = "#c25708", PRUGNA = "#5a2a86", LAGUNA = "#0a6570";
 const GETTONI = [
   ["caso", "shuffle", PRATO], ["scegli", "layout-grid", PRATO], ["licita", "gavel", PRATO], ["minibridge", "graduation-cap", PRATO], ["guidata", "lightbulb", PRATO], ["analisi", "chart-column", PRATO],
   ["apri", "megaphone", MARE], ["prese", "calculator", MARE], ["contratto", "file-check-2", MARE], ["impasse", "split", MARE], ["segnali", "radio", MARE], ["errore", "search", MARE], ["conta", "hash", MARE], ["dichiara", "message-square", MARE], ["pratica", "message-circle", MARE], ["lampo", "zap", MARE], ["memory", "brain", MARE],
+  ["finale", "puzzle", LAGUNA], ["affondali", "anchor", LAGUNA], ["detective", "fingerprint-pattern", LAGUNA], ["scalata", "mountain", LAGUNA],
   ["sfida", "flame", FUOCO], ["torneo", "trophy", FUOCO], ["torneo-licita", "gavel", FUOCO], ["classifica", "list-ordered", FUOCO],
   ["licita-amico", "users", SOLE], ["sfida-amico", "swords", SOLE], ["coppie", "users-round", SOLE], ["link", "link-2", SOLE], ["amici", "user-plus", SOLE], ["compagno", "handshake", SOLE], ["forum", "messages-square", SOLE],
   ["ripasso", "refresh-cw", PRATO], ["obiettivi", "target", FUOCO], ["dispense", "file-text", MARE], ["glossario", "book-open", SOLE], ["guida", "compass", PRUGNA], ["prima-mano", "sprout", PRATO],

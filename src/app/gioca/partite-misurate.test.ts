@@ -52,11 +52,12 @@ function registra(cartella: string): boolean {
   const file = readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((v) => v.isFile() && /\.tsx?$/.test(v.name))
     .map((v) => join(v.parentPath ?? dir, v.name));
-  // Gli esercizi brevi stanno in `components/giochi/esercizi`: la pagina li
+  // Gli esercizi brevi stanno in `components/giochi/esercizi`, i giochi al
+  // tavolo in `components/giochi/tavolo`: la pagina li
   // importa soltanto, e la registrazione va cercata lì.
   const esercizi = file.flatMap((f) =>
-    [...readFileSync(f, "utf8").matchAll(/@\/components\/giochi\/esercizi\/([\w-]+)"/g)].map((m) =>
-      join(GIOCHI, "../../components/giochi/esercizi", `${m[1]}.tsx`)),
+    [...readFileSync(f, "utf8").matchAll(/@\/components\/giochi\/((?:esercizi|tavolo)\/[\w-]+)"/g)].map((m) =>
+      join(GIOCHI, "../../components/giochi", `${m[1]}.tsx`)),
   );
   return [...file, ...esercizi].some((f) => /saveGameResult\(|useGameResults\(/.test(readFileSync(f, "utf8")));
 }

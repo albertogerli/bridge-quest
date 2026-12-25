@@ -65,6 +65,15 @@ export default function GiocaPage() {
       ],
     },
     {
+      titolo: t("Mettiti alla prova"),
+      voci: [
+        { href: "/gioca/finale", icona: "finale", titolo: t("Il Finale"), descrizione: t("Le ultime carte, tutte scoperte: trova il modo di farcela") },
+        { href: "/gioca/affondali", icona: "affondali", titolo: t("Affondali!"), descrizione: t("Sei in difesa: trova la carta che batte il contratto") },
+        { href: "/gioca/detective", icona: "detective", titolo: t("Detective"), descrizione: t("Guarda giocare la mano e scopri chi ha la Dama") },
+        { href: "/gioca/scalata", icona: "scalata", titolo: t("La Scalata"), descrizione: t("Da 1SA al grande slam con tre vite") },
+      ],
+    },
+    {
       titolo: t("Allenati"),
       voci: [
         { href: "/gioca/allenamento/misto", icona: "lampo", titolo: t("Allenamento misto"), descrizione: t("Dieci domande, ognuna di un tipo diverso") },

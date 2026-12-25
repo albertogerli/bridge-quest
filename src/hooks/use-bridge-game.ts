@@ -99,7 +99,7 @@ const BEN_DELAY = 100; // ms delay before BEN call (BEN adds its own latency)
 const TRICK_CLEAR_DELAY = 1000; // ms to show completed trick
 
 /** «Velocità animazioni» delle impostazioni, applicata alle attese del tavolo. */
-const aTempo = (ms: number) => ms * { veloce: 0.55, normale: 1, lento: 1.6 }[leggiPreferenza("ritmo")];
+export const aTempo = (ms: number) => ms * { veloce: 0.55, normale: 1, lento: 1.6 }[leggiPreferenza("ritmo")];
 
 export function useBridgeGame(config: GameConfig): BridgeGameHook {
   const [gameState, setGameState] = useState<GameState | null>(null);
