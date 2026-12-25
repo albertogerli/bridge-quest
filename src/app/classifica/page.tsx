@@ -289,7 +289,7 @@ export default function ClassificaPage() {
   };
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6">
+    <div className="px-4 pb-10 pt-6 sm:px-6">
       <div className="mx-auto max-w-4xl">
         <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">{t("Classifica")}</h1>
 

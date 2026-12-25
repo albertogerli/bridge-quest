@@ -260,7 +260,7 @@ function SfidaLinkContent() {
 
   if (!deal || !hands || !seed) {
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl text-center">
           <div className="animate-pulse space-y-4">
             <div className="h-8 bg-muted rounded-xl w-48 mx-auto" />
@@ -358,7 +358,7 @@ export default function SfidaLinkPage() {
   return (
     <Suspense
       fallback={
-        <div className="pt-6 px-5 pb-24">
+        <div className="pt-6 px-5 pb-10">
           <div className="mx-auto max-w-6xl text-center">
             <div className="animate-pulse space-y-4">
               <div className="h-8 bg-muted rounded-xl w-48 mx-auto" />

@@ -159,7 +159,7 @@ export default function CircoloPage() {
   // Club not found
   if (!asdCode || !asdName) {
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -195,7 +195,7 @@ export default function CircoloPage() {
   }
 
   return (
-    <div className="pt-6 px-5 pb-24">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         {/* Breadcrumb */}
         <motion.nav

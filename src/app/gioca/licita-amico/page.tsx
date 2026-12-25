@@ -287,7 +287,7 @@ function LicitaAmico() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-5">
       <TestataPagina titolo={t("Licita con un amico")} sotto={t("Ognuno vede solo la propria mano e dichiara quando può. Agli avversari pensa il computer.")} gettone="licita-amico" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
       {errore && <p className="text-sm text-destructive mb-3">{t(errore)}</p>}

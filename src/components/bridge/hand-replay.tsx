@@ -22,10 +22,10 @@ import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 // ── helpers ──────────────────────────────────────────────────────
 
 const SUIT_COLORS: Record<Suit, string> = {
-  spade: "text-[#1B2631] dark:text-slate-200",
-  heart: "text-[#D32F2F] dark:text-red-400",
-  diamond: "text-[#C2410C] dark:text-orange-400",
-  club: "text-[#2E7D32] dark:text-emerald-400",
+  spade: "suit-spade",
+  heart: "suit-heart",
+  diamond: "suit-diamond",
+  club: "suit-club",
 };
 
 const POSITION_LABELS: Record<Position, string> = {

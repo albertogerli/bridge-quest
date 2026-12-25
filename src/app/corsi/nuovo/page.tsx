@@ -212,7 +212,7 @@ function NuovoCorso() {
 
   if (!user) {
     return (
-      <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+      <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
         <TestataPagina titolo={t("Pubblica il tuo corso di bridge")} sotto={t("Compili un modulo con circolo, date, orari, maestro e locandina. Dopo un controllo il corso compare nella pagina dei corsi, gratis, con il tuo telefono. Ti scriviamo quando è online.")} gettone="corsi" fondo="fiori" className="mb-5" />
         <div className="max-w-2xl rounded-3xl border border-border bg-card p-6 shadow-sm">
           <p className="mt-2 text-pretty text-muted-foreground">{t("Per caricarlo serve un account BridgeLab: così puoi correggerlo dopo.")}</p>
@@ -231,7 +231,7 @@ function NuovoCorso() {
 
   if (inviato) {
     return (
-      <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+      <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
         <div className="max-w-xl rounded-2xl border border-border bg-card p-6">
           <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
           <h1 className="mt-2 font-display text-2xl font-bold">{t("Corso inviato")}</h1>
@@ -249,7 +249,7 @@ function NuovoCorso() {
   }
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+    <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
       <TestataPagina titolo={sostituisce ? t("Modifica il corso") : t("Pubblica il tuo corso")} sotto={t("Lo controlliamo prima di pubblicarlo e ti scriviamo quando è online. I campi facoltativi lo dicono.")} gettone="corsi" fondo="fiori" indietro={{ href: "/corsi", testo: t("Corsi") }} />
 
       {miei.length > 0 && (

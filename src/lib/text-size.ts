@@ -11,11 +11,11 @@
  * misure di testo sotto i 12 pixel. È plausibile che quel comando sia la prima
  * cosa che hanno provato.
  *
- * PERCHÉ NON BASTAVA IL TEMA «SENIOR»
- * Un tema che ingrandisce tutto esiste già, ma è legato al profilo anagrafico
- * «55+ anni». Chi ha 52 anni sceglie «adulto» e resta col testo minuscolo:
- * l'etichetta chiede di dichiarare un'identità, non una preferenza, e le due
- * cose non coincidono. Questa impostazione è indipendente dall'età.
+ * E IL PROFILO «55+ ANNI»
+ * Parte un gradino più su, con la stessa scala. Fino al 25/12/2026 ingrandiva
+ * per conto suo, con regole CSS che portavano ogni `p` e ogni `span` alla
+ * stessa misura: titoli, note e contatori diventavano uguali. L'impostazione
+ * resta indipendente dall'età: chi ha 52 anni sceglie «Grande» e basta.
  *
  * COME FUNZIONA
  * Si scala la radice del documento: tutte le misure in `rem` seguono, mentre
@@ -37,6 +37,13 @@ const SCALE: Record<TextSize, string> = {
   grande: "112.5%", // 18px
 };
 
+/** Il profilo «55+ anni»: «Medio» è 17px. */
+const SCALE_SENIOR: Record<TextSize, string> = {
+  piccolo: "100%",
+  medio: "106.25%",
+  grande: "118.75%", // 19px
+};
+
 export function isTextSize(value: unknown): value is TextSize {
   return typeof value === "string" && (TEXT_SIZES as readonly string[]).includes(value);
 }
@@ -46,8 +53,8 @@ export function parseTextSize(raw: string | null | undefined): TextSize {
   return isTextSize(raw) ? raw : "medio";
 }
 
-export function scaleFor(size: TextSize): string {
-  return SCALE[size];
+export function scaleFor(size: TextSize, profilo?: string | null): string {
+  return (profilo === "senior" ? SCALE_SENIOR : SCALE)[size];
 }
 
 /**
@@ -57,7 +64,7 @@ export function scaleFor(size: TextSize): string {
  * le notifiche vengono montati fuori dall'albero dell'applicazione: scalando un
  * contenitore resterebbero della dimensione sbagliata proprio gli avvisi.
  */
-export function applyTextSize(size: TextSize): void {
+export function applyTextSize(size: TextSize, profilo?: string | null): void {
   if (typeof document === "undefined") return;
-  document.documentElement.style.fontSize = scaleFor(size);
+  document.documentElement.style.fontSize = scaleFor(size, profilo);
 }

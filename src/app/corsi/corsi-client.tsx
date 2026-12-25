@@ -78,10 +78,10 @@ export function CorsiClient({ corsi }: { corsi: CorsoPubblico[] }) {
   const cittaNonTrovata = citta.trim().length >= 3 && !posCitta && clubs.length > 0;
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+    <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
       <TestataPagina titolo={t("Corsi di bridge")} sotto={t("I corsi dei circoli FIGB, i più vicini per primi. Chiama il circolo per iscriverti: la prima lezione di solito è gratuita.")} gettone="corsi" fondo="quadri" />
 
-      <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 *:min-w-0 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative flex-1">
             <span className="sr-only">{t("Città o CAP")}</span>
@@ -105,7 +105,7 @@ export function CorsiClient({ corsi }: { corsi: CorsoPubblico[] }) {
             {statoGps === "cerca" ? t("Cerco la posizione…") : t("Vicino a me")}
           </button>
         </div>
-        <div className="flex gap-1 rounded-xl bg-muted p-1" role="group" aria-label={t("Tipo di corso")}>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1" role="group" aria-label={t("Tipo di corso")}>
           {(["tutti", "bridge-5", "tradizionale"] as Filtro[]).map((f) => (
             <button
               key={f}

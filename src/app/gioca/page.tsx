@@ -124,7 +124,7 @@ export default function GiocaPage() {
   const sociali = new Set(["/classifica", "/amici", "/forum"].filter((h) => nascosti.has(h)));
 
   return (
-    <div className="px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pt-10">
+    <div className="px-4 pb-10 pt-5 sm:px-6 lg:px-8 lg:pt-10">
       <h1 className="mb-3 font-display text-3xl font-bold lg:mb-6 lg:text-4xl">{t("Gioca")}</h1>
       <AvvisoRichiesteAmicizia className="mb-4" />
       <ManoDelGiornoTessera pool={playableSmazzate} scena />
@@ -133,11 +133,12 @@ export default function GiocaPage() {
   );
 }
 
+/** Due colonne finché i nomi ci stanno: con il testo ingrandito su un telefono stretto diventa una. */
 function Gruppo({ titolo, voci }: { titolo: string; voci: Voce[] }) {
   return (
     <section className="mt-8 lg:mt-12">
       <h2 className="mb-2 font-display text-2xl font-bold">{titolo}</h2>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(9.9rem,1fr))] gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
         {voci.map((v) => <Tessera key={v.href} voce={v} />)}
       </div>
     </section>
@@ -150,10 +151,10 @@ function Tessera({ voce }: { voce: Voce }) {
   return (
     <Link
       href={voce.href}
-      className="group flex min-h-20 items-center gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-sm transition-[transform,border-color] hover:border-primary/40 active:scale-[0.98] lg:gap-4 lg:p-4"
+      className="group flex min-h-20 items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm transition-[transform,border-color] hover:border-primary/40 active:scale-[0.98] lg:gap-4 lg:p-4"
     >
       <span className="relative shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-3 motion-reduce:transition-none">
-        <Gettone nome={voce.icona} className="size-13 lg:size-18" />
+        <Gettone nome={voce.icona} className="size-[48px] lg:size-18" />
         {voce.fatta && (
           <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-emerald-700 text-white ring-2 ring-card" aria-hidden="true">
             <Check className="size-4" />

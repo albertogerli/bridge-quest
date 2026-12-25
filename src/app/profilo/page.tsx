@@ -180,7 +180,7 @@ export default function ProfiloPage() {
   }, [t]);
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6">
+    <div className="px-4 pb-10 pt-6 sm:px-6">
       <AvvisoRichiesteAmicizia className="mx-auto mb-4 max-w-4xl" />
       <div className="mx-auto max-w-6xl">
         {/* Login/Register CTA */}

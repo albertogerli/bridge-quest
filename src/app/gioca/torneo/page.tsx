@@ -34,7 +34,7 @@ export default function TorneoSettimanale() {
   }
 
   return (
-    <div className="pt-6 px-5 pb-28">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         <TestataPagina
           titolo={t("Torneo Settimanale")}

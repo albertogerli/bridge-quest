@@ -22,7 +22,7 @@ import { TornaIndietro } from "@/components/torna-indietro";
 import { destinazioneIndietro } from "@/lib/navigazione-indietro";
 import { rientroAllaHome } from "@/lib/destinazione-login";
 import { useT } from "@/contexts/traduzioni-provider";
-import { useExitIntent } from "@/hooks/use-exit-intent";
+import { applyTextSize, parseTextSize, TEXT_SIZE_KEY } from "@/lib/text-size";
 import type { UserProfile } from "@/hooks/use-profile";
 import { configureStatusBar, nascondiSplash } from "@/lib/native-bridge";
 import { IscrizioneInSospeso } from "@/components/iscrizione-in-sospeso";
@@ -30,16 +30,11 @@ import { IntestazioneCorso } from "@/components/intestazione-corso";
 import { useModalitaCorso } from "@/hooks/use-modalita-corso";
 import { haLarghezzaLettura } from "@/lib/larghezza-lettura";
 
-// Overlay one-shot presenti nel layout condiviso (quindi in TUTTE le route) ma
-// invisibili al primo paint: caricarli staticamente costava a ogni pagina il
-// loro codice + @radix-ui/react-dialog (usato solo da ExitIntentModal qui).
-// Entrambi renderizzano `null` finché non si aprono → ssr:false è trasparente.
+// Sta nel layout condiviso (quindi in TUTTE le route) ma è invisibile al primo
+// disegno: caricarlo staticamente costava a ogni pagina il suo codice.
+// Rende `null` finché non si apre → ssr:false è trasparente.
 const NewVersionGuide = dynamic(
   () => import("@/components/new-version-guide").then((m) => m.NewVersionGuide),
-  { ssr: false },
-);
-const ExitIntentModal = dynamic(
-  () => import("@/components/exit-intent-modal").then((m) => m.ExitIntentModal),
   { ssr: false },
 );
 
@@ -121,14 +116,6 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
   // Insegnanti e allievi dentro un corso: niente colonne laterali (vedi l'hook).
   const modalitaCorso = useModalitaCorso();
   const [profile, setProfile] = useState<UserProfile>("adulto");
-  const { showExitModal, setShowExitModal } = useExitIntent();
-  // Una volta armato resta montato: così l'animazione di chiusura del Dialog
-  // continua a funzionare e il chunk viene scaricato solo alla prima apertura.
-  const [exitModalArmed, setExitModalArmed] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- latch monodirezionale: arma il modale alla prima apertura e non lo smonta più, così l'animazione di chiusura resta fluida
-    if (showExitModal) setExitModalArmed(true);
-  }, [showExitModal]);
 
   /**
    * Auth gate: chi non è collegato va al login, PORTANDOSI DIETRO DOVE STAVA
@@ -165,6 +152,13 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
       router.replace(dove ? `/login?redirect=${encodeURIComponent(dove)}` : "/login");
     }
   }, [authLoading, user, isPublic, pathname, ospite, router, percorsoIntero]);
+
+  // La scala del testo dipende anche dal profilo: va rimessa quando cambia.
+  useEffect(() => {
+    try {
+      applyTextSize(parseTextSize(localStorage.getItem(TEXT_SIZE_KEY)), localStorage.getItem("bq_profile"));
+    } catch {}
+  }, [profile]);
 
   // Load profile for visual adaptation
   useEffect(() => {
@@ -255,18 +249,6 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
 
       {/* One-time guide to the reorganised version */}
       <NewVersionGuide />
-
-      {/* Exit intent modal */}
-      {exitModalArmed && (
-        <ExitIntentModal
-          open={showExitModal}
-          onOpenChange={setShowExitModal}
-          onPlay={() => {
-            setShowExitModal(false);
-            router.push('/gioca/smazzata');
-          }}
-        />
-      )}
     </>
   );
 
@@ -317,11 +299,9 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
         {/* Center: main content */}
         <div className="flex-1 flex flex-col min-w-0">
           <SyncNotice />
-          {/* pb-28: il bottone "Gioca" e' alto 60px e sporge di 24 sopra la barra
-              (-mt-6), piu' la sua ombra. Con pb-20 copriva l'ultima riga di
-              contenuto su OGNI schermata — "4 CORSI" nella landing, il titolo
-              "Pratica" su Gioca, "Completa il mondo precedente" su Lezioni. */}
-          <main id="main-content" className="flex-1 pb-[calc(7rem+var(--margine-basso))] lg:pb-6">
+          {/* La barra in basso è alta 65px: 5.5rem la scoprono e lasciano un
+              dito d'aria sotto l'ultima riga. */}
+          <main id="main-content" className="flex-1 pb-[calc(5.5rem+var(--margine-basso))] lg:pb-6">
             {/* Sempre lo stesso div, cambia solo la classe: con due rami
                 diversi il contenuto cambierebbe posto nell'albero e React lo
                 rimonterebbe (vedi «UNA CORNICE SOLA» qui sopra). */}

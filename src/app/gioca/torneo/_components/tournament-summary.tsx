@@ -45,7 +45,7 @@ export function TournamentSummary({
   );
 
   return (
-    <div className="pt-6 px-5 pb-28">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: -10 }}

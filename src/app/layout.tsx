@@ -135,7 +135,10 @@ const themeScript = `
     // alla dimensione sbagliata — fastidioso soprattutto per chi l'ha
     // ingrandita apposta perché fatica a leggere.
     var s = localStorage.getItem('bq_text_size');
-    var scale = s === 'grande' ? '112.5%' : s === 'piccolo' ? '93.75%' : null;
+    // Stessi numeri di src/lib/text-size.ts (c'è un test che li confronta).
+    var scale = (localStorage.getItem('bq_profile') === 'senior'
+      ? { piccolo: '100%', medio: '106.25%', grande: '118.75%' }
+      : { piccolo: '93.75%', medio: '100%', grande: '112.5%' })[s || 'medio'];
     if (scale) document.documentElement.style.fontSize = scale;
 
     var t = localStorage.getItem('bq_theme') || 'light';

@@ -6,7 +6,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 export default function TerminiPage() {
   const t = useT();
   return (
-    <div className="min-h-screen bg-background pt-8 pb-24 px-5">
+    <div className="min-h-screen bg-background pt-8 pb-10 px-5">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/"

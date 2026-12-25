@@ -18,7 +18,7 @@ const fadeUp = {
 export default function ScopriPage() {
   const t = useT();
   return (
-    <div className="pt-6 px-4 sm:px-5 pb-24">
+    <div className="pt-6 px-4 sm:px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         {/* Breadcrumb */}
         <motion.div {...fadeUp} className="mb-2">

@@ -612,7 +612,7 @@ export default function PostDetailPage() {
 
   if (loading) {
     return (
-      <div className="pt-6 px-4 sm:px-5 pb-24">
+      <div className="pt-6 px-4 sm:px-5 pb-10">
         <div className="mx-auto max-w-6xl animate-pulse">
           <div className="h-6 w-1/3 bg-muted rounded mb-4" />
           <div className="bg-card rounded-2xl p-5">
@@ -627,7 +627,7 @@ export default function PostDetailPage() {
 
   if (post && bloccati.has(post.user_id)) {
     return (
-      <div className="pt-6 px-4 sm:px-5 pb-24 text-center">
+      <div className="pt-6 px-4 sm:px-5 pb-10 text-center">
         <p className="text-lg font-bold text-foreground">{t("Hai bloccato chi ha scritto questo post")}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t("Per sbloccare: Impostazioni.")}</p>
         <Link href="/forum">
@@ -639,7 +639,7 @@ export default function PostDetailPage() {
 
   if (!post) {
     return (
-      <div className="pt-6 px-4 sm:px-5 pb-24 text-center">
+      <div className="pt-6 px-4 sm:px-5 pb-10 text-center">
         <p className="text-lg font-bold text-foreground">{t("Post non trovato")}</p>
         <Link href="/forum">
           <Button variant="outline" className="mt-4">{t("Torna al forum")}</Button>
@@ -649,7 +649,7 @@ export default function PostDetailPage() {
   }
 
   return (
-    <div className="pt-6 px-4 sm:px-5 pb-24">
+    <div className="pt-6 px-4 sm:px-5 pb-10">
       {erroreAzione && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 rounded-xl bg-destructive px-4 py-3 text-sm font-medium text-white shadow-lg lg:bottom-6 lg:left-auto lg:max-w-sm">
           {erroreAzione}

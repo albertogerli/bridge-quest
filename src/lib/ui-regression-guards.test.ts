@@ -390,3 +390,14 @@ function elencaFile(dir: string, filtro: RegExp): string[] {
   }
   return out;
 }
+
+describe("lo spazio sopra la barra in basso", () => {
+  it("lo dà la cornice, una volta sola", () => {
+    // Fino al 25/12/2026 quasi cinquanta pagine ne aggiungevano un altro: in
+    // fondo a ognuna restava un quarto di schermo vuoto.
+    const doppioni = readdirSync("src/app", { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".tsx") && !f.startsWith("admin/") && !f.includes("nuovo-compito"))
+      .filter((f) => /(?<![:\w-])pb-(24|28)[ "]/.test(readFileSync(`src/app/${f}`, "utf8")));
+    expect(doppioni).toEqual([]);
+  });
+});

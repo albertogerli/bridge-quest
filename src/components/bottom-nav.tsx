@@ -169,7 +169,7 @@ function NavItem({
     <Link
       href={href}
       onClick={() => hapticTap()}
-      className={`relative flex flex-col items-center gap-0.5 px-2.5 py-2 rounded-xl transition-all ${
+      className={`relative flex flex-col items-center gap-0.5 px-1 py-2 min-[380px]:px-2.5 rounded-xl transition-all ${
         active ? "text-primary" : "text-muted-foreground hover:text-foreground active:scale-95"
       }`}
       aria-label={etichetta}
@@ -190,7 +190,8 @@ function NavItem({
           />
         )}
       </span>
-      <span className={`relative text-xs ${active ? "font-bold" : "font-semibold"}`}>{etichetta}</span>
+      {/* Cinque voci devono stare in 360px anche con il testo ingrandito. */}
+      <span className={`relative text-[max(13px,min(var(--text-xs),3.6vw))] ${active ? "font-bold" : "font-semibold"}`}>{etichetta}</span>
     </Link>
   );
 }

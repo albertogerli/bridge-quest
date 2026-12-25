@@ -132,7 +132,7 @@ export default function DomandePage() {
   const campo = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-24">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10">
       <Briciole percorso={[{ etichetta: t("Le tue classi"), href: "/istruttori" }, { etichetta: t("Esercizi") }]} />
       <TestataPagina compatta titolo={t("Esercizi")} sotto={t("Gli esercizi della Commissione, lezione per lezione: a fine lezione li assegni alla classe e mandi il link agli allievi. Rispondono online con un tocco; tu vedi chi ha risposto cosa e quali domande rispiegare.")} gettone="esercizi" fondo="fiori" className="mb-5" />
 

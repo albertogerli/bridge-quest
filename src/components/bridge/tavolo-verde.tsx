@@ -119,19 +119,19 @@ export function TavoloVerde({
         {mostraPunti && <span className="text-xs font-normal opacity-70">{handHcp(mani[p] ?? [])}{piccolo ? "" : " PO"}</span>}
         {vista && <Eye className="h-3.5 w-3.5 text-emerald-700" aria-label={t("La classe la vede")} />}
         {chi && (
-          <span className="flex items-center gap-1 rounded bg-black/10 px-1.5 text-xs font-normal">
+          <span className="flex min-w-0 items-center gap-1 rounded bg-black/10 px-1.5 text-xs font-normal">
             {chi.tipo === "computer" ? <Bot className="h-3 w-3" aria-hidden="true" /> : <User className="h-3 w-3" aria-hidden="true" />}
-            {chi.nome}
+            <span className="truncate">{chi.nome}</span>
           </span>
         )}
       </>
     );
-    const classe = `mb-2 inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold shadow-sm ${
+    const classe = `mb-2 inline-flex max-w-full items-center rounded-lg px-2 py-1 text-sm ${piccolo ? "flex-wrap justify-center gap-x-1.5 gap-y-0.5" : "gap-2"} font-semibold shadow-sm ${
       tocca ? "bg-[#c8a44e] text-[#1a1406]" : "bg-white/90 text-[#0f1219]"
     }`;
     if (!onScegliPosto) return <div className={classe}>{contenuto}</div>;
     return (
-      <div className="relative">
+      <div className="relative max-w-full">
         <button
           type="button"
           onClick={() => setMenuAperto(menuAperto === p ? null : p)}
@@ -142,7 +142,7 @@ export function TavoloVerde({
           {contenuto}
         </button>
         {menuAperto === p && (
-          <div className="absolute left-1/2 top-full z-20 mt-1 w-56 -translate-x-1/2 rounded-xl border border-border bg-card p-2 text-left text-sm text-foreground shadow-xl">
+          <div className={`absolute top-full z-20 mt-1 w-56 ${piccolo && p === "west" ? "left-0" : piccolo && p === "east" ? "right-0" : "left-1/2 -translate-x-1/2"} rounded-xl border border-border bg-card p-2 text-left text-sm text-foreground shadow-xl`}>
             <p className="px-1 pb-1 text-xs font-semibold text-muted-foreground">{t("Chi gioca a {posto}", { posto: t(info.l) })}</p>
             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 hover:bg-muted" onClick={() => { onScegliPosto(p, { tipo: "io" }); setMenuAperto(null); }}>
               <User className="h-4 w-4" aria-hidden="true" /> {t("Gioco io")}
@@ -187,11 +187,11 @@ export function TavoloVerde({
    * cartoncino con un seme per riga. Stesso panno, stesse regole, si legge.
    */
   const compatta = (p: Position) => (
-    <div className="flex flex-col items-center">
+    <div className="flex min-w-0 flex-col items-center">
       {targhetta(p)}
-      <div className="rounded-lg bg-white/95 px-2 py-1 font-mono text-sm text-[#0f1219] shadow">
+      <div className="max-w-full rounded-lg bg-white/95 px-1.5 py-1 font-mono text-[min(var(--text-sm),3.8vw)] text-[#0f1219] shadow">
         {SEMI.map((s) => (
-          <div key={s} className="flex min-h-6 items-center gap-0.5">
+          <div key={s} className="flex min-h-6 flex-wrap items-center gap-x-0.5">
             <SuitSymbol suit={s} size="xs" />
             {ordina((mani[p] ?? []).filter((c) => c.suit === s)).map((c) => {
               const giocabile = attivo && turno === p && giocabili.has(chiave(c));
@@ -317,7 +317,7 @@ export function TavoloVerde({
 
           {perSeme("west")}
           {/* La bussola, con la presa in corso attorno. */}
-          <div className="relative mx-auto h-28 w-24 sm:h-52 sm:w-52">
+          <div className="relative mx-auto h-[112px] w-[84px] sm:h-52 sm:w-52">
             <div className="absolute inset-6 flex items-center justify-center rounded-2xl border-2 border-white/30 bg-black/20 sm:inset-12">
               {POSTI.filter(({ p }) => !piccolo || turno === p).map(({ p, iniziale }) => (
                 <span

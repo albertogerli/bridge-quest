@@ -132,7 +132,7 @@ export default function LezioniPage() {
   };
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+    <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
       {/* Il corso scelto è un seme scolpito sul suo colore: si cambia corso, cambia il tavolo. */}
       <header className={`relative mb-5 overflow-hidden rounded-3xl p-5 pr-32 text-white shadow-xl sm:p-8 sm:pr-64 ${FONDO_CORSO[semeDelCorso(currentCourse.id)]}`}>
         <Image key={currentCourse.id} src={immagineSeme(semeDelCorso(currentCourse.id))} alt="" width={400} height={400} unoptimized priority className="seme-entra pointer-events-none absolute -right-6 top-1/2 size-40 -translate-y-1/2 drop-shadow-2xl sm:right-4 sm:size-60" />

@@ -33,7 +33,7 @@ export default function EserciziPage({ params }: { params: Promise<{ slug: strin
   const nomi = { nord: t("Nord"), ovest: t("Ovest"), est: t("Est"), sud: t("Sud") };
 
   return (
-    <div className="px-4 pt-6 pb-24">
+    <div className="px-4 pt-6 pb-10">
       <div className="mx-auto max-w-3xl">
         <BricioleMateriale passi={[{ etichetta: t("Esercizi"), href: "/esercizi" }, { etichetta: t(scheda.titolo) }]} />
         <TestataPagina compatta className="mt-3" titolo={t(scheda.titolo)} gettone="esercizi" fondo="fiori" />

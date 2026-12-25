@@ -33,7 +33,7 @@ export function CorsoDettaglio({ corso }: { corso: CorsoPubblico }) {
   const { lingua } = useLingua();
   const c = corso.circolo;
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+    <div className="px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-10">
       {/* Senza locandina la colonna di destra non c'è: un riquadro grigio
           grande quanto un foglio non dice niente in più del titolo. */}
       <div

@@ -24,7 +24,7 @@ export default function MaterialiPage() {
   const { lingua } = useLingua();
 
   return (
-    <div className="pt-6 px-5 pb-24">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-4xl">
         <Briciole percorso={[{ etichetta: "Le tue classi", href: "/istruttori" }, { etichetta: "Materiali del corso" }]} />
         <TestataPagina compatta titolo={t("Materiali del corso")} sotto={<>{t("Le slide da proiettare in aula, le dispense e gli esercizi da stampare o mandare agli allievi.")}{lingua === "en" && <> {t("I PDF sono in italiano.")}</>}</>} gettone="materiali" fondo="fiori" className="mb-6" />

@@ -52,7 +52,7 @@ function HandSelector({
   const t = useT();
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl space-y-4 px-4 pb-24 pt-5">
+      <div className="mx-auto max-w-6xl space-y-4 px-4 pb-10 pt-5">
         <TestataPagina titolo={t("Mano Guidata")} sotto={t("Due mani progettate per consolidare le basi. La prima è facile con suggerimenti, la seconda più impegnativa senza aiuti.")} gettone="guidata" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} />
 
         {/* Hand cards */}

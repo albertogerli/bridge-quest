@@ -443,7 +443,7 @@ export default function TorneoLicitaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-5">
       <TestataPagina titolo={t("Tornei di licita")} sotto={t("Le stesse smazzate per tutti. Si dichiara, si prendono le stelle, si finisce in classifica.")} gettone="torneo-licita" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-4" />
       <p className="text-sm text-muted-foreground mb-4">
         {t("Qui i robot usano BEN: le loro scelte possono differire dagli accordi del corso Fiori 2022. Il voto valuta il contratto, non l'aderenza al sistema del corso.")}

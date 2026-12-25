@@ -4,12 +4,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
+/* Fuori da `inline`: così è una variabile vera, e il profilo «55+ anni» la alza. */
+@theme {
   /* Il testo più piccolo del sito è 13px (18/11/2026, giro mobile): text-xs
      di Tailwind è 12px, troppo poco per un pubblico fra i 45 e i 75 anni
      sullo schermo di un telefono. Vedi src/lib/tipografia.test.ts. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
+}
+
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -473,9 +477,15 @@
    ═══════════════════════════════════════════════════ */
 
 /* ─── SENIOR (55+): Larger fonts, higher contrast, bigger targets ─── */
+/* L'ingrandimento lo fa la radice (src/lib/text-size.ts): qui si alzano solo
+   le due misure più piccole, così le note restano note ma si leggono. */
 [data-profile="senior"] {
-  font-size: 17px;
+  font-size: 1rem;
   line-height: 1.7;
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.3125rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: calc(1.5 / 1);
   /* Token-level overrides: higher contrast + more vivid primary */
   --primary: #0047c2;
   --ring: #0047c2;
@@ -487,28 +497,10 @@
   --muted-foreground: #b6c2d2;
 }
 
-[data-profile="senior"] h1 { font-size: 2rem; }
-[data-profile="senior"] h2 { font-size: 1.5rem; }
-[data-profile="senior"] h3 { font-size: 1.25rem; }
-
-[data-profile="senior"] p,
-[data-profile="senior"] span,
-[data-profile="senior"] label,
-[data-profile="senior"] li {
-  font-size: inherit;
-}
-
-/* Bigger buttons and touch targets */
-[data-profile="senior"] button,
-[data-profile="senior"] a[class*="rounded"] {
-  min-height: 48px;
-  font-size: 1rem;
-}
-
-/* Larger card padding */
-[data-profile="senior"] .card-clean,
-[data-profile="senior"] [class*="rounded-2xl"][class*="border"] {
-  padding: 1.25rem;
+/* Bersagli comodi per i pulsanti comuni. Dentro `base`: una misura scritta sul
+   pulsante vince, e le carte del tavolo non si toccano. */
+@layer base {
+  [data-profile="senior"] [data-slot="button"] { min-height: 2.75rem; }
 }
 
 /* Accent contrast boost: darken vivid accent colors for readability.
@@ -522,13 +514,6 @@
 [data-profile="senior"] .bg-emerald-500 { background-color: #047857; }
 [data-profile="senior"] .text-emerald-600 { color: #047857; }
 [data-profile="senior"] .text-red-600 { color: #b91c1c; }
-
-/* Wider badge/pill text */
-[data-profile="senior"] [class*="rounded-full"][class*="text-\[10px\]"],
-[data-profile="senior"] [class*="rounded-full"][class*="text-\[11px\]"] {
-  font-size: 0.8125rem;
-  padding: 0.25rem 0.75rem;
-}
 
 /* ─── JUNIOR (13-17): Fun vibrant colors, playful feel ─── */
 [data-profile="junior"] {

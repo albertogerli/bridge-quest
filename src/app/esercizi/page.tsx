@@ -19,7 +19,7 @@ import { SCHEDE_ESERCIZI } from "@/lib/esercizi-commissione";
 export default function EserciziIndicePage() {
   const t = useT();
   return (
-    <div className="px-4 pt-6 pb-24">
+    <div className="px-4 pt-6 pb-10">
       <div className="mx-auto max-w-3xl">
         <BricioleMateriale passi={[{ etichetta: t("Esercizi") }]} />
         <TestataPagina titolo={t("Esercizi")} sotto={t("Gli esercizi della Commissione del Settore Insegnamento, un argomento per pagina. Rispondi senza aiuti, poi apri la soluzione.")} gettone="esercizi" fondo="fiori" />

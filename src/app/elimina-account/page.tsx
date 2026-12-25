@@ -20,7 +20,7 @@ export default function EliminaAccountPage() {
   const t = useT();
   const { user } = useSharedAuth();
   return (
-    <div className="min-h-screen bg-background px-5 pt-8 pb-24">
+    <div className="min-h-screen bg-background px-5 pt-8 pb-10">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="mb-6 inline-block text-sm font-semibold text-figb dark:text-primary">
           &larr; {t("Torna alla Home")}

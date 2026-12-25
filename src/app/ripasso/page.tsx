@@ -195,7 +195,7 @@ export default function RipassoPage() {
         )}
       </AnimatePresence>
 
-      <div className="mx-auto max-w-6xl space-y-5 px-4 pb-24 pt-5">
+      <div className="mx-auto max-w-6xl space-y-5 px-4 pb-10 pt-5">
         <TestataPagina titolo={t("Ripasso")} sotto={t("Le domande sbagliate tornano qui al momento giusto.")} gettone="ripasso" fondo="cuori" />
 
         {/* Stats bar */}

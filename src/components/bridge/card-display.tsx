@@ -20,10 +20,10 @@ interface SuitGroup {
 }
 
 const SUIT_MAP: Record<string, { symbol: string; color: string; bgColor: string }> = {
-  "\u2660": { symbol: "\u2660", color: "text-[#1B2631] dark:text-slate-200", bgColor: "bg-slate-50 dark:bg-slate-800/40" },
-  "\u2665": { symbol: "\u2665", color: "text-[#D32F2F] dark:text-red-400", bgColor: "bg-red-50 dark:bg-red-950/40" },
-  "\u2666": { symbol: "\u2666", color: "text-[#C2410C] dark:text-orange-400", bgColor: "bg-orange-50 dark:bg-orange-950/40" },
-  "\u2663": { symbol: "\u2663", color: "text-[#2E7D32] dark:text-emerald-400", bgColor: "bg-green-50 dark:bg-green-950/40" },
+  "\u2660": { symbol: "\u2660", color: "suit-spade", bgColor: "bg-[color-mix(in_srgb,var(--seme-spade)_8%,var(--card))]" },
+  "\u2665": { symbol: "\u2665", color: "suit-heart", bgColor: "bg-[color-mix(in_srgb,var(--seme-heart)_8%,var(--card))]" },
+  "\u2666": { symbol: "\u2666", color: "suit-diamond", bgColor: "bg-[color-mix(in_srgb,var(--seme-diamond)_8%,var(--card))]" },
+  "\u2663": { symbol: "\u2663", color: "suit-club", bgColor: "bg-[color-mix(in_srgb,var(--seme-club)_8%,var(--card))]" },
 };
 
 /**

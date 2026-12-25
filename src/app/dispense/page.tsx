@@ -137,7 +137,7 @@ function Dispense() {
   const isCourseCompleted = totalModules > 0 && completedModulesCount === totalModules;
 
   return (
-    <div className="pt-6 px-5 pb-24">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
         <motion.div

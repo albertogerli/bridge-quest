@@ -74,7 +74,7 @@ export default function DiventaIstruttorePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-5 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-5 sm:px-6">
       <TestataPagina titolo={t("Diventa insegnante")} sotto={t("Il Portale Insegnanti ti permette di creare classi virtuali, assegnare compiti (mani da giocare e materiale da studiare) e seguire i progressi dei tuoi allievi. Le richieste vengono approvate manualmente dallo staff FIGB.")} gettone="lavagna" fondo="picche" className="mb-6" />
 
       {(loading || authLoading) && (

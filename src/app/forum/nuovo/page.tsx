@@ -95,7 +95,7 @@ export default function NuovoPostPage() {
 
   if (authLoading) {
     return (
-      <div className="pt-6 px-4 sm:px-5 pb-24 flex justify-center">
+      <div className="pt-6 px-4 sm:px-5 pb-10 flex justify-center">
         <div className="mt-12 w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -103,7 +103,7 @@ export default function NuovoPostPage() {
 
   if (!user) {
     return (
-      <div className="pt-6 px-4 sm:px-5 pb-24 text-center">
+      <div className="pt-6 px-4 sm:px-5 pb-10 text-center">
         <Lock className="block mb-4 mt-12 mx-auto size-12 shrink-0" aria-hidden="true" />
         <p className="text-lg font-bold text-foreground">{t("Devi accedere per scrivere")}</p>
         <Link href="/login">
@@ -116,7 +116,7 @@ export default function NuovoPostPage() {
   }
 
   return (
-    <div className="pt-6 px-4 sm:px-5 pb-24">
+    <div className="pt-6 px-4 sm:px-5 pb-10">
       <div className="mx-auto max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: 12 }}

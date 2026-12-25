@@ -444,6 +444,7 @@ export default function ClassDetailPage({
           )}
           <Button
             variant="outline"
+            className="h-auto min-h-9 max-w-full flex-wrap whitespace-normal"
             onClick={() => {
               if (inAttesa.length > 0) {
                 document.getElementById("richieste-in-attesa")?.scrollIntoView({ behavior: "smooth", block: "start" });

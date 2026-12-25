@@ -117,7 +117,7 @@ export default function ForumPage() {
   );
 
   return (
-    <div className="pt-6 px-4 sm:px-5 pb-24">
+    <div className="pt-6 px-4 sm:px-5 pb-10">
       <div className="mx-auto max-w-6xl">
         <TestataPagina className="mb-6" titolo={t("Forum")} sotto={t("La community dei bridgisti")} gettone="forum" fondo="quadri">
           <Link href="/forum/nuovo" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-base font-bold text-[#421c05] transition-transform active:scale-[0.98]">{t("Nuovo post")}</Link>

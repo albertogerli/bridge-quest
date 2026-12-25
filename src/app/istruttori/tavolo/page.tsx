@@ -560,7 +560,7 @@ function Tavolo() {
       <TestataPagina compatta titolo={t("Tavolo condiviso")} sotto={t("Tu vedi tutte e quattro le mani. Gli allievi vedono solo la propria, e le altre quando le scopri tu.")} gettone="tavolo" fondo="panno" className="mb-5" />
 
       <div className="rounded-2xl border border-border bg-card p-5 mb-5 flex flex-wrap items-end gap-3">
-        <div>
+        <div className="w-full min-w-0 sm:w-auto">
           <label htmlFor="classe" className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wider">
             {t("Classe")}
           </label>
@@ -568,7 +568,7 @@ function Tavolo() {
             id="classe"
             value={classId}
             onChange={(e) => { setClassId(e.target.value); setTableId(null); }}
-            className="h-11 px-3 rounded-xl border border-border bg-card text-sm min-w-[12rem]"
+            className="h-11 px-3 rounded-xl border border-border bg-card text-sm w-full max-w-full sm:w-auto sm:min-w-[12rem]"
           >
             {classi.length === 0 && <option value="">{t("Nessuna classe")}</option>}
             {classi.map((c) => (

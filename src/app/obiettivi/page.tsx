@@ -158,7 +158,7 @@ export default function ObiettiviPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto px-4 mt-6 pb-28 space-y-4">
+      <div className="max-w-3xl mx-auto px-4 mt-6 pb-10 space-y-4">
         {/* Overall progress mini bar */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}

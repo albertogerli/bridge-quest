@@ -200,7 +200,7 @@ export default function AmiciPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6 pb-28 lg:pb-6">
+    <div className="min-h-screen bg-background px-4 py-6 pb-10 lg:pb-6">
       <div className="max-w-2xl mx-auto">
         <TestataPagina className="mb-6" titolo={t("Amici")} sotto={t("Cerca giocatori e sfidali a bridge")} gettone="amici" fondo="quadri" />
 

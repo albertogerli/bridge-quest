@@ -100,7 +100,7 @@ export default function ImpostazioniPage() {
 
   const notifichePermesse = notifiche.permission !== "denied";
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-3 sm:px-6 lg:pt-8">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-3 sm:px-6 lg:pt-8">
       <Link href="/profilo" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-base font-medium text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-5" aria-hidden="true" />
         {t("Profilo")}
@@ -155,7 +155,7 @@ export default function ImpostazioniPage() {
             onScegli={(v) => {
               setTesto(v);
               localStorage.setItem(TEXT_SIZE_KEY, v);
-              applyTextSize(parseTextSize(v));
+              applyTextSize(parseTextSize(v), profilo);
             }}
           />
         </Riga>

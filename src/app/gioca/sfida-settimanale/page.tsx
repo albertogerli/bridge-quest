@@ -85,7 +85,7 @@ export default function SfidaSettimanale() {
   if (!challenge) {
     if (!sfideCaricate) {
       return (
-        <div className="min-h-screen bg-background flex items-center justify-center pb-24" role="status">
+        <div className="min-h-screen bg-background flex items-center justify-center pb-10" role="status">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" aria-hidden="true" />
           <span className="sr-only">{t("Caricamento...")}</span>
         </div>
@@ -107,7 +107,7 @@ export default function SfidaSettimanale() {
 
   if (!isSmazzateLoaded) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center pb-24">
+      <div className="min-h-screen bg-background flex items-center justify-center pb-10">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-muted-foreground font-medium">{t("Caricamento sfida in corso...")}</p>
@@ -142,7 +142,7 @@ export default function SfidaSettimanale() {
 
   // Overview page
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-10">
       {/* Header */}
       <div className="mx-auto max-w-6xl px-4 pt-5">
         <TestataPagina titolo={t(challenge.name)} sotto={t(challenge.description)} gettone="obiettivi" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }}>

@@ -492,7 +492,7 @@ export default function NegozioPage() {
   const filteredItems = shopItems.filter((i) => i.category === selectedCategory);
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-6">
+    <div className="px-4 pb-10 pt-6 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <TestataPagina className="mb-6" titolo={t("Negozio")} sotto={t("Personalizza il tuo stile")} gettone="negozio" fondo="cuori">
           <p className="inline-flex items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-lg font-bold tabular-nums">
@@ -687,7 +687,7 @@ export default function NegozioPage() {
                         <Button
                           onClick={() => handlePurchase(item)}
                           disabled={isPurchasing || fiches < item.price}
-                          className={`w-full h-11 rounded-xl text-sm font-bold shadow-sm transition-all ${
+                          className={`h-auto min-h-11 w-full whitespace-normal px-2 leading-tight rounded-xl text-sm font-bold shadow-sm transition-all ${
                             fiches < item.price
                               ? "bg-muted text-muted-foreground cursor-not-allowed shadow-none"
                               : "bg-figb hover:bg-figb-dark text-white shadow-md"

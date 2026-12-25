@@ -160,7 +160,7 @@ export default function SfidaCoppiePage() {
   if (aperta) return <Dettaglio sfida={aperta} onIndietro={() => { setAperta(null); ricarica(); }} />;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-5">
       <TestataPagina titolo={t("Sfida 2 contro 2")} sotto={t("Tu e il tuo compagno contro un'altra coppia, sulle stesse smazzate. Si dichiara quando si può: non serve essere collegati insieme.")} gettone="coppie" fondo="picche" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
       {/* Le sfide in corso */}
@@ -341,7 +341,7 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
   );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-5">
       <button onClick={onIndietro} className="text-sm text-muted-foreground hover:underline mb-4">
         {t("← Le mie sfide")}
       </button>

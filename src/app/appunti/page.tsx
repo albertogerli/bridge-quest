@@ -29,7 +29,7 @@ export default function AppuntiPage() {
   const totalRules = appunti.reduce((sum, a) => sum + a.rules.length, 0);
 
   return (
-    <div className="min-h-screen bg-background pb-28 lg:pb-8">
+    <div className="min-h-screen bg-background pb-10 lg:pb-8">
       <div className="mx-auto max-w-6xl px-5 pt-5">
         <TestataPagina
           titolo={t("I Miei Appunti")}

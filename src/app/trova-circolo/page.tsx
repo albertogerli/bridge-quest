@@ -105,7 +105,7 @@ export default function TrovaCircoloPage() {
   const schoolCount = useMemo(() => filteredClubs.filter((c) => c.hasSchool).length, [filteredClubs]);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-10">
       {/* Hero */}
       <div className="px-4 pt-6 pb-8">
         <div className="mx-auto max-w-6xl">

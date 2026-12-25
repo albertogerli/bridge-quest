@@ -35,7 +35,7 @@ export function Ventaglio({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const misura = () => setSpazio(el.clientWidth - 48 - larghezza * 0.2);
+    const misura = () => setSpazio(el.clientWidth - 48 - larghezza * 0.35);
     misura();
     const ro = new ResizeObserver(misura);
     ro.observe(el);
@@ -51,7 +51,10 @@ export function Ventaglio({
   return (
     <div
       ref={box}
-      className="flex w-full min-w-0 justify-center overflow-hidden px-6 pt-3"
+      // `contain-inline-size`: le carte non contano nella larghezza minima di chi
+      // le contiene. Senza, su un telefono stretto con il testo ingrandito il
+      // ventaglio allargava la pagina e si misurava su quella larghezza.
+      className="flex w-full min-w-0 justify-center overflow-hidden px-6 pt-3 contain-inline-size"
       style={{ height: Math.round(larghezza * 1.45) + 24 }}
       aria-hidden={!carte}
       aria-label={carte ? etichetta : undefined}

@@ -66,7 +66,7 @@ export function DailyHero({
             </Badge>
           )}
         </div>
-        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border p-3">
+        <dl className="flex flex-wrap gap-x-3 gap-y-2 rounded-xl *:grow *:basis-28 border border-border p-3">
           <div>
             <dt className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Contratto")}</dt>
             <dd className="font-display text-2xl font-bold tabular-nums">{lingua === "en" ? contratto.replace("SA", "NT") : contratto}</dd>

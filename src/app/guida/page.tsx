@@ -220,7 +220,7 @@ export default function GuidaPage() {
   }
 
   return (
-    <div className="px-4 pb-24 pt-6 sm:px-5">
+    <div className="px-4 pb-10 pt-6 sm:px-5">
       <div className="mx-auto max-w-4xl">
         <motion.div {...fadeUp} className="mb-8">
           <TestataPagina titolo={t("Come funziona BridgeLab")} sotto={t("La mappa completa dell'app: cosa c'è, dove si trova e da dove conviene iniziare. Cinque minuti di lettura, poi al tavolo!")} gettone="guida" fondo="picche" />

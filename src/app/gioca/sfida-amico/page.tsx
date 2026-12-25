@@ -136,7 +136,7 @@ function SfidaAmicoContent() {
   if (!smazzata) {
     // Show landing / choice screen
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <TestataPagina titolo={t("Sfida un Amico")} sotto={t("Gioca una mano casuale, poi condividi il link con un amico per sfidarlo!")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6">
             <button onClick={startCreate} className="min-h-13 rounded-full bg-white px-7 text-lg font-bold text-[#1a1a2e] shadow-xl transition-transform active:scale-[0.97]">{t("Crea una Sfida")}</button>
@@ -554,7 +554,7 @@ export default function SfidaAmicoPage() {
   return (
     <Suspense
       fallback={
-        <div className="pt-6 px-5 pb-24">
+        <div className="pt-6 px-5 pb-10">
           <div className="mx-auto max-w-6xl text-center">
             <div className="animate-pulse space-y-4">
               <div className="h-8 bg-muted rounded-xl w-48 mx-auto" />

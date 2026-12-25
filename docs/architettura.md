@@ -47,7 +47,7 @@ Quasi tutte le pagine sono client component ("use client"); il server rendering 
 - `ui/` — componenti shadcn/ui (stile new-york). Varianti verificate: button `default/outline/ghost`; badge `default/secondary/destructive/outline/ghost/link`.
 - `instructor/`, `instructors/` — portale istruttori (heatmap, chat di classe…).
 - `home/`, `beginner/`, `prima-mano/` — sezioni della home e onboarding principianti.
-- File sciolti: navigazione (`bottom-nav`, `desktop-sidebar`, `layout-shell`), gamification (`achievement-popup`, `streak-freeze-card`, `weekly-challenge-banner`, `bonus-hand-modal`), banner (cookie, marketing consent, exit-intent, notifiche).
+- File sciolti: navigazione (`bottom-nav`, `desktop-nav`, `layout-shell`), gamification (`achievement-popup`, `streak-freeze-card`, `bonus-hand-modal`), banner (cookie, marketing consent, notifiche).
 
 ### `src/hooks/` (~26)
 

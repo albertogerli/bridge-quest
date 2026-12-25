@@ -405,7 +405,7 @@ function SfidaIMPContent() {
   // ── LOADING ──
   if (matchPhase === "loading") {
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl flex flex-col items-center justify-center min-h-[60vh]">
           <motion.div
             animate={{ rotate: 360 }}
@@ -422,7 +422,7 @@ function SfidaIMPContent() {
   if (matchPhase === "error") {
     const isNoChallengeId = !challengeIdParam;
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -469,7 +469,7 @@ function SfidaIMPContent() {
   // ── INFO (pre-game) ──
   if (matchPhase === "info" && challenge) {
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <TestataPagina titolo={t("Sfida IMP")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
@@ -620,7 +620,7 @@ function SfidaIMPContent() {
 
     if (submitting) {
       return (
-        <div className="pt-6 px-5 pb-24">
+        <div className="pt-6 px-5 pb-10">
           <div className="mx-auto max-w-6xl flex flex-col items-center justify-center min-h-[60vh]">
             <motion.div
               animate={{ rotate: 360 }}
@@ -647,7 +647,7 @@ function SfidaIMPContent() {
       const boardIMPs = boards.map((b) => calculateBoardIMP(b));
 
       return (
-        <div className="pt-6 px-5 pb-24">
+        <div className="pt-6 px-5 pb-10">
           <div className="mx-auto max-w-6xl">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -747,7 +747,7 @@ function SfidaIMPContent() {
 
     // Only one side has submitted -- show "waiting" state
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -803,7 +803,7 @@ function SfidaIMPContent() {
   // ── WAITING (already submitted, opponent hasn't yet) ──
   if (matchPhase === "waiting" && challenge) {
     return (
-      <div className="pt-6 px-5 pb-24">
+      <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -863,7 +863,7 @@ function SfidaIMPContent() {
 
   // ── FALLBACK ──
   return (
-    <div className="pt-6 px-5 pb-24">
+    <div className="pt-6 px-5 pb-10">
       <div className="mx-auto max-w-6xl flex flex-col items-center justify-center min-h-[60vh]">
         <motion.div
           animate={{ rotate: 360 }}
@@ -885,7 +885,7 @@ export default function SfidaIMPPage() {
   return (
     <Suspense
       fallback={
-        <div className="pt-6 px-5 pb-24">
+        <div className="pt-6 px-5 pb-10">
           <div className="mx-auto max-w-6xl flex flex-col items-center justify-center min-h-[60vh]">
             <div className="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin mb-4" />
             <p className="text-sm text-muted-foreground font-medium">{t("Caricamento sfida...")}</p>
