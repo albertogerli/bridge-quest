@@ -173,6 +173,14 @@ const nextConfig: NextConfig = {
    * Il proxy continua a servire: normalizza il percorso per il controllo delle
    * rotte protette, così `/en/admin` è protetta quanto `/admin`.
    */
+  // «Dichiara!» è confluita in «Cosa apri?» il 25/12/2026.
+  async redirects() {
+    return [
+      { source: "/gioca/dichiara", destination: "/gioca/cosa-apri", permanent: true },
+      { source: "/en/gioca/dichiara", destination: "/en/gioca/cosa-apri", permanent: true },
+    ];
+  },
+
   async rewrites() {
     return [
       { source: "/en/:percorso*", destination: "/:percorso*" },

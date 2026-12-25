@@ -38,7 +38,7 @@ const GIOCHI_OSPITE = [
   "memory",
   "conta-veloce",
   "cosa-apri",
-  "dichiara",
+  "allenamento",
   "impasse",
   "segnali",
   "trova-errore",
@@ -53,7 +53,7 @@ const GIOCHI_OSPITE = [
 export function apertaAgliOspiti(percorso: string): boolean {
   const p = percorso.split("?")[0].replace(/\/+$/, "") || "/";
   if (PAGINE_OSPITE.some((r) => p === r || p.startsWith(`${r}/`))) return true;
-  if (p === "/gioca") return true;
+  if (p === "/gioca" || p === "/gioca/allenamento/misto") return true;
   const gioco = /^\/gioca\/([^/]+)$/.exec(p)?.[1];
   return !!gioco && (GIOCHI_OSPITE as readonly string[]).includes(gioco);
 }

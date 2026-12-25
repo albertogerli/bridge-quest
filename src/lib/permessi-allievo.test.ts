@@ -87,6 +87,18 @@ describe("le eccezioni battono il cursore", () => {
   });
 });
 
+describe("l'allenamento sta in due gruppi", () => {
+  const con = (permessi: Record<string, boolean>) =>
+    permessiAllievo([{ accessoLibero: "personalizzato", permessi }]).nascosti;
+  it("si apre con la sola pratica o con i soli mini-giochi", () => {
+    expect(con({ pratica: true })).not.toContain("/gioca/allenamento");
+    expect(con({ minigiochi: true })).not.toContain("/gioca/allenamento/misto");
+  });
+  it("sparisce quando sono chiusi tutti e due", () => {
+    expect(con({ sfide: true })).toContain("/gioca/allenamento");
+  });
+});
+
 describe("più classi: vince chi apre", () => {
   it("basta un insegnante che abbia aperto", () => {
     // L'intersezione farebbe sparire una cosa già concessa nel momento in cui

@@ -78,14 +78,15 @@ quello che servono, non per come sono elencate a schermo.
 
 - **Licita e vediamo** — dichiari, e ricevi le stelle su quanto sei andato
   vicino al contratto giusto.
-- **Cosa apri** — scegli l'apertura.
+- **Cosa apri** — scegli l'apertura (dal 25/12/2026 comprende «Dichiara!»).
 - **Che contratto giocate** — scegli fin dove arrivare.
-- **Dichiara** e **Pratica Licita** — esercizio sull'apertura e sul seguito.
+- **Pratica Licita** — esercizio sul seguito della dichiarazione.
 - **Licita con un amico** e **Tornei di licita** — le stesse cose, ma in due o
   con una classifica.
 
-### Le tecniche, in poco tempo
+### Le tecniche, in poco tempo (Gioca → Scegli l'esercizio)
 
+- **Allenamento misto** — dieci domande, ognuna da un esercizio diverso.
 - **Quiz Lampo** — raffica di domande in trenta secondi.
 - **Quante prese** — conta le prese di Nord-Sud.
 - **Impasse o Drop** — decidi in cinque secondi.
@@ -94,11 +95,9 @@ quello che servono, non per come sono elencate a schermo.
 - **Trova l'Errore** — c'è uno sbaglio nella dichiarazione o nella giocata.
 - **Memory Bridge** — abbinare carte e concetti.
 
-### Contro qualcun altro
+### Contro qualcun altro (Gioca → Sfida un amico)
 
 - **Sfida un Amico** — la stessa mano a entrambi, poi si confrontano i risultati.
-- **Sfida via Link** — giochi la mano, poi mandi un collegamento con il tuo
-  risultato: chi lo apre gioca la stessa mano e prova a batterti.
 - **Sfida 2 contro 2** — due coppie.
 - **Sfida IMP** — il punteggio a IMP, quello dei tornei a squadre: quanto hai
   guadagnato o perso rispetto al tavolo di confronto.

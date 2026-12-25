@@ -55,7 +55,7 @@ const courseFilters: { id: CourseId; label: string }[] = [
   { id: "cuori-licita", label: "Cuori Licita" },
 ];
 
-type GameTypeFilter = "sfida" | "quiz-lampo" | "conta-veloce" | "impasse" | "memory" | "trova-errore" | "mano-del-giorno" | "dichiara" | "pratica-licita";
+type GameTypeFilter = "sfida" | "quiz-lampo" | "conta-veloce" | "impasse" | "memory" | "trova-errore" | "mano-del-giorno" | "cosa-apri" | "dichiara" | "pratica-licita";
 
 const gameFilters: { id: GameTypeFilter; label: string }[] = [
   { id: "sfida", label: "Sfida" },
@@ -65,6 +65,7 @@ const gameFilters: { id: GameTypeFilter; label: string }[] = [
   { id: "memory", label: "Memoria" },
   { id: "trova-errore", label: "Errori" },
   { id: "mano-del-giorno", label: "Mano" },
+  { id: "cosa-apri", label: "Aperture" },
   { id: "dichiara", label: "Dichiara" },
   { id: "pratica-licita", label: "Licita" },
 ];

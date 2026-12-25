@@ -34,6 +34,7 @@ const ALTROVE: Record<string, string> = {
   "sfida-imp": "challenges — la sfida è una riga sola condivisa fra i due",
   "sfida-amico": "challenges, come sfida-imp",
   "sfida-coppie": "sfide_coppie — una riga in 30 giorni: questa è davvero ferma",
+  sfide: "non è un gioco: è la scelta fra le sfide con gli amici",
   pratica: "non è un gioco: rimanda a /gioca/smazzata con una mano a caso",
   analisi: "non è un gioco: è lo strumento per rivedere una mano già giocata",
 };
@@ -51,7 +52,13 @@ function registra(cartella: string): boolean {
   const file = readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((v) => v.isFile() && /\.tsx?$/.test(v.name))
     .map((v) => join(v.parentPath ?? dir, v.name));
-  return file.some((f) => /saveGameResult|useGameResults/.test(readFileSync(f, "utf8")));
+  // Gli esercizi brevi stanno in `components/giochi/esercizi`: la pagina li
+  // importa soltanto, e la registrazione va cercata lì.
+  const esercizi = file.flatMap((f) =>
+    [...readFileSync(f, "utf8").matchAll(/@\/components\/giochi\/esercizi\/([\w-]+)"/g)].map((m) =>
+      join(GIOCHI, "../../components/giochi/esercizi", `${m[1]}.tsx`)),
+  );
+  return [...file, ...esercizi].some((f) => /saveGameResult\(|useGameResults\(/.test(readFileSync(f, "utf8")));
 }
 
 describe("ogni partita lascia una traccia", () => {

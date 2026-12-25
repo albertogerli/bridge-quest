@@ -3,31 +3,21 @@
 import { useState, useEffect } from "react";
 import { useT } from "@/contexts/traduzioni-provider";
 import { AvvisoRichiesteAmicizia } from "@/components/avviso-richieste-amicizia";
-import Link from "@/components/link";
 import { useSmazzate } from "@/store/use-smazzate-store";
 import { useProfile } from "@/hooks/use-profile";
 import { getWeekNum } from "@/lib/tournament-stats";
 import { useNascosti } from "@/hooks/use-permessi";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
-import { Check } from "lucide-react";
-import { Gettone, type NomeGettone } from "@/components/tre/gettone";
+import { Gruppo, type Voce } from "@/components/giochi/tessere";
 
 /**
  * GIOCA (24/12/2026): la mano di oggi già sul panno, poi quattro gruppi detti
  * con un verbo — gioca, allenati, sfida, con gli amici. Sul telefono stava in
- * cinque schermate, una riga per gioco con la sua spiegazione; adesso in due,
- * con due tessere per riga. Le spiegazioni restano sul computer.
+ * cinque schermate, una riga per gioco con la sua spiegazione. Dal 25/12/2026
+ * gli esercizi brevi hanno la loro pagina (`/gioca/allenamento`) e le quattro
+ * sfide fra amici un ingresso solo (`/gioca/sfide`): prima erano ventotto
+ * tessere, e tre giochi facevano quasi tutte le partite.
  */
-
-interface Voce {
-  href: string;
-  titolo: string;
-  descrizione: string;
-  icona: NomeGettone;
-  /** Sotto il nome: i punti in palio. */
-  etichetta?: string;
-  fatta?: boolean;
-}
 
 export default function GiocaPage() {
   const t = useT();
@@ -77,17 +67,8 @@ export default function GiocaPage() {
     {
       titolo: t("Allenati"),
       voci: [
-        { href: "/gioca/cosa-apri", icona: "apri", titolo: t("Cosa apri?"), descrizione: t("Mani sempre nuove: scegli l'apertura giusta") },
-        { href: "/gioca/quiz-prese", icona: "prese", titolo: t("Quante prese?"), descrizione: t("Vedi tutte le mani e conta le prese di Nord-Sud") },
-        { href: "/gioca/quale-contratto", icona: "contratto", titolo: t("Che contratto giocate?"), descrizione: t("Vedi le due mani: fin dove potete arrivare?") },
-        { href: "/gioca/impasse", icona: "impasse", titolo: t("Impasse o Drop?"), descrizione: t("Decidi in 5 secondi: impasse o caduta?") },
-        { href: "/gioca/segnali", icona: "segnali", titolo: t("Segnali in Difesa"), descrizione: t("In difesa si parla con le carte: dai e leggi i segnali") },
-        { href: "/gioca/trova-errore", icona: "errore", titolo: t("Trova l'Errore"), descrizione: t("Trova l'errore nella dichiarazione o giocata") },
-        { href: "/gioca/conta-veloce", icona: "conta", titolo: t("Conta Veloce"), descrizione: t("Conta i Punti Onore a tempo! Quanto sei veloce?") },
-        { href: "/gioca/dichiara", icona: "dichiara", titolo: t("Dichiara!"), descrizione: t("Scegli l'apertura giusta per ogni mano") },
-        { href: "/gioca/pratica-licita", icona: "pratica", titolo: t("Pratica Licita"), descrizione: t("Esercitati nella dichiarazione: Texas, Stayman e altro") },
-        { href: "/gioca/quiz-lampo", icona: "lampo", titolo: t("Quiz Lampo"), descrizione: t("Domande brevi su tutto il programma") },
-        { href: "/gioca/memory", icona: "memory", titolo: t("Memory Bridge"), descrizione: t("Abbina carte e concetti. Allena la memoria!") },
+        { href: "/gioca/allenamento/misto", icona: "lampo", titolo: t("Allenamento misto"), descrizione: t("Dieci domande, ognuna di un tipo diverso") },
+        { href: "/gioca/allenamento", icona: "esercizi", titolo: t("Scegli l'esercizio"), descrizione: t("Aperture, prese, segnali, impasse: allena una cosa alla volta") },
       ],
     },
     {
@@ -111,10 +92,8 @@ export default function GiocaPage() {
       titolo: t("Con gli amici"),
       voci: [
         { href: "/gioca/licita-amico", icona: "licita-amico", titolo: t("Licita con un amico"), descrizione: t("Ognuno vede la sua mano e dichiara quando può") },
-        { href: "/gioca/sfida-amico", icona: "sfida-amico", titolo: t("Sfida un Amico"), descrizione: t("Gioca la stessa mano e confronta i risultati") },
-        { href: "/gioca/sfida-coppie", icona: "coppie", titolo: t("Sfida 2 contro 2"), descrizione: t("Voi due contro un'altra coppia, sulle stesse smazzate") },
-        { href: "/gioca/sfida-link", icona: "link", titolo: t("Sfida via Link"), descrizione: t("Condividi un link, giocate la stessa mano e confrontate!") },
-        { href: "/amici", icona: "amici", titolo: t("Amici e sfide IMP"), descrizione: t("Sfida un amico a 1, 4 o 8 mani con punteggio IMP") },
+        { href: "/gioca/sfide", icona: "sfida-amico", titolo: t("Sfida un amico"), descrizione: t("Le stesse mani per tutti e due: con un link, a IMP o a coppie") },
+        { href: "/amici", icona: "amici", titolo: t("I tuoi amici"), descrizione: t("Le richieste e le sfide in corso") },
         { href: "/trova-compagno", icona: "compagno", titolo: t("Trova un compagno"), descrizione: t("Cerca qualcuno con cui giocare") },
         { href: "/forum", icona: "forum", titolo: t("Forum"), descrizione: t("Domande e discussioni") },
       ],
@@ -130,43 +109,5 @@ export default function GiocaPage() {
       <ManoDelGiornoTessera pool={playableSmazzate} scena />
       {gruppi.map((g) => <Gruppo key={g.titolo} titolo={g.titolo} voci={g.voci.filter((v) => !sociali.has(v.href))} />)}
     </div>
-  );
-}
-
-/** Due colonne finché i nomi ci stanno: con il testo ingrandito su un telefono stretto diventa una. */
-function Gruppo({ titolo, voci }: { titolo: string; voci: Voce[] }) {
-  return (
-    <section className="mt-8 lg:mt-12">
-      <h2 className="mb-2 font-display text-2xl font-bold">{titolo}</h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(9.9rem,1fr))] gap-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
-        {voci.map((v) => <Tessera key={v.href} voce={v} />)}
-      </div>
-    </section>
-  );
-}
-
-/** Sul telefono icona e nome; la riga che spiega compare dove c'è spazio, e a chi usa lo screen reader. */
-function Tessera({ voce }: { voce: Voce }) {
-  const t = useT();
-  return (
-    <Link
-      href={voce.href}
-      className="group flex min-h-20 items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-sm transition-[transform,border-color] hover:border-primary/40 active:scale-[0.98] lg:gap-4 lg:p-4"
-    >
-      <span className="relative shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-3 motion-reduce:transition-none">
-        <Gettone nome={voce.icona} className="size-[48px] lg:size-18" />
-        {voce.fatta && (
-          <span className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full bg-emerald-700 text-white ring-2 ring-card" aria-hidden="true">
-            <Check className="size-4" />
-          </span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold leading-tight text-foreground text-balance lg:text-lg">{voce.titolo}</span>
-        {voce.fatta && <span className="block text-sm text-emerald-700 dark:text-emerald-400">{t("Fatta")}</span>}
-        {voce.etichetta && <span className="block text-sm text-muted-foreground tabular-nums">{voce.etichetta}</span>}
-        <span className="mt-0.5 hidden text-sm text-muted-foreground text-pretty lg:block">{voce.descrizione}</span>
-      </span>
-    </Link>
   );
 }

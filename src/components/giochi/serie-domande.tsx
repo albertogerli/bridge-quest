@@ -58,20 +58,23 @@ export interface Livello {
   tempo?: number;
 }
 
-interface Props {
+/** Un esercizio intero: lo restituisce un hook in `giochi/esercizi`, così lo usa la sua pagina e l'allenamento misto. */
+export interface Esercizio {
   gioco: string;
   titolo: string;
   livelli: Livello[];
   prepara: (p: { livello: string; indice: number; seme: number }) => Domanda | undefined | Promise<Domanda | undefined>;
   /** Falso finché mancano i dati da cui nascono le domande. */
   pronta?: boolean;
+  /** Dove si torna uscendo. Senza: l'elenco degli esercizi. */
+  uscita?: string;
   /** Dove finisce la serie: registra il risultato e dice quanti punti vale. */
   aFine: (e: EsitoSerie) => number;
 }
 
 const maiCambia = () => () => {};
 
-export function SerieDomande(p: Props) {
+export function SerieDomande(p: Esercizio) {
   // Le domande sono a caso: esistono solo nel browser.
   const nelBrowser = useSyncExternalStore(maiCambia, () => true, () => false);
   return nelBrowser ? <Serie {...p} /> : <div className="min-h-[60dvh]" />;
@@ -80,7 +83,7 @@ export function SerieDomande(p: Props) {
 const nuovoSeme = () => Math.floor(Math.random() * 1_000_000);
 const GRIGLIA = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 5: "grid-cols-5" };
 
-function Serie({ gioco, titolo, livelli, prepara, pronta = true, aFine }: Props) {
+function Serie({ gioco, titolo, livelli, prepara, pronta = true, uscita = "/gioca/allenamento", aFine }: Esercizio) {
   const t = useT();
   const router = useRouter();
   const { play } = useSound();
@@ -195,7 +198,7 @@ function Serie({ gioco, titolo, livelli, prepara, pronta = true, aFine }: Props)
     return () => window.removeEventListener("keydown", f);
   }, []);
 
-  const esci = () => router.push("/gioca");
+  const esci = () => router.push(uscita);
   const comune = { indietro: esci, etichettaIndietro: t("Torna ai giochi"), etichetta: titolo, occhiello: titolo };
 
   if (fase === "fine") {
@@ -320,7 +323,7 @@ function Serie({ gioco, titolo, livelli, prepara, pronta = true, aFine }: Props)
                         disabled={svelata}
                         onClick={() => rispondi(r.id)}
                         className={`rounded-xl border px-3 font-bold leading-snug transition-[transform,background-color] active:scale-[0.97] ${
-                          colonne === 1 ? "min-h-14 py-3 text-left text-base" : "h-14 text-lg"
+                          colonne === 1 ? "min-h-14 py-3 text-left text-base" : `h-14 text-lg ${colonne === 5 ? "!px-0.5" : ""}`
                         } ${
                           buona ? "border-transparent bg-emerald-700 text-white [&_span]:!text-white"
                           : mia ? "border-transparent bg-red-700 text-white [&_span]:!text-white"

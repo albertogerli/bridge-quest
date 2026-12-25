@@ -109,9 +109,9 @@ const SECTIONS: Section[] = [
         href: "/ripasso",
       },
       {
-        title: "Minigiochi",
-        desc: "Quiz Lampo, Conta Veloce, Impasse o Drop?, Trova l'Errore, Memory, Dichiara!, Pratica Licita e Segnali in Difesa: due minuti per allenare un'abilità precisa.",
-        href: "/gioca",
+        title: "Allenamento",
+        desc: "Dieci domande miste, oppure un esercizio alla volta: aperture, punti, prese, impasse, segnali. Due minuti per allenare un'abilità precisa.",
+        href: "/gioca/allenamento",
       },
       {
         title: "Sfide e classifiche",

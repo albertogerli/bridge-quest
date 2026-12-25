@@ -133,7 +133,7 @@ export default function MemoryPage() {
     setTimeout(() => setFine({ xp, secondi }), 900);
   };
 
-  const esci = () => router.push("/gioca");
+  const esci = () => router.push("/gioca/allenamento");
   return (
     <ScenaPanno
       indietro={esci}

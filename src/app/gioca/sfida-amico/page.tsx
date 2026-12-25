@@ -138,7 +138,7 @@ function SfidaAmicoContent() {
     return (
       <div className="pt-6 px-5 pb-10">
         <div className="mx-auto max-w-6xl">
-          <TestataPagina titolo={t("Sfida un Amico")} sotto={t("Gioca una mano casuale, poi condividi il link con un amico per sfidarlo!")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6">
+          <TestataPagina titolo={t("Sfida un Amico")} sotto={t("Gioca una mano casuale, poi condividi il link con un amico per sfidarlo!")} gettone="sfida-amico" fondo="cuori" indietro={{ href: "/gioca/sfide", testo: t("Sfida un amico") }} className="mb-6">
             <button onClick={startCreate} className="min-h-13 rounded-full bg-white px-7 text-lg font-bold text-[#1a1a2e] shadow-xl transition-transform active:scale-[0.97]">{t("Crea una Sfida")}</button>
           </TestataPagina>
 
@@ -370,7 +370,7 @@ function ActiveChallenge({
       mano={smazzata}
       soloUltima
       reclamo={false}
-      indietro={() => router.push("/gioca")}
+      indietro={() => router.push("/gioca/sfide")}
       etichettaIndietro={t("Torna ai giochi")}
       occhiello={`${ricevuta ? t("Sfida Ricevuta") : t("Crea Sfida")} · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}`}
       titolo={t(smazzata.title)}

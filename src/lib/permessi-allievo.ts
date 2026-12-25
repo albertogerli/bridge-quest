@@ -70,16 +70,18 @@ const DIDATTICI = [
 
 /** Le funzioni ludiche, per gruppo. */
 const LUDICI: Record<Gruppo, string[]> = {
+  // L'allenamento sta in due gruppi: basta averne uno aperto per entrarci.
   pratica: [
-    "/gioca/pratica", "/gioca/pratica-licita", "/gioca/dichiara",
+    "/gioca/allenamento", "/gioca/allenamento/misto",
+    "/gioca/pratica", "/gioca/pratica-licita",
     "/gioca/quale-contratto", "/gioca/quiz-prese", "/gioca/impasse",
     "/gioca/segnali", "/gioca/cosa-apri", "/gioca/trova-errore",
     "/gioca/smazzata", "/gioca/analisi",
   ],
-  minigiochi: ["/gioca/memory", "/gioca/conta-veloce", "/gioca/quiz-lampo", "/gioca/minibridge"],
+  minigiochi: ["/gioca/allenamento", "/gioca/allenamento/misto", "/gioca/memory", "/gioca/conta-veloce", "/gioca/quiz-lampo", "/gioca/minibridge"],
   sfide: [
     "/gioca/torneo", "/gioca/torneo-licita", "/gioca/sfida", "/gioca/sfida-amico",
-    "/gioca/sfida-coppie", "/gioca/sfida-imp", "/gioca/sfida-link",
+    "/gioca/sfida-coppie", "/gioca/sfida-imp", "/gioca/sfida-link", "/gioca/sfide",
     "/gioca/sfida-settimanale", "/gioca/mano-del-giorno", "/gioca/licita",
     "/gioca/licita-amico", "/gioca/mano-guidata",
   ],
@@ -141,14 +143,15 @@ export function permessiAllievo(
   );
 
   // Vince chi apre: basta una classe che abbia il gruppo aperto.
-  const nascosti = (Object.keys(LUDICI) as Gruppo[])
-    .filter((gruppo) => !classi.some((c) => gruppoAperto(c, gruppo)))
-    .flatMap((gruppo) => LUDICI[gruppo]);
+  const aperto = (gruppo: Gruppo) => classi.some((c) => gruppoAperto(c, gruppo));
+  const gruppi = Object.keys(LUDICI) as Gruppo[];
+  const aperte = new Set(gruppi.filter(aperto).flatMap((gruppo) => LUDICI[gruppo]));
+  const nascosti = [...new Set(gruppi.flatMap((gruppo) => LUDICI[gruppo]))].filter((rotta) => !aperte.has(rotta));
 
   return { vietati, nascosti };
 }
 
 /** Tutte le rotte governate dal rubinetto, per i test e per la navigazione. */
 export function rotteGovernate(): string[] {
-  return [...DIDATTICI, ...Object.values(LUDICI).flat()];
+  return [...new Set([...DIDATTICI, ...Object.values(LUDICI).flat()])];
 }
