@@ -340,7 +340,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
               <div className="space-y-1">
                 {stats.weakSuits.map((suit) => (
                   <p key={suit} className="text-xs text-red-600 dark:text-red-400 font-semibold leading-tight">
-                    {t("Difficoltà con {n} {m}", { n: contractTypeName(suit), m: suit !== "SA" ? suit : "" })}
+                    {t("Difficoltà con {n} {m}", { n: t(contractTypeName(suit)), m: suit !== "SA" ? suit : "" })}
                   </p>
                 ))}
               </div>

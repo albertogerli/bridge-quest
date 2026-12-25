@@ -14,6 +14,8 @@ import { TurningPointPanel } from "@/components/turning-point-panel";
 import { reportError } from "@/lib/report-error";
 import { copiaDaSegnalare, copiaTesto, type EsitoCopia } from "@/lib/appunti";
 import { useT } from "@/contexts/traduzioni-provider";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
+import { positionAriaLabel } from "@/lib/card-labels";
 import { Gettone } from "@/components/tre/gettone";
 import { TestataPagina } from "@/components/testata-pagina";
 
@@ -39,8 +41,8 @@ const SUIT_SYMBOLS: Record<string, string> = {
   heart: "♥",
   diamond: "♦",
   club: "♣",
-  NT: "SA",
-  SA: "SA",
+  NT: "NT",
+  SA: "NT",
 };
 
 export default function AnalisiPageWrapper() {
@@ -53,6 +55,7 @@ export default function AnalisiPageWrapper() {
 
 function AnalisiPage() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const [gameData, setGameData] = useState<GameData | null>(null);
   const [currentTrick, setCurrentTrick] = useState(0);
   const [showShareSuccess, setShowShareSuccess] = useState(false);
@@ -131,9 +134,7 @@ function AnalisiPage() {
   const handleShare = () => {
     if (!gameData) return;
 
-    const contractStr = `${gameData.contract.level}${
-      SUIT_SYMBOLS[gameData.contract.suit] || gameData.contract.suit
-    }`;
+    const contractStr = contrattoLeggibile(`${gameData.contract.level}${SUIT_SYMBOLS[gameData.contract.suit] ?? "NT"}`);
     const text = t("🃏 Analisi BridgeLab\nContratto: {n}\nPrese: {m}/{k}\nVoto: {j}\n\nGioca su bridgelab.it", { n: contractStr, m: gameData.tricksMade, k: gameData.tricksNeeded, j: overallGrade });
 
     if (navigator.share) {
@@ -196,14 +197,12 @@ function AnalisiPage() {
     );
   }
 
-  const contractStr = `${gameData.contract.level}${
-    SUIT_SYMBOLS[gameData.contract.suit] || gameData.contract.suit
-  }`;
+  const contractStr = contrattoLeggibile(`${gameData.contract.level}${SUIT_SYMBOLS[gameData.contract.suit] ?? "NT"}`);
   return (
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header */}
-        <TestataPagina titolo={t("Analisi della Mano")} sotto={<><strong>{contractStr}</strong> · {t("Dichiarante")}: {gameData.contract.declarer.toUpperCase()}</>} gettone="analisi" fondo="picche" indietro={{ href: "/gioca", testo: t("Gioca") }} />
+        <TestataPagina titolo={t("Analisi della Mano")} sotto={<><strong>{contractStr}</strong> · {t("Dichiarante")}: {positionAriaLabel(gameData.contract.declarer, t)}</>} gettone="analisi" fondo="picche" indietro={{ href: "/gioca", testo: t("Gioca") }} />
 
         {/* Overall grade card */}
         <div className="card-clean p-6 bg-card">

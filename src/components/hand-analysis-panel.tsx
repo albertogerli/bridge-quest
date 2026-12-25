@@ -4,6 +4,8 @@ import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { useMemo } from "react";
 import type { Card } from "@/lib/bridge-engine";
 import { useT } from "@/contexts/traduzioni-provider";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
+import { positionAriaLabel } from "@/lib/card-labels";
 
 interface HandAnalysisPanelProps {
   tricks: { cards: { player: string; card: Card }[]; winner: string }[];
@@ -306,6 +308,7 @@ export function HandAnalysisPanel({
   giocatori,
 }: HandAnalysisPanelProps) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const trumpSuit = getTrumpSuit(contract.suit);
   const declarer = contract.declarer;
   const mieiPosti = useMemo(
@@ -422,7 +425,7 @@ export function HandAnalysisPanel({
           <div>
             <h2 className="text-xl font-bold">{t("Analisi AI")}</h2>
             <p className="text-sm text-blue-100">
-              {t("{n}{m} - {k} giocate analizzate", { n: contract.level, m: contract.suit, k: analyses.length })}
+              {t("{n} - {k} giocate analizzate", { n: contrattoLeggibile(`${contract.level}${SUIT_SYMBOLS[contract.suit] ?? "NT"}`), k: analyses.length })}
             </p>
           </div>
           <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3">
@@ -471,7 +474,7 @@ export function HandAnalysisPanel({
                         {t("Presa {n}.{m}", { n: analysis.trickNumber + 1, m: analysis.playNumber + 1 })}
                       </span>
                       <span className="text-xs font-semibold text-foreground/80 uppercase">
-                        {analysis.player}
+                        {positionAriaLabel(analysis.player, t)}
                       </span>
                       <span className="text-sm font-bold">
                         {analysis.card.rank}
