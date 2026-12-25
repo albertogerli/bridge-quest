@@ -18,6 +18,6 @@ const NOMI = {
 export type SoundType = keyof typeof NOMI;
 
 export function useSounds() {
-  const playSound = useCallback((type: SoundType) => audioManager.play(NOMI[type]), []);
+  const playSound = useCallback((type: SoundType, ritardo = 0) => audioManager.play(NOMI[type], ritardo), []);
   return { playSound };
 }

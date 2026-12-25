@@ -5,12 +5,13 @@ import type { CardData } from "./playing-card";
 import { DorsoCarta, FacciaCarta, type VarianteCarta } from "./faccia-carta";
 import { useShopCosmetics } from "@/hooks/use-shop-cosmetics";
 import { usePreferenza } from "@/lib/preferenze-gioco";
+import { audioManager } from "@/lib/audio-manager";
 import { hapticCarta, hapticError, hapticTap } from "@/lib/native-bridge";
 import { cardAriaLabel, handAriaLabel, suitAriaLabel, trickCardAriaLabel } from "@/lib/card-labels";
 import { useT } from "@/contexts/traduzioni-provider";
 import { toGamePosition, type Position, type Suit } from "@/lib/bridge-engine";
 import { ordinaManoAlternata, ordineSemiAlternato } from "@/lib/ordine-semi";
-import { disposizioneTavolo, RAPPORTO, type ManoDaDisporre, type PostoCarta } from "@/lib/tavolo-disposizione";
+import { disposizioneTavolo, filaPrese, RAPPORTO, type ManoDaDisporre, type PostoCarta } from "@/lib/tavolo-disposizione";
 
 /**
  * IL TAVOLO (rifatto il 24/12/2026).
@@ -18,8 +19,10 @@ import { disposizioneTavolo, RAPPORTO, type ManoDaDisporre, type PostoCarta } fr
  * Ogni carta è UN elemento con la sua identità, posato con una trasformazione
  * alle coordinate di `tavolo-disposizione.ts`. Quando si gioca una carta non
  * se ne spegne una nella mano per accenderne un'altra al centro: è la stessa
- * che cambia posto, e vola. A presa finita le quattro carte vanno da chi l'ha
- * vinta, e chi ha vinto si vede senza leggere un numero.
+ * che cambia posto, e vola. A presa finita si accende la carta vincente, le
+ * quattro si girano e ognuna torna a chi l'ha giocata, come nel duplicato: la
+ * nostra resta in fila davanti a noi, in verticale se la presa è vinta e in
+ * orizzontale se è persa (l'utente, 25/12/2026).
  *
  * L'ORDINE NEL DOM È FISSO (seme e valore), non quello a video: spostare un
  * nodo in un altro punto del DOM interrompe la sua transizione a metà.
@@ -55,6 +58,8 @@ export interface BridgeTableProps {
   declarer?: string;
   dummy?: string; // "N" | "S" | "E" | "W" - which position is the dummy
   trickCount?: { ns: number; ew: number };
+  /** Le prese finite, in ordine: vinte (`true`) o perse da chi sta in basso. */
+  esiti?: boolean[];
   vulnerability?: "none" | "ns" | "ew" | "both";
   onPlayCard?: (position: string, cardIndex: number) => void;
   highlightedCards?: CardData[];
@@ -74,6 +79,7 @@ export interface BridgeTableProps {
   conto?: boolean;
 }
 
+const NESSUNA: boolean[] = [];
 const POSTI: Position[] = ["north", "east", "south", "west"];
 const LETTERA: Record<Position, string> = { north: "N", south: "S", east: "E", west: "W" };
 const NOMI: Record<Position, string> = { north: "Nord", south: "Sud", east: "Est", west: "Ovest" };
@@ -97,10 +103,15 @@ interface CartaInScena {
   /** Indice nella mano ricevuta: è quello che vuole il motore. */
   indice: number;
   dove: PostoCarta;
-  stato: "mano" | "presa" | "via";
+  stato: "mano" | "presa" | "girata" | "posata" | "via";
   coperta: boolean;
   variante: VarianteCarta;
 }
+
+/** Quanto ci mette una carta giocata a toccare il panno: suono e vibrazione insieme. */
+const ATTERRA = 130;
+const GIRA = 220;
+const PORTA_VIA = 320;
 
 const posa = (p: PostoCarta, carta: number, dy = 0, scala = p.scala, rot = p.rot) =>
   `translate3d(${p.x - carta / 2}px, ${p.y + dy - (carta * RAPPORTO) / 2}px, 0) rotate(${rot}deg) scale(${scala})`;
@@ -118,6 +129,7 @@ export function BridgeTable({
   declarer,
   dummy,
   trickCount = { ns: 0, ew: 0 },
+  esiti = NESSUNA,
   vulnerability = "none",
   onPlayCard,
   highlightedCards = [],
@@ -147,19 +159,30 @@ export function BridgeTable({
 
   const postoMorto = dummy?.toUpperCase() ?? { N: "S", S: "N", E: "W", W: "E" }[declarer ?? ""] ?? null;
 
-  // ── La presa appena finita resta in scena il tempo di andare dal vincitore ──
+  // ── La presa appena finita: le carte si girano, poi ognuna torna al suo posto ──
   const [presaPrima, setPresaPrima] = useState(currentTrick);
-  const [raccolta, setRaccolta] = useState<{ carte: TrickPlayDisplay[]; a: Position } | null>(null);
+  const [raccolta, setRaccolta] = useState<{ carte: TrickPlayDisplay[]; chiusa: boolean } | null>(null);
   if (firma(presaPrima) !== firma(currentTrick)) {
     setPresaPrima(currentTrick);
     if (presaPrima.length === 4 && !currentTrick.some((p) => firma(presaPrima).includes(chiave(p.card))))
-      setRaccolta({ carte: presaPrima, a: vincitore(presaPrima, trumpSuit).position as Position });
+      setRaccolta({ carte: presaPrima, chiusa: false });
   }
   useEffect(() => {
     if (!raccolta) return;
-    const id = setTimeout(() => setRaccolta(null), 420);
+    if (!raccolta.chiusa) audioManager.play("trickGathered");
+    const id = setTimeout(
+      () => {
+        if (!raccolta.chiusa) return setRaccolta({ ...raccolta, chiusa: true });
+        void hapticTap();
+        setRaccolta(null);
+      },
+      raccolta.chiusa ? PORTA_VIA : GIRA,
+    );
     return () => clearTimeout(id);
   }, [raccolta]);
+
+  // Le prese già sul panno: quella ancora al centro, o in viaggio, non conta.
+  const posate = Math.max(0, esiti.length - (raccolta || currentTrick.length === 4 ? 1 : 0));
 
   const { disposizione, scena } = useMemo(() => {
     const atout = (trumpSuit ?? null) as Suit | null;
@@ -201,11 +224,26 @@ export function BridgeTable({
         }),
       );
     if (raccolta)
-      for (const p of raccolta.carte)
-        aggiungi({ carta: p.card, posto: p.position as Position, indice: -1, dove: d.raccolta[raccolta.a], stato: "via", coperta: false, variante: "angolo" });
+      for (const p of raccolta.carte) {
+        const posto = p.position as Position;
+        const nostra = posto === "south";
+        aggiungi({
+          carta: p.card,
+          posto,
+          indice: -1,
+          dove: !raccolta.chiusa
+            ? d.presa[posto]
+            : nostra
+              ? { ...(filaPrese(d, esiti)[posate] ?? d.fuori.south), z: 90 }
+              : d.fuori[posto],
+          stato: !raccolta.chiusa ? "girata" : nostra ? "posata" : "via",
+          coperta: true,
+          variante: "angolo",
+        });
+      }
     carte.sort((a, b) => ordineFisso(a.carta) - ordineFisso(b.carta));
     return { disposizione: d, scena: carte };
-  }, [north, south, east, west, northFaceDown, southFaceDown, eastFaceDown, westFaceDown, currentTrick, raccolta, trumpSuit, postoMorto, misura]);
+  }, [north, south, east, west, northFaceDown, southFaceDown, eastFaceDown, westFaceDown, currentTrick, raccolta, trumpSuit, postoMorto, misura, posate, esiti]);
 
   const giocabile = (c: CartaInScena) =>
     c.stato === "mano" &&
@@ -230,7 +268,7 @@ export function BridgeTable({
   const gioca = (c: CartaInScena) => {
     setAlzata(null);
     setAvviso(null);
-    void hapticCarta();
+    setTimeout(() => void hapticCarta(), ATTERRA);
     onPlayCard?.(c.posto, c.indice);
   };
   const rifiuta = (c: CartaInScena) => {
@@ -382,6 +420,19 @@ export function BridgeTable({
             </span>
           )}
 
+          {!centro &&
+            filaPrese(d, esiti.slice(0, posate)).map((p, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                data-prese={p.rot ? "persa" : "vinta"}
+                className="presa-giocata"
+                style={{ transform: posa(p, d.carta), zIndex: p.z }}
+              >
+                <DorsoCarta gradiente={cosmetics.cardBackGradient} />
+              </span>
+            ))}
+
           {scena.map((c) => {
             const id = chiave(c.carta);
             const puo = giocabile(c);
@@ -412,14 +463,14 @@ export function BridgeTable({
                 onPointerUp={(e) => su(e, c)}
                 onPointerCancel={(e) => su(e, c)}
                 className={`carta-tavolo ${puo ? "carta-giocabile" : ""} ${spenta ? "carta-spenta" : ""} ${su_ ? "carta-alzata" : ""} ${
-                  id === vincente ? "carta-vincente" : ""
+                  id === vincente ? "carta-vincente" : vincente && c.stato === "presa" ? "carta-battuta" : ""
                 } ${avviso?.carta === id ? "carta-rifiutata" : ""}`}
                 style={{
                   transform: su_
                     ? posa({ ...c.dove, x: Math.max(d.carta * 0.6, Math.min(L - d.carta * 0.6, c.dove.x)) }, d.carta, giuMorto ? d.carta * 0.1 : -d.carta * 0.5, giuMorto ? 0.95 : 1.14, 0)
                     : posa(c.dove, d.carta, puo && !giuMorto && highlightedCards.length < inMano.length ? -d.carta * 0.12 : 0),
                   zIndex: su_ ? 160 : c.dove.z,
-                  opacity: c.stato === "via" ? 0 : 1,
+                  opacity: c.stato === "via" || (c.stato === "posata" && centro) ? 0 : 1,
                   pointerEvents: diTurno ? "auto" : "none",
                   touchAction: diTurno ? "none" : undefined,
                   // La distribuzione: una carta dopo l'altra, solo quando nasce.

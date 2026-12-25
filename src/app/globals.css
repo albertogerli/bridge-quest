@@ -230,11 +230,36 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
 }
-.carta-tavolo[data-stato="via"] { transition-duration: 340ms; transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); }
+/* LA PRESA, IN QUATTRO TEMPI: la carta vola e si posa (300 ms), un respiro, si
+   accende chi ha vinto (340), le quattro si girano (220) e ognuna torna a chi
+   l'ha giocata; la nostra va in fila, in piedi o sdraiata (320). I suoni hanno gli stessi
+   tempi in `use-bridge-game.ts` e `bridge-table.tsx`. */
+.carta-tavolo[data-stato="presa"] { transition-duration: 300ms; }
+.carta-tavolo[data-stato="presa"] > * { animation: carta-posata 300ms ease-out; }
+.carta-tavolo[data-stato="girata"] > * { animation: carta-girata 200ms ease-out; }
+.carta-tavolo:is([data-stato="via"], [data-stato="posata"]) { transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 320ms; }
 .carta-tavolo.carta-giocabile { cursor: pointer; }
 .carta-tavolo.carta-spenta { filter: brightness(0.8) saturate(0.85); }
 .carta-tavolo.carta-alzata { box-shadow: 0 0 0 3px #ffd873, 0 14px 24px rgb(0 0 0 / 0.45); transition-duration: 130ms; }
-.carta-tavolo.carta-vincente { box-shadow: 0 0 0 3px #ffd873, 0 4px 12px rgb(0 0 0 / 0.4); z-index: 110 !important; }
+.carta-tavolo.carta-vincente {
+  box-shadow: 0 0 0 3px #ffd873, 0 4px 12px rgb(0 0 0 / 0.4);
+  z-index: 110 !important;
+  transition: transform 300ms cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 140ms 340ms, z-index 0s 340ms;
+}
+.carta-tavolo.carta-battuta {
+  filter: brightness(0.8);
+  transition: transform 300ms cubic-bezier(0.2, 0.9, 0.25, 1), filter 180ms 340ms;
+}
+.presa-giocata {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--carta-w);
+  aspect-ratio: 64 / 92;
+  border-radius: calc(var(--carta-w) * 0.11);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
 .carta-tavolo:focus-visible { outline: 3px solid #ffd873; outline-offset: 2px; }
 .carta-tavolo.carta-rifiutata > svg { animation: carta-rifiutata 260ms ease-out; }
 @media (hover: hover) and (pointer: fine) {
@@ -245,6 +270,12 @@
 }
 @keyframes bq-domanda {
   from { opacity: 0; transform: translateX(18px); }
+}
+@keyframes carta-posata {
+  45% { transform: scale(1.1); }
+}
+@keyframes carta-girata {
+  from { transform: scaleX(0.05); }
 }
 @keyframes carta-rifiutata {
   25% { transform: translateX(-4px); }

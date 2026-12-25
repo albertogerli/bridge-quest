@@ -65,8 +65,8 @@ export function GameTutorial() {
       dove: "items-center",
       titolo: t("Le prese"),
       testo: pieno
-        ? t("Le tacche in alto dicono quante ne servono e quante ne hai. Tocca il contratto per rivedere prese e licita.")
-        : t("A destra trovi quante ne servono, quelle giocate e la licita."),
+        ? t("Le tacche in alto dicono quante ne servono e quante ne hai. Tocca il contratto per rivedere prese e licita. Sul tavolo la tua carta resta in verticale se la presa è vinta, in orizzontale se è persa.")
+        : t("A destra trovi quante ne servono, quelle giocate e la licita. Sul tavolo la tua carta resta in verticale se la presa è vinta, in orizzontale se è persa."),
     },
   ];
   const p = passi[passo];

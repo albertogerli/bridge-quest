@@ -14,6 +14,7 @@ import { leggiPreferenza, scriviPreferenza } from "@/lib/preferenze-gioco";
 export type SoundName =
   | "cardPlay"
   | "deal"
+  | "trickGathered"
   | "trickWon"
   | "trickLost"
   | "contractMade"
@@ -52,7 +53,7 @@ class AudioManager {
     try {
       this.ctx ??= new (window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== "running") void this.ctx.resume().catch(() => {});
       return this.ctx;
     } catch {
       return null;
@@ -67,20 +68,29 @@ class AudioManager {
     scriviPreferenza("suono", enabled ? "on" : "off");
   }
 
-  play(sound: SoundName): void {
+  /**
+   * `ritardo` in secondi. Si passa qui e non con un `setTimeout` attorno: su
+   * iPhone il suono si sblocca solo se la chiamata parte dentro il tocco.
+   */
+  play(sound: SoundName, ritardo = 0): void {
     if (typeof window === "undefined" || !this.isEnabled()) return;
     const ctx = this.getContext();
     if (!ctx) return;
     try {
       if (sound === "cardPlay") {
-        this.fruscio(ctx, 0, 0.07, 1500, 0.5);
-        this.nota(ctx, [140, 0, 0.07, 0.16]);
+        this.fruscio(ctx, ritardo, 0.07, 1500, 0.5);
+        this.nota(ctx, [140, ritardo, 0.07, 0.16]);
+      } else if (sound === "trickGathered") {
+        // Le quattro carte si girano, poi la nostra si posa nella fila.
+        this.fruscio(ctx, ritardo, 0.2, 1000, 0.22);
+        this.fruscio(ctx, ritardo + 0.4, 0.05, 1300, 0.26);
+        this.nota(ctx, [120, ritardo + 0.4, 0.06, 0.1]);
       } else if (sound === "deal") {
-        for (let i = 0; i < 6; i++) this.fruscio(ctx, i * 0.07, 0.05, 2400, 0.16);
+        for (let i = 0; i < 6; i++) this.fruscio(ctx, ritardo + i * 0.07, 0.05, 2400, 0.16);
       } else if (sound === "buttonClick") {
-        this.fruscio(ctx, 0, 0.03, 3000, 0.14);
+        this.fruscio(ctx, ritardo, 0.03, 3000, 0.14);
       } else {
-        NOTE[sound]?.forEach((n) => this.nota(ctx, n));
+        NOTE[sound]?.forEach(([hz, da, ...resto]) => this.nota(ctx, [hz, da + ritardo, ...resto]));
       }
     } catch {
       // Un suono che non parte non deve fermare la partita.

@@ -191,8 +191,8 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
         gameStateRef.current = newState;
         setGameState(newState);
 
-        // Sound: card played
-        playSound("cardPlay");
+        // La carta si sente quando tocca il panno, non quando parte.
+        playSound("cardPlay", 0.13);
 
         // Check if trick just completed
         if (newState.currentTrick.length === 0 && state.currentTrick.length === 3) {
@@ -204,9 +204,8 @@ export function useBridgeGame(config: GameConfig): BridgeGameHook {
           if (completedTrick.winner) {
             const winnerSide = partnershipOf(completedTrick.winner);
             const humanSide = partnershipOf(configRef.current.playerPositions[0] ?? configRef.current.declarer);
-            setTimeout(() => {
-              playSound(winnerSide === humanSide ? "trickWon" : "trickLost");
-            }, 200);
+            // Insieme alla carta vincente che si accende (.carta-vincente).
+            playSound(winnerSide === humanSide ? "trickWon" : "trickLost", 0.36);
           }
 
           if (newState.phase === "finished") {

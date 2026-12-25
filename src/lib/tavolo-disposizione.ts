@@ -33,8 +33,10 @@ export interface Disposizione {
   carta: number;
   mani: Record<Posto, PostoCarta[]>;
   presa: Record<Posto, PostoCarta>;
-  /** Fuori dal tavolo, dalla parte di chi ha vinto la presa. */
-  raccolta: Record<Posto, PostoCarta>;
+  /** Lo spazio della fila delle prese, davanti a chi sta in basso: vedi `filaPrese`. */
+  fila: { da: number; a: number; y: number };
+  /** Fuori dal tavolo, dalla parte di ogni giocatore: lì tornano le carte degli altri. */
+  fuori: Record<Posto, PostoCarta>;
   /** Le due quote libere fra il morto e la mano: lì stanno presa e messaggi. */
   sopra: number;
   sotto: number;
@@ -43,6 +45,7 @@ export interface Disposizione {
 }
 
 export const RAPPORTO = 92 / 64;
+const SCALA_PRESA = 0.34;
 const totale = (m: ManoDaDisporre) => m.semi.reduce((a, b) => a + b, 0);
 const limita = (min: number, v: number, max: number) => Math.max(min, Math.min(max, v));
 
@@ -184,8 +187,36 @@ export function disposizioneTavolo(larghezza: number, altezza: number, mani: Rec
     south: posa(cx, cy + dy, 1),
     west: posa(cx - dx, cy, -4),
   };
-  const via = (x: number, y: number): PostoCarta => ({ x, y, rot: 0, scala: 0.6, z: 90 });
-  const raccolta = { north: via(L / 2, -h), east: via(L + h, cy), south: via(L / 2, A + h), west: via(-h, cy) };
 
-  return { carta, mani: out, presa, raccolta, sopra, sotto, passo };
+  // ── Le prese giocate: sopra la riga del messaggio ──
+  // Con poca altezza, o tanta larghezza, fra i mazzi dei lati e non sotto.
+  const accanto = L >= 560 || sotto - sopra < 260;
+  const fila = {
+    da: accanto ? sinistra + 14 : 8,
+    a: accanto ? destra - 14 : L - 8,
+    y: sotto - 38 - (h * SCALA_PRESA) / 2,
+  };
+  const via = (x: number, y: number): PostoCarta => ({ x, y, rot: 0, scala: 0.6, z: 90 });
+  const fuori = { north: via(L / 2, -h), east: via(L + h, cy), south: via(L / 2, A + h), west: via(-h, cy) };
+
+  return { carta, mani: out, presa, fila, fuori, sopra, sotto, passo };
+}
+
+/**
+ * Le prese in fila come nel duplicato, da sinistra a destra: in piedi quelle
+ * vinte, sdraiate quelle perse. Ogni carta prende lo spazio della sua forma,
+ * se no fra carte sovrapposte il verso non si legge. Il passo è lo stesso
+ * dalla prima alla tredicesima: la fila cresce e non si sposta.
+ */
+export function filaPrese({ carta, fila }: Pick<Disposizione, "carta" | "fila">, esiti: boolean[]): PostoCarta[] {
+  const corto = carta * SCALA_PRESA;
+  const lungo = corto * RAPPORTO;
+  const stretta = Math.min(0.88, (fila.a - fila.da) / (13 * lungo));
+  let bordo = fila.da;
+  return esiti.map((vinta, i) => {
+    const largo = vinta ? corto : lungo;
+    const x = bordo + largo / 2;
+    bordo += largo * stretta;
+    return { x, y: fila.y, rot: vinta ? 0 : 90, scala: SCALA_PRESA, z: 2 + i };
+  });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { BridgeTable } from "@/components/bridge/bridge-table";
 import { PannelloMano } from "@/components/bridge/pannello-mano";
 import type { CardData } from "@/components/bridge/playing-card";
@@ -71,6 +71,11 @@ export function PartitaAlTavolo({
   const inDifesa = partnershipOf(inBasso) !== partnershipOf(declarer);
   const vero = (video: Position) => toGamePosition(video, inBasso);
   const nascosta = coperta ?? ((p: Position) => p !== declarer && p !== morto);
+  const giocate = stato?.tricks;
+  const esiti = useMemo(
+    () => (giocate ?? []).map((g) => !!g.winner && partnershipOf(g.winner) === partnershipOf(inBasso)),
+    [giocate, inBasso],
+  );
   const mani = stato?.hands ?? mano.hands;
   const presa = game.phase === "trick-complete" && game.lastTrick ? game.lastTrick : stato?.currentTrick ?? [];
   // La zona è quella dei posti veri: a tavolo girato di un quarto si scambia.
@@ -126,6 +131,7 @@ export function PartitaAlTavolo({
           dummy={LETTERA[toDisplayPosition(morto, inBasso)]}
           vulnerability={zonaVideo}
           trickCount={{ ns: prese.dichiarante, ew: prese.difesa }}
+          esiti={esiti}
           onPlayCard={(video, i) => {
             const carta = stato?.hands[vero(video as Position)]?.[i];
             if (carta) game.handleCardPlay(carta);

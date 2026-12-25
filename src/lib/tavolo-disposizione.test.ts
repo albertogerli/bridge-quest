@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { disposizioneTavolo, RAPPORTO, type ManoDaDisporre, type Posto } from "./tavolo-disposizione";
+import { disposizioneTavolo, filaPrese, RAPPORTO, type ManoDaDisporre, type Posto } from "./tavolo-disposizione";
 
 const mano = (semi: number[], coperta = false, morto = false): ManoDaDisporre => ({ semi, coperta, morto });
 const dichiarante: Record<Posto, ManoDaDisporre> = {
@@ -50,12 +50,32 @@ describe("disposizione del tavolo", () => {
     expect(d.presa.north.x).toBeGreaterThan(bordo);
   });
 
-  it("la presa raccolta esce dalla parte di chi l'ha vinta", () => {
-    const d = disposizioneTavolo(390, 640, dichiarante);
-    expect(d.raccolta.north.y).toBeLessThan(0);
-    expect(d.raccolta.east.x).toBeGreaterThan(390);
-    expect(d.raccolta.south.y).toBeGreaterThan(640);
-    expect(d.raccolta.west.x).toBeLessThan(0);
+  it.each(SCHERMI)("a %i×%i tredici prese perse, le più larghe, stanno sul panno", (L, A) => {
+    const d = disposizioneTavolo(L, A, dichiarante);
+    const h = d.carta * RAPPORTO;
+    const fila = filaPrese(d, Array(13).fill(false));
+    for (const p of fila) {
+      expect(p.x - (h * p.scala) / 2).toBeGreaterThanOrEqual(0);
+      expect(p.x + (h * p.scala) / 2).toBeLessThanOrEqual(L);
+      expect(p.y + (h * p.scala) / 2).toBeLessThan(d.sotto - 30);
+    }
+    // Mai sotto il mazzo coperto dell'avversario, dove gli sta accanto.
+    if (L >= 560)
+      expect(fila[0].x - (h * fila[0].scala) / 2).toBeGreaterThan(Math.max(...d.mani.west.map((p) => p.x + (h * p.scala) / 2)));
+  });
+
+  it("le prese vinte stanno in piedi, le perse sdraiate, e la fila non si sposta quando cresce", () => {
+    const d = disposizioneTavolo(390, 690, dichiarante);
+    const prima = filaPrese(d, [true, false]);
+    const dopo = filaPrese(d, [true, false, true]);
+    expect(dopo.map((p) => p.rot)).toEqual([0, 90, 0]);
+    expect(dopo.slice(0, 2)).toEqual(prima);
+  });
+
+  it("in difesa la fila sta sotto il morto scoperto di lato", () => {
+    const d = disposizioneTavolo(390, 640, { ...dichiarante, north: mano([4, 3, 3, 3], true), west: mano([5, 3, 3, 2], false, true) });
+    const h = d.carta * RAPPORTO;
+    expect(d.fila.y - (h * 0.34) / 2).toBeGreaterThan(Math.max(...d.mani.west.map((p) => p.y + (h * p.scala) / 2)));
   });
 
   it("a mani finite non ci sono coordinate impossibili", () => {
