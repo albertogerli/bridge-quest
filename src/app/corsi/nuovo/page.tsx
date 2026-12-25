@@ -462,7 +462,7 @@ function NuovoCorso() {
 
         {errore && (
           <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm font-semibold text-destructive">
-            {errore}
+            {t(errore)}
           </p>
         )}
 

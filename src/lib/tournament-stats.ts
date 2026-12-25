@@ -17,6 +17,7 @@ import {
 } from "@/app/gioca/torneo/_types";
 import { parseContract } from "@/lib/bridge-engine";
 import type { Smazzata } from "@/lib/catalog";
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 
 // ─── Settimana di torneo ────────────────────────────────────────────────────
 
@@ -34,7 +35,8 @@ export function getWeekDates(weekNum: number): { start: Date; end: Date } {
 }
 
 /** Data in forma breve italiana ("5 Ago"). */
-export function formatDateShort(d: Date): string {
+export function formatDateShort(d: Date, locale: "it-IT" | "en-US" = "it-IT"): string {
+  if (locale === "en-US") return d.toLocaleDateString(locale, { month: "short", day: "numeric" });
   const day = d.getDate();
   const months = [
     "Gen", "Feb", "Mar", "Apr", "Mag", "Giu",
@@ -44,15 +46,15 @@ export function formatDateShort(d: Date): string {
 }
 
 /** Tempo mancante alla fine della settimana ("2g 3h 4m", "01:02:03", "Scaduto"). */
-export function formatCountdown(diffMs: number): string {
+export function formatCountdown(diffMs: number, t: Traduttore = inItaliano): string {
   if (diffMs <= 0) {
-    return "Scaduto";
+    return t("Scaduto");
   }
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
   const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
   if (days > 0) {
-    return `${days}g ${hours}h ${minutes}m`;
+    return t("{g}g {h}h {m}m", { g: days, h: hours, m: minutes });
   }
   const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
@@ -198,10 +200,11 @@ export function handResultFor(
 export function tournamentCtaLabel(
   inProgressCount: number,
   handCount: number,
+  t: Traduttore = inItaliano,
 ): string {
   return inProgressCount > 0
-    ? `Riprendi il Torneo (mano ${inProgressCount + 1}/${handCount})`
-    : "Gioca il Torneo";
+    ? t("Riprendi il Torneo (mano {n}/{tot})", { n: inProgressCount + 1, tot: handCount })
+    : t("Gioca il Torneo");
 }
 
 /**

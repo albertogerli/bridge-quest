@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -30,6 +31,7 @@ export function ConfrontoAltri({
   mio: number;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const [righe, setRighe] = useState<{ risultato: number; quanti: number }[] | null>(null);
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function ConfrontoAltri({
   if (totale < 2) return null;
   const massimo = Math.max(...righe.map((r) => r.quanti));
   const fatti = righe.filter((r) => r.risultato >= 0).reduce((s, r) => s + r.quanti, 0);
-  const etichetta = (r: number) => (r === 0 ? `${contratto} =` : r > 0 ? `${contratto} +${r}` : `${contratto} −${-r}`);
+  const etichetta = (r: number) => (r === 0 ? `${contrattoLeggibile(contratto)} =` : r > 0 ? `${contrattoLeggibile(contratto)} +${r}` : `${contrattoLeggibile(contratto)} −${-r}`);
 
   return (
     <div className="card-clean p-4">

@@ -192,7 +192,7 @@ export function AsteTorneoConcluso({ tipo }: { tipo: TipoTorneo }) {
 
           {errore && (
             <p className="mt-4 text-pretty text-sm text-destructive" role="alert">
-              {errore}
+              {t(errore)}
             </p>
           )}
 
@@ -237,7 +237,7 @@ function etichettaPeriodo(
   const chiusura = Date.parse(torneo.chiudeAt);
   if (!Number.isFinite(chiusura)) return prefisso;
   const ultimoIstante = new Date(chiusura - 1);
-  return `${prefisso} · ${new Intl.DateTimeFormat(lingua === "en" ? "en-GB" : "it-IT", {
+  return `${prefisso} · ${new Intl.DateTimeFormat(lingua === "en" ? "en-US" : "it-IT", {
     day: "numeric",
     month: "long",
     year: "numeric",

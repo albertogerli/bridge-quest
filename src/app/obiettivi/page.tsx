@@ -363,7 +363,7 @@ export default function ObiettiviPage() {
                           : "text-muted-foreground"
                     }`}
                   >
-                    {bonusClaimed ? "Bonus Riscosso!" : "Bonus Settimanale"}
+                    {bonusClaimed ? t("Bonus Riscosso!") : t("Bonus Settimanale")}
                   </h3>
                   <p
                     className={`text-xs mt-0.5 ${
@@ -400,7 +400,7 @@ export default function ObiettiviPage() {
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                      +100 XP riscossi
+                      {t("+100 XP riscossi")}
                     </span>
                   </div>
                 ) : allCompleted ? (
@@ -432,7 +432,7 @@ export default function ObiettiviPage() {
                       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                     </svg>
                     <span className="text-sm font-bold text-muted-foreground">
-                      +100 XP bloccati
+                      {t("+100 XP bloccati")}
                     </span>
                   </div>
                 )}

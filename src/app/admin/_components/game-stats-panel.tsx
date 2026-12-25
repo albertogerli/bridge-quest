@@ -1,25 +1,27 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { MiniCard } from "./cards";
 import { GAME_LABELS, type GameStats } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Statistiche giochi (RPC admin_game_stats). */
 export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <div className="bg-card rounded-2xl border border-border p-5 mb-8">
       <h2 className="text-sm font-semibold text-muted-foreground mb-4">
-        Statistiche giochi
+        {t("Statistiche giochi")}
       </h2>
 
       {/* Counters */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <MiniCard label="Partite totali" value={gameStats.totals.plays} color="text-primary" />
-        <MiniCard label="Partite oggi" value={gameStats.totals.playsToday} color="text-emerald-600" />
-        <MiniCard label="Partite 7 giorni" value={gameStats.totals.plays7d} color="text-purple-600" />
-        <MiniCard label="Giocatori unici" value={gameStats.totals.players} color="text-teal-600" />
-        <MiniCard label="Giocatori 7 giorni" value={gameStats.totals.players7d} color="text-cyan-600" />
+        <MiniCard label={t("Partite totali")} value={gameStats.totals.plays} color="text-primary" />
+        <MiniCard label={t("Partite oggi")} value={gameStats.totals.playsToday} color="text-emerald-600" />
+        <MiniCard label={t("Partite 7 giorni")} value={gameStats.totals.plays7d} color="text-purple-600" />
+        <MiniCard label={t("Giocatori unici")} value={gameStats.totals.players} color="text-teal-600" />
+        <MiniCard label={t("Giocatori 7 giorni")} value={gameStats.totals.players7d} color="text-cyan-600" />
       </div>
 
       {/* 30-day plays trend */}
@@ -37,7 +39,7 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
               <div
                 key={d.date}
                 className="flex-1 flex flex-col items-center justify-end h-full"
-                title={`${d.date}: ${d.plays} partite · ${d.players} giocatori`}
+                title={t("{n}: {m} partite · {k} giocatori", { n: d.date, m: d.plays, k: d.players })}
               >
                 {d.plays > 0 && ratio >= 0.5 && (
                   <span className="text-xs font-bold text-muted-foreground mb-0.5">{d.plays}</span>
@@ -53,7 +55,7 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
       </div>
       <div className="flex justify-between mb-6">
         <span className="text-xs text-muted-foreground">{gameStats.daily[0]?.date.slice(5)}</span>
-        <span className="text-xs text-muted-foreground">oggi</span>
+        <span className="text-xs text-muted-foreground">{t("oggi")}</span>
       </div>
 
       {/* Per-game breakdown */}
@@ -79,17 +81,17 @@ export function GameStatsPanel({ gameStats }: { gameStats: GameStats }) {
               return gameStats.byGame.map((g) => (
                 <tr key={g.game} className="hover:bg-violet-50/40 transition-colors">
                   <td className="px-3 py-2 font-semibold text-foreground">
-                    {GAME_LABELS[g.game] ?? g.game}
+                    {t(GAME_LABELS[g.game] ?? g.game)}
                   </td>
                   <td className="px-3 py-2 text-right font-bold text-primary">
-                    {g.plays.toLocaleString("it-IT")}
+                    {g.plays.toLocaleString(locale)}
                   </td>
                   <td className="px-3 py-2 text-right text-muted-foreground">
-                    {g.plays7d > 0 ? g.plays7d.toLocaleString("it-IT") : "—"}
+                    {g.plays7d > 0 ? g.plays7d.toLocaleString(locale) : "—"}
                   </td>
                   <td className="px-3 py-2 text-right text-muted-foreground">{g.players}</td>
                   <td className="px-3 py-2 text-right text-muted-foreground">
-                    {g.avgScore != null ? g.avgScore.toLocaleString("it-IT") : "—"}
+                    {g.avgScore != null ? g.avgScore.toLocaleString(locale) : "—"}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">{g.lastPlayed ?? "—"}</td>
                   <td className="px-3 py-2">

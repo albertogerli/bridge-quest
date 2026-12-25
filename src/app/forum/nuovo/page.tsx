@@ -50,17 +50,17 @@ export default function NuovoPostPage() {
     e.preventDefault();
     if (!user) return;
     if (!title.trim()) {
-      setError("Inserisci un titolo");
+      setError(t("Inserisci un titolo"));
       return;
     }
     if (!body.trim() && !isPoll) {
-      setError("Inserisci il contenuto del post");
+      setError(t("Inserisci il contenuto del post"));
       return;
     }
     if (isPoll) {
       const validOptions = pollOptions.filter((o) => o.trim());
       if (validOptions.length < 2) {
-        setError("Il sondaggio deve avere almeno 2 opzioni");
+        setError(t("Il sondaggio deve avere almeno 2 opzioni"));
         return;
       }
     }
@@ -72,7 +72,7 @@ export default function NuovoPostPage() {
       user_id: user.id,
       category,
       title: title.trim(),
-      body: body.trim() || (isPoll ? "Vota nel sondaggio!" : ""),
+      body: body.trim() || (isPoll ? t("Vota nel sondaggio!") : ""),
     };
     if (isPoll) {
       insertData.poll_options = pollOptions.filter((o) => o.trim());
@@ -184,7 +184,7 @@ export default function NuovoPostPage() {
                       onChange={(e) => updatePollOption(idx, e.target.value)}
                       maxLength={100}
                       className="flex-1 h-10 px-3 rounded-xl border border-border bg-card text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/60 focus:border-transparent"
-                      placeholder={`Opzione ${idx + 1}`}
+                      placeholder={t("Opzione {n}", { n: idx + 1 })}
                     />
                     {pollOptions.length > 2 && (
                       <button
@@ -250,7 +250,7 @@ export default function NuovoPostPage() {
                 animate={{ opacity: 1 }}
                 className="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-sm font-medium rounded-xl px-4 py-3"
               >
-                {error}
+                {t(error)}
               </motion.div>
             )}
 
@@ -266,7 +266,7 @@ export default function NuovoPostPage() {
                 disabled={loading}
                 className="flex-1 h-12 rounded-xl font-bold disabled:opacity-50"
               >
-                {loading ? "Pubblicazione..." : "Pubblica"}
+                {loading ? t("Pubblicazione...") : t("Pubblica")}
               </Button>
             </div>
           </form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { formatMinutes, isFullTimestamp, resolveDayUsers } from "@/lib/admin-stats";
 import { type DailyActivity, type UserRow } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -18,8 +19,9 @@ export function ActiveDayDetail({
   onClose: () => void;
   onSelectUser: (id: string) => void;
 }) {
+  const locale = useLocale();
   const t = useT();
-  const dayLabel = new Date(expandedDay + "T12:00:00").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  const dayLabel = new Date(expandedDay + "T12:00:00").toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
   // Resolve full user data for active users that day
   const dayUsers = resolveDayUsers(day.activeUsers, users);
 
@@ -29,7 +31,7 @@ export function ActiveDayDetail({
         <h3 className="text-sm font-bold text-foreground capitalize">{dayLabel}</h3>
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">
-            {dayUsers.length} utenti
+            {t("{n} utenti", { n: dayUsers.length })}
           </span>
           <button onClick={onClose} className="text-xs text-muted-foreground hover:text-muted-foreground">✕</button>
         </div>
@@ -56,7 +58,7 @@ export function ActiveDayDetail({
                   <td className="px-3 py-2 font-semibold text-foreground">{u.display_name || "—"}</td>
                   <td className="px-3 py-2">{u.profile_type}</td>
                   <td className="px-3 py-2 text-muted-foreground">{u.bbo_username || "—"}</td>
-                  <td className="px-3 py-2 text-right font-bold text-primary">{u.xp.toLocaleString("it-IT")}</td>
+                  <td className="px-3 py-2 text-right font-bold text-primary">{u.xp.toLocaleString(locale)}</td>
                   <td className="px-3 py-2 text-right">{u.streak > 0 ? `${u.streak}` : "—"}</td>
                   <td className="px-3 py-2 text-right text-muted-foreground">{u.hands_played}</td>
                   <td className="px-3 py-2 text-muted-foreground max-w-[120px] truncate" title={u.asd_name || ""}>{u.asd_name || "—"}</td>
@@ -64,7 +66,7 @@ export function ActiveDayDetail({
                     {formatMinutes(u.total_minutes || 0)}
                   </td>
                   <td className="px-3 py-2 text-muted-foreground">
-                    {isFullTimestamp(u.login_time) ? new Date(u.login_time).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : u.login_time}
+                    {isFullTimestamp(u.login_time) ? new Date(u.login_time).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : u.login_time}
                   </td>
                 </tr>
               ))}

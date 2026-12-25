@@ -67,7 +67,7 @@ export default function DiventaIstruttorePage() {
           : null
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invio non riuscito");
+      setError(err instanceof Error ? err.message : t("Invio non riuscito"));
     } finally {
       setSubmitting(false);
     }
@@ -181,7 +181,7 @@ function RequestForm({
         placeholder={t("Es. Sono maestro FIGB presso l'ASD Bridge Milano, insegno al corso base del martedì…")}
         className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       />
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-sm text-destructive">{t(error)}</p>}
       <Button onClick={onSubmit} disabled={submitting} className="w-full sm:w-auto">
         {submitting ? t("Invio…") : t("Invia richiesta")}
       </Button>

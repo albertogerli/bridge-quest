@@ -326,7 +326,7 @@ function LoginContent() {
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full h-12 px-4 rounded-xl border border-border bg-card text-foreground text-base focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-              placeholder="la-tua@email.com"
+              placeholder={t("la-tua@email.com")}
             />
             {/* Suggerimento, mai un blocco: i domini rari e legittimi qui sono
                 la norma (studi, scuole, domini personali). L'ultima parola
@@ -339,7 +339,7 @@ function LoginContent() {
                   exit={{ opacity: 0, y: -4 }}
                   className="mt-1.5 text-xs text-amber-700 dark:text-amber-300"
                 >
-                  Forse intendevi{" "}
+                  {t("Forse intendevi")}{" "}
                   <button
                     type="button"
                     onClick={() => setEmail(emailSuggestion)}
@@ -487,7 +487,7 @@ function LoginContent() {
                 {/* BBO Username */}
                 <div>
                   <label className="block mb-1.5 text-base font-semibold text-foreground">
-                    {t("Username BBO")} <span className="font-normal text-muted-foreground">(opzionale)</span>
+                    {t("Username BBO")} <span className="font-normal text-muted-foreground">{t("(opzionale)")}</span>
                   </label>
                   <input
                     type="text"
@@ -505,10 +505,10 @@ function LoginContent() {
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {([
-                      { key: "junior" as ProfileType, label: "13–17 anni", icon: <Gamepad2 className="w-6 h-6 text-primary" />, desc: "Stile Explorer" },
-                      { key: "giovane" as ProfileType, label: "18–35 anni", icon: <Zap className="w-6 h-6 text-primary" />, desc: "Stile Dinamico" },
-                      { key: "adulto" as ProfileType, label: "36–55 anni", icon: <Spade className="w-6 h-6 text-primary" />, desc: "Stile Classico" },
-                      { key: "senior" as ProfileType, label: "55+ anni", icon: <Coffee className="w-6 h-6 text-primary" />, desc: "Stile Rilassato" },
+                      { key: "junior" as ProfileType, label: t("13–17 anni"), icon: <Gamepad2 className="w-6 h-6 text-primary" />, desc: t("Stile Explorer") },
+                      { key: "giovane" as ProfileType, label: t("18–35 anni"), icon: <Zap className="w-6 h-6 text-primary" />, desc: t("Stile Dinamico") },
+                      { key: "adulto" as ProfileType, label: t("36–55 anni"), icon: <Spade className="w-6 h-6 text-primary" />, desc: t("Stile Classico") },
+                      { key: "senior" as ProfileType, label: "55+ anni", icon: <Coffee className="w-6 h-6 text-primary" />, desc: t("Stile Rilassato") },
                     ] as { key: ProfileType; label: string; icon: ReactNode; desc: string }[]).map(({ key, label, icon, desc }) => (
                       <button
                         key={key}
@@ -531,7 +531,7 @@ function LoginContent() {
                 {/* ASD Selection */}
                 <div className="relative">
                   <label className="block mb-1.5 text-base font-semibold text-foreground">
-                    {t("Associazione (ASD)")} <span className="font-normal text-muted-foreground">(opzionale)</span>
+                    {t("Associazione (ASD)")} <span className="font-normal text-muted-foreground">{t("(opzionale)")}</span>
                   </label>
                   <input
                     type="text"
@@ -596,7 +596,7 @@ function LoginContent() {
                 {/* Avatar Upload */}
                 <div>
                   <label className="block mb-1.5 text-base font-semibold text-foreground">
-                    {t("Foto profilo")} <span className="font-normal text-muted-foreground">(opzionale)</span>
+                    {t("Foto profilo")} <span className="font-normal text-muted-foreground">{t("(opzionale)")}</span>
                   </label>
                   <div className="flex items-center gap-4">
                     <div className="relative h-16 w-16 rounded-full bg-muted border-2 border-dashed border-border flex items-center justify-center overflow-hidden flex-shrink-0">

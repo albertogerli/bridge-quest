@@ -1,6 +1,8 @@
 "use client";
 
 import { memo } from "react";
+import { useT } from "@/contexts/traduzioni-provider";
+import type { Traduttore } from "@/lib/traduzioni";
 import { motion } from "motion/react";
 import { rankAriaLabel, suitAriaLabel } from "@/lib/card-labels";
 
@@ -116,16 +118,16 @@ function splitRanks(rankStr: string): string[] {
 }
 
 /** "Picche: Asso, Donna, 8, 5, 4" — descrizione leggibile di un gruppo di seme. */
-function groupAriaLabel(group: SuitGroup): string {
-  const suit = suitAriaLabel(group.suit);
+function groupAriaLabel(group: SuitGroup, t: Traduttore): string {
+  const suit = suitAriaLabel(group.suit, t);
   const name = suit ? suit.charAt(0).toUpperCase() + suit.slice(1) : "";
-  const ranks = group.ranks.map(rankAriaLabel).join(", ");
+  const ranks = group.ranks.map((r) => rankAriaLabel(r, t)).join(", ");
   return name ? `${name}: ${ranks}` : ranks;
 }
 
 /** Etichetta completa di una mano (o di un blocco di semi) parsata dal testo. */
-function groupsAriaLabel(groups: SuitGroup[], label?: string): string {
-  const body = groups.map(groupAriaLabel).join(". ");
+function groupsAriaLabel(groups: SuitGroup[], t: Traduttore, label?: string): string {
+  const body = groups.map((g) => groupAriaLabel(g, t)).join(". ");
   return label ? `${label}. ${body}` : body;
 }
 
@@ -136,6 +138,7 @@ function CardDisplayImpl({
   cards: string;
   size?: "sm" | "md" | "lg";
 }) {
+  const t = useT();
   const hands = splitHands(cards).map((h) => ({
     label: h.label,
     groups: parseCardString(h.cards),
@@ -169,7 +172,7 @@ function CardDisplayImpl({
           <span
             className="inline-flex flex-col gap-1"
             role="img"
-            aria-label={groupsAriaLabel(hand.groups, hand.label)}
+            aria-label={groupsAriaLabel(hand.groups, t, hand.label)}
           >
             {hand.label && (
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground" aria-hidden="true">
@@ -217,13 +220,14 @@ export function HandDiagram({
   label?: string;
   position?: string;
 }) {
+  const t = useT();
   const groups = parseCardString(cards);
 
   return (
     <div
       className="rounded-xl bg-card border border-border shadow-sm p-3"
       role="img"
-      aria-label={groupsAriaLabel(groups, label)}
+      aria-label={groupsAriaLabel(groups, t, label)}
     >
       {label && (
         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2" aria-hidden="true">

@@ -1,4 +1,5 @@
 import type { ClassRoom } from "@/lib/instructors";
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 
 /**
  * Come si riconosce una classe fra le altre.
@@ -16,12 +17,12 @@ import type { ClassRoom } from "@/lib/instructors";
  */
 export function dettagliClasse(
   classe: ClassRoom,
-  opzioni: { mostraAsd: boolean },
+  opzioni: { mostraAsd: boolean; t?: Traduttore; locale?: "it-IT" | "en-US" },
 ): string[] {
   const pezzi: string[] = [];
   if (opzioni.mostraAsd && classe.asd_code) pezzi.push(classe.asd_code);
   if (classe.livello) pezzi.push(classe.livello);
-  const periodo = periodoDelCorso(classe);
+  const periodo = periodoDelCorso(classe, opzioni.t, opzioni.locale);
   if (periodo) pezzi.push(periodo);
   return pezzi;
 }
@@ -33,22 +34,26 @@ export function dettagliClasse(
  * quando c'è lezione. «12/03/2026 — 18/06/2026» occupa una riga intera per
  * dire quello che «marzo — giugno» dice in due parole.
  */
-export function periodoDelCorso(classe: ClassRoom): string | null {
+export function periodoDelCorso(
+  classe: ClassRoom,
+  t: Traduttore = inItaliano,
+  locale: "it-IT" | "en-US" = "it-IT",
+): string | null {
   const inizio = classe.inizio_corso ? new Date(classe.inizio_corso) : null;
   const fine = classe.fine_corso ? new Date(classe.fine_corso) : null;
   if (!inizio && !fine) return null;
 
   const mese = (d: Date) =>
-    d.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+    d.toLocaleDateString(locale, { month: "long", year: "numeric" });
 
   if (inizio && fine) {
     // Stesso anno: l'anno si scrive una volta sola.
     if (inizio.getFullYear() === fine.getFullYear()) {
-      const soloMese = inizio.toLocaleDateString("it-IT", { month: "long" });
+      const soloMese = inizio.toLocaleDateString(locale, { month: "long" });
       return `${soloMese} — ${mese(fine)}`;
     }
     return `${mese(inizio)} — ${mese(fine)}`;
   }
-  if (inizio) return `da ${mese(inizio)}`;
-  return `fino a ${mese(fine as Date)}`;
+  if (inizio) return t("da {mese}", { mese: mese(inizio) });
+  return t("fino a {mese}", { mese: mese(fine as Date) });
 }

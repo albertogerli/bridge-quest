@@ -268,7 +268,7 @@ export default function ScopriPage() {
               <ExternalLinkCard
                 href="https://www.federbridge.it"
                 title={t("Federazione Italiana Gioco Bridge")}
-                subtitle="Sito ufficiale FIGB"
+                subtitle={t("Sito ufficiale FIGB")}
                 icon={<Landmark className="w-4 h-4 text-figb dark:text-primary" />}
               />
 
@@ -276,7 +276,7 @@ export default function ScopriPage() {
               <ExternalLinkCard
                 href="https://www.bridgeditalia.it"
                 title={t("Bridge d'Italia Magazine")}
-                subtitle="Notizie, tornei e approfondimenti"
+                subtitle={t("Notizie, tornei e approfondimenti")}
                 icon={<BookOpen className="w-4 h-4 text-figb dark:text-primary" />}
               />
 

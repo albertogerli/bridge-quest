@@ -81,11 +81,11 @@ export function DailyResultCard({
                 todayResult.made ? "text-emerald-dark dark:text-emerald-300" : "text-red-600 dark:text-red-400"
               }`}
             >
-              {resultHeadline(todayResult.result)}
+              {resultHeadline(todayResult.result, t)}
             </h3>
 
             <p className="text-sm text-muted-foreground mt-2">
-              Prese: {todayResult.tricks} / {tricksNeeded} necessarie
+              {t("Prese: {n} / {m} necessarie", { n: todayResult.tricks, m: tricksNeeded })}
             </p>
 
             {/* Tricks breakdown bar */}
@@ -119,7 +119,7 @@ export function DailyResultCard({
             <div className="mt-5 flex items-center justify-center gap-3">
               <div className="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl px-4 py-2">
                 <span className="text-sm font-bold text-amber-700 dark:text-amber-300">
-                  +{todayResult.xpEarned} {xpLabel} guadagnati
+                  {t("+{n} {m} guadagnati", { n: todayResult.xpEarned, m: xpLabel })}
                 </span>
               </div>
             </div>
@@ -149,25 +149,23 @@ export function DailyResultCard({
                   {t("Il campo di oggi")}
                 </h4>
                 <span className="ml-auto text-xs font-semibold text-muted-foreground">
-                  {fieldStats.players} giocatori
+                  {t("{n} giocatori", { n: fieldStats.players })}
                 </span>
               </div>
               <p className="text-sm text-foreground/80">
                 {fieldStats.percentile >= 50 ? (
                   <>
-                    Hai fatto meglio del{" "}
+                    {t("Hai fatto meglio del")}{" "}
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       {fieldStats.percentile}%
-                    </span>{" "}
-                    del campo!
+                    </span>{" "}{t("del campo!")}
                   </>
                 ) : (
                   <>
-                    Hai fatto meglio del{" "}
+                    {t("Hai fatto meglio del")}{" "}
                     <span className="font-bold text-amber-600 dark:text-amber-400">
                       {fieldStats.percentile}%
-                    </span>{" "}
-                    del campo — domani andrà meglio!
+                    </span>{" "}{t("del campo — domani andrà meglio!")}
                   </>
                 )}
               </p>
@@ -211,8 +209,7 @@ export function DailyResultCard({
               </ul>
               {fieldStats.best > todayResult.result && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Miglior risultato del campo:{" "}
-                  {fieldStats.best >= 0 ? `+${fieldStats.best}` : fieldStats.best}
+                  {t("Miglior risultato del campo: {n}", { n: fieldStats.best >= 0 ? `+${fieldStats.best}` : fieldStats.best })}
                 </p>
               )}
             </motion.div>

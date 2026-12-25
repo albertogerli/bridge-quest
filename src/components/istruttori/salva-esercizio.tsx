@@ -98,13 +98,13 @@ export function SalvaEsercizio({
     const salvato = await salvaEsercizio(nuovo);
     setInCorso(false);
     if (salvato) {
-      setEsito("Salvato. Lo trovi fra i tuoi esercizi quando componi un compito.");
+      setEsito(t("Salvato. Lo trovi fra i tuoi esercizi quando componi un compito."));
       setTimeout(() => {
         setAperto(false);
         setEsito(null);
       }, 2200);
     } else {
-      setEsito("Non sono riuscito a salvarlo.");
+      setEsito(t("Non sono riuscito a salvarlo."));
     }
   }
 
@@ -141,7 +141,7 @@ export function SalvaEsercizio({
           <input
             value={titolo}
             onChange={(e) => setTitolo(e.target.value)}
-            placeholder={titoloProposto ?? "Titolo"}
+            placeholder={titoloProposto ?? t("Titolo")}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
           />
 
@@ -172,7 +172,7 @@ export function SalvaEsercizio({
             >
               {POSTI.map((p) => (
                 <option key={p.key} value={p.key}>
-                  {p.nome}
+                  {t(p.nome)}
                 </option>
               ))}
             </select>

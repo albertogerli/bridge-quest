@@ -48,7 +48,7 @@ export function RevisioniDaAprire({ classId }: { classId: string }) {
   useEffect(() => { void carica(); }, [carica]);
 
   const riepilogo = riepilogoRevisioni(compiti, stato);
-  const frase = frasePerLInsegnante(riepilogo);
+  const frase = frasePerLInsegnante(riepilogo, t);
   if (!frase) return null;
 
   async function apriTutte() {

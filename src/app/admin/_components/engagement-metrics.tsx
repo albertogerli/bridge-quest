@@ -1,10 +1,12 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import type { Stats } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Metriche di engagement, tempo in app e consenso marketing. */
 export function EngagementMetrics({ stats }: { stats: Stats | null }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <>
@@ -13,19 +15,19 @@ export function EngagementMetrics({ stats }: { stats: Stats | null }) {
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("XP totale")}</div>
           <div className="text-2xl font-bold text-primary mt-1">
-            {(stats?.totalXp ?? 0).toLocaleString("it-IT")}
+            {(stats?.totalXp ?? 0).toLocaleString(locale)}
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("XP medio/utente")}</div>
           <div className="text-2xl font-bold text-primary mt-1">
-            {(stats?.avgXp ?? 0).toLocaleString("it-IT")}
+            {(stats?.avgXp ?? 0).toLocaleString(locale)}
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">
           <div className="text-xs font-semibold text-muted-foreground">{t("Mani medie/utente")}</div>
           <div className="text-2xl font-bold text-foreground mt-1">
-            {(stats?.avgHands ?? 0).toLocaleString("it-IT")}
+            {(stats?.avgHands ?? 0).toLocaleString(locale)}
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">
@@ -58,7 +60,7 @@ export function EngagementMetrics({ stats }: { stats: Stats | null }) {
             <span className="text-red-500">{stats?.marketingDeclined ?? 0}</span>
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">
-            {stats?.marketingPending ?? 0} non chiesto
+            {t("{n} non chiesto", { n: stats?.marketingPending ?? 0 })}
           </div>
         </div>
         <div className="bg-card rounded-2xl border border-border p-4">

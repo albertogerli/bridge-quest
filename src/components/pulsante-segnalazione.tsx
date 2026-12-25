@@ -86,7 +86,7 @@ export function PulsanteSegnalazione({
         setAperto(false);
       }, 2200);
     } else {
-      setErrore(esito.errore ?? "Non sono riuscito a mandarla.");
+      setErrore(esito.errore ?? t("Non sono riuscito a mandarla."));
     }
   }
 
@@ -154,7 +154,7 @@ export function PulsanteSegnalazione({
             {t("Mandiamo anche: pagina, mano in corso, dimensioni dello schermo, browser ed eventuali errori. Nessun dato personale.")}
           </p>
 
-          {errore && <p className="mt-2 text-xs text-destructive">{errore}</p>}
+          {errore && <p className="mt-2 text-xs text-destructive">{t(errore)}</p>}
 
           <Button
             onClick={() => void manda()}
@@ -163,7 +163,7 @@ export function PulsanteSegnalazione({
             size="sm"
           >
             {inCorso ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            {inCorso ? "Mando…" : "Manda"}
+            {inCorso ? t("Mando…") : t("Manda")}
           </Button>
         </>
       )}

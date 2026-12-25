@@ -150,16 +150,16 @@ export function StepRuoli({ onComplete, playSound }: StepProps) {
           </p>
           <div className="grid gap-3">
             <ChoiceCard
-              label="Il dichiarante"
-              description="Ha vinto la licita, quindi inizia lui."
+              label={t("Il dichiarante")}
+              description={t("Ha vinto la licita, quindi inizia lui.")}
               selected={choice === "declarer"}
               correct={false}
               onClick={() => handleChoice("declarer")}
               disabled={choice === "defender"}
             />
             <ChoiceCard
-              label="Il difensore a sinistra del dichiarante"
-              description="L'attacco parte dalla difesa."
+              label={t("Il difensore a sinistra del dichiarante")}
+              description={t("L'attacco parte dalla difesa.")}
               selected={choice === "defender"}
               correct
               onClick={() => handleChoice("defender")}

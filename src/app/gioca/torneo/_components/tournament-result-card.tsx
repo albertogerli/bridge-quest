@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { AnimatePresence, motion } from "motion/react";
 import { calcStars } from "@/lib/tournament-stats";
 import { type TournamentResult } from "../_types";
@@ -22,6 +23,7 @@ export function TournamentResultCard({
   existingResult: TournamentResult | null;
   xpLabel: string;
 }) {
+  const t = useT();
   const playedCount = existingResult?.handResults.length ?? 0;
   const maxTricks = Math.max(playedCount, 1) * TRICKS_PER_HAND;
   return (
@@ -75,14 +77,13 @@ export function TournamentResultCard({
             >
               {existingResult.totalTricks >= existingResult.totalNeeded
                 ? existingResult.totalTricks > existingResult.totalNeeded
-                  ? `Torneo Vinto +${existingResult.totalTricks - existingResult.totalNeeded}!`
-                  : "Torneo Completato!"
-                : `Caduto di ${existingResult.totalNeeded - existingResult.totalTricks}`}
+                  ? t("Torneo Vinto +{n}!", { n: existingResult.totalTricks - existingResult.totalNeeded })
+                  : t("Torneo Completato!")
+                : t("Caduto di {n}", { n: existingResult.totalNeeded - existingResult.totalTricks })}
             </h3>
 
             <p className="text-sm text-muted-foreground mt-2">
-              Prese totali: {existingResult.totalTricks} /{" "}
-              {existingResult.totalNeeded} necessarie
+              {t("Prese totali: {n} / {m} necessarie", { n: existingResult.totalTricks, m: existingResult.totalNeeded })}
             </p>
 
             {/* Tricks bar */}
@@ -152,7 +153,7 @@ export function TournamentResultCard({
             <div className="mt-5 flex items-center justify-center">
               <div className="inline-flex items-center gap-2 bg-primary/10 dark:bg-primary/15 rounded-xl px-4 py-2">
                 <span className="text-sm font-bold text-primary dark:text-primary">
-                  +{existingResult.xpEarned} {xpLabel} guadagnati
+                  {t("+{n} {m} guadagnati", { n: existingResult.xpEarned, m: xpLabel })}
                 </span>
               </div>
             </div>

@@ -18,7 +18,7 @@ export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
             {stats?.bboWithAsd ?? 0}
           </div>
           <div className="text-xs text-emerald-600/70 mt-0.5 font-semibold">
-            {stats && stats.total > 0 ? Math.round(((stats.bboWithAsd) / stats.total) * 100) : 0}% del totale
+            {stats && stats.total > 0 ? Math.round(((stats.bboWithAsd) / stats.total) * 100) : 0}{t("% del totale")}
           </div>
         </div>
         <div className="bg-amber-50 rounded-xl p-4 border border-amber-200">
@@ -27,7 +27,7 @@ export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
             {stats?.bboWithoutAsd ?? 0}
           </div>
           <div className="text-xs text-amber-600/70 mt-0.5 font-semibold">
-            {stats && stats.total > 0 ? Math.round(((stats.bboWithoutAsd) / stats.total) * 100) : 0}% del totale
+            {stats && stats.total > 0 ? Math.round(((stats.bboWithoutAsd) / stats.total) * 100) : 0}{t("% del totale")}
           </div>
         </div>
         <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
@@ -36,7 +36,7 @@ export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
             {stats?.asdWithoutBbo ?? 0}
           </div>
           <div className="text-xs text-blue-600/70 mt-0.5 font-semibold">
-            {stats && stats.total > 0 ? Math.round(((stats.asdWithoutBbo) / stats.total) * 100) : 0}% del totale
+            {stats && stats.total > 0 ? Math.round(((stats.asdWithoutBbo) / stats.total) * 100) : 0}{t("% del totale")}
           </div>
         </div>
         <div className="bg-red-50 rounded-xl p-4 border border-red-200">
@@ -45,7 +45,7 @@ export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
             {stats?.noBboNoAsd ?? 0}
           </div>
           <div className="text-xs text-red-600/70 mt-0.5 font-semibold">
-            {stats && stats.total > 0 ? Math.round(((stats.noBboNoAsd) / stats.total) * 100) : 0}% del totale
+            {stats && stats.total > 0 ? Math.round(((stats.noBboNoAsd) / stats.total) * 100) : 0}{t("% del totale")}
           </div>
         </div>
       </div>
@@ -53,9 +53,9 @@ export function BboAsdSegmentation({ stats }: { stats: Stats | null }) {
       {stats && stats.total > 0 && (
         <div className="mt-4 flex rounded-full overflow-hidden h-4">
           <div className="bg-emerald-500 transition-all" style={{ width: `${(stats.bboWithAsd / stats.total) * 100}%` }} title={`BBO + ASD: ${stats.bboWithAsd}`} />
-          <div className="bg-amber-400 transition-all" style={{ width: `${(stats.bboWithoutAsd / stats.total) * 100}%` }} title={`BBO senza ASD: ${stats.bboWithoutAsd}`} />
-          <div className="bg-blue-400 transition-all" style={{ width: `${(stats.asdWithoutBbo / stats.total) * 100}%` }} title={`ASD senza BBO: ${stats.asdWithoutBbo}`} />
-          <div className="bg-red-400 transition-all" style={{ width: `${(stats.noBboNoAsd / stats.total) * 100}%` }} title={`No BBO, no ASD: ${stats.noBboNoAsd}`} />
+          <div className="bg-amber-400 transition-all" style={{ width: `${(stats.bboWithoutAsd / stats.total) * 100}%` }} title={t("BBO senza ASD: {n}", { n: stats.bboWithoutAsd })} />
+          <div className="bg-blue-400 transition-all" style={{ width: `${(stats.asdWithoutBbo / stats.total) * 100}%` }} title={t("ASD senza BBO: {n}", { n: stats.asdWithoutBbo })} />
+          <div className="bg-red-400 transition-all" style={{ width: `${(stats.noBboNoAsd / stats.total) * 100}%` }} title={t("No BBO, no ASD: {n}", { n: stats.noBboNoAsd })} />
         </div>
       )}
     </div>

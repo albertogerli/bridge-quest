@@ -112,8 +112,7 @@ export function InstallAppBanner() {
                         <polyline points="16 6 12 2 8 6" />
                         <line x1="12" y1="2" x2="12" y2="15" />
                       </svg>
-                    </span>{" "}
-                    in basso
+                    </span>{" "}{t("in basso")}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -121,7 +120,7 @@ export function InstallAppBanner() {
                     2
                   </div>
                   <p className="text-sm text-foreground/80">
-                    {t("Scorri e tocca")} <strong>&quot;Aggiungi a schermata Home&quot;</strong>
+                    {t("Scorri e tocca")} <strong>{t("\"Aggiungi a schermata Home\"")}</strong>
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -129,7 +128,7 @@ export function InstallAppBanner() {
                     3
                   </div>
                   <p className="text-sm text-foreground/80">
-                    {t("Tocca")} <strong>&quot;Aggiungi&quot;</strong> in alto a destra
+                    {t("Tocca")} <strong>{t("\"Aggiungi\"")}</strong>{" "}{t("in alto a destra")}
                   </p>
                 </div>
               </div>

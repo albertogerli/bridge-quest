@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
 import { motion } from "motion/react";
@@ -39,6 +40,7 @@ import { segnalaSalvoRete } from "@/lib/report-error";
 
 export default function IstruttoriPage() {
   const t = useT();
+  const locale = useLocale();
   const { profile } = useSharedAuth();
   const { classes, isLoading, isLoaded, error, refresh } = useMyClasses();
   /**
@@ -139,7 +141,7 @@ export default function IstruttoriPage() {
       await refresh();
       if (origine) router.push(`/istruttori/${nuova.id}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Errore nella creazione della classe");
+      setSaveError(err instanceof Error ? err.message : t("Errore nella creazione della classe"));
     } finally {
       setSaving(false);
     }
@@ -168,7 +170,7 @@ export default function IstruttoriPage() {
       {/* States */}
       {error && (
         <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-          <p className="text-pretty" role="alert">{error}</p>
+          <p className="text-pretty" role="alert">{t(error)}</p>
           <Button className="mt-2" variant="outline" size="sm" onClick={() => void refresh()} disabled={isLoading}>
             {t("Riprova")}
           </Button>
@@ -233,9 +235,9 @@ export default function IstruttoriPage() {
                     livello, periodo. Con quattordici corsi aperti insieme il
                     solo nome non basta — due «Corso Fiori» sono la stessa
                     riga scritta due volte. */}
-                {dettagliClasse(c, { mostraAsd }).length > 0 && (
+                {dettagliClasse(c, { mostraAsd, t, locale }).length > 0 && (
                   <p className="text-sm text-muted-foreground">
-                    {dettagliClasse(c, { mostraAsd }).join(" · ")}
+                    {dettagliClasse(c, { mostraAsd, t, locale }).join(" · ")}
                   </p>
                 )}
                 {c.description && (
@@ -310,7 +312,7 @@ export default function IstruttoriPage() {
                 {sintesi[c.id] && (
                   <span className="text-xs text-muted-foreground">
                     {t("{a} allievi · {c} compiti", { a: sintesi[c.id].allievi, c: sintesi[c.id].compiti })}
-                    {dettagliClasse(c, { mostraAsd }).length > 0 && ` · ${dettagliClasse(c, { mostraAsd }).join(" · ")}`}
+                    {dettagliClasse(c, { mostraAsd, t, locale }).length > 0 && ` · ${dettagliClasse(c, { mostraAsd, t, locale }).join(" · ")}`}
                   </span>
                 )}
                 <span className="ml-auto font-mono text-xs tracking-widest text-muted-foreground">

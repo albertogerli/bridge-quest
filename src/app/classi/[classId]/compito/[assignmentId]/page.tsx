@@ -147,7 +147,7 @@ export default function CompitoPage({
           if (active) setDomande(new Map(lette.map((e) => [e.id, e])));
         }
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : "Errore nel caricamento");
+        if (active) setError(err instanceof Error ? err.message : t("Errore nel caricamento"));
       } finally {
         if (active) setLoading(false);
       }
@@ -155,7 +155,7 @@ export default function CompitoPage({
     return () => {
       active = false;
     };
-  }, [assignmentId]);
+  }, [assignmentId, t]);
 
   // Ordered playable hands for this assignment: from the global catalog or,
   // for ids not found there, from the assignment's own PBN-imported hands.
@@ -198,7 +198,7 @@ export default function CompitoPage({
   if (error || !assignment) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-destructive">{error ?? "Compito non trovato"}</p>
+        <p className="text-sm text-destructive">{error ?? t("Compito non trovato")}</p>
       </div>
     );
   }
@@ -379,7 +379,7 @@ export default function CompitoPage({
       <Briciole
         percorso={[
           { etichetta: "Le mie classi", href: "/classi" },
-          { etichetta: "La classe", href: `/classi/${classId}` },
+          { etichetta: t("La classe"), href: `/classi/${classId}` },
           { etichetta: assignment.title },
         ]}
       />
@@ -437,9 +437,9 @@ export default function CompitoPage({
         <p className="mt-2 text-sm text-muted-foreground">
           {t("{n}/{m} mani completate", { n: completedCount, m: hands.length })}
           {downCount > 0 && !assignment.licita && (
-            <span className="font-bold text-red-600"> · {downCount} {downCount === 1 ? "caduta" : "cadute"} da rigiocare</span>
+            <span className="font-bold text-red-600">{" "}{downCount === 1 ? t("· 1 caduta da rigiocare") : t("· {n} cadute da rigiocare", { n: downCount })}</span>
           )}
-          {allDone && downCount === 0 && " — Compito completato!"}
+          {allDone && downCount === 0 && ` ${t("— Compito completato!")}`}
         </p>
       </div>
       )}
@@ -542,7 +542,7 @@ export default function CompitoPage({
                     </span>
                   )}
                   <p className="truncate text-sm font-bold">
-                    Mano {i + 1}: {hand.title}
+                    {t("Mano {n}: {m}", { n: i + 1, m: t(hand.title) })}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {assignment.licita
@@ -551,8 +551,8 @@ export default function CompitoPage({
                       ? t("Obiettivo {n} prese", { n: parseContract(hand.contract).tricksNeeded })
                       : t("Contratto {c}", { c: contrattoLeggibile(hand.contract) })} ·{" "}
                     {hand.lesson > 0
-                      ? `Lezione ${getLessonDisplayNumber(hand.lesson)}`
-                      : "Mano dell'insegnante"}
+                      ? t("Lezione {n}", { n: getLessonDisplayNumber(hand.lesson) })
+                      : t("Mano dell'insegnante")}
                   </p>
                   {assignment.licita && r && voto && (
                     <p
@@ -562,10 +562,10 @@ export default function CompitoPage({
                     >
                       {voto.stelle === null
                         ? r.contratto
-                          ? t("{contratto} — in attesa delle stelle dell'insegnante", { contratto: r.contratto })
+                          ? t("{contratto} — in attesa delle stelle dell'insegnante", { contratto: contrattoLeggibile(r.contratto) })
                           : t("Passo generale — in attesa delle stelle dell'insegnante")
                         : r.contratto
-                          ? t("{contratto} — {stelle} stelle su 3", { contratto: r.contratto, stelle: stelleScritte(voto.stelle) })
+                          ? t("{contratto} — {stelle} stelle su 3", { contratto: contrattoLeggibile(r.contratto), stelle: stelleScritte(voto.stelle) })
                           : t("Passo generale — {stelle} stelle su 3", { stelle: stelleScritte(voto.stelle) })}
                       {voto.dallInsegnante && ` · ${t("le ha date l'insegnante")}`}
                     </p>
@@ -574,7 +574,7 @@ export default function CompitoPage({
                     <p className="mt-0.5 text-xs font-bold text-red-600">
                       {soloObiettivo(assignment.solo_obiettivo, hand.lesson)
                         ? t("Obiettivo mancato — rigioca questa mano")
-                        : <>Caduto{r ? ` di ${Math.abs(r.result)}` : ""} — rigioca questa mano</>}
+                        : <>{t("Caduto{n} — rigioca questa mano", { n: r ? ` ${t("di {n}", { n: Math.abs(r.result) })}` : "" })}</>}
                     </p>
                   )}
                   {!assignment.licita && isMade && (
@@ -1055,7 +1055,7 @@ function CompitoHandGame({ smazzata, handNumber, totalHands, onFinish, onBack, o
       indietro={onBack}
       etichettaIndietro={t("Torna al compito")}
       occhiello={`${t("Mano {n} di {m}", { n: handNumber, m: totalHands })}${smazzata.lesson > 0 ? ` · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}` : ""}`}
-      titolo={smazzata.title}
+      titolo={t(smazzata.title)}
       inizio={t("Gioca la mano")}
       prima={<ConsiglioPrima testo={commento} />}
       // In minibridge la cassetta non si mostra: l'allievo della prima lezione

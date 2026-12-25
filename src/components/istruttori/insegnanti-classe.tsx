@@ -171,7 +171,7 @@ export function InsegnantiClasse({
 
         {avviso && (
           <p role="alert" className="text-sm text-destructive">
-            {avviso}
+            {t(avviso)}
           </p>
         )}
       </CardContent>

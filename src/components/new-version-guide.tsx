@@ -150,7 +150,7 @@ export function NewVersionGuide() {
                   <button
                     key={i}
                     onClick={() => setStep(i)}
-                    aria-label={`Vai alla slide ${i + 1}`}
+                    aria-label={t("Vai alla slide {n}", { n: i + 1 })}
                     className={`h-2 rounded-full transition-all ${
                       i === step ? "w-6 bg-primary" : "w-2 bg-border"
                     }`}
@@ -167,7 +167,7 @@ export function NewVersionGuide() {
                   onClick={() => (isLast ? close() : setStep((s) => s + 1))}
                   className="rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground transition-transform active:scale-95"
                 >
-                  {isLast ? "Inizia" : "Avanti"}
+                  {isLast ? t("Inizia") : t("Avanti")}
                 </button>
               </div>
             </div>

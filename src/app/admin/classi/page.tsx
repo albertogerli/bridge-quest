@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState } from "react";
 import { GraduationCap, Medal, type LucideIcon } from "lucide-react";
 import Link from "@/components/link";
@@ -18,6 +19,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 import { TestataPagina } from "@/components/testata-pagina";
 
 export default function AdminClassesPage() {
+  const locale = useLocale();
   const t = useT();
   const { profile, loading: authLoading } = useSharedAuth();
   const isAdmin = profile?.role === "admin";
@@ -41,12 +43,12 @@ export default function AdminClassesPage() {
         setRows(classes);
         setStats(s);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Errore nel caricamento");
+        setError(err instanceof Error ? err.message : t("Errore nel caricamento"));
       } finally {
         setLoading(false);
       }
     })();
-  }, [isAdmin]);
+  }, [isAdmin, t]);
 
   async function toggle(id: string) {
     if (openId === id) {
@@ -68,7 +70,7 @@ export default function AdminClassesPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <p className="text-sm text-muted-foreground">{t("Accesso riservato all’amministratore.")}</p>
-        <Link href="/" className="mt-4 inline-block text-sm text-primary hover:underline">← Home</Link>
+        <Link href="/" className="mt-4 inline-block text-sm text-primary hover:underline">{t("← Home")}</Link>
       </div>
     );
   }
@@ -89,7 +91,7 @@ export default function AdminClassesPage() {
       />
       <Link href="/admin/istruttori" className="mb-5 inline-flex min-h-11 items-center text-base font-semibold text-primary hover:underline">{t("Richieste insegnanti")} →</Link>
 
-      {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
+      {error && <p className="mb-4 text-sm text-destructive">{t(error)}</p>}
 
       {loading || authLoading ? (
         <div className="flex justify-center py-12">
@@ -99,13 +101,13 @@ export default function AdminClassesPage() {
         <>
           {/* Summary numbers */}
           <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Classi" value={rows.length} />
-            <Stat label="Allievi iscritti" value={totalMembers} />
-            <Stat label="Compiti assegnati" value={totalAssignments} />
+            <Stat label={t("Classi")} value={rows.length} />
+            <Stat label={t("Allievi iscritti")} value={totalMembers} />
+            <Stat label={t("Compiti assegnati")} value={totalAssignments} />
             <Stat
-              label="Compiti svolti"
+              label={t("Compiti svolti")}
               value={stats ? `${stats.completionPct}%` : "—"}
-              hint="Mani completate sul totale assegnato"
+              hint={t("Mani completate sul totale assegnato")}
             />
           </div>
 
@@ -113,22 +115,22 @@ export default function AdminClassesPage() {
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             <Highlight
               icona={Medal}
-              label="Miglior allievo"
+              label={t("Miglior allievo")}
               name={stats?.bestStudent?.name ?? null}
               detail={
                 stats?.bestStudent
-                  ? `${stats.bestStudent.completed} mani completate`
-                  : "Nessun dato"
+                  ? t("{n} mani completate", { n: stats.bestStudent.completed })
+                  : t("Nessun dato")
               }
             />
             <Highlight
               icona={GraduationCap}
-              label="Miglior maestro"
+              label={t("Miglior maestro")}
               name={stats?.bestTeacher?.name ?? null}
               detail={
                 stats?.bestTeacher
-                  ? `${stats.bestTeacher.students} allievi · ${stats.bestTeacher.classes} classi`
-                  : "Nessun dato"
+                  ? t("{n} allievi · {m} classi", { n: stats.bestTeacher.students, m: stats.bestTeacher.classes })
+                  : t("Nessun dato")
               }
             />
           </div>
@@ -148,18 +150,18 @@ export default function AdminClassesPage() {
                           <CardTitle className="text-lg">{c.name}</CardTitle>
                           <p className="text-sm text-muted-foreground">
                             {t("Insegnante:")} <span className="font-medium text-foreground">{c.instructor_name ?? "—"}</span>{" "}
-                            ({c.instructor_email}) {c.asd_code && `· ASD ${c.asd_code}`}
+                            ({c.instructor_email}) {c.asd_code && t("· ASD {n}", { n: c.asd_code })}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline">{c.member_count} allievi</Badge>
-                          <Badge variant="outline">{c.assignment_count} compiti</Badge>
+                          <Badge variant="outline">{t("{n} allievi", { n: c.member_count })}</Badge>
+                          <Badge variant="outline">{t("{n} compiti", { n: c.assignment_count })}</Badge>
                           <Badge variant="secondary" className="font-mono">{c.invite_code}</Badge>
-                          {!c.invite_active && <Badge variant="outline">chiusa</Badge>}
+                          {!c.invite_active && <Badge variant="outline">{t("chiusa")}</Badge>}
                         </div>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        Creata il {new Date(c.created_at).toLocaleDateString("it-IT")} · {open ? "▲ chiudi" : "▼ dettagli"}
+                        {t("Creata il {n} · {m}", { n: new Date(c.created_at).toLocaleDateString(locale), m: open ? t("▲ chiudi") : t("▼ dettagli") })}
                       </p>
                     </CardHeader>
 
@@ -167,16 +169,16 @@ export default function AdminClassesPage() {
                       <CardContent className="grid gap-4 sm:grid-cols-2">
                         <div>
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            Allievi ({d?.members.length ?? "…"})
+                            {t("Allievi ({n})", { n: d?.members.length ?? "…" })}
                           </p>
                           {d ? (
                             d.members.length ? (
                               <ul className="space-y-1 text-sm">
                                 {d.members.map((m) => (
                                   <li key={m.id} className="flex justify-between">
-                                    <span>{m.name ?? "Allievo"}</span>
+                                    <span>{m.name ?? t("Allievo")}</span>
                                     <span className="text-xs text-muted-foreground">
-                                      {new Date(m.joined_at).toLocaleDateString("it-IT")}
+                                      {new Date(m.joined_at).toLocaleDateString(locale)}
                                     </span>
                                   </li>
                                 ))}
@@ -190,7 +192,7 @@ export default function AdminClassesPage() {
                         </div>
                         <div>
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            Compiti ({d?.assignments.length ?? "…"})
+                            {t("Compiti ({n})", { n: d?.assignments.length ?? "…" })}
                           </p>
                           {d ? (
                             d.assignments.length ? (
@@ -198,7 +200,7 @@ export default function AdminClassesPage() {
                                 {d.assignments.map((a) => (
                                   <li key={a.id} className="flex justify-between">
                                     <span>{a.title}</span>
-                                    <span className="text-xs text-muted-foreground">{a.hands} mani</span>
+                                    <span className="text-xs text-muted-foreground">{t("{n} mani", { n: a.hands })}</span>
                                   </li>
                                 ))}
                               </ul>

@@ -153,7 +153,7 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
       const modello = DEAL_TEMPLATES.find((t) => t.id === modelloId) ?? DEAL_TEMPLATES[0];
       const { deals } = generateDeals(modello.constraints, { count: 1, seed });
       if (!deals.length) {
-        setMessaggio("Con questi vincoli non esce nessuna mano.");
+        setMessaggio(t("Con questi vincoli non esce nessuna mano."));
         return;
       }
       const deal = deals[0];
@@ -174,12 +174,12 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
       }
 
       const n = await distribuisciATutti(sessione.id, deal, {
-        titolo: modello.label,
+        titolo: t(modello.label),
         contract,
         declarer,
       });
       setSeed((s) => s + 1);
-      setMessaggio(`Mandata a ${n} ${n === 1 ? "tavolo" : "tavoli"}.`);
+      setMessaggio(n === 1 ? t("Mandata a 1 tavolo.") : t("Mandata a {n} tavoli.", { n }));
       await ricarica();
     } finally {
       setOccupato(false);
@@ -258,9 +258,9 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
                 onChange={(e) => setModelloId(e.target.value)}
                 className="h-11 rounded-xl border border-border bg-background px-3 text-sm"
               >
-                {DEAL_TEMPLATES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
+                {DEAL_TEMPLATES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {t(m.label)}
                   </option>
                 ))}
               </select>
@@ -286,7 +286,7 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
             </Button>
           </div>
 
-          {messaggio && <p className="mb-4 text-sm text-primary">{messaggio}</p>}
+          {messaggio && <p className="mb-4 text-sm text-primary">{t(messaggio)}</p>}
 
           {inAttesa.length > 0 && (
             <div className="mb-4 rounded-xl border border-amber-400 bg-card p-3">
@@ -310,35 +310,35 @@ export default function AulaPage({ params }: { params: Promise<{ classId: string
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            {tavoli.map((t) => {
-              const fermo = fermoDa(t);
-              const inRitardo = fermo > 3 * 60 * 1000 && t.carte_giocate > 0;
+            {tavoli.map((tavolo) => {
+              const fermo = fermoDa(tavolo);
+              const inRitardo = fermo > 3 * 60 * 1000 && tavolo.carte_giocate > 0;
               return (
                 <Link
-                  key={t.tavolo_id}
-                  href={`/istruttori/tavolo?classe=${classId}&tavolo=${t.tavolo_id}&da=aula`}
+                  key={tavolo.tavolo_id}
+                  href={`/istruttori/tavolo?classe=${classId}&tavolo=${tavolo.tavolo_id}&da=aula`}
                   className={`rounded-xl border p-3 transition-colors hover:bg-muted/50 ${
                     inRitardo ? "border-amber-400" : "border-border"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-display text-base font-semibold">
-                      Tavolo {t.numero}
+                      {t("Tavolo {n}", { n: tavolo.numero })}
                     </span>
-                    {inRitardo && <Badge variant="secondary">fermo</Badge>}
+                    {inRitardo && <Badge variant="secondary">{t("fermo")}</Badge>}
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {t.posti_assegnati}/4 ai posti
+                      {t("{n}/4 ai posti", { n: tavolo.posti_assegnati })}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t.carte_giocate === 0
-                      ? "non ha ancora cominciato"
-                      : `${t.carte_giocate} carte giocate`}
-                    {inRitardo && ` · da ${Math.round(fermo / 60000)} minuti`}
+                    {tavolo.carte_giocate === 0
+                      ? t("non ha ancora cominciato")
+                      : t("{n} carte giocate", { n: tavolo.carte_giocate })}
+                    {inRitardo && ` ${t("· da {n} minuti", { n: Math.round(fermo / 60000) })}`}
                   </p>
                   <ul className="mt-1.5 grid grid-cols-2 gap-x-3 text-xs">
                     {(["north", "east", "south", "west"] as Position[]).map((posto) => {
-                      const chi = Object.entries(postiPerTavolo[t.tavolo_id] ?? {}).find(([, p]) => p === posto)?.[0];
+                      const chi = Object.entries(postiPerTavolo[tavolo.tavolo_id] ?? {}).find(([, p]) => p === posto)?.[0];
                       return (
                         <li key={posto} className="truncate">
                           <span className="font-semibold">{{ north: "N", east: "E", south: "S", west: "O" }[posto]}</span>{" "}

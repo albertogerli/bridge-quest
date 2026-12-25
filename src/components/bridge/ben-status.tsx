@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { motion } from "motion/react";
 import { type AILevel, AI_LEVEL_LABELS, AI_LEVEL_PREDEFINITO } from "@/lib/ai-difficulty";
 
@@ -9,6 +10,7 @@ interface BenStatusProps {
 }
 
 export function BenStatus({ available, aiLevel = AI_LEVEL_PREDEFINITO }: BenStatusProps) {
+  const t = useT();
   if (available === null) return null; // Still checking
 
   // Determine display label and color based on AI level + BEN availability
@@ -51,7 +53,7 @@ export function BenStatus({ available, aiLevel = AI_LEVEL_PREDEFINITO }: BenStat
           backgroundColor: colors.dot,
         }}
       />
-      AI: {label}
+      {t("AI: {n}", { n: label })}
     </motion.div>
   );
 }

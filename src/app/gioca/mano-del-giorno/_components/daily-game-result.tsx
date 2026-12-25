@@ -8,7 +8,7 @@ import { cardToString } from "@/lib/bridge-engine";
 import type { Smazzata } from "@/lib/catalog";
 import {
   calcStars,
-  formatContractItalian,
+  positionLabelIt,
   formatVulnerability,
   resultVerdict,
 } from "@/lib/daily-hand";
@@ -43,7 +43,7 @@ export function DailyGameResult({
       className="mx-auto max-w-3xl space-y-4"
     >
       <CelebrationCombo trigger={showCelebration} type={result.result >= 0 ? (result.result >= 2 ? 'epic' : 'medium') : 'small'} />
-      <p className="text-center text-lg font-bold">{resultVerdict(result.result)}</p>
+      <p className="text-center text-lg font-bold">{resultVerdict(result.result, t)}</p>
 
       {/* Commentary / Maestro tip */}
       {commento && (
@@ -87,16 +87,13 @@ export function DailyGameResult({
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{t("Dichiarante")}</span>
             <span className="font-bold text-foreground">
-              {formatContractItalian(
-                smazzata.contract,
-                smazzata.declarer
-              )}
+              {contrattoLeggibile(smazzata.contract)} {t(positionLabelIt(smazzata.declarer))}
             </span>
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{t("Vulnerabilità")}</span>
             <span className="font-bold text-foreground">
-              {formatVulnerability(smazzata.vulnerability)}
+              {t(formatVulnerability(smazzata.vulnerability))}
             </span>
           </div>
           <div className="flex items-center justify-between text-sm">

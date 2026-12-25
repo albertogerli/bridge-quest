@@ -134,16 +134,11 @@ function AnalisiPage() {
     const contractStr = `${gameData.contract.level}${
       SUIT_SYMBOLS[gameData.contract.suit] || gameData.contract.suit
     }`;
-    const text = `🃏 Analisi BridgeLab
-Contratto: ${contractStr}
-Prese: ${gameData.tricksMade}/${gameData.tricksNeeded}
-Voto: ${overallGrade}
-
-Gioca su bridgelab.it`;
+    const text = t("🃏 Analisi BridgeLab\nContratto: {n}\nPrese: {m}/{k}\nVoto: {j}\n\nGioca su bridgelab.it", { n: contractStr, m: gameData.tricksMade, k: gameData.tricksNeeded, j: overallGrade });
 
     if (navigator.share) {
       navigator
-        .share({ title: "Analisi BridgeLab", text })
+        .share({ title: t("Analisi BridgeLab"), text })
         .catch(() => void copiaNegliAppunti(text));
     } else {
       void copiaNegliAppunti(text);
@@ -220,17 +215,17 @@ Gioca su bridgelab.it`;
               <p className="text-muted-foreground">
                 {gameData.result >= 0 ? (
                   <span className="text-green-600 dark:text-green-400 font-semibold">
-                    Contratto mantenuto{" "}
+                    {t("Contratto mantenuto")}{" "}
                     {gameData.result > 0 && `+${gameData.result}`}
                   </span>
                 ) : (
                   <span className="text-red-600 dark:text-red-400 font-semibold">
-                    ❌ Contratto caduto di {Math.abs(gameData.result)}
+                    {t("❌ Contratto caduto di {n}", { n: Math.abs(gameData.result) })}
                   </span>
                 )}
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Prese: {gameData.tricksMade}/{gameData.tricksNeeded}
+                {t("Prese: {n}/{m}", { n: gameData.tricksMade, m: gameData.tricksNeeded })}
               </p>
             </div>
             <div className="flex items-center gap-4">
@@ -256,7 +251,7 @@ Gioca su bridgelab.it`;
 
         {showShareSuccess && (
           <div className="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 animate-in fade-in slide-in-from-top-2">
-            Copiato negli appunti!
+            {t("Copiato negli appunti!")}
           </div>
         )}
 

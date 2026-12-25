@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeft, Minus, Share2, TrendingDown, TrendingUp, } from "lucide-react";
@@ -157,6 +158,7 @@ function calculateMonthStats(records: GameRecord[]): MonthStats | null {
 }
 
 export default function WrappedPage() {
+  const locale = useLocale();
   const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const [stats, setStats] = useState<MonthStats | null>(null);
@@ -194,7 +196,7 @@ export default function WrappedPage() {
     if (!stats) return;
     const now = new Date();
     const monthName = MONTH_NAMES[now.getMonth()];
-    const text = `🃏 Il mio Bridge Wrapped - ${monthName} ${now.getFullYear()}\n${stats.handsPlayed} mani giocate\n${stats.winRate}% vittorie\n${stats.xpGained} XP guadagnati\nGioca anche tu su bridgelab.it`;
+    const text = t("🃏 Il mio Bridge Wrapped - {n} {m}\n{k} mani giocate\n{j}% vittorie\n{h} XP guadagnati\nGioca anche tu su bridgelab.it", { n: t(monthName), m: now.getFullYear(), k: stats.handsPlayed, j: stats.winRate, h: stats.xpGained });
 
     const outcome = await shareContent("Bridge Wrapped", text);
 
@@ -304,7 +306,7 @@ export default function WrappedPage() {
       title: "Miglior punteggio",
       value: stats.bestScore.score > 0 ? `+${stats.bestScore.score}` : stats.bestScore.score,
       suffix: "",
-      subtitle: `${contrattoLeggibile(stats.bestScore.contract)} - ${new Date(stats.bestScore.date).toLocaleDateString("it-IT")}`,
+      subtitle: `${contrattoLeggibile(stats.bestScore.contract)} - ${new Date(stats.bestScore.date).toLocaleDateString(locale)}`,
       gradient: GRADIENTS[3],
     },
     {

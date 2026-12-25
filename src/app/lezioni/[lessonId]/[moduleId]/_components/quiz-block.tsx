@@ -75,11 +75,11 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
         </div>
         <div>
           <p className={`font-bold text-foreground ${isJunior ? "text-lg" : "text-[17px]"}`}>
-            {isJunior ? "Mettiti alla Prova!" : "Quiz"}
+            {isJunior ? t("Mettiti alla Prova!") : "Quiz"}
           </p>
           {totalQuizzes > 1 && (
             <p className="text-sm text-muted-foreground font-medium">
-              +20 {profile.xpLabel} per risposta corretta
+              {t("+20 {n} per risposta corretta", { n: profile.xpLabel })}
             </p>
           )}
         </div>
@@ -139,7 +139,7 @@ export function QuizBlock({ block, blockIndex, delay, ctx }: ContentBlockProps) 
               className="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900 p-3"
             >
               <p className="text-sm text-blue-700 dark:text-blue-300">
-                Suggerimento: la risposta corretta è la {hintLetter(shuffledQuizOptions[blockIndex], block.correctAnswer)}
+                {t("Suggerimento: la risposta corretta è la {n}", { n: hintLetter(shuffledQuizOptions[blockIndex], block.correctAnswer) })}
               </p>
             </motion.div>
           )}

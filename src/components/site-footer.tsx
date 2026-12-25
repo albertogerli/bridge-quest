@@ -76,7 +76,7 @@ export function SiteFooter({ conLingua = true }: { conLingua?: boolean }) {
           {t("Contenuti tecnici a cura della Commissione del Settore Insegnamento FIGB")}
         </p>
         <p className="text-center text-xs text-muted-foreground mt-1">
-          Sviluppo: Tourbillon Tech S.r.l. · {new Date().getFullYear()} FIGB
+          {t("Sviluppo: Tourbillon Tech S.r.l. · {n} FIGB", { n: new Date().getFullYear() })}
         </p>
       </div>
     </footer>

@@ -142,7 +142,7 @@ export function WorldsGrid({ completedModules }: WorldsGridProps) {
                     </div>
                     {!isExpanded && (
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {completedWorlds}/{courseWorlds.length} mondi completati
+                        {t("{n}/{m} mondi completati", { n: completedWorlds, m: courseWorlds.length })}
                       </p>
                     )}
                   </div>

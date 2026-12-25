@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { ManoScena } from "@/components/giochi/carte-scena";
 import { SerieDomande, premia } from "@/components/giochi/serie-domande";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -23,6 +24,7 @@ const RISPOSTE = ["1♣", "1♦", "1♥", "1♠", "1SA", "2♣", "2♦", "2♥",
  */
 export default function CosaApriPage() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { saveGameResult } = useGameResults();
   return (
     <SerieDomande
@@ -41,7 +43,7 @@ export default function CosaApriPage() {
             occhiello: t("Sei Sud e parli per primo"),
             scena: <ManoScena carte={mano} nota={t("{n} punti", { n: handHcp(mano) })} />,
             testo: t("Cosa apri?"),
-            risposte: RISPOSTE.map((id) => ({ id, etichetta: id })),
+            risposte: RISPOSTE.map((id) => ({ id, etichetta: contrattoLeggibile(id) })),
             giuste: [attesa.bid],
             colonne: 5,
             spiegazione: `${attesa.perche} ${t("Riferimento: FIGB Fiori 2022, quinta maggiore e quadri quarto. 2SA 21–23; 2♣ bilanciata da 24.")}`,

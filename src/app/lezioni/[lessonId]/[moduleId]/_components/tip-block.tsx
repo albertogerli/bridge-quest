@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { Lightbulb } from "lucide-react";
 import { motion } from "motion/react";
 import type { ContentBlockProps } from "../_types";
@@ -7,6 +8,7 @@ import { LightbulbIcon } from "./block-icons";
 
 /** Consiglio del Maestro Fiori. */
 export function TipBlock({ block, delay, ctx }: ContentBlockProps) {
+  const t = useT();
   const { isJunior } = ctx;
 
   return (
@@ -31,7 +33,7 @@ export function TipBlock({ block, delay, ctx }: ContentBlockProps) {
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <p className={`font-bold text-sm ${isJunior ? "text-sky-800 dark:text-sky-300" : "text-foreground"}`}>
-              {isJunior ? "Il Maestro ti svela un segreto!" : "Maestro Fiori"}
+              {isJunior ? t("Il Maestro ti svela un segreto!") : t("Maestro Fiori")}
             </p>
             {!isJunior && <LightbulbIcon className="h-3.5 w-3.5 text-amber-500" />}
           </div>

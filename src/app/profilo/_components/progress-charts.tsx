@@ -43,7 +43,7 @@ export function ProgressCharts({
                   transition={{ delay: 0.2, duration: 0.5 }}
                   className="w-full rounded-t bg-figb/70 dark:bg-primary/70"
                 />
-                <span className="text-xs text-muted-foreground mt-1">{d.label}</span>
+                <span className="text-xs text-muted-foreground mt-1">{t(d.label)}</span>
               </div>
             ))}
           </div>

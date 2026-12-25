@@ -369,7 +369,7 @@ export default function CollezionePage() {
               ref={cardDialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label={`Dettaglio carta: ${selectedCard.name}`}
+              aria-label={t("Dettaglio carta: {n}", { n: selectedCard.name })}
             >
               {(() => {
                 const isUnlocked = unlockedIds.has(selectedCard.id);

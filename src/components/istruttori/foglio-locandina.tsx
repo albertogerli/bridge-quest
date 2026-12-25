@@ -154,7 +154,7 @@ export const FoglioLocandina = forwardRef<
         color: "rgba(255,255,255,0.85)", display: "flex", alignItems: "center", justifyContent: "center",
         fontSize: 15, letterSpacing: "0.06em",
       }}>
-        bridgelab.it — Federazione Italiana Gioco Bridge
+        {t("bridgelab.it — Federazione Italiana Gioco Bridge")}
       </div>
     </div>
   );

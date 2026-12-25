@@ -75,7 +75,7 @@ export function HandTransition({
             }`}
           >
             <p className="text-sm font-bold text-muted-foreground mb-1">
-              Mano #{completedCount}
+              {t("Mano #{n}", { n: completedCount })}
             </p>
             <p
               className={`text-2xl font-bold ${
@@ -84,7 +84,7 @@ export function HandTransition({
                   : "text-red-600 dark:text-red-400"
               }`}
             >
-              {lastResult.tricksMade} / {lastResult.tricksNeeded} prese
+              {t("{n} / {m} prese", { n: lastResult.tricksMade, m: lastResult.tricksNeeded })}
             </p>
             <p
               className={`text-sm font-bold mt-1 ${
@@ -95,9 +95,9 @@ export function HandTransition({
             >
               {lastResult.result >= 0
                 ? lastResult.result === 0
-                  ? "Contratto mantenuto!"
-                  : `Fatto +${lastResult.result}!`
-                : `Caduto di ${Math.abs(lastResult.result)}`}
+                  ? t("Contratto mantenuto!")
+                  : t("Fatto +{n}!", { n: lastResult.result })
+                : t("Caduto di {n}", { n: Math.abs(lastResult.result) })}
             </p>
           </div>
 
@@ -140,14 +140,13 @@ export function HandTransition({
           {nextHand && (
             <div className="rounded-2xl bg-primary/10 border border-primary/20 dark:bg-primary/15 dark:border-primary/20 p-5 mb-6">
               <p className="text-xs font-bold text-primary dark:text-primary mb-2">
-                Prossima mano: #{completedCount + 1} di {totalHands}
+                {t("Prossima mano: #{n} di {m}", { n: completedCount + 1, m: totalHands })}
               </p>
               <p className="text-lg font-bold text-foreground">
-                {nextHand.title}
+                {t(nextHand.title)}
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Contratto: {contrattoLeggibile(nextHand.contract)} · Obiettivo:{" "}
-                {parseContract(nextHand.contract).tricksNeeded} prese
+                {t("Contratto: {n} · Obiettivo: {m} prese", { n: contrattoLeggibile(nextHand.contract), m: parseContract(nextHand.contract).tricksNeeded })}
               </p>
             </div>
           )}
@@ -156,7 +155,7 @@ export function HandTransition({
             onClick={onNextHand}
             className="w-full rounded-2xl bg-primary hover:bg-primary text-base font-bold h-14 shadow-lg"
           >
-            Gioca Mano #{completedCount + 1}
+            {t("Gioca Mano #{n}", { n: completedCount + 1 })}
           </Button>
 
           <button

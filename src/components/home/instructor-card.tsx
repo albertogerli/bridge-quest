@@ -82,10 +82,10 @@ export function InstructorCard() {
             <p className="font-semibold text-sm">{t("Le tue classi")}</p>
             <p className="text-xs text-muted-foreground">
               {classCount === null
-                ? "compiti e andamento"
+                ? t("compiti e andamento")
                 : classCount === 0
-                  ? "Crea la prima classe e ottieni il codice invito"
-                  : `${classCount === 1 ? "1 classe" : `${classCount} classi`} · compiti e andamento`}
+                  ? t("Crea la prima classe e ottieni il codice invito")
+                  : t("{n} · compiti e andamento", { n: classCount === 1 ? t("1 classe") : t("{n} classi", { n: classCount }) })}
             </p>
           </div>
           <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />

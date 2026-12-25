@@ -21,7 +21,7 @@ function buildShareText({
   result,
   stars,
   defended,
-}: ShareResultProps): string {
+}: ShareResultProps, t: ReturnType<typeof useT>): string {
   const maxStars = Math.max(stars, 1);
   const starString = Array.from({ length: maxStars }, () => "\u2B50").join("");
   const emptyStars = Math.max(0, 3 - maxStars);
@@ -31,21 +31,21 @@ function buildShareText({
   const resultEmoji = success ? "\u2705" : "\u274C";
   const verdict = defended
     ? result < 0
-      ? `Contratto battuto di ${Math.abs(result)}!`
+      ? t("Contratto battuto di {n}!", { n: Math.abs(result) })
       : result === 0
-        ? "Contratto non battuto"
-        : `Mantenuto +${result}`
+        ? t("Contratto non battuto")
+        : t("Mantenuto +{n}", { n: result })
     : result > 0
-      ? `Fatto +${result}!`
+      ? t("Fatto +{n}!", { n: result })
       : result === 0
-        ? "Contratto fatto!"
-        : `Caduto di ${Math.abs(result)}`;
+        ? t("Contratto fatto!")
+        : t("Caduto di {n}", { n: Math.abs(result) });
 
   const lines = [
-    "\uD83C\uDCCF FIGB BridgeLab - Sfida del Bridge!",
-    `Contratto: ${contract} \u00B7 Risultato: ${tricksMade}/${tricksNeeded} prese ${resultEmoji}`,
+    `\uD83C\uDCCF ${t("FIGB BridgeLab - Sfida del Bridge!")}`,
+    `${t("Contratto: {n} · Risultato: {m}/{k} prese", { n: contract, m: tricksMade, k: tricksNeeded })} ${resultEmoji}`,
     `${starString}${grayStars} ${verdict}`,
-    "Riesci a fare meglio? \uD83D\uDC49 bridgelab.it",
+    `${t("Riesci a fare meglio?")} \uD83D\uDC49 bridgelab.it`,
   ];
 
   return lines.join("\n");
@@ -57,7 +57,7 @@ export function ShareResult(props: ShareResultProps) {
   const { contract, tricksMade, tricksNeeded, result, stars, defended } = props;
   const [copied, setCopied] = useState(false);
 
-  const shareText = buildShareText(props);
+  const shareText = buildShareText({ ...props, contract: contrattoLeggibile(props.contract) }, t);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -83,7 +83,7 @@ export function ShareResult(props: ShareResultProps) {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB BridgeLab - Il mio risultato",
+          title: t("FIGB BridgeLab - Il mio risultato"),
           text: shareText,
         });
       } catch (err: unknown) {
@@ -96,7 +96,7 @@ export function ShareResult(props: ShareResultProps) {
       // No Web Share API - fall back to copy
       handleCopy();
     }
-  }, [shareText, handleCopy]);
+  }, [shareText, handleCopy, t]);
 
   const made = defended ? result < 0 : result >= 0;
   const maxStars = Math.max(stars, 1);
@@ -150,15 +150,15 @@ export function ShareResult(props: ShareResultProps) {
             <span className={`text-sm font-bold ${made ? "text-emerald-700" : "text-red-600"}`}>
               {defended
                 ? result < 0
-                  ? `Battuto di ${Math.abs(result)}!`
+                  ? t("Battuto di {n}!", { n: Math.abs(result) })
                   : result === 0
-                    ? "Non battuto"
-                    : `Mantenuto +${result}`
+                    ? t("Non battuto")
+                    : t("Mantenuto +{n}", { n: result })
                 : result > 0
-                  ? `Fatto +${result}!`
+                  ? t("Fatto +{n}!", { n: result })
                   : result === 0
-                    ? "Contratto fatto!"
-                    : `Caduto di ${Math.abs(result)}`}
+                    ? t("Contratto fatto!")
+                    : t("Caduto di {n}", { n: Math.abs(result) })}
             </span>
           </div>
 

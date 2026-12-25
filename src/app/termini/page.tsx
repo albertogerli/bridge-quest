@@ -12,7 +12,7 @@ export default function TerminiPage() {
           href="/"
           className="inline-block mb-8 text-figb dark:text-primary hover:underline text-sm font-medium"
         >
-          &larr; Torna alla Home
+          {t("← Torna alla Home")}
         </Link>
 
         <h1 className="text-3xl font-extrabold text-foreground font-display mb-8">
@@ -25,19 +25,10 @@ export default function TerminiPage() {
             {t("Premessa")}
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            BridgeLab è una piattaforma educativa digitale sviluppata dalla
-            Federazione Italiana Gioco Bridge (FIGB) con l&apos;obiettivo di
-            promuovere e insegnare il gioco del bridge a un pubblico ampio e
-            diversificato. La piattaforma offre corsi interattivi, lezioni
-            video, esercizi pratici e strumenti di gamification per rendere
-            l&apos;apprendimento del bridge accessibile, coinvolgente e
-            divertente. I presenti Termini e Condizioni regolano l&apos;accesso e
-            l&apos;utilizzo della piattaforma BridgeLab, accessibile
-            all&apos;indirizzo{" "}
+            {t("BridgeLab è una piattaforma educativa digitale sviluppata dalla Federazione Italiana Gioco Bridge (FIGB) con l'obiettivo di promuovere e insegnare il gioco del bridge a un pubblico ampio e diversificato. La piattaforma offre corsi interattivi, lezioni video, esercizi pratici e strumenti di gamification per rendere l'apprendimento del bridge accessibile, coinvolgente e divertente. I presenti Termini e Condizioni regolano l'accesso e l'utilizzo della piattaforma BridgeLab, accessibile all'indirizzo")}{" "}
             <span className="font-medium text-foreground/80">
               bridgelab.it
-            </span>{" "}
-            e tramite eventuali applicazioni mobili ad essa collegate.
+            </span>{" "}{t("e tramite eventuali applicazioni mobili ad essa collegate.")}
           </p>
         </section>
 
@@ -47,14 +38,9 @@ export default function TerminiPage() {
             {t("Titolare del Servizio")}
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Il titolare della piattaforma BridgeLab è la{" "}
-            <strong>{t("Federazione Italiana Gioco Bridge (FIGB)")}</strong>, con sede
-            legale in Via Tuscolana 65, 00182 Roma (RM), Italia. Lo sviluppo
-            tecnico della piattaforma è curato da{" "}
-            <strong>{t("Tourbillon Tech S.r.l.")}</strong> su incarico della FIGB. Ogni
-            riferimento alla &quot;FIGB&quot; nei presenti termini si intende
-            comprensivo dei soggetti da essa incaricati per lo sviluppo e la
-            gestione tecnica della piattaforma.
+            {t("Il titolare della piattaforma BridgeLab è la")}{" "}
+            <strong>{t("Federazione Italiana Gioco Bridge (FIGB)")}</strong>{t(", con sede legale in Via Tuscolana 65, 00182 Roma (RM), Italia. Lo sviluppo tecnico della piattaforma è curato da")}{" "}
+            <strong>{t("Tourbillon Tech S.r.l.")}</strong>{" "}{t("su incarico della FIGB. Ogni riferimento alla \"FIGB\" nei presenti termini si intende comprensivo dei soggetti da essa incaricati per lo sviluppo e la gestione tecnica della piattaforma.")}
           </p>
         </section>
 
@@ -124,19 +110,14 @@ export default function TerminiPage() {
             {t("Trattamento dei Dati Personali")}
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Il trattamento dei dati personali degli utenti è disciplinato dalla
-            nostra{" "}
+            {t("Il trattamento dei dati personali degli utenti è disciplinato dalla nostra")}{" "}
             <Link
               href="/privacy"
               className="text-figb dark:text-primary hover:underline font-medium"
             >
               {t("Informativa sulla Privacy")}
             </Link>
-            , alla quale si rimanda per ogni dettaglio in merito alle modalità di
-            raccolta, utilizzo, conservazione e protezione dei dati. Utilizzando
-            la piattaforma, l&apos;utente dichiara di aver preso visione
-            dell&apos;informativa e di acconsentire al trattamento dei propri
-            dati secondo quanto ivi previsto.
+            {t(", alla quale si rimanda per ogni dettaglio in merito alle modalità di raccolta, utilizzo, conservazione e protezione dei dati. Utilizzando la piattaforma, l'utente dichiara di aver preso visione dell'informativa e di acconsentire al trattamento dei propri dati secondo quanto ivi previsto.")}
           </p>
         </section>
 
@@ -186,9 +167,7 @@ export default function TerminiPage() {
             {t("Contatti")}
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Per qualsiasi domanda, segnalazione o richiesta relativa ai presenti
-            Termini e Condizioni, è possibile contattare la FIGB al seguente
-            indirizzo e-mail:{" "}
+            {t("Per qualsiasi domanda, segnalazione o richiesta relativa ai presenti Termini e Condizioni, è possibile contattare la FIGB al seguente indirizzo e-mail:")}{" "}
             <a
               href="mailto:info@federbridge.it"
               className="text-figb dark:text-primary hover:underline font-medium"

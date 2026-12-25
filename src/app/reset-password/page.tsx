@@ -80,12 +80,12 @@ export default function ResetPasswordPage() {
     setError("");
 
     if (password.length < 6) {
-      setError("La password deve avere almeno 6 caratteri.");
+      setError(t("La password deve avere almeno 6 caratteri."));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Le password non coincidono.");
+      setError(t("Le password non coincidono."));
       return;
     }
 
@@ -189,7 +189,7 @@ export default function ResetPasswordPage() {
 
               {error && (
                 <p className="text-red-700 bg-red-50 dark:bg-red-950/40 dark:text-red-300 text-sm p-3 rounded-lg">
-                  {error}
+                  {t(error)}
                 </p>
               )}
 
@@ -198,7 +198,7 @@ export default function ResetPasswordPage() {
                 disabled={loading || !password || !confirmPassword}
                 className="w-full h-12 bg-primary hover:shadow-lg text-white font-semibold rounded-xl active:scale-[0.98] transition-all"
               >
-                {loading ? "Aggiornamento..." : "Aggiorna Password"}
+                {loading ? t("Aggiornamento...") : t("Aggiorna Password")}
               </Button>
 
               <div className="text-center">

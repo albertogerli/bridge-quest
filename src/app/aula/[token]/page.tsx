@@ -112,7 +112,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
       };
 
       if (!risposta.ok || !dati.access_token || !dati.refresh_token || !dati.classId) {
-        setErrore(dati.errore ?? "Non riesco a farti entrare.");
+        setErrore(dati.errore ?? t("Non riesco a farti entrare."));
         setInCorso(false);
         return;
       }
@@ -128,7 +128,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
       router.replace(`/classi/${dati.classId}/tavolo`);
     } catch (err) {
       segnalaSalvoRete("aula:entra", err);
-      setErrore("Non riesco a farti entrare adesso. Riprova fra un attimo.");
+      setErrore(t("Non riesco a farti entrare adesso. Riprova fra un attimo."));
       setInCorso(false);
     }
   }
@@ -156,7 +156,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
             {t("Questo link fa entrare gli allievi come ospiti. Se vuoi vedere cosa vedono loro, aprilo in una finestra in incognito: il tuo account resta dov'è.")}
           </p>
 
-          {errore && <p className="mb-3 text-sm text-destructive">{errore}</p>}
+          {errore && <p className="mb-3 text-sm text-destructive">{t(errore)}</p>}
 
           <Button onClick={() => router.replace("/")} className="mb-3 h-14 w-full rounded-full text-lg font-bold">
             {t("Resta nel tuo account")}
@@ -194,7 +194,7 @@ function Ingresso({ params }: { params: Promise<{ token: string }> }) {
           className="mb-3 w-full rounded-2xl border-2 border-border bg-card px-4 py-4 text-center text-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         />
 
-        {errore && <p className="mb-3 text-sm text-destructive">{errore}</p>}
+        {errore && <p className="mb-3 text-sm text-destructive">{t(errore)}</p>}
 
         <Button
           onClick={() => void entra()}

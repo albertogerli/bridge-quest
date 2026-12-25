@@ -48,7 +48,7 @@ export function InviteFriendSection({
             <div className="flex items-center gap-1.5 bg-figb/10 dark:bg-primary/15 rounded-full px-3 py-1">
               <Send className="w-3 h-3 text-figb dark:text-primary" />
               <span className="text-xs font-bold text-figb dark:text-primary">
-                {invitesSent} invit{invitesSent === 1 ? "o" : "i"}
+                {invitesSent === 1 ? t("1 invito") : t("{n} inviti", { n: invitesSent })}
               </span>
             </div>
           )}
@@ -131,7 +131,7 @@ export function InviteFriendSection({
             >
               <span className="inline-flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-full px-3 py-1.5">
                 <Zap className="h-3.5 w-3.5" />
-                +25 XP guadagnati!
+                {t("+25 XP guadagnati!")}
               </span>
             </motion.div>
           )}

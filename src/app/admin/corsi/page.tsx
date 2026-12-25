@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, ExternalLink } from "lucide-react";
 import Link from "@/components/link";
@@ -61,6 +62,7 @@ const STATO: Record<StatoCorso, string> = {
  * ha davvero una classe su BridgeLab. Decide l'amministratore.
  */
 export default function AdminCorsiPage() {
+  const locale = useLocale();
   const t = useT();
   const { clubs } = useAsdClubs();
   const [filtro, setFiltro] = useState<Filtro>("in-attesa");
@@ -193,7 +195,7 @@ export default function AdminCorsiPage() {
                       <span className={`rounded-full px-2 py-0.5 font-bold ${r.tipo === "bridge-5" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t(ETICHETTA_TIPO[r.tipo])}</span>
                       <span className="rounded-full bg-muted px-2 py-0.5 font-semibold">{t(STATO[r.stato])}</span>
                       {r.sostituisce && <span className="rounded-full border border-border px-2 py-0.5 font-semibold">{t("Modifica di un corso pubblicato")}</span>}
-                      <span className="text-muted-foreground">{new Date(r.created_at).toLocaleString("it-IT")}</span>
+                      <span className="text-muted-foreground">{new Date(r.created_at).toLocaleString(locale)}</span>
                     </div>
                     <h2 className="mt-2 font-display text-xl font-bold">{circolo?.name ?? r.asd_code}</h2>
                     <p className="text-sm text-muted-foreground">{[circolo?.address, circolo?.city].filter(Boolean).join(", ")}</p>
@@ -202,7 +204,7 @@ export default function AdminCorsiPage() {
                       <dt className="text-muted-foreground">{t("Maestro")}</dt><dd>{r.maestro}</dd>
                       <dt className="text-muted-foreground">{t("Inizio")}</dt><dd className="tabular-nums">{r.prima_lezione}</dd>
                       <dt className="text-muted-foreground">{t("Orari")}</dt><dd className="tabular-nums">{orariLeggibili(r.orari ?? [], t)}</dd>
-                      <dt className="text-muted-foreground">{t("Telefono")}</dt><dd className="tabular-nums">{r.telefono}{r.whatsapp ? " · WhatsApp" : ""}</dd>
+                      <dt className="text-muted-foreground">{t("Telefono")}</dt><dd className="tabular-nums">{r.telefono}{r.whatsapp ? ` ${t("· WhatsApp")}` : ""}</dd>
                       {r.email && (<><dt className="text-muted-foreground">Email</dt><dd className="break-all">{r.email}</dd></>)}
                       {r.costo && (<><dt className="text-muted-foreground">{t("Costo")}</dt><dd>{r.costo}</dd></>)}
                       {r.note && (<><dt className="text-muted-foreground">{t("Note")}</dt><dd className="whitespace-pre-line">{r.note}</dd></>)}

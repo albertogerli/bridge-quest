@@ -228,12 +228,12 @@ function SfidaLinkContent() {
     if (!seed) return;
     const link = encodeChallengeUrl(seed);
     const myTricks = game.result?.tricksMade ?? 0;
-    const text = `Ti sfido a Bridge! Ho fatto ${myTricks} prese. Riesci a fare meglio?\n${link}`;
+    const text = t("Ti sfido a Bridge! Ho fatto {n} prese. Riesci a fare meglio?\n{m}", { n: myTricks, m: link });
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB BridgeLab - Sfida via Link",
+          title: t("FIGB BridgeLab - Sfida via Link"),
           text,
         });
         return;
@@ -242,18 +242,18 @@ function SfidaLinkContent() {
       }
     }
     handleCopyLink();
-  }, [seed, game.result, handleCopyLink]);
+  }, [seed, game.result, handleCopyLink, t]);
 
   // WhatsApp share
   const handleWhatsApp = useCallback(() => {
     if (!seed) return;
     const link = encodeChallengeUrl(seed);
     const myTricks = game.result?.tricksMade ?? 0;
-    const text = `Ti sfido a Bridge! Ho fatto ${myTricks} prese. Riesci a fare meglio?`;
+    const text = t("Ti sfido a Bridge! Ho fatto {n} prese. Riesci a fare meglio?", { n: myTricks });
     const fullMessage = `${text}\n${link}`;
     const encoded = encodeURIComponent(fullMessage);
     window.open(`https://wa.me/?text=${encoded}`, "_blank");
-  }, [seed, game.result]);
+  }, [seed, game.result, t]);
 
   // Get current result
   const myResult = seed ? getChallengeResults()[seed] : null;

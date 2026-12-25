@@ -93,9 +93,9 @@ export function ProvaDaQui({
   return (
     <div className="rounded-xl border border-primary/40 bg-primary/5 p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold">Prova da qui — {contract} di {NOME[declarer]}</span>
+        <span className="text-sm font-bold">{t("Prova da qui — {n} di {m}", { n: contract, m: t(NOME[declarer]) })}</span>
         <span className="text-xs text-muted-foreground">
-          {stato.trickCount.ns + stato.trickCount.ew} prese giocate · servono {tricksNeeded}
+          {t("{n} prese giocate · servono {m}", { n: stato.trickCount.ns + stato.trickCount.ew, m: tricksNeeded })}
         </span>
         <span className="ml-auto flex gap-1.5">
           <Button size="sm" variant="outline" onClick={indietro} disabled={storia.length === 0}>
@@ -126,9 +126,9 @@ export function ProvaDaQui({
       </p>
 
       <p className="mb-2 text-sm">
-        {t("Tocca a")} <strong>{NOME[stato.currentPlayer]}</strong> ·{" "}
+        {t("Tocca a")} <strong>{t(NOME[stato.currentPlayer])}</strong> ·{" "}
         <span className="text-muted-foreground">
-          NS {stato.trickCount.ns} — EO {stato.trickCount.ew}
+          {t("NS {n} — EO {m}", { n: stato.trickCount.ns, m: stato.trickCount.ew })}
         </span>
       </p>
 
@@ -142,8 +142,8 @@ export function ProvaDaQui({
               className={`rounded-lg border p-2 ${tocca ? "border-primary bg-card" : "border-border"}`}
             >
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {NOME[p]}
-                {tocca && <span className="ml-2 text-primary">tocca a lui</span>}
+                {t(NOME[p])}
+                {tocca && <span className="ml-2 text-primary">{t("tocca a lui")}</span>}
               </p>
               <div className="flex flex-wrap gap-1">
                 {[...carte]
@@ -179,12 +179,11 @@ export function ProvaDaQui({
 
       {stato.phase === "finished" && (
         <p className="mt-3 rounded-lg bg-card p-3 text-sm font-semibold">
-          Finita: {stato.trickCount.ns} prese per Nord-Sud.{" "}
-          {(declarer === "north" || declarer === "south"
+          {t("Finita: {n} prese per Nord-Sud. {m}", { n: stato.trickCount.ns, m: (declarer === "north" || declarer === "south"
             ? stato.trickCount.ns
             : stato.trickCount.ew) >= tricksNeeded
-            ? "Il contratto si mantiene."
-            : "Il contratto cade."}
+            ? t("Il contratto si mantiene.")
+            : t("Il contratto cade.") })}
         </p>
       )}
     </div>

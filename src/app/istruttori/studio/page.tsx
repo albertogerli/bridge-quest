@@ -23,7 +23,7 @@ import { apriStampaMano, licitaCheArrivaA } from "@/lib/stampa-mano";
 import { getSavedHands, saveHand } from "@/lib/saved-hands";
 import { useT } from "@/contexts/traduzioni-provider";
 import { TestataPagina } from "@/components/testata-pagina";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { Asta } from "@/components/bridge/asta";
 import { astaFinita, ultimoContratto, dichiarante as dichiaranteAsta } from "@/lib/asta";
 import { Briciole } from "@/components/briciole";
@@ -75,6 +75,7 @@ export default function StudioPage() {
 
 function Studio() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { user, loading } = useSharedAuth();
   const params = useSearchParams();
   const manoSalvata = params.get("mano");
@@ -281,7 +282,7 @@ function Studio() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Riservato agli insegnanti.{" "}
+          {t("Riservato agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/studio" className="underline">{t("Accedi")}</Link>.
         </p>
       </div>
@@ -394,8 +395,8 @@ function Studio() {
             onChange={(e) => { setModelloId(e.target.value); setRitocchi(null); setScambio(false); }}
             className="h-11 px-3 rounded-xl border border-border bg-card text-sm"
           >
-            {DEAL_TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
+            {DEAL_TEMPLATES.map((m) => (
+              <option key={m.id} value={m.id}>{t(m.label)}</option>
             ))}
           </select>
         </div>
@@ -461,7 +462,7 @@ function Studio() {
                 : []),
             ];
             apriStampaMano({
-              titolo: titolo.trim() || modello.label,
+              titolo: titolo.trim() || t(modello.label),
               mani: deal,
               prese,
               contratto: contratto.contract,
@@ -493,14 +494,14 @@ function Studio() {
       {contratto && (
         <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
           <Badge variant="secondary" className="text-base">
-            {contrattoLeggibile(contratto.contract)} — dichiara {SEATS.find((s) => s.key === contratto.declarer)?.label}
+            {t("{n} — dichiara {m}", { n: contrattoLeggibile(contratto.contract), m: t(SEATS.find((s) => s.key === contratto.declarer)?.label ?? "") })}
           </Badge>
           {tocca && (
             <span className="text-sm font-semibold">
-              {t("Gioca")} <strong>{SEATS.find((s) => s.key === tocca)?.label}</strong>
+              {t("Gioca")} <strong>{t(SEATS.find((s) => s.key === tocca)?.label ?? "")}</strong>
             </span>
           )}
-          {calcolo && <span className="text-xs text-muted-foreground">calcolo…</span>}
+          {calcolo && <span className="text-xs text-muted-foreground">{t("calcolo…")}</span>}
         </div>
       )}
 
@@ -580,7 +581,7 @@ function Studio() {
                 cartella,
                 licita: licita.length ? { dealer: mazziere, bids: licita } : null,
               });
-              setSalvata(esito.ok ? "Salvata nell'archivio." : (esito.errore ?? "Non riuscito."));
+              setSalvata(esito.ok ? t("Salvata nell'archivio.") : (esito.errore ?? t("Non riuscito.")));
               if (esito.ok) setTitolo("");
             }}
           >
@@ -677,7 +678,7 @@ function Mano({
   return (
     <div className={`rounded-2xl border-2 p-2 sm:p-3 bg-card ${suoTurno ? "border-gold" : "border-transparent"}`}>
       <p className="font-bold text-sm mb-1">
-        {etichetta}
+        {t(etichetta)}
         {suoTurno && <span className="ml-2 text-xs font-semibold text-primary">{t("tocca qui")}</span>}
       </p>
       {SUITS.map((suit) => {
@@ -695,7 +696,7 @@ function Mano({
             {delSeme.map((c) => {
               if (!inManoSet.has(chiave(c))) {
                 return (
-                  <span key={chiave(c)} className="px-1 py-0.5 font-mono sm:px-1.5 text-base text-muted-foreground/50 line-through" title="già giocata">
+                  <span key={chiave(c)} className="px-1 py-0.5 font-mono sm:px-1.5 text-base text-muted-foreground/50 line-through" title={t("già giocata")}>
                     {c.rank}
                   </span>
                 );

@@ -679,7 +679,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
               <Zap className="w-5 h-5" aria-hidden="true" />
               {/* «Login giornaliero» lo leggeva anche l'ospite, che un login non l'ha mai fatto. */}
               {t("Bonus di oggi: +{n} {xp}", { n: 10 + Math.min(stats.streak * 5, 50), xp: profile.xpLabel })}
-              {stats.streak > 1 && <span className="ml-1 text-amber-100">(streak x{stats.streak})</span>}
+              {stats.streak > 1 && <span className="ml-1 text-amber-100">{t("(streak x{n})", { n: stats.streak })}</span>}
             </div>
           </motion.div>
         )}

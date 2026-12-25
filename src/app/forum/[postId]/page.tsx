@@ -437,7 +437,7 @@ export default function PostDetailPage() {
               )}
             </div>
             <span className="text-xs font-bold text-foreground">
-              {comment.profiles?.display_name || "Anonimo"}
+              {comment.profiles?.display_name || t("Anonimo")}
             </span>
             <span className="text-xs text-muted-foreground">
               {timeAgo(comment.created_at)}
@@ -508,7 +508,7 @@ export default function PostDetailPage() {
                 >
                   <polyline points="9,6 15,12 9,18" />
                 </svg>
-                {replies.length} {replies.length === 1 ? "risposta" : "risposte"}
+                {replies.length} {replies.length === 1 ? t("risposta") : t("risposte")}
               </button>
             )}
 
@@ -558,7 +558,7 @@ export default function PostDetailPage() {
                   <path d="M3 10l7-7v4c8 0 12 4 12 11-2-5-6-7-12-7v4l-7-7z" />
                 </svg>
                 <span className="text-xs font-bold text-primary ">
-                  Rispondi a {comment.profiles?.display_name || "Anonimo"}
+                  {t("Rispondi a {n}", { n: comment.profiles?.display_name || t("Anonimo") })}
                 </span>
               </div>
               <textarea
@@ -586,7 +586,7 @@ export default function PostDetailPage() {
                   disabled={!replyText.trim() || submitting}
                   className="h-7 px-3 rounded-lg bg-primary font-bold text-xs disabled:opacity-40"
                 >
-                  {submitting ? "Invio..." : "Rispondi"}
+                  {submitting ? t("Invio...") : t("Rispondi")}
                 </Button>
               </div>
             </div>
@@ -684,7 +684,7 @@ export default function PostDetailPage() {
             </div>
             <div>
               <p className="text-sm font-bold text-foreground">
-                {post.profiles?.display_name || "Anonimo"}
+                {post.profiles?.display_name || t("Anonimo")}
               </p>
               <p className="text-xs text-muted-foreground">{timeAgo(post.created_at)}</p>
             </div>
@@ -770,7 +770,7 @@ export default function PostDetailPage() {
               })}
               {!user && (
                 <p className="text-xs text-muted-foreground text-center mt-1">
-                  <Link href="/login" className="text-primary dark:text-primary font-bold hover:underline">{t("Accedi")}</Link> per votare
+                  <Link href="/login" className="text-primary dark:text-primary font-bold hover:underline">{t("Accedi")}</Link>{" "}{t("per votare")}
                 </p>
               )}
             </div>
@@ -863,7 +863,7 @@ export default function PostDetailPage() {
                   disabled={!commentText.trim() || submitting}
                   className="h-9 px-4 rounded-xl bg-primary font-bold text-xs disabled:opacity-40"
                 >
-                  {submitting ? "Invio..." : "Commenta"}
+                  {submitting ? t("Invio...") : t("Commenta")}
                 </Button>
               </div>
             </div>
@@ -871,7 +871,7 @@ export default function PostDetailPage() {
             <div className="mt-4 text-center bg-muted/50 rounded-2xl p-4">
               <p className="text-sm text-muted-foreground">
                 <Link href="/login" className="text-primary  font-bold hover:underline">{t("Accedi")}</Link>
-                {" "}per commentare
+                {" "}{t("per commentare")}
               </p>
             </div>
           )}

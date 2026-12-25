@@ -248,7 +248,7 @@ export default function SfidaSettimanale() {
               {challenge.tips.map((tip, i) => (
                 <li key={i} className="flex gap-2 text-sm text-muted-foreground">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-figb text-white text-xs font-bold">{i + 1}</span>
-                  {tip}
+                  {t(tip)}
                 </li>
               ))}
             </ul>
@@ -267,9 +267,9 @@ export default function SfidaSettimanale() {
             >
               <Trophy className="h-12 w-12 mx-auto mb-3 text-yellow-300" />
               <h2 className="text-xl font-bold mb-1">{t("Sfida Completata!")}</h2>
-              <p className="text-white/80 text-base mb-2">Badge &quot;{challenge.badgeName}&quot; sbloccato</p>
+              <p className="text-white/80 text-base mb-2">{t("Badge \"{n}\" sbloccato", { n: t(challenge.badgeName) })}</p>
               <p className="text-sm text-white/60">
-                XP totali: {progress.xpEarned} XP
+                {t("XP totali: {n} XP", { n: progress.xpEarned })}
               </p>
             </motion.div>
           </div>
@@ -365,8 +365,8 @@ function WeeklyHandGame({ smazzata, handNumber, challenge, onFinish, onBack }: W
       reclamo={false}
       indietro={onBack}
       etichettaIndietro={t("Torna alla Sfida")}
-      occhiello={`${challenge.name} · ${t("Mano {n} di {m}", { n: handNumber, m: 5 })}`}
-      titolo={smazzata.title}
+      occhiello={`${t(challenge.name)} · ${t("Mano {n} di {m}", { n: handNumber, m: 5 })}`}
+      titolo={t(smazzata.title)}
       voci={[{ nome: profile.xpLabel, valore: `${challenge.xpMultiplier}x` }]}
       inizio={t("Gioca la mano {n}", { n: handNumber })}
       prima={<ConsiglioPrima testo={commento} />}

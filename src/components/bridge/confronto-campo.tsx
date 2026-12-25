@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useState } from "react";
 import { reportError } from "@/lib/report-error";
 import {
@@ -39,6 +40,7 @@ export function ConfrontoCampoPannello({
   manoId?: string;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   /**
    * La scelta di filtro si tiene insieme alla mano a cui appartiene, invece di
    * riazzerarla con un effetto quando arriva una mano nuova: uno stato che si
@@ -76,8 +78,8 @@ export function ConfrontoCampoPannello({
             [
               ["tutti", "Tutti"],
               ["amici", "Amici"],
-              ["classe", "La mia classe"],
-              ["asd", "Il mio circolo"],
+              ["classe", t("La mia classe")],
+              ["asd", t("Il mio circolo")],
             ] as [FiltroCampo, string][]
           ).map(([f, etichetta]) => (
             <button
@@ -99,15 +101,15 @@ export function ConfrontoCampoPannello({
       {altri <= 0 ? (
         <p className="text-sm text-muted-foreground">
           {filtro === "tutti"
-            ? "Sei il primo a dichiarare questa mano: il confronto comparirà quando l'avranno fatta anche gli altri."
-            : "Nessun altro di questo gruppo ha ancora dichiarato questa mano."}
+            ? t("Sei il primo a dichiarare questa mano: il confronto comparirà quando l'avranno fatta anche gli altri.")
+            : t("Nessun altro di questo gruppo ha ancora dichiarato questa mano.")}
         </p>
       ) : (
         <>
           {dati.percentile !== null && (
             <p className="text-sm mb-3">
               {t("Hai fatto meglio del")} <strong>{dati.percentile}%</strong>{" "}
-              <span className="text-muted-foreground">({altri} giocatori)</span>.
+              <span className="text-muted-foreground">{t("({n} giocatori)", { n: altri })}</span>.
             </p>
           )}
 
@@ -120,7 +122,7 @@ export function ConfrontoCampoPannello({
               return (
                 <li key={c.contratto} className="flex items-center gap-2 text-sm">
                   <span className={`w-16 shrink-0 font-mono ${mio ? "font-bold text-primary" : ""}`}>
-                    {c.contratto}
+                    {t(contrattoLeggibile(c.contratto))}
                   </span>
                   <span className="flex-1 h-2 rounded-full bg-muted overflow-hidden" aria-hidden="true">
                     <span
@@ -143,9 +145,9 @@ export function ConfrontoCampoPannello({
             <ul className="mt-3 space-y-1 text-sm">
               {dati.persone.map((p, i) => (
                 <li key={`${p.nome}-${i}`} className="flex justify-between gap-3">
-                  <span>{p.nome ?? "Un amico"}</span>
+                  <span>{p.nome ?? t("Un amico")}</span>
                   <span className="text-muted-foreground">
-                    {p.contratto} · {p.punteggio} ·{" "}
+                    {t(contrattoLeggibile(p.contratto))} · {p.punteggio} ·{" "}
                     <Stelle quante={p.stelle} className="align-middle" />
                   </span>
                 </li>

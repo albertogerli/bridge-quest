@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useEffect, useRef, useState, memo, Fragment, type ReactNode } from "react";
 
 /**
@@ -112,6 +113,7 @@ const ALL_SURFACES = Object.keys(SURFACE_TO_KEY).sort((a, b) => b.length - a.len
 const TERM_RE = new RegExp(`\\b(${ALL_SURFACES.join("|")})\\b`, "gi");
 
 function BeginnerTip({ def, children }: { def: TermDef; children: ReactNode }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -157,9 +159,9 @@ function BeginnerTip({ def, children }: { def: TermDef; children: ReactNode }) {
         <span className="absolute bottom-full left-1/2 z-[60] mb-2 -translate-x-1/2 whitespace-normal" role="tooltip">
           <span className="block w-64 rounded-2xl border border-border bg-popover px-4 py-3 text-left shadow-xl ">
             <span className="mb-1.5 flex items-center gap-2">
-              <span className="text-sm font-bold text-popover-foreground">{def.label}</span>
+              <span className="text-sm font-bold text-popover-foreground">{t(def.label)}</span>
             </span>
-            <span className="block text-sm font-normal leading-relaxed text-popover-foreground">{def.def}</span>
+            <span className="block text-sm font-normal leading-relaxed text-popover-foreground">{t(def.def)}</span>
           </span>
           <span className="absolute left-1/2 top-full -translate-x-1/2 border-[6px] border-transparent border-t-popover" />
         </span>

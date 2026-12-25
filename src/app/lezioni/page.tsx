@@ -184,7 +184,7 @@ export default function LezioniPage() {
                 onClick={() => { handleCourseChange(course.id); setSceltoMondo(null); }}
                 role="tab"
                 aria-selected={isActive}
-                aria-label={`${course.name}: ${progress}% completato`}
+                aria-label={t("{n}: {m}% completato", { n: course.name, m: progress })}
                 className={`flex shrink-0 items-center gap-2 rounded-2xl border-2 py-1.5 pl-2 pr-4 text-base transition-colors ${
                   isActive ? "border-primary bg-primary/10 font-bold text-primary" : "border-border bg-card font-semibold text-foreground hover:border-primary/40"
                 }`}
@@ -407,7 +407,7 @@ export default function LezioniPage() {
                   {worldProgress === 100 && (
                     <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-foreground">
                       <Trophy className="size-5 text-gold" aria-hidden="true" />
-                      {t("Mondo completato!")} <span className="font-normal text-muted-foreground">+200 XP bonus</span>
+                      {t("Mondo completato!")} <span className="font-normal text-muted-foreground">{t("+200 XP bonus")}</span>
                     </p>
                   )}
                 </section>
@@ -423,7 +423,7 @@ export default function LezioniPage() {
           trovava solo chi scorreva tutto il percorso. */}
       {vista === "strumenti" && (
         <CollegamentiSezione
-          titolo="Strumenti di studio"
+          titolo={t("Strumenti di studio")}
           voci={[
             { href: "/ripasso", icona: "ripasso", etichetta: "Ripasso", descrizione: "Rivedi quello che rischi di dimenticare" },
             { href: "/obiettivi", icona: "obiettivi", etichetta: "Obiettivi", descrizione: "Cosa ti manca per il prossimo traguardo" },

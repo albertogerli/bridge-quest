@@ -179,16 +179,16 @@ export function StepAtout({ onComplete, playSound }: StepProps) {
           </p>
           <div className="grid gap-3">
             <ChoiceCard
-              label="Sì, devo per forza tagliare"
-              description="Se non ho il seme giocato, devo usare l'atout."
+              label={t("Sì, devo per forza tagliare")}
+              description={t("Se non ho il seme giocato, devo usare l'atout.")}
               selected={choice === "yes"}
               correct={false}
               onClick={() => handleChoice("yes")}
               disabled={choice === "no"}
             />
             <ChoiceCard
-              label="No, posso tagliare oppure scartare"
-              description="Senza il seme giocato, scelgo io cosa fare."
+              label={t("No, posso tagliare oppure scartare")}
+              description={t("Senza il seme giocato, scelgo io cosa fare.")}
               selected={choice === "no"}
               correct
               onClick={() => handleChoice("no")}

@@ -56,7 +56,7 @@ export default function WrappedAdminPage() {
       }
       setEsito({ finito: true, inviate, saltate });
     } catch (e) {
-      setEsito({ fermato: true, inviate, saltate, error: e instanceof Error ? e.message : "errore di rete" });
+      setEsito({ fermato: true, inviate, saltate, error: e instanceof Error ? e.message : t("errore di rete") });
     } finally {
       setOccupato(null);
     }
@@ -81,7 +81,7 @@ export default function WrappedAdminPage() {
         setEsito(dati);
       }
     } catch (e) {
-      setEsito({ error: e instanceof Error ? e.message : "errore di rete" });
+      setEsito({ error: e instanceof Error ? e.message : t("errore di rete") });
     } finally {
       setOccupato(null);
     }

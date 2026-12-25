@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +46,7 @@ const TABELLE: Record<TipoContenuto, string> = {
  * commenti (cascata del database).
  */
 export default function ModerazionePage() {
+  const locale = useLocale();
   const t = useT();
   const [righe, setRighe] = useState<SegnalazioneContenuto[]>([]);
   const [filtro, setFiltro] = useState<Stato | "tutte">("nuova");
@@ -128,7 +130,7 @@ export default function ModerazionePage() {
         ))}
       </div>
 
-      {errore && <p role="alert" className="mb-3 text-sm text-destructive">{errore}</p>}
+      {errore && <p role="alert" className="mb-3 text-sm text-destructive">{t(errore)}</p>}
 
       {caricando ? (
         <div className="h-24 animate-pulse rounded-xl bg-muted" />
@@ -141,7 +143,7 @@ export default function ModerazionePage() {
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge variant={s.stato === "nuova" ? "default" : "secondary"}>{t(TIPI[s.tipo])}</Badge>
                 <Badge variant="outline">{t(MOTIVI.find((m) => m.valore === s.motivo)?.etichetta ?? s.motivo)}</Badge>
-                <span className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString("it-IT")}</span>
+                <span className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString(locale)}</span>
                 {s.stato === "nuova" && (
                   <span className="ml-auto flex gap-1.5">
                     <Button size="sm" variant="outline" onClick={() => void chiudi(s, "nessuna-azione")}>

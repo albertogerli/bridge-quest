@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DoorOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ import { useT } from "@/contexts/traduzioni-provider";
  * chiedendolo alla sala.
  */
 export function IngressoAula({ classId }: { classId: string }) {
+  const locale = useLocale();
   const t = useT();
   const [invito, setInvito] = useState<InvitoAula | null>(null);
   const [ospiti, setOspiti] = useState<ClassMember[]>([]);
@@ -78,7 +80,7 @@ export function IngressoAula({ classId }: { classId: string }) {
         {invito && (
           <Badge variant="secondary">
             {t("scade alle")}{" "}
-            {new Date(invito.scade_il).toLocaleTimeString("it-IT", {
+            {new Date(invito.scade_il).toLocaleTimeString(locale, {
               hour: "2-digit",
               minute: "2-digit",
             })}
@@ -135,8 +137,10 @@ export function IngressoAula({ classId }: { classId: string }) {
               <div className="flex flex-wrap gap-2">
                 <MandaMessaggio
                   testo={
-                    `Ci vediamo in aula su BridgeLab. Apri questo link e scrivi il tuo nome:\n\n${indirizzo}` +
-                      (invito.codice ? `\n\nOppure vai su ${indirizzoAula("").replace(/\/$/, "")} e scrivi il codice ${invito.codice}` : "")
+                    t("Ci vediamo in aula su BridgeLab. Apri questo link e scrivi il tuo nome:\n\n{n}", { n: indirizzo }) +
+                      (invito.codice ? `
+
+${t("Oppure vai su {n} e scrivi il codice {m}", { n: indirizzoAula("").replace(/\/$/, ""), m: invito.codice })}` : "")
                   }
                   oggetto={t("Entra in aula su BridgeLab")}
                   etichetta={t("Manda il link")}
@@ -186,7 +190,7 @@ export function IngressoAula({ classId }: { classId: string }) {
                     key={o.student_id}
                     className="rounded-full bg-muted px-2.5 py-1 text-sm font-medium"
                   >
-                    {o.display_name ?? "Senza nome"}
+                    {o.display_name ?? t("Senza nome")}
                   </span>
                 ))}
               </div>

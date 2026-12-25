@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useEffect, useState } from "react";
 import { Briciole } from "@/components/briciole";
 import { nomeClasse } from "@/lib/instructors";
@@ -26,6 +27,7 @@ export function BricioleClasse({
   /** Di chi è la pagina: dell'insegnante (`/istruttori`) o dell'allievo (`/classi`). */
   area?: "istruttori" | "classi";
 }) {
+  const t = useT();
   const [letto, setLetto] = useState<string | null>(null);
   useEffect(() => {
     if (nome) return;
@@ -46,7 +48,7 @@ export function BricioleClasse({
         area === "classi"
           ? { etichetta: "Le mie classi", href: "/classi" }
           : { etichetta: "Le tue classi", href: "/istruttori" },
-        { etichetta: nome || letto || "La classe", href: `/${area}/${classId}` },
+        { etichetta: nome || letto || t("La classe"), href: `/${area}/${classId}` },
         { etichetta: pagina },
       ]}
     />

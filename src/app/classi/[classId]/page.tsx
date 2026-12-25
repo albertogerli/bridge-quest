@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useState, use } from "react";
 import { Briciole } from "@/components/briciole";
 import { useRouter } from "@/hooks/use-router-lingua";
@@ -132,7 +133,7 @@ export default function StudentClassPage({
           setProgress(prog);
         }
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : "Errore nel caricamento");
+        if (active) setError(err instanceof Error ? err.message : t("Errore nel caricamento"));
       } finally {
         if (active) setLoading(false);
       }
@@ -140,7 +141,7 @@ export default function StudentClassPage({
     return () => {
       active = false;
     };
-  }, [classId, attivo]);
+  }, [classId, attivo, t]);
 
   /*
    * Finito = fatte tutte le mani E tutte le domande. Contava solo le mani: un
@@ -255,7 +256,7 @@ export default function StudentClassPage({
       {/* Prima dei compiti: dopo la lezione si guarda, si legge, e poi ci si esercita. */}
       {attivo && materiali.length > 0 && <MaterialiDelleLezioni materiali={materiali} />}
 
-      {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
+      {error && <p className="mb-4 text-sm text-destructive">{t(error)}</p>}
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -356,6 +357,7 @@ function AssignmentSection({
   done?: boolean;
   emptyText?: string;
 }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <section>
@@ -391,7 +393,7 @@ function AssignmentSection({
                     )}
                     {a.due_date && (
                       <CardDescription>
-                        Scadenza: {new Date(a.due_date).toLocaleDateString("it-IT")}
+                        {t("Scadenza: {n}", { n: new Date(a.due_date).toLocaleDateString(locale) })}
                       </CardDescription>
                     )}
                   </CardHeader>

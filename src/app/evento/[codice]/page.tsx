@@ -121,7 +121,7 @@ export default async function EventoPage({ params }: { params: Promise<{ codice:
       </div>
 
       <p className="mt-10 text-center text-xs text-muted-foreground">
-        bridgelab.it — Federazione Italiana Gioco Bridge
+        {t("bridgelab.it — Federazione Italiana Gioco Bridge")}
       </p>
     </main>
   );

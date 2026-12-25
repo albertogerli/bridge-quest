@@ -104,7 +104,7 @@ export function SondaggioAllievo({ classId }: { classId: string }) {
           </ul>
           {sondaggio.mostra_risposta && sondaggio.risposta_giusta && (
             <p className="mt-2 text-sm font-semibold text-primary">
-              La risposta era {sondaggio.risposta_giusta}.
+              {t("La risposta era {n}.", { n: sondaggio.risposta_giusta })}
             </p>
           )}
         </div>

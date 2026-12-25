@@ -36,8 +36,7 @@ export function DailyActivePanel({
           {t("Dato non disponibile: la lettura degli accessi non è riuscita. Il grafico non viene mostrato perché l'unico ripiego disponibile conta ogni utente una volta sola, nel giorno della sua ultima visita, e risponderebbe a una domanda diversa.")}
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          {t("Serve la funzione")} <code>admin_login_history</code>: vedi
-          {" "}
+          {t("Serve la funzione")} <code>admin_login_history</code>{t(": vedi")}{" "}
           <code>scripts/sql/admin-login-history-2026-08.sql</code>.
         </p>
       </div>
@@ -64,7 +63,7 @@ export function DailyActivePanel({
                 key={d.date}
                 className="flex-1 flex flex-col items-center justify-end h-full cursor-pointer"
                 onClick={() => onExpandDay(isExpanded ? null : d.date)}
-                title={`${d.date}: ${count} utenti attivi`}
+                title={t("{n}: {m} utenti attivi", { n: d.date, m: count })}
               >
                 {count > 0 && (
                   <span className="text-xs font-bold text-muted-foreground mb-0.5">{count}</span>
@@ -83,7 +82,7 @@ export function DailyActivePanel({
       </div>
       <div className="flex justify-between mb-3">
         <span className="text-xs text-muted-foreground">{stats?.dailyActive?.[13]?.date.slice(5)}</span>
-        <span className="text-xs text-muted-foreground">oggi</span>
+        <span className="text-xs text-muted-foreground">{t("oggi")}</span>
       </div>
 
       {/* Expanded day detail — full data table */}

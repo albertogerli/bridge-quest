@@ -38,7 +38,7 @@ export function ClassLeaderboard({
         const r = await getClassLeaderboard(classId);
         if (active) setRows(r);
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Errore nel caricamento della classifica");
+        if (active) setError(e instanceof Error ? e.message : t("Errore nel caricamento della classifica"));
       } finally {
         if (active) setLoading(false);
       }
@@ -46,7 +46,7 @@ export function ClassLeaderboard({
     return () => {
       active = false;
     };
-  }, [classId]);
+  }, [classId, t]);
 
   if (loading) {
     return (
@@ -55,7 +55,7 @@ export function ClassLeaderboard({
       </div>
     );
   }
-  if (error) return <p className="py-4 text-center text-sm text-destructive">{error}</p>;
+  if (error) return <p className="py-4 text-center text-sm text-destructive">{t(error)}</p>;
   if (rows.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
@@ -98,8 +98,8 @@ export function ClassLeaderboard({
                   )}
                 </td>
                 <td className="px-3 py-2">
-                  {nomi?.get(r.student_id) || r.student_name || "Allievo"}
-                  {me && <span className="ml-1 text-xs text-primary">(tu)</span>}
+                  {nomi?.get(r.student_id) || r.student_name || t("Allievo")}
+                  {me && <span className="ml-1 text-xs text-primary">{t("(tu)")}</span>}
                 </td>
                 <td className="px-2 py-2 text-center">
                   <span className="font-bold text-emerald-600">{r.hands_made}</span>

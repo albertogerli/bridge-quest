@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
@@ -67,6 +68,7 @@ const CONTRATTI = [1, 2, 3, 4, 5, 6, 7].flatMap((l) =>
  * finché non si decide di scaricarla.
  */
 export default function GeneraManiPage() {
+  const locale = useLocale();
   const t = useT();
   const { user, loading: authLoading } = useSharedAuth();
 
@@ -205,7 +207,7 @@ export default function GeneraManiPage() {
 
   const download = useCallback(() => {
     if (!result?.deals.length) return;
-    const blob = new Blob([dealsToPbn(result.deals, `BridgeLab - ${template.label}`)], {
+    const blob = new Blob([dealsToPbn(result.deals, t("BridgeLab - {n}", { n: t(template.label) }))], {
       type: "application/x-pbn",
     });
     const url = URL.createObjectURL(blob);
@@ -214,7 +216,7 @@ export default function GeneraManiPage() {
     a.download = `bridgelab-${template.id}-${seed}.pbn`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [result, template, seed]);
+  }, [result, template, seed, t]);
 
   /**
    * Lo stesso set in LIN, per aprirlo su BBO.
@@ -305,14 +307,14 @@ export default function GeneraManiPage() {
         idPrefix: `gen-${template.id}-${seed}`,
         contract,
         declarer,
-        title: template.label,
+        title: t(template.label),
         commentary: template.description,
       });
       await createAssignment({
         classId,
         title: perLicita
-          ? `Licita — ${template.label} (${smazzate.length} mani)`
-          : `${template.label} (${smazzate.length} mani)`,
+          ? t("Licita — {n} ({m} mani)", { n: t(template.label), m: smazzate.length })
+          : t("{n} ({m} mani)", { n: t(template.label), m: smazzate.length }),
         smazzataIds: smazzate.map((s) => s.id),
         customHands: smazzate,
         instructorNote: template.description,
@@ -323,7 +325,7 @@ export default function GeneraManiPage() {
       setAssigned(
         perLicita
           ? t("Compito di licita creato con {n} mani.", { n: smazzate.length })
-          : `Compito creato con ${smazzate.length} mani.`,
+          : t("Compito creato con {n} mani.", { n: smazzate.length }),
       );
     } catch (err) {
       reportError("genera-mani:assegna", err);
@@ -339,7 +341,7 @@ export default function GeneraManiPage() {
           ? t("«Dichiarano» da solo non è ancora attivo su questo sito: scegli «Dichiarano e giocano», oppure riprova più avanti.")
           : perLicita && colonnaMancante
             ? t("I compiti di licita non sono ancora attivi su questo sito. Puoi assegnare le stesse mani da giocare.")
-            : "Non è stato possibile creare il compito. Riprova.",
+            : t("Non è stato possibile creare il compito. Riprova."),
       );
     } finally {
       setAssigning(false);
@@ -388,7 +390,7 @@ export default function GeneraManiPage() {
     setPubblicato(
       "errore" in esito
         ? esito.errore
-        : `Scenario pubblicato con ${esito.quante} mani: da ora arrivano in «Licita e vediamo».`
+        : t("Scenario pubblicato con {n} mani: da ora arrivano in «Licita e vediamo».", { n: esito.quante })
     );
   };
 
@@ -404,7 +406,7 @@ export default function GeneraManiPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Questa pagina è riservata agli insegnanti.{" "}
+          {t("Questa pagina è riservata agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/genera-mani" className="underline">
             {t("Accedi")}
           </Link>
@@ -441,19 +443,19 @@ export default function GeneraManiPage() {
           className="w-full h-12 px-4 rounded-xl border border-border bg-card text-sm mb-1"
         >
           {modelli.some((m) => m.ufficiale) && (
-            <optgroup label="Corso di Primo Livello — modelli ufficiali">
+            <optgroup label={t("Corso di Primo Livello — modelli ufficiali")}>
               {modelli
                 .filter((m) => m.ufficiale)
                 .map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.lesson_id !== null ? `Lezione ${getLessonDisplayNumber(m.lesson_id)} — ` : ""}
+                    {m.lesson_id !== null ? `${t("Lezione {n} —", { n: getLessonDisplayNumber(m.lesson_id) })} ` : ""}
                     {t(m.nome)}
                   </option>
                 ))}
             </optgroup>
           )}
           {modelli.some((m) => !m.ufficiale) && (
-            <optgroup label="I tuoi modelli e quelli condivisi">
+            <optgroup label={t("I tuoi modelli e quelli condivisi")}>
               {modelli
                 .filter((m) => !m.ufficiale)
                 .map((m) => (
@@ -463,15 +465,15 @@ export default function GeneraManiPage() {
                 ))}
             </optgroup>
           )}
-          <optgroup label="Licita">
-            {DEAL_TEMPLATES.map((t) => (
-              <option key={t.id} value={`fisso:${t.id}`}>
-                {t.label}
+          <optgroup label={t("Licita")}>
+            {DEAL_TEMPLATES.map((m) => (
+              <option key={m.id} value={`fisso:${m.id}`}>
+                {t(m.label)}
               </option>
             ))}
           </optgroup>
         </select>
-        <p className="text-xs text-muted-foreground mb-4">{template.description}</p>
+        <p className="text-xs text-muted-foreground mb-4">{t(template.description)}</p>
 
         {/* Il vincolo si compone qui, e si salva come modello nuovo. */}
         <details className="mb-4 rounded-xl border border-border p-3">
@@ -501,9 +503,9 @@ export default function GeneraManiPage() {
                     setModelloId(salvato.id);
                     setVincoli(null);
                     setNomeModello("");
-                    setMessaggioModello("Modello salvato: lo ritrovi nell'elenco.");
+                    setMessaggioModello(t("Modello salvato: lo ritrovi nell'elenco."));
                   } else {
-                    setMessaggioModello("Non sono riuscito a salvarlo.");
+                    setMessaggioModello(t("Non sono riuscito a salvarlo."));
                   }
                 }}
               >
@@ -533,8 +535,8 @@ export default function GeneraManiPage() {
                     });
                     setMessaggioModello(
                       v
-                        ? "Proposto alla libreria: lo vedrà un curatore prima che compaia."
-                        : "Non sono riuscito a proporlo.",
+                        ? t("Proposto alla libreria: lo vedrà un curatore prima che compaia.")
+                        : t("Non sono riuscito a proporlo."),
                     );
                   }}
                 >
@@ -549,7 +551,7 @@ export default function GeneraManiPage() {
                     if (copia) {
                       setModelli(await elencaModelli());
                       setModelloId(copia.id);
-                      setMessaggioModello("Copiato nella tua libreria: modificalo pure.");
+                      setMessaggioModello(t("Copiato nella tua libreria: modificalo pure."));
                     }
                   }}
                 >
@@ -624,8 +626,8 @@ export default function GeneraManiPage() {
           {result?.deals.length ? (
             <Button variant="outline" disabled={analizzando} onClick={analizza}>
               {analizzando
-              ? `Calcolo il par… ${analisi?.length ?? 0}/${result?.deals.length ?? 0}`
-              : "Calcola par"}
+              ? t("Calcolo il par… {n}/{m}", { n: analisi?.length ?? 0, m: result?.deals.length ?? 0 })
+              : t("Calcola par")}
             </Button>
           ) : null}
           {result?.deals.length ? (
@@ -646,9 +648,7 @@ export default function GeneraManiPage() {
         <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-4 mb-5 flex gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" aria-hidden="true" />
           <p className="text-sm text-amber-900 dark:text-amber-200">
-            Trovate {result.deals.length} mani su {count} richieste dopo{" "}
-            {result.attempts.toLocaleString("it-IT")} tentativi. Il vincolo è
-            molto stretto: distribuzioni così sono rare anche al tavolo.
+            {t("Trovate {n} mani su {m} richieste dopo {k} tentativi. Il vincolo è molto stretto: distribuzioni così sono rare anche al tavolo.", { n: result.deals.length, m: count, k: result.attempts.toLocaleString(locale) })}
           </p>
         </div>
       )}
@@ -717,10 +717,7 @@ export default function GeneraManiPage() {
               </p>
             ) : (
               <p className="text-sm text-muted-foreground mb-4">
-                Senza il par, tutte le mani prenderebbero lo stesso contratto — un
-                contratto unico è impossibile su alcune e troppo timido su altre.
-                Premi <strong>{t("Calcola par")}</strong> e ognuna riceverà il suo,
-                modificabile.
+                {t("Senza il par, tutte le mani prenderebbero lo stesso contratto — un contratto unico è impossibile su alcune e troppo timido su altre. Premi")}{" "}<strong>{t("Calcola par")}</strong>{" "}{t("e ognuna riceverà il suo, modificabile.")}
               </p>
             ))}
 
@@ -755,7 +752,7 @@ export default function GeneraManiPage() {
                   <option value="dichiarante">{t("Chi deve dichiarare il contratto")}</option>
                   <option value="giro">{t("A turno, come nei board")}</option>
                   {SEATS.map((s) => (
-                    <option key={s.key} value={s.key}>{s.label}</option>
+                    <option key={s.key} value={s.key}>{t(s.label)}</option>
                   ))}
                 </select>
               </div>
@@ -787,7 +784,7 @@ export default function GeneraManiPage() {
                     className="h-12 px-4 rounded-xl border border-border bg-card text-sm"
                   >
                     {SEATS.map((s) => (
-                      <option key={s.key} value={s.key}>{s.label}</option>
+                      <option key={s.key} value={s.key}>{t(s.label)}</option>
                     ))}
                   </select>
                 </div>
@@ -833,7 +830,7 @@ export default function GeneraManiPage() {
           )}
 
           <Button disabled={assigning || !classId} onClick={assign}>
-            {assigning ? "Creo il compito…" : `Assegna ${result.deals.length} mani`}
+            {assigning ? t("Creo il compito…") : t("Assegna {n} mani", { n: result.deals.length })}
           </Button>
           {assigned && <p className="text-sm mt-3 font-medium">{assigned}</p>}
         </div>
@@ -853,7 +850,7 @@ export default function GeneraManiPage() {
             <input
               value={nomeScenario}
               onChange={(e) => setNomeScenario(e.target.value)}
-              placeholder={template.label}
+              placeholder={t(template.label)}
               className="mt-1 w-full h-12 px-3 rounded-xl border border-border bg-card"
             />
           </label>
@@ -874,16 +871,15 @@ export default function GeneraManiPage() {
       {result && result.deals.length > 0 && (
         <>
           <p className="text-xs text-muted-foreground mb-3">
-            {result.deals.length} mani ·{" "}
-            {result.attempts.toLocaleString("it-IT")} distribuzioni esaminate
+            {t("{n} mani · {m} distribuzioni esaminate", { n: result.deals.length, m: result.attempts.toLocaleString(locale) })}
           </p>
           <ul className="grid gap-4 sm:grid-cols-2">
             {result.deals.map((deal, i) => (
               <li key={i} className="rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="font-semibold text-sm">Mano {i + 1}</span>
+                  <span className="font-semibold text-sm">{t("Mano {n}", { n: i + 1 })}</span>
                   <Badge variant="secondary">
-                    N-S {handHcp(deal.north) + handHcp(deal.south)} PO
+                    {t("N-S {n} PO", { n: handHcp(deal.north) + handHcp(deal.south) })}
                   </Badge>
                 </div>
                 {analisi?.[i] && (
@@ -891,7 +887,7 @@ export default function GeneraManiPage() {
                     <p className="text-xs">
                       <span className="font-bold text-primary">{t("Par:")}</span>{" "}
                       {analisi[i].letto
-                        ? describePar(analisi[i].letto, analisi[i].par.score)
+                        ? describePar(analisi[i].letto, analisi[i].par.score, t)
                         : analisi[i].par.contracts.join(", ")}
                     </p>
                     {analisi[i].scelta ? (
@@ -933,7 +929,7 @@ export default function GeneraManiPage() {
                             className="h-9 px-2 rounded-lg border border-border bg-card text-xs"
                           >
                             {SEATS.map((s) => (
-                              <option key={s.key} value={s.key}>{s.label}</option>
+                              <option key={s.key} value={s.key}>{t(s.label)}</option>
                             ))}
                           </select>
                         </div>
@@ -945,9 +941,7 @@ export default function GeneraManiPage() {
                     )}
                     {analisi[i].fitCorto !== null && (
                       <p className="text-xs text-amber-700 dark:text-amber-400 mt-1.5">
-                        Attenzione: solo {analisi[i].fitCorto} carte d&apos;atout in
-                        due. A carte scoperte regge, ma al tavolo un contratto
-                        così non si dichiara.
+                        {t("Attenzione: solo {n} carte d'atout in due. A carte scoperte regge, ma al tavolo un contratto così non si dichiara.", { n: analisi[i].fitCorto })}
                       </p>
                     )}
                   </div>
@@ -958,7 +952,7 @@ export default function GeneraManiPage() {
                       <p className="text-xs font-bold text-muted-foreground mb-1">
                         {label}{" "}
                         <span className="font-normal">
-                          {handHcp(deal[key])} PO · {handShape(deal[key])}
+                          {t("{n} PO · {m}", { n: handHcp(deal[key]), m: handShape(deal[key]) })}
                         </span>
                       </p>
                       {SUITS.map((suit) => (

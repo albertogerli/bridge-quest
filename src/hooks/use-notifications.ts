@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useT } from "@/contexts/traduzioni-provider";
 
 // Serve a `checkReminders`, che gira all'APERTURA della pagina: lì la soglia
 // ha senso. Non serviva al promemoria programmato, che infatti non c'è più.
@@ -95,6 +96,13 @@ export function useNotifications() {
     return getStoredEnabled() && Notification.permission === "granted";
   });
   const reminderChecked = useRef(false);
+  // Il traduttore corrente, letto quando la notifica parte e non quando si
+  // prepara: all'apertura il dizionario inglese non è ancora arrivato.
+  const t = useT();
+  const tr = useRef(t);
+  useEffect(() => {
+    tr.current = t;
+  }, [t]);
 
   // Request permission and enable notifications
   const requestPermission = useCallback(async (): Promise<boolean> => {
@@ -139,8 +147,8 @@ export function useNotifications() {
     // Delay slightly so it feels natural, not instant
     setTimeout(() => {
       showNotification(
-        "Bravo! Ottimo lavoro!",
-        "Vuoi continuare con la prossima lezione? \ud83d\udcda"
+        tr.current("Bravo! Ottimo lavoro!"),
+        tr.current("Vuoi continuare con la prossima lezione? \ud83d\udcda"),
       );
     }, 2000);
   }, [enabled]);
@@ -165,8 +173,8 @@ export function useNotifications() {
           localStorage.setItem(mondayKey, "1");
           setTimeout(() => {
             showNotification(
-              "Nuovo torneo settimanale!",
-              "Nuovo torneo settimanale disponibile! \ud83c\udfc6"
+              tr.current("Nuovo torneo settimanale!"),
+              tr.current("Nuovo torneo settimanale disponibile! \ud83c\udfc6"),
             );
           }, 5000);
           return; // Don't stack notifications
@@ -182,8 +190,8 @@ export function useNotifications() {
           localStorage.setItem(streakKey, "1");
           setTimeout(() => {
             showNotification(
-              "Non perdere la streak!",
-              "Non perdere la streak! Gioca oggi \ud83c\udfaf"
+              tr.current("Non perdere la streak!"),
+              tr.current("Non perdere la streak! Gioca oggi \ud83c\udfaf"),
             );
           }, 3000);
         }
@@ -210,8 +218,8 @@ export function useNotifications() {
     if (!enabled) return;
     setTimeout(() => {
       showNotification(
-        "Nuova sfida!",
-        `${challengerName} ti ha sfidato a bridge! Accetta la sfida.`,
+        tr.current("Nuova sfida!"),
+        tr.current("{n} ti ha sfidato a bridge! Accetta la sfida.", { n: challengerName }),
       );
     }, 1000);
   }, [enabled]);
@@ -221,8 +229,8 @@ export function useNotifications() {
     if (!enabled) return;
     setTimeout(() => {
       showNotification(
-        "Risultati disponibili!",
-        `I risultati della sfida con ${opponentName} sono pronti!`,
+        tr.current("Risultati disponibili!"),
+        tr.current("I risultati della sfida con {n} sono pronti!", { n: opponentName }),
       );
     }, 1000);
   }, [enabled]);
@@ -232,8 +240,8 @@ export function useNotifications() {
     if (!enabled) return;
     setTimeout(() => {
       showNotification(
-        "Richiesta di amicizia",
-        `${senderName} vuole aggiungerti come amico!`,
+        tr.current("Richiesta di amicizia"),
+        tr.current("{n} vuole aggiungerti come amico!", { n: senderName }),
       );
     }, 1000);
   }, [enabled]);

@@ -238,7 +238,7 @@ export function BridgeTable({
     const seme = currentTrick[0]?.card.suit;
     setAvviso({
       carta: chiave(c.carta),
-      testo: seme ? t("Devi rispondere a {seme}", { seme: t(suitAriaLabel(seme)) }) : t("Questa carta non si può giocare ora"),
+      testo: seme ? t("Devi rispondere a {seme}", { seme: t(suitAriaLabel(seme, t)) }) : t("Questa carta non si può giocare ora"),
     });
   };
   const elemento = (c: CartaInScena | null) =>
@@ -342,7 +342,7 @@ export function BridgeTable({
     <div
       ref={ref}
       role="group"
-      aria-label={`${t("Tavolo da bridge")}${trumpSuit ? `, ${t("atout")} ${suitAriaLabel(trumpSuit)}` : `, ${t("senza atout")}`}${
+      aria-label={`${t("Tavolo da bridge")}${trumpSuit ? `, ${t("atout")} ${suitAriaLabel(trumpSuit, t)}` : `, ${t("senza atout")}`}${
         activePosition ? `, ${t("di turno")} ${nomeVero(activePosition as Position)}` : ""
       }`}
       className={`tavolo no-select relative overflow-hidden ${pieno ? "h-full w-full" : `mx-auto w-full rounded-3xl shadow-lg ${largo ? "max-w-5xl" : "max-w-4xl"}`}`}
@@ -359,10 +359,10 @@ export function BridgeTable({
           pulsanti solo quando si possono giocare. */}
       <div className="sr-only">
         {visibili.map((p) => (
-          <p key={p}>{handAriaLabel(mani[p], ancora ? toGamePosition(p, ancora) : p)}</p>
+          <p key={p}>{handAriaLabel(mani[p], ancora ? toGamePosition(p, ancora) : p, t)}</p>
         ))}
         <p aria-live="polite">
-          {ultima ? trickCardAriaLabel(ancora ? toGamePosition(ultima.position as Position, ancora) : ultima.position, ultima.card) : ""}
+          {ultima ? trickCardAriaLabel(ancora ? toGamePosition(ultima.position as Position, ancora) : ultima.position, ultima.card, t) : ""}
         </p>
       </div>
 
@@ -389,8 +389,8 @@ export function BridgeTable({
             const su_ = alzataVera !== null && id === chiave(alzataVera.carta);
             const spenta = diTurno && !puo;
             const nome = puo
-              ? `${t("Gioca")} ${cardAriaLabel(c.carta)}${postoMorto === LETTERA[c.posto] ? ` ${t("dal morto")}` : ""}`
-              : cardAriaLabel(c.carta);
+              ? `${t("Gioca {n}", { n: cardAriaLabel(c.carta, t) })}${postoMorto === LETTERA[c.posto] ? ` ${t("dal morto")}` : ""}`
+              : cardAriaLabel(c.carta, t);
             const giuMorto = c.variante === "riga";
             return (
               <button

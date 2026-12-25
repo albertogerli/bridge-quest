@@ -174,7 +174,7 @@ export function EditProfileSection({
                 disabled={edit.saving}
                 className="flex-1 h-10 rounded-xl bg-figb text-white font-semibold text-xs shadow-md disabled:opacity-50"
               >
-                {edit.saving ? "Salvataggio..." : "Salva"}
+                {edit.saving ? t("Salvataggio...") : t("Salva")}
               </Button>
             </div>
           </motion.div>

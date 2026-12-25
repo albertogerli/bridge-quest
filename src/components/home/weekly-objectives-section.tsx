@@ -112,7 +112,7 @@ export function WeeklyObjectivesSection() {
                   <p className={`text-sm font-bold ${
                     obj.completed ? "text-[#1B5E3B] dark:text-emerald-400 line-through" : "text-foreground"
                   }`}>
-                    {obj.title}
+                    {t(obj.title)}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
                     <div className="flex-1 h-2 rounded-full bg-muted-foreground/20 overflow-hidden max-w-[100px]">
@@ -165,7 +165,7 @@ export function WeeklyObjectivesSection() {
               className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
             >
               <div className="flex items-center gap-2 bg-[#c8a44e] text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xl">
-                <Gift className="w-4 h-4" /> +100 XP Bonus settimanale!
+                <Gift className="w-4 h-4" />{" "}{t("+100 XP Bonus settimanale!")}
               </div>
             </motion.div>
           )}

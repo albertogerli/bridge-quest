@@ -278,25 +278,25 @@ export function PendingChallengesBanner() {
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-bold text-foreground truncate">
                         {isPending
-                          ? `${opponentName} ti ha sfidato!`
+                          ? t("{n} ti ha sfidato!", { n: opponentName })
                           : isWaitingForOpponent
-                            ? `In attesa di ${opponentName}`
+                            ? t("In attesa di {n}", { n: opponentName })
                             : userCompleted
-                              ? `In attesa di ${opponentName}`
-                              : `Sfida con ${opponentName}`}
+                              ? t("In attesa di {n}", { n: opponentName })
+                              : t("Sfida con {n}", { n: opponentName })}
                       </p>
                       <Badge className="bg-primary/10 dark:bg-primary/15 text-primary dark:text-primary text-xs font-bold border-0 shrink-0">
-                        {challenge.board_count} mani
+                        {t("{n} mani", { n: challenge.board_count })}
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {isPending
-                        ? "Accetta per giocare"
+                        ? t("Accetta per giocare")
                         : isWaitingForOpponent
-                          ? "In attesa di risposta..."
+                          ? t("In attesa di risposta...")
                           : userCompleted
-                            ? "Hai completato la tua parte"
-                            : "Punteggio IMP"}
+                            ? t("Hai completato la tua parte")
+                            : t("Punteggio IMP")}
                     </p>
                   </div>
 
@@ -358,7 +358,7 @@ export function PendingChallengesBanner() {
 
       {challenges.length > 3 && (
         <p className="text-xs text-center text-muted-foreground">
-          +{challenges.length - 3} altre sfide
+          {t("+{n} altre sfide", { n: challenges.length - 3 })}
         </p>
       )}
     </div>

@@ -76,7 +76,7 @@ export function PlayingCard({
       onClick={disabled ? undefined : () => { hapticTap(); onClick?.(); }}
       disabled={disabled}
       type="button"
-      aria-label={onClick ? `Gioca ${cardAriaLabel(card)}` : cardAriaLabel(card)}
+      aria-label={onClick ? t("Gioca {n}", { n: cardAriaLabel(card, t) }) : cardAriaLabel(card, t)}
       className={`
         ${dimClass} relative block min-h-0 rounded-md p-0 shadow-sm transition-shadow touch-manipulation
         ${selected ? "ring-3 ring-amber-400" : highlighted ? "ring-2 ring-amber-400/80" : ""}

@@ -76,11 +76,11 @@ function HandSelector({
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       {hand.difficulty === "facile" ? <Target className="size-6" aria-hidden="true" /> : <Swords className="size-6" aria-hidden="true" />}
-                      <span className="text-sm font-bold text-white">Mano {hand.id}</span>
+                      <span className="text-sm font-bold text-white">{t("Mano {n}", { n: hand.id })}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge className="bg-white/20 text-white text-xs font-bold border-0 backdrop-blur-sm">
-                        {hand.difficulty === "facile" ? "Facile" : "Medio"}
+                        {hand.difficulty === "facile" ? t("Facile") : t("Medio")}
                       </Badge>
                       {completed && (
                         <Badge className="bg-emerald-400/30 text-white text-xs font-bold border-0 backdrop-blur-sm">
@@ -103,13 +103,13 @@ function HandSelector({
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span>{t("Contratto:")} <span className="font-bold text-foreground/80">{contrattoLeggibile(hand.contract)}</span></span>
-                      <span>{hand.tricksNeeded} prese</span>
+                      <span>{t("{n} prese", { n: hand.tricksNeeded })}</span>
                       {hand.hints.length > 0 && (
-                        <span className="text-cyan-500 font-semibold">Con suggerimenti</span>
+                        <span className="text-cyan-500 font-semibold">{t("Con suggerimenti")}</span>
                       )}
                     </div>
                     <div className="flex items-center gap-1 text-figb dark:text-primary font-bold text-xs">
-                      {completed ? "Rigioca" : "Gioca"}
+                      {completed ? t("Rigioca") : t("Gioca")}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </div>
                   </div>

@@ -66,8 +66,7 @@ export function ExitIntentModal({
 
               <DialogHeader className="items-center">
                 <DialogTitle className="text-lg font-bold text-foreground">
-                  Hai giocato solo {handsToday}{" "}
-                  {handsToday === 1 ? "mano" : "mani"} oggi.
+                  {t("Hai giocato solo {n} {m} oggi.", { n: handsToday, m: handsToday === 1 ? t("mano") : t("mani") })}
                 </DialogTitle>
                 <DialogDescription className="text-muted-foreground text-sm mt-1">
                   {t("Una mano veloce prima di andare?")}

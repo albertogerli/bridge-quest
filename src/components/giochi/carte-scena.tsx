@@ -19,9 +19,10 @@ const Nota = ({ children }: { children: React.ReactNode }) => (
 
 /** Una mano a ventaglio, con una riga sotto. */
 export function ManoScena({ carte, nota, larghezza = 68 }: { carte: Card[]; nota?: React.ReactNode; larghezza?: number }) {
+  const t = useT();
   return (
     <div className="min-w-0">
-      <Ventaglio carte={ordinaManoAlternata(carte)} larghezza={larghezza} etichetta={handAriaLabel(carte)} />
+      <Ventaglio carte={ordinaManoAlternata(carte)} larghezza={larghezza} etichetta={handAriaLabel(carte, undefined, t)} />
       {nota && <Nota>{nota}</Nota>}
     </div>
   );

@@ -34,7 +34,7 @@ export function SingleHandView({
       indietro={onBack}
       etichettaIndietro={t("Torna al torneo")}
       occhiello={`${t("Torneo")} · ${t("Mano {n} di {m}", { n: handNumber, m: totalHands })}`}
-      titolo={smazzata.title}
+      titolo={t(smazzata.title)}
       inizio={t("Gioca la mano {n}", { n: handNumber })}
       prima={
         <div className="flex justify-center gap-1.5" aria-hidden="true">

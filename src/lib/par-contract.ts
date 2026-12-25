@@ -17,6 +17,7 @@
  *   infine lo scarto rispetto al contratto.
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 import type { Card, Position } from "./bridge-engine";
 import { fitFor, FIT_MINIMO, type TableStrain } from "./dds-table";
 
@@ -150,15 +151,15 @@ export function parAssignmentFromContracts(
  * Il par può essere un contratto degli AVVERSARI o un sacrificio in perdita:
  * dirlo esplicitamente evita che sembri un errore del programma.
  */
-export function describePar(par: ParContract, score: number): string {
-  const linea = par.side === "ns" ? "Nord-Sud" : "Est-Ovest";
+export function describePar(par: ParContract, score: number, t: Traduttore = inItaliano): string {
+  const linea = par.side === "ns" ? t("Nord-Sud") : t("Est-Ovest");
   const esito =
     par.result > 0
-      ? `con ${par.result} presa${par.result > 1 ? "" : ""} in più`
+      ? par.result === 1 ? t("con una presa in più") : t("con {n} prese in più", { n: par.result })
       : par.result < 0
-        ? `sotto di ${Math.abs(par.result)}`
-        : "esatto";
-  const contro = par.doubled ? " contrato" : "";
+        ? t("sotto di {n}", { n: Math.abs(par.result) })
+        : t("esatto");
+  const contro = par.doubled ? ` ${t("contrato")}` : "";
   const punti = score > 0 ? `+${score}` : `${score}`;
-  return `${par.contract}${contro} di ${linea}, ${esito} (${punti} per Nord-Sud)`;
+  return t("{contratto} di {linea}, {esito} ({punti} per Nord-Sud)", { contratto: `${par.contract}${contro}`, linea, esito, punti });
 }

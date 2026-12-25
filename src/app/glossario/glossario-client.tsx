@@ -492,7 +492,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                   {t("Risultati")}
                 </h1>
                 <p className="text-muted-foreground">
-                  {quizResults.correctCount}/{quizResults.total} risposte corrette
+                  {t("{n}/{m} risposte corrette", { n: quizResults.correctCount, m: quizResults.total })}
                 </p>
               </motion.div>
 
@@ -554,12 +554,12 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
 
                 {/* XP breakdown — h2: primo livello sotto l'h1 «Risultati». */}
                 <h2 className="text-sm font-bold text-foreground mb-3">
-                  {profile.xpLabel} guadagnati
+                  {t("{n} guadagnati", { n: profile.xpLabel })}
                 </h2>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      Risposte corrette ({quizResults.correctCount} x {XP_PER_CORRECT})
+                      {t("Risposte corrette ({n} x {m})", { n: quizResults.correctCount, m: XP_PER_CORRECT })}
                     </span>
                     <span className="font-semibold text-foreground">
                       +{quizResults.baseXp}
@@ -650,8 +650,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                                   </p>
                                   {!answer.correct && (
                                     <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">
-                                      Risposta corretta:{" "}
-                                      {term?.quiz.options[term.quiz.correctAnswer]}
+                                      {t("Risposta corretta: {n}", { n: term?.quiz.options[term.quiz.correctAnswer] ?? "" })}
                                     </p>
                                   )}
                                 </div>
@@ -814,7 +813,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                                 quizIndex % profile.correctMessages.length
                               ]
                             : quizSelected === -1
-                            ? "Tempo scaduto!"
+                            ? t("Tempo scaduto!")
                             : profile.wrongMessage}
                         </p>
                         <p className="text-xs text-foreground/80">
@@ -1190,7 +1189,7 @@ export function GlossarioClient({ initialEntries }: { initialEntries: GlossaryEn
                                       >
                                         {inlineSelected !==
                                         inlineShuffled?.correctIndex ? (
-                                          "Riprova"
+                                          t("Riprova")
                                         ) : (
                                           <>
                                             {t("Prossimo termine")}

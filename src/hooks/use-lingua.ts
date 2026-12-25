@@ -58,3 +58,14 @@ export function usePercorso(): string {
   const percorso = usePathname() ?? "/";
   return senzaLingua(percorso);
 }
+
+/**
+ * Il formato di date e numeri della lingua corrente.
+ *
+ * Una pagina inglese che scrive «24 dic» o «1.250» resta metà italiana anche
+ * con tutte le frasi tradotte: chiunque chiami `toLocaleString` e simili in un
+ * componente passa da qui, mai da `"it-IT"` scritto a mano.
+ */
+export function useLocale(): "it-IT" | "en-US" {
+  return linguaDaPercorso(usePathname() ?? "/") === "en" ? "en-US" : "it-IT";
+}

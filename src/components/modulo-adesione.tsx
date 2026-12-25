@@ -46,11 +46,11 @@ export function ModuloAdesione({ codice }: { codice: string }) {
       if (error) throw error;
       const esito = (data as { esito: string })?.esito;
       if (esito === "ricevuta") setFatto(true);
-      else if (esito === "evento-chiuso") setErrore("Le iscrizioni a questa serata si sono chiuse.");
-      else setErrore("Controlla il nome e il recapito.");
+      else if (esito === "evento-chiuso") setErrore(t("Le iscrizioni a questa serata si sono chiuse."));
+      else setErrore(t("Controlla il nome e il recapito."));
     } catch (err) {
       segnalaSalvoRete("adesione:invia", err);
-      setErrore("Non sono riuscito a registrare la tua adesione. Riprova fra poco.");
+      setErrore(t("Non sono riuscito a registrare la tua adesione. Riprova fra poco."));
     } finally {
       setInCorso(false);
     }
@@ -97,12 +97,12 @@ export function ModuloAdesione({ codice }: { codice: string }) {
           className="mt-1 min-h-12 w-full rounded-lg border border-border bg-background px-3 text-base"
         />
       </div>
-      {errore && <p className="text-sm text-destructive">{errore}</p>}
+      {errore && <p className="text-sm text-destructive">{t(errore)}</p>}
       <button
         type="submit" disabled={inCorso}
         className="flex min-h-14 w-full items-center justify-center rounded-xl bg-[#003DA5] px-6 text-lg font-bold text-white disabled:opacity-60"
       >
-        {inCorso ? "Un momento…" : "Vengo"}
+        {inCorso ? t("Un momento…") : t("Vengo")}
       </button>
     </form>
   );

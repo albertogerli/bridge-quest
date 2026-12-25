@@ -69,10 +69,10 @@ export default function LocandinaPage({ params }: { params: Promise<{ classId: s
       })
       .catch((err) => {
         reportError("locandina:classe", err);
-        if (vivo) setErrore("Non riesco a leggere questa classe.");
+        if (vivo) setErrore(t("Non riesco a leggere questa classe."));
       });
     return () => { vivo = false; };
-  }, [classId, profile?.display_name]);
+  }, [classId, profile?.display_name, t]);
 
   /**
    * L'associazione per nome, non per codice. La classe conosce solo il codice
@@ -120,7 +120,7 @@ export default function LocandinaPage({ params }: { params: Promise<{ classId: s
         setLogoAsd(tela.toDataURL("image/png"));
         setFacoltativi((f) => ({ ...f, logoAsd: true }));
       };
-      img.onerror = () => setLogoScartato("Non riesco ad aprire questo file come immagine.");
+      img.onerror = () => setLogoScartato(t("Non riesco ad aprire questo file come immagine."));
       img.src = dati;
     };
     lettore.readAsDataURL(file);
@@ -154,13 +154,13 @@ export default function LocandinaPage({ params }: { params: Promise<{ classId: s
         return;
       }
       reportError("locandina:immagine", err);
-      setErrore("Non sono riuscito a generare l'immagine.");
+      setErrore(t("Non sono riuscito a generare l'immagine."));
     } finally {
       setScaricando(false);
     }
   }
 
-  if (errore) return <p className="mx-auto max-w-2xl px-4 py-10 text-sm text-destructive">{errore}</p>;
+  if (errore) return <p className="mx-auto max-w-2xl px-4 py-10 text-sm text-destructive">{t(errore)}</p>;
   if (!classe || !testi) {
     return (
       <div className="flex justify-center py-20">

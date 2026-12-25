@@ -501,16 +501,14 @@ function SfidaIMPContent() {
                     <p className="text-lg font-bold text-white">{opponentName}</p>
                   </div>
                   <Badge className="ml-auto bg-amber-400/20 text-amber-200 text-xs font-bold border-0">
-                    {challenge.board_count} {challenge.board_count === 1 ? "mano" : "mani"}
+                    {challenge.board_count} {challenge.board_count === 1 ? t("mano") : t("mani")}
                   </Badge>
                 </div>
 
                 {/* Description */}
                 <div className="bg-white/10 rounded-2xl p-4 mb-6">
                   <p className="text-sm text-white/80 leading-relaxed">
-                    {t("Giocherai")} <span className="font-bold text-white">{challenge.board_count} {challenge.board_count === 1 ? "mano" : "mani"}</span> con
-                    lo stesso smazzamento del tuo avversario.
-                    I risultati verranno confrontati in <span className="font-bold text-amber-300">IMP</span>.
+                    {t("Giocherai")} <span className="font-bold text-white">{challenge.board_count} {challenge.board_count === 1 ? t("mano") : t("mani")}</span>{" "}{t("con lo stesso smazzamento del tuo avversario. I risultati verranno confrontati in")}{" "}<span className="font-bold text-amber-300">IMP</span>.
                   </p>
                 </div>
 
@@ -682,7 +680,7 @@ function SfidaIMPContent() {
                 <div className="grid grid-cols-5 text-xs font-bold text-muted-foreground uppercase tracking-wider bg-muted/50 px-4 py-3">
                   <div className="text-left">{t("Mano")}</div>
                   <div className="text-center">{t("Contr.")}</div>
-                  <div className="text-center">Tu</div>
+                  <div className="text-center">{t("Tu")}</div>
                   <div className="text-center">{t("Avv.")}</div>
                   <div className="text-right">IMP</div>
                 </div>
@@ -773,7 +771,7 @@ function SfidaIMPContent() {
                   const diff = r.tricksMade - needed;
                   return (
                     <div key={i} className="flex items-center justify-between py-2 border-t border-border/50 first:border-0">
-                      <span className="text-sm text-muted-foreground">Mano {i + 1}: {contractDisplay(r.contract)}</span>
+                      <span className="text-sm text-muted-foreground">{t("Mano {n}: {m}", { n: i + 1, m: contractDisplay(r.contract) })}</span>
                       <span className={`text-sm font-bold ${diff >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
                         {formatResult(diff)} ({r.rawScore > 0 ? "+" : ""}{r.rawScore})
                       </span>

@@ -34,12 +34,12 @@ function daysUntil(dateISO: string): number {
 }
 
 /** Human-readable label for the due date */
-function dueLabel(dateISO: string): string {
+function dueLabel(dateISO: string, t: ReturnType<typeof useT>): string {
   const d = daysUntil(dateISO);
-  if (d < 0) return `In ritardo di ${Math.abs(d)} ${Math.abs(d) === 1 ? "giorno" : "giorni"}`;
-  if (d === 0) return "Da ripassare oggi";
-  if (d === 1) return "Domani";
-  return `Tra ${d} giorni`;
+  if (d < 0) return d === -1 ? t("In ritardo di 1 giorno") : t("In ritardo di {n} giorni", { n: Math.abs(d) });
+  if (d === 0) return t("Da ripassare oggi");
+  if (d === 1) return t("Domani");
+  return t("Tra {n} giorni", { n: d });
 }
 
 /** Urgency: overdue > today > upcoming */
@@ -104,7 +104,7 @@ interface EnrichedReviewItem extends ReviewItem {
   urgency: Urgency;
 }
 
-function enrichItem(item: ReviewItem, courses: Course[]): EnrichedReviewItem {
+function enrichItem(item: ReviewItem, courses: Course[], t: ReturnType<typeof useT>): EnrichedReviewItem {
   let lesson;
   let course;
   for (const c of courses) {
@@ -119,10 +119,10 @@ function enrichItem(item: ReviewItem, courses: Course[]): EnrichedReviewItem {
 
   return {
     ...item,
-    lessonTitle: lesson?.title ?? `Lezione ${getLessonDisplayNumber(item.lessonId)}`,
+    lessonTitle: lesson?.title ?? t("Lezione {n}", { n: getLessonDisplayNumber(item.lessonId) }),
     lessonIcon: lesson?.icon ?? "📖",
     moduleTitle: mod?.title ?? item.moduleId,
-    courseName: course?.name ?? "Corso",
+    courseName: course?.name ?? t("Corso"),
     courseIcon: course?.icon ?? "♣",
     urgency: getUrgency(item.nextReview),
   };
@@ -145,7 +145,7 @@ export default function RipassoPage() {
   useEffect(() => {
     const source = filter === "due" ? getItemsDue() : items;
     const enriched = source
-      .map((item) => enrichItem(item, courses))
+      .map((item) => enrichItem(item, courses, t))
       .sort((a, b) => {
         // Sort: overdue first, then today, then upcoming; within group sort by nextReview
         const urgencyOrder: Record<Urgency, number> = { overdue: 0, today: 1, upcoming: 2 };
@@ -155,7 +155,7 @@ export default function RipassoPage() {
       });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- arricchimento con urgenza basata sulla data corrente, ricalcolato in risposta al load asincrono degli item
     setEnrichedItems(enriched);
-  }, [items, filter, getItemsDue, courses]);
+  }, [items, filter, getItemsDue, courses, t]);
 
   const handleMarkMastered = useCallback(
     (lessonId: number, moduleId: string) => {
@@ -279,7 +279,7 @@ export default function RipassoPage() {
               <Trophy className="w-10 h-10 text-emerald-500" />
             </motion.div>
             <h3 className="text-xl font-bold text-foreground">
-              {filter === "due" ? "Nessun ripasso in programma" : "Nessun argomento da ripassare"}
+              {filter === "due" ? t("Nessun ripasso in programma") : t("Nessun argomento da ripassare")}
             </h3>
             <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">
               {filter === "due"
@@ -346,11 +346,11 @@ export default function RipassoPage() {
                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            {dueLabel(item.nextReview)}
+                            {dueLabel(item.nextReview, t)}
                           </span>
                           <span className="flex items-center gap-1">
                             <RotateCcw className="w-3 h-3" />
-                            {item.wrongCount}x sbagliato
+                            {t("{n}x sbagliato", { n: item.wrongCount })}
                           </span>
                         </div>
 

@@ -34,7 +34,7 @@ import {
 import { istante } from "@/lib/novita-insegnante";
 import { useT } from "@/contexts/traduzioni-provider";
 import { TestataPagina } from "@/components/testata-pagina";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import type { Card, Position } from "@/lib/bridge-engine";
 import { handHcp } from "@/lib/deal-generator";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
@@ -48,6 +48,7 @@ export default function NuovoCompitoPage({
   params: Promise<{ classId: string }>;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { classId } = use(params);
   const router = useRouter();
 
@@ -72,9 +73,9 @@ export default function NuovoCompitoPage({
       id,
       label: lessonMeta.get(id)
         ? `${lessonMeta.get(id)!.courseName} · ${lessonMeta.get(id)!.lessonTitle}`
-        : `Lezione ${getLessonDisplayNumber(id)}`,
+        : t("Lezione {n}", { n: getLessonDisplayNumber(id) }),
     }));
-  }, [smazzate, lessonMeta]);
+  }, [smazzate, lessonMeta, t]);
 
   // Filters
   const [lessonFilter, setLessonFilter] = useState<number | "tutte">("tutte");
@@ -197,7 +198,7 @@ export default function NuovoCompitoPage({
     try {
       aggiungiPbn(await file.text());
     } catch {
-      setImportErrors(["Impossibile leggere il file PBN."]);
+      setImportErrors([t("Impossibile leggere il file PBN.")]);
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -220,7 +221,7 @@ export default function NuovoCompitoPage({
       if (q && !`${s.title} ${s.contract} ${contrattoLeggibile(s.contract)} ${s.id}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [smazzate, lessonFilter, diffFilter, search]);
+  }, [smazzate, lessonFilter, diffFilter, search, contrattoLeggibile]);
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -261,7 +262,7 @@ export default function NuovoCompitoPage({
       });
       router.push(`/istruttori/${classId}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Errore nella creazione del compito");
+      setSaveError(err instanceof Error ? err.message : t("Errore nella creazione del compito"));
       setSaving(false);
     }
   }
@@ -284,7 +285,7 @@ export default function NuovoCompitoPage({
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="es. Compito 1 — L'impasse"
+            placeholder={t("es. Compito 1 — L'impasse")}
             className={`${selectClass} w-full`}
           />
         </div>
@@ -364,7 +365,7 @@ export default function NuovoCompitoPage({
             id="note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="es. Concentratevi sulla scelta della linea di gioco"
+            placeholder={t("es. Concentratevi sulla scelta della linea di gioco")}
             className={`${selectClass} w-full`}
           />
         </div>
@@ -571,7 +572,7 @@ export default function NuovoCompitoPage({
                     {isSel && "✓"}
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{s.title}</p>
+                    <p className="truncate text-sm font-medium">{t(s.title)}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {fileDi.get(s.id)
                         ? `${fileDi.get(s.id)} · ${t("Mano {n}", { n: s.board })}`
@@ -669,7 +670,7 @@ export default function NuovoCompitoPage({
                     {isSel && "✓"}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{s.title}</span>
+                    <span className="block truncate text-sm font-medium">{t(s.title)}</span>
                     {/* Con otto «Vincenti e affrancabili» di fila, il titolo da
                         solo non distingue niente: numero della mano e
                         dichiarante sì (controllo esterno, 28/09/2026). */}
@@ -679,7 +680,7 @@ export default function NuovoCompitoPage({
                       )}
                       {t("Mano {n}", { n: s.board })} · {t("dichiara {posto}", { posto: t(NOME_POSTO[s.declarer]) })}
                       {" · "}
-                      {meta ? `${meta.courseName} · ${meta.lessonTitle}` : `Lezione ${getLessonDisplayNumber(s.lesson)}`}
+                      {meta ? `${meta.courseName} · ${meta.lessonTitle}` : t("Lezione {n}", { n: getLessonDisplayNumber(s.lesson) })}
                     </span>
                   </span>
                   <Badge variant="outline" className="shrink-0 font-mono">
@@ -798,7 +799,7 @@ function MiniDiagramma({ mani }: { mani: Record<Position, Card[]> }) {
   const mano = (p: Position) => (
     <div className="min-w-0">
       <p className="text-xs font-bold text-muted-foreground">
-        {t(NOME_POSTO[p])} <span className="font-normal">{handHcp(mani[p] ?? [])} PO</span>
+        {t(NOME_POSTO[p])} <span className="font-normal">{t("{n} PO", { n: handHcp(mani[p] ?? []) })}</span>
       </p>
       {SEMI_DIAGRAMMA.map((seme) => (
         <p key={seme} className="flex items-center gap-1 whitespace-nowrap font-mono text-xs">

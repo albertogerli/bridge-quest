@@ -80,7 +80,7 @@ export function LostCard({ nextModule }: LostCardProps) {
           <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3.5 py-2.5 transition-all hover:border-[#c8a44e]/30 hover:shadow-sm">
             <Target className="h-4 w-4 shrink-0 text-primary" />
             <span className="text-sm font-medium text-[#12305f]">
-              {nextModule ? `Continua: ${nextModule.moduleTitle}` : "Vai alle lezioni"}
+              {nextModule ? t("Continua: {n}", { n: nextModule.moduleTitle }) : t("Vai alle lezioni")}
             </span>
           </div>
         </Link>

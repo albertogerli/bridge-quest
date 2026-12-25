@@ -105,7 +105,7 @@ export function InvitoAmico({ onTrovato }: { onTrovato?: (id: string, nome: stri
         </span>
         <Button variant="outline" onClick={copia} disabled={!codice}>
           {copiato ? <Check className="w-4 h-4 mr-1" aria-hidden="true" /> : <Copy className="w-4 h-4 mr-1" aria-hidden="true" />}
-          {copiato ? "Copiato" : "Copia link"}
+          {copiato ? t("Copiato") : t("Copia link")}
         </Button>
         <Button variant="outline" onClick={() => setMostraQr((v) => !v)} disabled={!codice}>
           <QrCode className="w-4 h-4 mr-1" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function InvitoAmico({ onTrovato }: { onTrovato?: (id: string, nome: stri
           className="h-12 w-40 px-3 rounded-xl border border-border bg-card font-mono text-lg tracking-widest uppercase"
         />
         <Button onClick={cerca} disabled={normalizzaCodice(inserito).length < 6 || cercando}>
-          {cercando ? "Cerco…" : "Cerca"}
+          {cercando ? t("Cerco…") : t("Cerca")}
         </Button>
       </div>
 
@@ -163,8 +163,7 @@ export function InvitoAmico({ onTrovato }: { onTrovato?: (id: string, nome: stri
 
       {trovato && (
         <p className="text-sm mt-2">
-          {t("Trovato:")} <strong>{trovato.nome ?? "un giocatore"}</strong>. Mandagli
-          la richiesta dall&apos;elenco qui sotto.
+          {t("Trovato:")} <strong>{trovato.nome ?? t("un giocatore")}</strong>{t(". Mandagli la richiesta dall'elenco qui sotto.")}
         </p>
       )}
     </section>

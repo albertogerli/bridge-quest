@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -97,6 +98,7 @@ function CompactCountdown({
   timeLeft: TimeLeft;
   dailyDone: boolean;
 }) {
+  const t = useT();
   const timeStr =
     timeLeft.hours > 0
       ? `${timeLeft.hours}h ${pad(timeLeft.minutes)}m`
@@ -105,14 +107,14 @@ function CompactCountdown({
   if (dailyDone) {
     return (
       <span className="text-sm text-emerald-600 dark:text-emerald-400">
-        Completata! Nuova sfida tra {timeStr}
+        {t("Completata! Nuova sfida tra {n}", { n: timeStr })}
       </span>
     );
   }
 
   return (
     <span className="text-sm text-figb dark:text-primary">
-      La sfida scade tra {timeStr}
+      {t("La sfida scade tra {n}", { n: timeStr })}
     </span>
   );
 }
@@ -130,6 +132,7 @@ function FullCountdown({
   dailyDone: boolean;
   isInactive: boolean;
 }) {
+  const t = useT();
   // Urgency when <1 hour remains and challenge not completed
   const urgent = !dailyDone && timeLeft.totalSeconds < 3600;
 
@@ -164,7 +167,7 @@ function FullCountdown({
             : "text-figb/60 dark:text-primary/60"
         }`}
       >
-        {dailyDone ? "Completata! Nuova sfida tra" : "La sfida scade tra"}
+        {dailyDone ? t("Completata! Nuova sfida tra") : t("La sfida scade tra")}
       </p>
 
       {/* HH:MM:SS digits */}
@@ -185,7 +188,7 @@ function FullCountdown({
             exit={{ opacity: 0, height: 0 }}
             className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2"
           >
-            Non ti vediamo da un po&apos; — torna a giocare!
+            {t("Non ti vediamo da un po' — torna a giocare!")}
           </motion.p>
         )}
       </AnimatePresence>

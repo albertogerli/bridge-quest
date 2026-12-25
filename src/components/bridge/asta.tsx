@@ -345,7 +345,7 @@ function Dichiarazione({ bid }: { bid: string }) {
   const t = useT();
   if (bid === PASSO) return <span className="text-base font-semibold text-muted-foreground">{t("Passo")}</span>;
   if (bid === CONTRO) return <span className="text-red-700 dark:text-red-300">X</span>;
-  if (bid === SURCONTRO) return <span className="text-blue-700 dark:text-blue-300">XX</span>;
+  if (bid === SURCONTRO) return <span className="text-blue-700 dark:text-blue-300">{t("XX")}</span>;
   const seme = SEME_DI[bid.slice(1)];
   return (
     <span className="inline-flex items-center gap-px leading-none">

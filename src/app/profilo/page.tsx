@@ -127,12 +127,12 @@ export default function ProfiloPage() {
   }, [signOut, t]);
 
   const handleInvite = useCallback(async () => {
-    const { outcome, xpAwarded } = await shareInvite(user?.id);
+    const { outcome, xpAwarded } = await shareInvite(user?.id, t);
     if (outcome === "clipboard") {
-      setInviteToast("Link copiato!");
+      setInviteToast(t("Link copiato!"));
       setTimeout(() => setInviteToast(null), 2500);
     } else if (outcome === "shared") {
-      setInviteToast("Invito condiviso!");
+      setInviteToast(t("Invito condiviso!"));
       setTimeout(() => setInviteToast(null), 2500);
     }
     if (outcome !== "cancelled") {
@@ -143,7 +143,7 @@ export default function ProfiloPage() {
       setInviteXpToast(true);
       setTimeout(() => setInviteXpToast(false), 3000);
     }
-  }, [user?.id, setInvitesSent]);
+  }, [user?.id, setInvitesSent, t]);
 
   /**
    * Registra un invito: l'incremento su localStorage sta FUORI dall'updater di
@@ -163,13 +163,13 @@ export default function ProfiloPage() {
   }, [user?.id, registerInviteSent]);
 
   const handleWhatsApp = useCallback(() => {
-    const text = "Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge.";
+    const text = t("Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge.");
     shareViaWhatsApp(text, referralLink);
     registerInviteSent();
-  }, [referralLink, registerInviteSent]);
+  }, [referralLink, registerInviteSent, t]);
 
   const handleShareBadge = useCallback(async (badgeName: string) => {
-    const outcome = await shareBadge(badgeName);
+    const outcome = await shareBadge(badgeName, t);
     if (outcome === "clipboard") {
       setSharedBadge(badgeName);
       setTimeout(() => setSharedBadge(null), 2500);
@@ -177,7 +177,7 @@ export default function ProfiloPage() {
       setSharedBadge(badgeName);
       setTimeout(() => setSharedBadge(null), 2500);
     }
-  }, []);
+  }, [t]);
 
   return (
     <div className="px-4 pb-24 pt-6 sm:px-6">
@@ -256,7 +256,7 @@ export default function ProfiloPage() {
           <div className="mt-5"><StreakFreezeCard streak={data.streak} xp={data.xp} /></div>
           {!nascosti.has("/negozio") && <div className="mt-4"><FichesCard xp={data.xp} /></div>}
           <CollegamentiSezione
-            titolo="Al tavolo e in vetrina"
+            titolo={t("Al tavolo e in vetrina")}
             voci={[
               { href: "/negozio", icona: "negozio", etichetta: "Negozio", descrizione: "Dorsi, panni, cornici e titoli" },
               { href: "/collezione", icona: "collezione", etichetta: "Collezione", descrizione: "Le carte che hai raccolto" },
@@ -281,7 +281,7 @@ export default function ProfiloPage() {
         {/* Edit Profile — logged-in users only */}
         {user && <EditProfileSection edit={edit} authProfile={authProfile} />}
           <CollegamentiSezione
-            titolo="Il tuo account"
+            titolo={t("Il tuo account")}
             voci={[
               { href: "/impostazioni", icona: "impostazioni", etichetta: "Impostazioni", descrizione: "Tavolo, lingua, aspetto, notifiche" },
               { href: "/corsi", icona: "corsi", etichetta: "Corsi di bridge", descrizione: "I corsi vicino a te, 5.0 e tradizionali" },

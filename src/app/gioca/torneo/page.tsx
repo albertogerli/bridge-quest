@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useProfile } from "@/hooks/use-profile";
 import { useTournamentWeek } from "./_use-tournament-week";
 import { MaestroTip } from "./_components/maestro-tip";
@@ -14,6 +15,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 export default function TorneoSettimanale() {
   const t = useT();
+  const locale = useLocale();
   const profile = useProfile();
   const week = useTournamentWeek();
 
@@ -36,7 +38,7 @@ export default function TorneoSettimanale() {
       <div className="mx-auto max-w-6xl">
         <TestataPagina
           titolo={t("Torneo Settimanale")}
-          sotto={week.mounted ? t("Settimana {n} · {da} - {a}", { n: week.weekNum, da: formatDateShort(week.start), a: formatDateShort(week.end) }) : undefined}
+          sotto={week.mounted ? t("Settimana {n} · {da} - {a}", { n: week.weekNum, da: formatDateShort(week.start, locale), a: formatDateShort(week.end, locale) }) : undefined}
           gettone="torneo" fondo="quadri" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-5"
         />
 

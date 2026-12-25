@@ -291,7 +291,7 @@ export default function AmiciPage() {
                     {friendship.profile.avatar_url ? (
                       <Image
                         src={friendship.profile.avatar_url}
-                        alt={friendship.profile.display_name || "Giocatore"}
+                        alt={friendship.profile.display_name || t("Giocatore")}
                         width={44}
                         height={44}
                         className="h-11 w-11 rounded-xl object-cover border border-border"
@@ -307,7 +307,7 @@ export default function AmiciPage() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-foreground truncate">
-                        {friendship.profile.display_name || "Giocatore"}
+                        {friendship.profile.display_name || t("Giocatore")}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
                         {friendship.profile.bbo_username && (
@@ -393,7 +393,7 @@ export default function AmiciPage() {
                         {request.profile.avatar_url ? (
                           <Image
                             src={request.profile.avatar_url}
-                            alt={request.profile.display_name || "Giocatore"}
+                            alt={request.profile.display_name || t("Giocatore")}
                             width={44}
                             height={44}
                             className="h-11 w-11 rounded-xl object-cover border border-border"
@@ -409,7 +409,7 @@ export default function AmiciPage() {
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-foreground truncate">
-                            {request.profile.display_name || "Giocatore"}
+                            {request.profile.display_name || t("Giocatore")}
                           </p>
                           {request.profile.bbo_username && (
                             <span className="text-xs text-muted-foreground font-mono">
@@ -467,7 +467,7 @@ export default function AmiciPage() {
                         {request.profile.avatar_url ? (
                           <Image
                             src={request.profile.avatar_url}
-                            alt={request.profile.display_name || "Giocatore"}
+                            alt={request.profile.display_name || t("Giocatore")}
                             width={44}
                             height={44}
                             className="h-11 w-11 rounded-xl object-cover border border-border"
@@ -483,7 +483,7 @@ export default function AmiciPage() {
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-foreground truncate">
-                            {request.profile.display_name || "Giocatore"}
+                            {request.profile.display_name || t("Giocatore")}
                           </p>
                           {request.profile.bbo_username && (
                             <span className="text-xs text-muted-foreground font-mono">
@@ -589,7 +589,7 @@ export default function AmiciPage() {
                       {result.avatar_url ? (
                         <Image
                           src={result.avatar_url}
-                          alt={result.display_name || "Giocatore"}
+                          alt={result.display_name || t("Giocatore")}
                           width={44}
                           height={44}
                           className="h-11 w-11 rounded-xl object-cover border border-border"
@@ -605,7 +605,7 @@ export default function AmiciPage() {
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">
-                          {result.display_name || "Giocatore"}
+                          {result.display_name || t("Giocatore")}
                         </p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {result.bbo_username && (
@@ -678,7 +678,7 @@ export default function AmiciPage() {
                     </div>
                     <div>
                       <p id="challenge-dialog-title" className="text-sm font-bold text-foreground">
-                        Sfida {selectedFriend.name}
+                        {t("Sfida {n}", { n: selectedFriend.name })}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t("Scegli il numero di mani")}
@@ -708,11 +708,11 @@ export default function AmiciPage() {
                           {count === 1 ? "1" : count === 4 ? "4" : "8"}
                         </span>
                         <span className="text-sm font-semibold text-foreground">
-                          {count === 1 ? "1 Mano" : `${count} Mani`}
+                          {count === 1 ? t("1 Mano") : t("{n} Mani", { n: count })}
                         </span>
                       </div>
                       <span className="text-xs text-muted-foreground font-medium">
-                        {count === 1 ? "Veloce" : count === 4 ? "Standard" : "Lunga"}
+                        {count === 1 ? t("Veloce") : count === 4 ? t("Standard") : t("Lunga")}
                       </span>
                     </button>
                   ))}

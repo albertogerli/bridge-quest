@@ -347,7 +347,7 @@ export default function TrovaCircoloPage() {
                 onClick={() => setMaxResults((prev) => prev + 20)}
                 className="w-full py-3 text-sm font-bold text-figb dark:text-primary bg-card rounded-2xl card-clean hover:shadow-lg transition-shadow"
               >
-                Mostra altri ({sortedClubs.length - maxResults} rimanenti)
+                {t("Mostra altri ({n} rimanenti)", { n: sortedClubs.length - maxResults })}
               </motion.button>
             )}
           </div>

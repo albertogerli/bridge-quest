@@ -66,7 +66,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
       setCompiti(c);
     } catch (err) {
       reportError("assegna-lezioni:stato", err);
-      setErrore("Non riesco a leggere lo stato dei compiti.");
+      setErrore(t("Non riesco a leggere lo stato dei compiti."));
     } finally {
       setCaricando(false);
     }
@@ -100,7 +100,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
       onCambiato?.();
     } catch (err) {
       reportError("assegna-lezioni:assegna", err);
-      setErrore("Non sono riuscito ad assegnare la lezione.");
+      setErrore(t("Non sono riuscito ad assegnare la lezione."));
     } finally {
       setInCorso(null);
     }
@@ -116,7 +116,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
       setScelta({ lessonId, titolo, gia, spuntate: new Set(gia) });
     } catch (err) {
       reportError("assegna-lezioni:scelta", err);
-      setErrore("Non riesco a leggere cosa è già assegnato.");
+      setErrore(t("Non riesco a leggere cosa è già assegnato."));
     }
   }
 
@@ -131,7 +131,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
       onCambiato?.();
     } catch (err) {
       reportError("assegna-lezioni:assegna-parziale", err);
-      setErrore("Non sono riuscito ad assegnare le mani scelte.");
+      setErrore(t("Non sono riuscito ad assegnare le mani scelte."));
     } finally {
       setInCorso(null);
     }
@@ -145,7 +145,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
       onCambiato?.();
     } catch (err) {
       reportError("assegna-lezioni:apri-revisione", err);
-      setErrore("Non sono riuscito ad aprire la revisione.");
+      setErrore(t("Non sono riuscito ad aprire la revisione."));
     }
   }
 
@@ -241,7 +241,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
 
       {errore && (
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          {errore}
+          {t(errore)}
         </p>
       )}
 
@@ -256,7 +256,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
             >
               <span className="font-display text-base font-semibold">{corso.name}</span>
               <Badge variant="secondary" className="ml-auto">
-                {assegnate}/{corso.lezioni.length} assegnate
+                {t("{n}/{m} assegnate", { n: assegnate, m: corso.lezioni.length })}
               </Badge>
               <span className="text-muted-foreground">{aperto ? "−" : "+"}</span>
             </button>
@@ -280,7 +280,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
                       <div className="min-w-0 flex-1 basis-64">
                         <p className="truncate text-sm font-medium">{lezione.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {compito ? `${compito.n_mani}/${nMani} ${t("mani assegnate")}` : `${nMani} ${nMani === 1 ? "mano" : "mani"}`}
+                          {compito ? `${compito.n_mani}/${nMani} ${t("mani assegnate")}` : `${nMani} ${nMani === 1 ? t("mano") : t("mani")}`}
                           {compito && (
                             <>
                               {" · "}
@@ -291,7 +291,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
                                     : ""
                                 }
                               >
-                                {compito.n_completi}/{compito.n_allievi} l&rsquo;hanno finita
+                                {t("{n}/{m} l'hanno finita", { n: compito.n_completi, m: compito.n_allievi })}
                               </span>
                             </>
                           )}
@@ -399,7 +399,7 @@ export function AssegnaLezioni({ classId, onCambiato }: { classId: string; onCam
                             disabled={inCorso !== null}
                             onClick={() => void assegna(lezione.id)}
                           >
-                            {inCorso === lezione.id ? "Assegno…" : "Assegna"}
+                            {inCorso === lezione.id ? t("Assegno…") : t("Assegna")}
                           </Button>
                           <Button
                             size="sm"

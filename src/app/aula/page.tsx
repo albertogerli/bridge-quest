@@ -67,7 +67,7 @@ export default function CodiceAulaPage() {
           placeholder="123456"
           className="h-16 w-full rounded-2xl border-2 border-border bg-card text-center font-mono text-4xl tracking-[0.3em]"
         />
-        {errore && <p className="text-center text-sm text-destructive" role="alert">{errore}</p>}
+        {errore && <p className="text-center text-sm text-destructive" role="alert">{t(errore)}</p>}
         <Button type="submit" className="h-14 w-full rounded-full text-lg font-bold" disabled={inCorso}>
           {inCorso ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : t("Entra")}
         </Button>

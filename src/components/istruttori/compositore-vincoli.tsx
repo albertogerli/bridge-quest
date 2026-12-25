@@ -72,13 +72,13 @@ export function CompositoreVincoli({
     onSet: (r: Range | undefined) => void,
   ) => (
     <div className="flex items-center gap-2">
-      <span className="w-24 shrink-0 text-sm">{etichetta}</span>
+      <span className="w-24 shrink-0 text-sm">{t(etichetta)}</span>
       <input
         type="number"
         min={0}
         max={massimo}
         value={valore?.min ?? ""}
-        placeholder="da"
+        placeholder={t("da")}
         onChange={(e) =>
           onSet(
             e.target.value === "" && valore?.max === undefined
@@ -94,7 +94,7 @@ export function CompositoreVincoli({
         min={0}
         max={massimo}
         value={valore?.max ?? ""}
-        placeholder="a"
+        placeholder={t("a")}
         onChange={(e) =>
           onSet(
             e.target.value === "" && valore?.min === undefined
@@ -119,10 +119,10 @@ export function CompositoreVincoli({
               onClick={() => setEspanso(aperto ? null : p.key)}
               className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-muted/50"
             >
-              <span className="font-semibold">{p.nome}</span>
+              <span className="font-semibold">{t(p.nome)}</span>
               {attivo && (
                 <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                  con vincoli
+                  {t("con vincoli")}
                 </span>
               )}
               <span className="ml-auto text-muted-foreground">{aperto ? "−" : "+"}</span>
@@ -130,19 +130,19 @@ export function CompositoreVincoli({
 
             {aperto && (
               <div className="space-y-2 border-t border-border p-3">
-                {campoRange("Punti onori", c.hcp, 37, (r) => cambiaPosto(p.key, { hcp: r }))}
+                {campoRange(t("Punti onori"), c.hcp, 37, (r) => cambiaPosto(p.key, { hcp: r }))}
 
                 {SEMI.map((s) => (
                   <div key={s} className="flex items-center gap-2">
                     <span className="w-24 shrink-0">
                       <SuitSymbol suit={s} size="sm" />
-                      <span className="ml-1 text-sm text-muted-foreground">carte</span>
+                      <span className="ml-1 text-sm text-muted-foreground">{t("carte")}</span>
                     </span>
                     <input
                       type="number"
                       min={0}
                       max={13}
-                      placeholder="da"
+                      placeholder={t("da")}
                       value={c[s]?.min ?? ""}
                       onChange={(e) =>
                         cambiaPosto(p.key, {
@@ -159,7 +159,7 @@ export function CompositoreVincoli({
                       type="number"
                       min={0}
                       max={13}
-                      placeholder="a"
+                      placeholder={t("a")}
                       value={c[s]?.max ?? ""}
                       onChange={(e) =>
                         cambiaPosto(p.key, {
@@ -224,7 +224,7 @@ export function CompositoreVincoli({
                   onCambia(JSON.parse(testo) as DealConstraints);
                   setErroreTesto(null);
                 } catch {
-                  setErroreTesto("Non riesco a leggerlo: manca una virgola o una parentesi.");
+                  setErroreTesto(t("Non riesco a leggerlo: manca una virgola o una parentesi."));
                 }
               }}
               className="mt-2 rounded-lg bg-muted px-3 py-1.5 text-sm font-semibold hover:bg-muted/70"

@@ -1,3 +1,4 @@
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 import type { Assignment, StatoCompito } from "@/lib/instructors";
 
 /**
@@ -84,16 +85,16 @@ export function riepilogoRevisioni(
  * Restituisce `null` quando non c'è niente da aprire, così chi la usa non deve
  * decidere se mostrare la sezione.
  */
-export function frasePerLInsegnante(r: RiepilogoRevisioni): string | null {
+export function frasePerLInsegnante(r: RiepilogoRevisioni, t: Traduttore = inItaliano): string | null {
   const n = r.inAttesa.length;
   if (n === 0) return null;
-  const quante = n === 1 ? "1 revisione da aprire" : `${n} revisioni da aprire`;
+  const quante = n === 1 ? t("1 revisione da aprire") : t("{n} revisioni da aprire", { n });
   if (r.finiteDaTutti > 0) {
-    const g = r.finiteDaTutti === 1 ? "una l'hanno finita tutti" : `${r.finiteDaTutti} le hanno finite tutti`;
+    const g = r.finiteDaTutti === 1 ? t("una l'hanno finita tutti") : t("{n} le hanno finite tutti", { n: r.finiteDaTutti });
     return `${quante}, ${g}`;
   }
   if (r.giorniDellaPiuVecchia >= 7) {
-    return `${quante}, la più vecchia da ${r.giorniDellaPiuVecchia} giorni`;
+    return `${quante}, ${t("la più vecchia da {n} giorni", { n: r.giorniDellaPiuVecchia })}`;
   }
   return quante;
 }

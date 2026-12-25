@@ -75,7 +75,7 @@ export function NotaSmazzata({ smazzataId }: { smazzataId: string }) {
         <Button size="sm" variant="ghost" onClick={() => setAperta(false)}>
           {t("Chiudi")}
         </Button>
-        {salvata && <span className="text-xs text-primary">salvata ✓</span>}
+        {salvata && <span className="text-xs text-primary">{t("salvata ✓")}</span>}
       </div>
     </div>
   );

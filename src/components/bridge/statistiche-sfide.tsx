@@ -37,18 +37,18 @@ export function StatisticheSfidePannello() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-6">
-        <Numero titolo="Incontri" valore={dati.incontri} />
-        <Numero titolo="Vinti" valore={dati.vinti} />
-        <Numero titolo="Persi" valore={dati.persi} />
-        {dati.pari > 0 && <Numero titolo="Pari" valore={dati.pari} />}
+        <Numero titolo={t("Incontri")} valore={dati.incontri} />
+        <Numero titolo={t("Vinti")} valore={dati.vinti} />
+        <Numero titolo={t("Persi")} valore={dati.persi} />
+        {dati.pari > 0 && <Numero titolo={t("Pari")} valore={dati.pari} />}
         <Numero
-          titolo="IMP netti"
+          titolo={t("IMP netti")}
           valore={`${dati.impFatti - dati.impSubiti > 0 ? "+" : ""}${dati.impFatti - dati.impSubiti}`}
         />
       </div>
 
-      <Tabella titolo="Con chi giochi" righe={dati.perCompagno} />
-      <Tabella titolo="Contro chi giochi" righe={dati.perAvversario} />
+      <Tabella titolo={t("Con chi giochi")} righe={dati.perCompagno} />
+      <Tabella titolo={t("Contro chi giochi")} righe={dati.perAvversario} />
     </div>
   );
 }
@@ -74,7 +74,7 @@ function Tabella({ titolo, righe }: { titolo: string; righe: RigaAvversario[] })
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground">
-              <th className="font-normal py-1">Chi</th>
+              <th className="font-normal py-1">{t("Chi")}</th>
               <th className="font-normal py-1 text-right">{t("Incontri")}</th>
               <th className="font-normal py-1 text-right">V–P</th>
               <th className="font-normal py-1 text-right">IMP</th>
@@ -83,7 +83,7 @@ function Tabella({ titolo, righe }: { titolo: string; righe: RigaAvversario[] })
           <tbody>
             {righe.map((r) => (
               <tr key={r.id} className="border-t border-border">
-                <td className="py-2">{r.nome ?? "Un giocatore"}</td>
+                <td className="py-2">{r.nome ?? t("Un giocatore")}</td>
                 <td className="py-2 text-right">{r.incontri}</td>
                 <td className="py-2 text-right">{r.vinti}–{r.persi}</td>
                 <td className="py-2 text-right font-mono">

@@ -54,7 +54,7 @@ export function DidactaBanner() {
   };
 
   const hashtag = "#bridgelab";
-  const shareText = `Ho scoperto BridgeLab alla fiera DIDACTA! Impara il Bridge giocando gratis su bridgelab.it ${hashtag} #DIDACTA2026 #bridge #FIGB`;
+  const shareText = t("Ho scoperto BridgeLab alla fiera DIDACTA! Impara il Bridge giocando gratis su bridgelab.it {n} #DIDACTA2026 #bridge #FIGB", { n: hashtag });
 
   return (
     <>
@@ -90,7 +90,7 @@ export function DidactaBanner() {
               </span>
             </div>
             <p className="text-xs text-amber-800/80 dark:text-amber-300/70 mt-0.5">
-              {t("Posta una foto con")} <span className="font-black">{hashtag}</span> e guadagna <span className="font-black text-amber-700 dark:text-amber-200">+{XP_REWARD} XP</span>!
+              {t("Posta una foto con")} <span className="font-black">{hashtag}</span>{" "}{t("e guadagna")}{" "}<span className="font-black text-amber-700 dark:text-amber-200">+{XP_REWARD} XP</span>!
             </p>
           </div>
           {claimed ? (
@@ -211,7 +211,7 @@ export function DidactaBanner() {
                   <div className="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
                     <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                     <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
-                      +{XP_REWARD} XP riscossi! Grazie per aver condiviso!
+                      {t("+{n} XP riscossi! Grazie per aver condiviso!", { n: XP_REWARD })}
                     </span>
                   </div>
                 ) : (
@@ -219,7 +219,7 @@ export function DidactaBanner() {
                     onClick={handleClaim}
                     className="w-full py-3.5 rounded-xl bg-gold-dark text-white font-black text-base shadow-lg active:scale-[0.98] transition-transform"
                   >
-                    Ho pubblicato! Riscuoti +{XP_REWARD} XP
+                    {t("Ho pubblicato! Riscuoti +{n} XP", { n: XP_REWARD })}
                   </button>
                 )}
               </div>
@@ -239,7 +239,7 @@ export function DidactaBanner() {
           >
             <div className="flex items-center gap-2 bg-gold-dark text-white px-5 py-3 rounded-2xl shadow-xl">
               <Camera className="w-5 h-5" />
-              <span className="text-sm font-bold">+{XP_REWARD} XP! Grazie per il post!</span>
+              <span className="text-sm font-bold">{t("+{n} XP! Grazie per il post!", { n: XP_REWARD })}</span>
             </div>
           </motion.div>
         )}

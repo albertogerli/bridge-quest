@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { asdMediansAreApproximate, buildAsdRows, filterAsdRows, formatMinutes } from "@/lib/admin-stats";
 import type { AsdTab, Stats } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -18,6 +19,7 @@ export function AsdDistributionPanel({
   onTabChange: (tab: AsdTab) => void;
   onSearchChange: (value: string) => void;
 }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
@@ -26,7 +28,7 @@ export function AsdDistributionPanel({
       </h2>
       {/* Tabs */}
       <div className="flex gap-1 bg-muted rounded-lg p-1 mb-3">
-        {([["asd", "Per ASD"], ["province", "Per Provincia"], ["regione", "Per Regione"]] as const).map(([key, label]) => (
+        {([["asd", t("Per ASD")], ["province", t("Per Provincia")], ["regione", t("Per Regione")]] as const).map(([key, label]) => (
           <button
             key={key}
             onClick={() => onTabChange(key)}
@@ -43,7 +45,7 @@ export function AsdDistributionPanel({
         type="text"
         value={asdSearch}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder={`Cerca ${asdTab === "asd" ? "ASD" : asdTab === "province" ? "provincia" : "regione"}...`}
+        placeholder={asdTab === "asd" ? t("Cerca ASD...") : asdTab === "province" ? t("Cerca provincia...") : t("Cerca regione...")}
         className="w-full h-8 px-3 mb-3 rounded-lg border border-border bg-muted text-xs focus:outline-none focus:ring-2 focus:ring-[#003DA5]/30"
       />
       {stats && stats.asdDistribution.length > 0 ? (
@@ -66,14 +68,14 @@ export function AsdDistributionPanel({
           return (
             <>
               <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                <span>{filtered.length} {asdTab === "asd" ? "ASD" : asdTab === "province" ? "province" : "regioni"} · {totalUsers} utenti</span>
+                <span>{t("{n} {m} · {k} utenti", { n: filtered.length, m: asdTab === "asd" ? "ASD" : asdTab === "province" ? t("province") : t("regioni"), k: totalUsers })}</span>
                 {approx && (
                   <span className="text-muted-foreground" title={t("Le mediane di gruppo sono ricostruite dalle mediane per ASD, non dai dati dei singoli utenti")}>
-                    mediane stimate
+                    {t("mediane stimate")}
                   </span>
                 )}
                 {lowEngagementCount > 0 && asdTab === "asd" && (
-                  <span className="text-orange-500 font-semibold">{lowEngagementCount} da riattivare</span>
+                  <span className="text-orange-500 font-semibold">{t("{n} da riattivare", { n: lowEngagementCount })}</span>
                 )}
               </div>
               <div className="space-y-0 max-h-[500px] overflow-y-auto pr-1">
@@ -87,7 +89,7 @@ export function AsdDistributionPanel({
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {row.lowEngagement && (
-                          <span className="text-xs font-bold text-orange-600 bg-orange-100 rounded-full px-2 py-0.5">RIATTIVARE</span>
+                          <span className="text-xs font-bold text-orange-600 bg-orange-100 rounded-full px-2 py-0.5">{t("RIATTIVARE")}</span>
                         )}
                         <span className="text-sm font-bold text-primary">{row.count}</span>
                       </div>
@@ -96,11 +98,11 @@ export function AsdDistributionPanel({
                     {/* Group stats (without top user) */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
                       <span className="text-xs text-muted-foreground">
-                        Mediana XP{approx ? " (stima)" : ""}: <span className="font-semibold text-foreground">{row.restMedianXp.toLocaleString("it-IT")}</span>
-                        {row.count > 1 && <span className="text-muted-foreground ml-0.5">({row.count - 1} utenti)</span>}
+                        {t("Mediana XP{n}:", { n: approx ? ` ${t("(stima)")}` : "" })}{" "}<span className="font-semibold text-foreground">{row.restMedianXp.toLocaleString(locale)}</span>
+                        {row.count > 1 && <span className="text-muted-foreground ml-0.5">{t("({n} utenti)", { n: row.count - 1 })}</span>}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        Uso mediano{approx ? " (stima)" : ""}: <span className="font-semibold text-foreground">{formatMinutes(row.restMedianMinutes)}</span>
+                        {t("Uso mediano{n}:", { n: approx ? ` ${t("(stima)")}` : "" })}{" "}<span className="font-semibold text-foreground">{formatMinutes(row.restMedianMinutes)}</span>
                       </span>
                       {row.firstSignup && row.lastActive && (
                         <span className="text-xs text-muted-foreground">
@@ -112,7 +114,7 @@ export function AsdDistributionPanel({
                     {/* Top performer — separated */}
                     <div className="flex items-center gap-1.5 mb-1.5 pl-2 border-l-2 border-amber-300">
                       <span className="text-xs text-amber-700 font-semibold">{row.topUser}</span>
-                      <span className="text-xs text-amber-500">{row.topUserXp.toLocaleString("it-IT")} XP · {formatMinutes(row.medianMinutes)}</span>
+                      <span className="text-xs text-amber-500">{row.topUserXp.toLocaleString(locale)} XP · {formatMinutes(row.medianMinutes)}</span>
                     </div>
 
                     {/* Bar */}

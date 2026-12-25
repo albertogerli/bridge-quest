@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { motion } from "motion/react";
 import { Lock } from "lucide-react";
 import { FacciaCarta } from "@/components/bridge/faccia-carta";
@@ -32,11 +33,12 @@ export function MiniCard({
   /** Solo da guardare: non è un tasto. */
   fissa?: boolean;
 }) {
+  const t = useT();
   const spenta = locked || (disabled && !selected);
   const stile = `relative mx-auto block aspect-[64/92] w-full min-w-11 max-w-18 rounded-lg shadow-lg ${
     selected ? (correct ? "ring-4 ring-gold" : "ring-4 ring-rose-600") : ""
   } ${spenta ? "brightness-75" : ""}`;
-  const nome = cardAriaLabel({ suit: card.suit, rank: card.rank as Rank });
+  const nome = cardAriaLabel({ suit: card.suit, rank: card.rank as Rank }, t);
   const faccia = (
     <>
       <FacciaCarta seme={card.suit} rango={card.rank} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { motion } from "motion/react";
 import { History, Star } from "lucide-react";
 import { calcStars, formatDateShort, getWeekDates } from "@/lib/tournament-stats";
@@ -62,6 +63,7 @@ export function TournamentHistory({
 
 function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
   const t = useT();
+  const locale = useLocale();
   const { start, end } = getWeekDates(entry.weekNum);
   const delta = entry.totalTricks - entry.totalNeeded;
   const riuscito = delta >= 0;
@@ -73,7 +75,7 @@ function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
         <p className="text-sm font-semibold">
           {t("Settimana n. {n}", { n: entry.weekNum })}
           <span className="ml-2 font-normal text-muted-foreground">
-            {formatDateShort(start)} – {formatDateShort(end)}
+            {formatDateShort(start, locale)} – {formatDateShort(end, locale)}
           </span>
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -84,7 +86,7 @@ function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
             <>
               {" · "}
               <span className="font-semibold text-foreground">
-                {entry.posizione}º su {entry.partecipanti}
+                {t("{n}º su {m}", { n: entry.posizione, m: entry.partecipanti })}
               </span>
             </>
           )}
@@ -101,7 +103,7 @@ function RigaSettimana({ entry }: { entry: TournamentHistoryEntry }) {
         >
           {delta > 0 ? `+${delta}` : delta}
         </p>
-        <p className="text-xs" aria-label={`${stelle} stelle su 3`}>
+        <p className="text-xs" aria-label={t("{n} stelle su 3", { n: stelle })}>
           {[1, 2, 3].map((s) => (
             <span key={s} className={s <= stelle ? "" : "grayscale opacity-30"} aria-hidden="true">
               <Star className="size-4 fill-current text-[#e0a92e]" aria-hidden="true" />

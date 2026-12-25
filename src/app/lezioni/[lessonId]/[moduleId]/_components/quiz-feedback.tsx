@@ -45,7 +45,7 @@ export function QuizFeedback({
               </p>
               {correctStreak >= 2 && (
                 <p className="text-sm font-bold text-pink-100">
-                  COMBO x{correctStreak}! +{correctStreak >= 3 ? 15 : 10} bonus!
+                  {t("COMBO x{n}! +{m} bonus!", { n: correctStreak, m: correctStreak >= 3 ? 15 : 10 })}
                 </p>
               )}
             </div>
@@ -62,11 +62,11 @@ export function QuizFeedback({
             </motion.span>
             <div>
               <p className="text-sm font-bold text-white">
-                CORRETTO! +20 {profile.xpLabel}
+                {t("CORRETTO! +20 {n}", { n: profile.xpLabel })}
               </p>
               {correctStreak >= 2 && (
                 <p className="text-sm font-bold text-amber-100">
-                  Combo x{correctStreak} — bonus +{correctStreak >= 3 ? 15 : 10}
+                  {t("Combo x{n} — bonus +{m}", { n: correctStreak, m: correctStreak >= 3 ? 15 : 10 })}
                 </p>
               )}
             </div>
@@ -82,7 +82,7 @@ export function QuizFeedback({
                 {profile.correctMessages[correctStreak % profile.correctMessages.length]} +20 {profile.xpLabel}
               </p>
               {correctStreak >= 2 && (
-                <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-0.5">Serie di {correctStreak} risposte!</p>
+                <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-0.5">{t("Serie di {n} risposte!", { n: correctStreak })}</p>
               )}
             </div>
           </div>
@@ -95,7 +95,7 @@ export function QuizFeedback({
                 {t("Ottimo lavoro!")}
               </p>
               <p className="text-sm text-emerald-600 dark:text-emerald-400">
-                Hai guadagnato 20 {profile.xpLabel}. Continua al tuo ritmo.
+                {t("Hai guadagnato 20 {n}. Continua al tuo ritmo.", { n: profile.xpLabel })}
               </p>
             </div>
           </div>

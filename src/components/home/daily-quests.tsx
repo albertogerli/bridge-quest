@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { CheckCircle2, BookOpen, Spade, Flame, Gift, Target } from "lucide-react";
@@ -11,6 +12,7 @@ interface DailyQuestsProps {
 }
 
 export function DailyQuests({ modulesCompleted, handsPlayed, dailyDone }: DailyQuestsProps) {
+  const t = useT();
   // Track daily progress in localStorage
   const [dailyModules, setDailyModules] = useState(0);
   const [dailyHands, setDailyHands] = useState(0);
@@ -43,7 +45,7 @@ export function DailyQuests({ modulesCompleted, handsPlayed, dailyDone }: DailyQ
     {
       id: "study",
       icon: <BookOpen className="w-5 h-5 text-primary" />,
-      label: "Completa 2 moduli",
+      label: t("Completa 2 moduli"),
       progress: Math.min(dailyModules, 2),
       target: 2,
       xp: 30,
@@ -51,7 +53,7 @@ export function DailyQuests({ modulesCompleted, handsPlayed, dailyDone }: DailyQ
     {
       id: "play",
       icon: <Spade className="w-5 h-5 text-foreground/80" />,
-      label: "Gioca 1 mano",
+      label: t("Gioca 1 mano"),
       progress: Math.min(dailyHands, 1),
       target: 1,
       xp: 20,
@@ -125,7 +127,7 @@ export function DailyQuests({ modulesCompleted, handsPlayed, dailyDone }: DailyQ
       >
         {allDone ? <Gift className="w-5 h-5 text-[#c8a44e]" /> : <Target className="w-5 h-5 text-muted-foreground" />}
         <p className={`text-xs font-bold ${allDone ? "text-[#c8a44e]" : "text-muted-foreground"}`}>
-          {allDone ? "Bonus completamento: +50 XP!" : "Completa tutti per +50 XP bonus"}
+          {allDone ? t("Bonus completamento: +50 XP!") : t("Completa tutti per +50 XP bonus")}
         </p>
       </motion.div>
     </div>

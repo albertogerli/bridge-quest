@@ -67,7 +67,7 @@ export function AccountActions({
                   disabled={loggingOut}
                   className="w-full bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold h-10 shadow-md disabled:opacity-50"
                 >
-                  {loggingOut ? "Uscita..." : "Esci e cancella dati locali"}
+                  {loggingOut ? t("Uscita...") : t("Esci e cancella dati locali")}
                 </Button>
                 <Button
                   onClick={() => onLogout(false)}
@@ -75,7 +75,7 @@ export function AccountActions({
                   variant="outline"
                   className="w-full rounded-xl text-sm font-semibold h-10 border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-50"
                 >
-                  {loggingOut ? "Uscita..." : "Esci e mantieni dati locali"}
+                  {loggingOut ? t("Uscita...") : t("Esci e mantieni dati locali")}
                 </Button>
                 <Button
                   onClick={() => onShowLogoutConfirm(false)}

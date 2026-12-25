@@ -155,7 +155,7 @@ export default function TrovaCompagnoPage() {
           <span className="text-sm text-muted-foreground">
             {LEVEL_LABELS[myProfile.level]}
             {myProfile.province ? ` · ${myProfile.province}` : ""} ·{" "}
-            {describeAvailability(myProfile.availability)}
+            {describeAvailability(myProfile.availability, t)}
           </span>
           <div className="ml-auto flex gap-2">
             <Button variant="outline" onClick={() => setEditing(true)}>
@@ -228,7 +228,7 @@ export default function TrovaCompagnoPage() {
                       : "bg-card border-border hover:bg-muted"
                   }`}
                 >
-                  {SLOT_LABELS[slot]}
+                  {t(SLOT_LABELS[slot])}
                 </button>
               );
             })}
@@ -257,7 +257,7 @@ export default function TrovaCompagnoPage() {
                           availability: myProfile.availability,
                         },
                         c
-                      )
+                      , t)
                     : "";
                   const done = contacted.has(c.user_id);
                   return (
@@ -283,7 +283,7 @@ export default function TrovaCompagnoPage() {
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold truncate">{c.display_name || "Anonimo"}</p>
+                        <p className="font-semibold truncate">{c.display_name || t("Anonimo")}</p>
                         <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
                           <span>{LEVEL_LABELS[c.level as PartnerLevel] ?? c.level}</span>
                           {c.province && (
@@ -294,7 +294,7 @@ export default function TrovaCompagnoPage() {
                           )}
                           <span className="inline-flex items-center gap-1">
                             <Clock className="w-3 h-3" aria-hidden="true" />
-                            {describeAvailability(c.availability)}
+                            {describeAvailability(c.availability, t)}
                           </span>
                         </p>
                         {reason && <p className="text-xs text-primary mt-1">{reason}</p>}
@@ -324,8 +324,7 @@ export default function TrovaCompagnoPage() {
           )}
 
           <p className="text-xs text-muted-foreground mt-6 text-center">
-            Contattare qualcuno gli invia una richiesta di amicizia. Se accetta,
-            potrete sfidarvi. Le richieste si gestiscono da{" "}
+            {t("Contattare qualcuno gli invia una richiesta di amicizia. Se accetta, potrete sfidarvi. Le richieste si gestiscono da")}{" "}
             <Link href="/amici" className="underline">
               {t("Amici")}
             </Link>
@@ -422,7 +421,7 @@ function PartnerForm({
                 active ? "bg-figb text-white border-figb" : "bg-card border-border hover:bg-muted"
               }`}
             >
-              {SLOT_LABELS[slot]}
+              {t(SLOT_LABELS[slot])}
             </button>
           );
         })}
@@ -433,7 +432,7 @@ function PartnerForm({
           disabled={saving}
           onClick={() => onSave({ looking: true, level, province: province || null, availability })}
         >
-          {saving ? "Salvataggio…" : "Entra nell'elenco"}
+          {saving ? t("Salvataggio…") : t("Entra nell'elenco")}
         </Button>
         <Button variant="ghost" onClick={onCancel} disabled={saving}>
           {t("Annulla")}

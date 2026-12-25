@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import type { ClassRoom } from "@/lib/instructors";
 import { periodoDelCorso } from "@/lib/etichetta-classe";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -20,10 +21,11 @@ import { useT } from "@/contexts/traduzioni-provider";
  */
 export function BenvenutoCorso({ classe }: { classe: ClassRoom }) {
   const t = useT();
+  const locale = useLocale();
   const locandina = (classe.locandina ?? {}) as { dove?: unknown; insegnante?: unknown };
   const dove = typeof locandina.dove === "string" ? locandina.dove.trim() : "";
   const insegnante = typeof locandina.insegnante === "string" ? locandina.insegnante.trim() : "";
-  const periodo = periodoDelCorso(classe);
+  const periodo = periodoDelCorso(classe, t, locale);
   const corso = classe.livello?.trim() || classe.name;
 
   return (

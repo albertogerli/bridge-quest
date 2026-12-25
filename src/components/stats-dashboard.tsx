@@ -48,6 +48,7 @@ function contractTypeName(type: ContractType): string {
 // ===== Win Rate Ring (SVG) =====
 
 function WinRateRing({ rate }: { rate: number }) {
+  const t = useT();
   const circumference = 2 * Math.PI * 42;
   const filled = (rate / 100) * circumference;
   const color = winRateColor(rate);
@@ -81,7 +82,7 @@ function WinRateRing({ rate }: { rate: number }) {
           {rate}%
         </span>
         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          vittorie
+          {t("vittorie")}
         </span>
       </div>
     </div>
@@ -134,6 +135,7 @@ function Last10Chart({ stats }: { stats: GameStats }) {
 // ===== Contract Stats Bars =====
 
 function ContractBars({ stats }: { stats: GameStats }) {
+  const t = useT();
   if (stats.contractStats.length === 0) return null;
 
   return (
@@ -151,7 +153,7 @@ function ContractBars({ stats }: { stats: GameStats }) {
                   {contractTypeLabel(cs.type)}
                 </span>
                 <span className="text-xs text-muted-foreground font-semibold">
-                  {cs.played} partite
+                  {t("{n} partite", { n: cs.played })}
                 </span>
               </div>
               <span
@@ -192,9 +194,9 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
       case "declining":
         return { label: "In calo", icon: TrendingDown, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/40" };
       default:
-        return { label: "Stabile", icon: MoveRight, color: "text-muted-foreground", bg: "bg-muted/50" };
+        return { label: t("Stabile"), icon: MoveRight, color: "text-muted-foreground", bg: "bg-muted/50" };
     }
-  }, [stats.recentTrend]);
+  }, [stats.recentTrend, t]);
 
   if (stats.totalGames === 0) {
     return (
@@ -253,7 +255,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
               <p className="text-2xl font-bold text-amber-600">{stats.bestStreak}</p>
               {stats.currentStreak > 0 && (
                 <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                  ora {stats.currentStreak}
+                  {t("ora {n}", { n: stats.currentStreak })}
                 </span>
               )}
             </div>
@@ -287,7 +289,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
         >
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">
-              Ultime {stats.last10.length} partite
+              {t("Ultime {n} partite", { n: stats.last10.length })}
             </h4>
             <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
               <span className="flex items-center gap-1">
@@ -315,7 +317,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
         >
           <trendDisplay.icon className={`mx-auto mb-1 size-8 ${trendDisplay.color}`} aria-hidden="true" />
           <p className={`text-sm font-semibold ${trendDisplay.color}`}>
-            {trendDisplay.label}
+            {t(trendDisplay.label)}
           </p>
           <p className="text-xs text-muted-foreground font-semibold mt-0.5">
             {t("Tendenza recente")}
@@ -338,7 +340,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
               <div className="space-y-1">
                 {stats.weakSuits.map((suit) => (
                   <p key={suit} className="text-xs text-red-600 dark:text-red-400 font-semibold leading-tight">
-                    Difficolta con {contractTypeName(suit)} {suit !== "SA" ? suit : ""}
+                    {t("Difficoltà con {n} {m}", { n: contractTypeName(suit), m: suit !== "SA" ? suit : "" })}
                   </p>
                 ))}
               </div>
@@ -365,7 +367,7 @@ export function StatsDashboard({ stats }: StatsDashboardProps) {
         className="text-center py-2"
       >
         <p className="text-xs text-muted-foreground font-semibold">
-          Basato su {stats.totalGames} {stats.totalGames === 1 ? "partita" : "partite"} registrate
+          {stats.totalGames === 1 ? t("Basato su 1 partita registrata") : t("Basato su {n} partite registrate", { n: stats.totalGames })}
         </p>
       </motion.div>
     </div>

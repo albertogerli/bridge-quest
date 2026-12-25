@@ -381,7 +381,7 @@ export default function LessonDetailPage({
                 className="absolute inset-0 w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                title={`Maestro Franci - ${lesson.title}`}
+                title={t("Maestro Franci - {n}", { n: lesson.title })}
               />
             </div>
             <div className="p-3 flex items-center gap-2">
@@ -405,7 +405,7 @@ export default function LessonDetailPage({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={infographic.image}
-                alt={`Infografica Lezione ${lessonNumber}`}
+                alt={t("Infografica Lezione {n}", { n: lessonNumber })}
                 className="w-full"
                 onLoad={() => setInfographicLoaded(true)}
                 onError={() => setInfographicLoaded(false)}

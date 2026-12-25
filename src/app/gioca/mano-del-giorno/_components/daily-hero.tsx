@@ -11,7 +11,7 @@ import {
 } from "@/lib/daily-hand";
 import { Ventaglio } from "@/components/bridge/ventaglio";
 import { ordinaManoAlternata } from "@/lib/ordine-semi";
-import { useLingua } from "@/hooks/use-lingua";
+import { useLocale, useLingua } from "@/hooks/use-lingua";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
@@ -38,6 +38,7 @@ export function DailyHero({
 }) {
   const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
+  const locale = useLocale();
   const { lingua } = useLingua();
   const contratto = contrattoLeggibile(todayHand.contract);
   const sud = todayHand.hands[toGamePosition("south", todayHand.declarer)];
@@ -57,7 +58,7 @@ export function DailyHero({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold">{t("Mano del Giorno")}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">{mounted ? formatDate(today) : ""}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{mounted ? formatDate(today, locale) : ""}</p>
           </div>
           {alreadyPlayed && (
             <Badge className="shrink-0 border-0 bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
@@ -77,9 +78,9 @@ export function DailyHero({
         </dl>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
           <span className="font-semibold text-foreground">{t("Obiettivo: {n} prese", { n: tricksNeeded })}</span>
-          <span>{t("Vulnerabilità: {v}", { v: formatVulnerability(todayHand.vulnerability) })}</span>
+          <span>{t("Vulnerabilità: {v}", { v: t(formatVulnerability(todayHand.vulnerability)) })}</span>
         </p>
-        <p className="font-semibold text-pretty">{todayHand.title}</p>
+        <p className="font-semibold text-pretty">{t(todayHand.title)}</p>
         {!alreadyPlayed && (
           <p className="text-sm text-muted-foreground">
             <span className="rounded-full bg-gold/20 px-2 py-0.5 font-bold text-foreground">+50 {xpLabel}</span> {t("Bonus Giornaliero")}

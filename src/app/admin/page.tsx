@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -37,6 +38,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 
 export default function AdminPage() {
   const t = useT();
+  const locale = useLocale();
   const { user, profile, loading: authLoading } = useSharedAuth();
   const { users, stats, gameStats, loginHistory, accessiAttendibili, loading, fetchError, lastUpdated, fetchData } = useAdminData();
   const [search, setSearch] = useState("");
@@ -66,8 +68,8 @@ export default function AdminPage() {
   }, []);
 
   const formatLastLogin = useMemo(
-    () => (val: string | null) => formatLastLoginAt(val, now),
-    [now],
+    () => (val: string | null) => formatLastLoginAt(val, now, t, locale),
+    [now, t, locale],
   );
 
   // Auth guards

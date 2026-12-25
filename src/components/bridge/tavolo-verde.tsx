@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useState, type ReactNode } from "react";
 import { Bot, Eye, Undo2, User } from "lucide-react";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
@@ -98,6 +99,7 @@ export function TavoloVerde({
   onAnnulla?: () => void;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const piccolo = useMobile(768);
   const [menuAperto, setMenuAperto] = useState<Position | null>(null);
   // I punti onori accanto al nome si possono togliere: in aula a volte si
@@ -284,7 +286,7 @@ export function TavoloVerde({
           <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-xl bg-black/25 px-3 py-1.5 text-sm text-white">
             {gioco.contratto && (
               <span className="font-bold">
-                {gioco.contratto}
+                {contrattoLeggibile(gioco.contratto)}
                 {gioco.dichiarante ? ` · ${t(POSTI.find((x) => x.p === gioco.dichiarante)!.l)}` : ""}
               </span>
             )}

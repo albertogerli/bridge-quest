@@ -9,6 +9,8 @@
  * Funzioni pure, nessuna dipendenza dal DOM → testate in `card-labels.test.ts`.
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
+
 export type CardSuit = "spade" | "heart" | "diamond" | "club";
 export type CardRank =
   | "A"
@@ -90,42 +92,42 @@ export function normalizeSuit(suit: string): CardSuit | null {
 }
 
 /** "picche" | "cuori" | "quadri" | "fiori" — stringa vuota se seme ignoto. */
-export function suitAriaLabel(suit: string): string {
+export function suitAriaLabel(suit: string, t: Traduttore = inItaliano): string {
   const key = normalizeSuit(suit);
-  return key ? SUIT_NAMES[key] : "";
+  return key ? t(SUIT_NAMES[key]) : "";
 }
 
 /** "Asso" | "Re" | "Donna" | "Fante" | "10" | "9" … */
-export function rankAriaLabel(rank: string): string {
+export function rankAriaLabel(rank: string, t: Traduttore = inItaliano): string {
   const trimmed = String(rank ?? "").trim();
   const upper = trimmed.toUpperCase();
-  return RANK_NAMES[upper] ?? trimmed;
+  return t(RANK_NAMES[upper] ?? trimmed);
 }
 
 /**
  * Etichetta completa di una carta: "Asso di picche", "Re di cuori",
  * "10 di quadri". Se il seme non è riconoscibile ripiega sul solo rango.
  */
-export function cardAriaLabel(card: LabelledCard): string {
-  const rank = rankAriaLabel(card?.rank ?? "");
-  const suit = suitAriaLabel(card?.suit ?? "");
+export function cardAriaLabel(card: LabelledCard, t: Traduttore = inItaliano): string {
+  const rank = rankAriaLabel(card?.rank ?? "", t);
+  const suit = suitAriaLabel(card?.suit ?? "", t);
   if (!rank && !suit) return "";
   if (!suit) return rank;
   if (!rank) return suit;
-  return `${rank} di ${suit}`;
+  return t("{rango} di {seme}", { rango: rank, seme: suit });
 }
 
 /** "Nord" | "Sud" | "Est" | "Ovest" (accetta "north"/"N"/"n"). */
-export function positionAriaLabel(position: string): string {
+export function positionAriaLabel(position: string, t: Traduttore = inItaliano): string {
   const key = String(position ?? "").trim().toLowerCase();
-  return POSITION_NAMES[key] ?? "";
+  return key in POSITION_NAMES ? t(POSITION_NAMES[key]) : "";
 }
 
 /** "Sud gioca Asso di picche" — usato per le carte della presa in corso. */
-export function trickCardAriaLabel(position: string, card: LabelledCard): string {
-  const who = positionAriaLabel(position);
-  const what = cardAriaLabel(card);
-  return who ? `${who} gioca ${what}` : what;
+export function trickCardAriaLabel(position: string, card: LabelledCard, t: Traduttore = inItaliano): string {
+  const who = positionAriaLabel(position, t);
+  const what = cardAriaLabel(card, t);
+  return who ? t("{chi} gioca {carta}", { chi: who, carta: what }) : what;
 }
 
 /**
@@ -158,18 +160,19 @@ export function bidAriaLabel(bid: string): string {
  */
 export function handAriaLabel(
   cards: readonly LabelledCard[],
-  owner?: string
+  owner?: string,
+  t: Traduttore = inItaliano
 ): string {
   const order: CardSuit[] = ["spade", "heart", "diamond", "club"];
   const parts = order.map((suit) => {
     const ranks = cards
       .filter((c) => normalizeSuit(c.suit) === suit)
-      .map((c) => rankAriaLabel(c.rank));
-    const name = SUIT_NAMES[suit];
+      .map((c) => rankAriaLabel(c.rank, t));
+    const name = t(SUIT_NAMES[suit]);
     const capitalized = name.charAt(0).toUpperCase() + name.slice(1);
-    return `${capitalized}: ${ranks.length ? ranks.join(", ") : "nessuna carta"}`;
+    return `${capitalized}: ${ranks.length ? ranks.join(", ") : t("nessuna carta")}`;
   });
   const body = parts.join(". ");
-  const who = owner ? positionAriaLabel(owner) : "";
-  return who ? `Mano di ${who}. ${body}` : body;
+  const who = owner ? positionAriaLabel(owner, t) : "";
+  return who ? `${t("Mano di {n}", { n: who })}. ${body}` : body;
 }

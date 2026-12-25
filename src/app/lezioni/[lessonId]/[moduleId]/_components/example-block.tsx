@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { motion } from "motion/react";
 import { CardDisplay } from "@/components/bridge/card-display";
 import type { ContentBlockProps } from "../_types";
@@ -8,6 +9,7 @@ import { EnrichedText } from "./enriched-text";
 
 /** Esempio commentato, con la mano di carte quando c'è. */
 export function ExampleBlock({ block, delay, ctx }: ContentBlockProps) {
+  const t = useT();
   const { isJunior, glossaryTermMap } = ctx;
 
   return (
@@ -30,7 +32,7 @@ export function ExampleBlock({ block, delay, ctx }: ContentBlockProps) {
         <div className="flex-1 min-w-0">
           <p className={`font-bold uppercase tracking-widest mb-1 ${
             isJunior ? "text-sm text-amber-600 dark:text-amber-400" : "text-sm text-figb dark:text-primary"
-          }`}>{isJunior ? "Guarda Qui!" : "Esempio"}</p>
+          }`}>{isJunior ? t("Guarda Qui!") : t("Esempio")}</p>
           <p className={`leading-relaxed mb-2 ${
             isJunior ? "text-[17px] text-amber-900 dark:text-amber-200" : "text-base text-primary dark:text-primary"
           }`}><EnrichedText text={block.content} termMap={glossaryTermMap} /></p>

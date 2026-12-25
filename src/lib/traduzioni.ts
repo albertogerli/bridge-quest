@@ -85,3 +85,9 @@ export async function caricaDizionario(lingua: Lingua): Promise<Dizionario | nul
     return null;
   }
 }
+
+/** Una funzione di traduzione: quella di `useT()`, o l'italiano così com'è. */
+export type Traduttore = (frase: string, valori?: Record<string, string | number>) => string;
+
+/** Il ripiego per le funzioni di libreria chiamate senza traduttore: l'italiano. */
+export const inItaliano: Traduttore = (frase, valori) => riempi(frase, valori);

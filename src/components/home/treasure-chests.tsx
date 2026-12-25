@@ -87,8 +87,8 @@ export function TreasureChests({ modulesCompleted }: { modulesCompleted: number 
               {chestMilestoneIcons[showChestPopup.modules]?.("w-16 h-16")}
             </motion.div>
             <h2 className="text-2xl font-bold text-foreground font-display">{profile.chestTitle}</h2>
-            <p className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-2">{showChestPopup.label}</p>
-            <p className="text-sm text-muted-foreground mt-1">{showChestPopup.reward}</p>
+            <p className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-2">{t(showChestPopup.label)}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t(showChestPopup.reward)}</p>
             <div className="mt-4 flex justify-center gap-1" aria-hidden="true">
               {[...Array(5)].map((_, i) => (
                 <motion.span
@@ -137,7 +137,7 @@ export function TreasureChests({ modulesCompleted }: { modulesCompleted: number 
               <span className={`text-xs font-bold ${
                 isEarned ? "text-amber-700 dark:text-amber-400" : isCurrent ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
               }`}>
-                {chest.modules} mod
+                {t("{n} mod", { n: chest.modules })}
               </span>
             </div>
           );
@@ -149,7 +149,7 @@ export function TreasureChests({ modulesCompleted }: { modulesCompleted: number 
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <p className="text-xs font-bold text-foreground/80 flex items-center gap-1">
-              {chestMilestoneIcons[nextChest.modules]?.("w-4 h-4")} {nextChest.label}
+              {chestMilestoneIcons[nextChest.modules]?.("w-4 h-4")} {t(nextChest.label)}
             </p>
             <p className="text-xs font-bold text-amber-600 dark:text-amber-400">
               {modulesCompleted}/{nextChest.modules}
@@ -164,7 +164,7 @@ export function TreasureChests({ modulesCompleted }: { modulesCompleted: number 
             />
           </div>
           <p className="text-xs text-muted-foreground mt-1.5">
-            Premio: {nextChest.reward}
+            {t("Premio: {n}", { n: t(nextChest.reward) })}
           </p>
         </div>
       )}

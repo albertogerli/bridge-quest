@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { Fragment, useState } from "react";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { ElencoAllieviEsporta } from "@/components/istruttori/elenco-allievi-esp
  * l'allievo ha scritto nel modulo d'adesione (Trevissoi, 29/10/2026).
  */
 export function ElencoAllieviTutte({ classi }: { classi: ClassRoom[] }) {
+  const locale = useLocale();
   const t = useT();
   const [righe, setRighe] = useState<RigaElenco[] | null>(null);
   const [aperta, setAperta] = useState<number | null>(null);
@@ -46,7 +48,7 @@ export function ElencoAllieviTutte({ classi }: { classi: ClassRoom[] }) {
               nome: m.display_name ?? t("Allievo senza nome"),
               classe: c.name,
               stato: m.status === "pending" ? t("in attesa") : t("iscritto"),
-              iscrittoIl: new Date(m.joined_at).toLocaleDateString("it-IT"),
+              iscrittoIl: new Date(m.joined_at).toLocaleDateString(locale),
               compitiSvolti: svolti.get(m.student_id) ?? 0,
               compitiAssegnati: d.assignments.length,
               contatto: a?.contatto ?? undefined,

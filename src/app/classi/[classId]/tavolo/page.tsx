@@ -147,8 +147,7 @@ export default function TavoloAllievoPage({
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          <Link href={`/login?redirect=/classi/${classId}/tavolo`} className="underline">{t("Accedi")}</Link>{" "}
-          per vedere il tavolo della tua classe.
+          <Link href={`/login?redirect=/classi/${classId}/tavolo`} className="underline">{t("Accedi")}</Link>{" "}{t("per vedere il tavolo della tua classe.")}
         </p>
       </div>
     );
@@ -405,7 +404,7 @@ export default function TavoloAllievoPage({
             </div>
           )}
 
-          {errore && <p className="mb-2 text-center text-sm font-medium text-destructive" role="alert">{errore}</p>}
+          {errore && <p className="mb-2 text-center text-sm font-medium text-destructive" role="alert">{t(errore)}</p>}
 
           {miaVisibile && stato?.seat && (
             <div>
@@ -413,7 +412,7 @@ export default function TavoloAllievoPage({
                 <span className="font-semibold text-primary">
                   {t("La tua mano")} · {t(ETICHETTA[stato.seat])}
                 </span>
-                <span className="text-xs text-muted-foreground">{handHcp(stato.hands[stato.seat] ?? [])} PO</span>
+                <span className="text-xs text-muted-foreground">{t("{n} PO", { n: handHcp(stato.hands[stato.seat] ?? []) })}</span>
               </p>
               <div className="space-y-1">
                 {SUITS.map((suit) => {
@@ -451,7 +450,7 @@ export default function TavoloAllievoPage({
         </section>
       )}
 
-      {!stato?.contract && errore && <p className="text-sm text-destructive text-center mb-3">{errore}</p>}
+      {!stato?.contract && errore && <p className="text-sm text-destructive text-center mb-3">{t(errore)}</p>}
 
       {visibili.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted-foreground">
@@ -464,7 +463,7 @@ export default function TavoloAllievoPage({
               <div key={p} className="rounded-xl border border-border bg-card px-3 py-2">
                 <div className="mb-1 flex items-baseline justify-between">
                   <span className="font-bold">{t(ETICHETTA[p])}</span>
-                  <span className="text-xs text-muted-foreground">{handHcp(stato?.hands[p] ?? [])} PO</span>
+                  <span className="text-xs text-muted-foreground">{t("{n} PO", { n: handHcp(stato?.hands[p] ?? []) })}</span>
                 </div>
                 {SUITS.map((suit) => {
                   const delSeme = (stato?.hands[p] ?? [])

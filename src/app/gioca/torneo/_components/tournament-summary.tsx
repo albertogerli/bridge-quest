@@ -121,12 +121,12 @@ export function TournamentSummary({
               }`}
             >
               {totalDelta >= 3
-                ? "Torneo Dominato!"
+                ? t("Torneo Dominato!")
                 : totalDelta > 0
-                  ? `Torneo Vinto +${totalDelta}!`
+                  ? t("Torneo Vinto +{n}!", { n: totalDelta })
                   : totalDelta === 0
-                    ? "Torneo Completato!"
-                    : `Caduto di ${Math.abs(totalDelta)}`}
+                    ? t("Torneo Completato!")
+                    : t("Caduto di {n}", { n: Math.abs(totalDelta) })}
             </h2>
 
             <p className="text-sm text-muted-foreground mt-2">
@@ -225,7 +225,7 @@ export function TournamentSummary({
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  ({handXp} gioco + {tournamentBonus} bonus torneo)
+                  {t("({n} gioco + {m} bonus torneo)", { n: handXp, m: tournamentBonus })}
                 </p>
               </motion.div>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { formatMinutes } from "@/lib/admin-stats";
 import { type SortDir, type SortKey, type UserRow } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
@@ -24,12 +25,13 @@ export function UsersTable({
   onSelectUser: (id: string) => void;
   formatLastLogin: (val: string | null) => string;
 }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <div className="bg-card rounded-2xl border border-border overflow-hidden">
       <div className="p-5 border-b border-border flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">
-          Utenti ({users.length})
+          {t("Utenti ({n})", { n: users.length })}
         </h2>
         <input
           type="text"
@@ -43,16 +45,16 @@ export function UsersTable({
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-muted text-left text-xs font-semibold text-muted-foreground">
-              <SortTh label="Utente" field="display_name" current={sortKey} dir={sortDir} onClick={onSort} />
-              <SortTh label="Tipo" field="profile_type" current={sortKey} dir={sortDir} onClick={onSort} />
+              <SortTh label={t("Utente")} field="display_name" current={sortKey} dir={sortDir} onClick={onSort} />
+              <SortTh label={t("Tipo")} field="profile_type" current={sortKey} dir={sortDir} onClick={onSort} />
               <th className="px-5 py-3">BBO</th>
               <SortTh label="XP" field="xp" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
               <SortTh label="Streak" field="streak" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
-              <SortTh label="Mani" field="hands_played" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
+              <SortTh label={t("Mani")} field="hands_played" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
               <SortTh label="ASD" field="asd" current={sortKey} dir={sortDir} onClick={onSort} />
-              <SortTh label="Tempo" field="total_minutes" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
-              <SortTh label="Registrato" field="created_at" current={sortKey} dir={sortDir} onClick={onSort} />
-              <SortTh label="Ultimo accesso" field="last_login" current={sortKey} dir={sortDir} onClick={onSort} />
+              <SortTh label={t("Tempo")} field="total_minutes" current={sortKey} dir={sortDir} onClick={onSort} align="right" />
+              <SortTh label={t("Registrato")} field="created_at" current={sortKey} dir={sortDir} onClick={onSort} />
+              <SortTh label={t("Ultimo accesso")} field="last_login" current={sortKey} dir={sortDir} onClick={onSort} />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -77,7 +79,7 @@ export function UsersTable({
                   {u.bbo_username || "—"}
                 </td>
                 <td className="px-5 py-3 text-right font-bold text-primary">
-                  {u.xp.toLocaleString("it-IT")}
+                  {u.xp.toLocaleString(locale)}
                 </td>
                 <td className="px-5 py-3 text-right">
                   {u.streak > 0 ? `${u.streak}` : "—"}
@@ -92,7 +94,7 @@ export function UsersTable({
                   {formatMinutes(u.total_minutes || 0)}
                 </td>
                 <td className="px-5 py-3 text-muted-foreground text-xs">
-                  {new Date(u.created_at).toLocaleDateString("it-IT")}
+                  {new Date(u.created_at).toLocaleDateString(locale)}
                 </td>
                 <td className="px-5 py-3 text-muted-foreground text-xs">
                   {formatLastLogin(u.last_login)}
@@ -102,7 +104,7 @@ export function UsersTable({
             {users.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-5 py-10 text-center text-muted-foreground">
-                  {search ? "Nessun utente trovato" : "Nessun utente registrato"}
+                  {search ? t("Nessun utente trovato") : t("Nessun utente registrato")}
                 </td>
               </tr>
             )}

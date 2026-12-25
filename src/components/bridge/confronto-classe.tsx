@@ -68,7 +68,7 @@ export function ConfrontoClasse({
               r.e_mio ? "bg-primary/10 font-semibold" : ""
             }`}
           >
-            <span className="min-w-0 flex-1 truncate">{r.e_mio ? "Tu" : r.nome}</span>
+            <span className="min-w-0 flex-1 truncate">{r.e_mio ? t("Tu") : r.nome}</span>
             <span className="tabular-nums text-muted-foreground">
               {r.prese !== null ? t("{n} prese", { n: r.prese }) : "—"}
             </span>

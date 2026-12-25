@@ -412,7 +412,7 @@ export default function LicitaPage() {
           {stelleTotali}
           <Stelle quante={Math.min(3, stelleTotali)} className="[&_svg]:w-7 [&_svg]:h-7" />
         </p>
-        <p className="text-sm text-muted-foreground mb-8">su {ROUNDS * 3} possibili</p>
+        <p className="text-sm text-muted-foreground mb-8">{t("su {n} possibili", { n: ROUNDS * 3 })}</p>
         <div className="flex flex-col gap-2">
           <Button onClick={() => { setRound(0); setStelleTotali(0); setLicita([]); setEsito(null); }}>
             <RotateCcw className="w-4 h-4 mr-1" aria-hidden="true" />

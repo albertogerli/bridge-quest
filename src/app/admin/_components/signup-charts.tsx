@@ -25,7 +25,7 @@ export function SignupCharts({ stats }: { stats: Stats | null }) {
               <div
                 key={hour}
                 className="flex-1 flex flex-col items-center justify-end h-full"
-                title={`${hour}:00 — ${count} iscrizioni`}
+                title={t("{n}:00 — {m} iscrizioni", { n: hour, m: count })}
               >
                 {count > 0 && (
                   <span className="text-xs font-bold text-muted-foreground mb-0.5">{count}</span>
@@ -58,7 +58,7 @@ export function SignupCharts({ stats }: { stats: Stats | null }) {
               <div
                 key={d.date}
                 className="flex-1 flex flex-col items-center justify-end h-full"
-                title={`${d.date}: ${d.count} iscrizioni`}
+                title={t("{n}: {m} iscrizioni", { n: d.date, m: d.count })}
               >
                 {d.count > 0 && ratio >= 0.5 && (
                   <span className="text-xs font-bold text-muted-foreground mb-0.5">{d.count}</span>
@@ -73,7 +73,7 @@ export function SignupCharts({ stats }: { stats: Stats | null }) {
         </div>
         <div className="flex justify-between mt-1">
           <span className="text-xs text-muted-foreground">{stats?.dailySignups[0]?.date.slice(5)}</span>
-          <span className="text-xs text-muted-foreground">oggi</span>
+          <span className="text-xs text-muted-foreground">{t("oggi")}</span>
         </div>
       </div>
     </div>

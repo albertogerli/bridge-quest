@@ -50,7 +50,7 @@ export function DailyChallengeStreakMobile({
                   {dailyChallengeLabel}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {dailyDone ? "Completata!" : "Mano quotidiana"}
+                  {dailyDone ? t("Completata!") : t("Mano quotidiana")}
                 </p>
                 <div className="mt-2">
                   <DailyCountdown variant="compact" dailyDone={dailyDone} />
@@ -81,7 +81,7 @@ export function DailyChallengeStreakMobile({
                 )}
               </div>
               <p className="mt-2.5 text-sm font-bold text-foreground">
-                {streak} {streak === 1 ? "giorno" : "giorni"}
+                {streak} {streak === 1 ? t("giorno") : t("giorni")}
               </p>
               {streakAtRisk && (
                 <p className="mt-1 text-xs font-semibold text-red-600 dark:text-red-400">
@@ -89,7 +89,7 @@ export function DailyChallengeStreakMobile({
                 </p>
               )}
               <div className="mt-2 flex gap-1">
-                {["L", "M", "M", "G", "V", "S", "D"].map((day, i) => (
+                {t("L M M G V S D").split(" ").map((day, i) => (
                   <div
                     key={i}
                     className={`flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${

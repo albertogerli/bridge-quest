@@ -105,7 +105,7 @@ export function ElencoAdesioni({
   const vive = adesioni.filter((a) => !a.archiviata_il);
   const giaCollegati = new Set(adesioni.map((a) => a.user_id).filter((x): x is string => !!x));
   const nomeDi = (id: string) =>
-    membri.find((m) => m.student_id === id)?.display_name ?? "un allievo";
+    membri.find((m) => m.student_id === id)?.display_name ?? t("un allievo");
   const archiviate = adesioni.filter((a) => a.archiviata_il);
   const simili = gruppiSimili(adesioni);
   if (adesioni.length === 0) return null;

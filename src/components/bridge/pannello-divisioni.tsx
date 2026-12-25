@@ -62,8 +62,8 @@ export function PannelloDivisioni({
         ))}
         <span className={`ml-auto text-muted-foreground ${grande ? "text-lg" : "text-sm"}`}>
           {esito.mancanti === 0
-            ? "nessuna carta in giro"
-            : `${esito.mancanti} carte agli avversari`}
+            ? t("nessuna carta in giro")
+            : t("{n} carte agli avversari", { n: esito.mancanti })}
         </span>
       </div>
 
@@ -109,9 +109,7 @@ export function PannelloDivisioni({
       */}
       {esito.postiSinistra !== esito.postiDestra && (
         <p className={`mt-3 text-muted-foreground ${grande ? "text-base" : "text-xs"}`}>
-          {etichettaLato(avversari[0])} ha {esito.postiSinistra} carte,{" "}
-          {etichettaLato(avversari[1])} ne ha {esito.postiDestra}: le due parti non sono più
-          equivalenti.
+          {t("{n} ha {m} carte, {k} ne ha {j}: le due parti non sono più equivalenti.", { n: etichettaLato(avversari[0]), m: esito.postiSinistra, k: etichettaLato(avversari[1]), j: esito.postiDestra })}
         </p>
       )}
     </div>

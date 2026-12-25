@@ -122,7 +122,7 @@ function SmazzataBrowserContent() {
       const l = c.lessons.find((l) => l.id === lessonId);
       if (l) return l.title;
     }
-    return fallbackLessonTitles[lessonId] ?? `Lezione ${getLessonDisplayNumber(lessonId)}`;
+    return fallbackLessonTitles[lessonId] ?? t("Lezione {n}", { n: getLessonDisplayNumber(lessonId) });
   }
 
   const lessons = courseLessonIds.map((id) => ({
@@ -248,7 +248,7 @@ function SmazzataBrowserContent() {
                       variant="outline"
                       className="text-xs font-bold"
                     >
-                      Board {smazzata.board}
+                      {t("Board {n}", { n: smazzata.board })}
                     </Badge>
                     <span className="text-lg font-bold text-emerald-dark dark:text-emerald-300">
                       {contrattoLeggibile(smazzata.contract)}
@@ -280,10 +280,10 @@ function SmazzataBrowserContent() {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="font-bold text-foreground">
-                    Smazzata {selectedSmazzata.id}
+                    {t("Smazzata {n}", { n: selectedSmazzata.id })}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {selectedSmazzata.title}
+                    {t(selectedSmazzata.title)}
                   </p>
                 </div>
                 <Badge className="bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold border-0">
@@ -344,7 +344,7 @@ function PlayingView({
       const l = c.lessons.find((l) => l.id === smazzata.lesson);
       if (l) return l.title;
     }
-    return fallbackLessonTitles[smazzata.lesson] ?? `Lezione ${getLessonDisplayNumber(smazzata.lesson)}`;
+    return fallbackLessonTitles[smazzata.lesson] ?? t("Lezione {n}", { n: getLessonDisplayNumber(smazzata.lesson) });
   })();
   const [xpSaved, setXpSaved] = useState(false);
   const [xpFatti, setXpFatti] = useState(0);
@@ -455,7 +455,7 @@ function PlayingView({
           tricksMade: game.result.tricksMade,
           tricksNeeded: game.result.tricksNeeded,
           result: game.result.result,
-          course: `Lezione ${smazzata.lesson}`,
+          course: t("Lezione {n}", { n: smazzata.lesson }),
           lessonId: String(smazzata.lesson),
         });
       } catch {}
@@ -481,7 +481,7 @@ function PlayingView({
         },
       });
     }
-  }, [game.phase, game.result, game.gameState?.tricks, mode, xpSaved, smazzata, saveGameResult, playerPositions]);
+  }, [game.phase, game.result, game.gameState?.tricks, mode, xpSaved, smazzata, saveGameResult, playerPositions, t]);
 
   /**
    * L'attacco davvero giocato. In difesa lo sceglie l'allievo: misurare il

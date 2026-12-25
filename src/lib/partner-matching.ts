@@ -9,6 +9,8 @@
  * `list_partner_candidates` (vedi scripts/sql/partner-matching-2026-08.sql).
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
+
 // ─── Livelli ────────────────────────────────────────────────────────────────
 
 /**
@@ -74,15 +76,15 @@ export function availabilityOverlap(
 }
 
 /** Disponibilità in forma leggibile ("Mattina e sera", "Sempre disponibile"). */
-export function describeAvailability(value: readonly string[]): string {
+export function describeAvailability(value: readonly string[], t: Traduttore = inItaliano): string {
   const slots = normalizeAvailability(value);
-  if (slots.length === 0) return "Nessuna fascia indicata";
-  if (slots.length === AVAILABILITY_SLOTS.length) return "Sempre disponibile";
-  const labels = slots.map((s) => SLOT_LABELS[s]);
+  if (slots.length === 0) return t("Nessuna fascia indicata");
+  if (slots.length === AVAILABILITY_SLOTS.length) return t("Sempre disponibile");
+  const labels = slots.map((s) => t(SLOT_LABELS[s]));
   const last = labels[labels.length - 1];
   return labels.length === 1
     ? last
-    : `${labels.slice(0, -1).join(", ")} e ${last.toLowerCase()}`;
+    : t("{prime} e {ultima}", { prime: labels.slice(0, -1).join(", "), ultima: last.toLowerCase() });
 }
 
 // ─── Ordinamento dei candidati ──────────────────────────────────────────────
@@ -149,19 +151,19 @@ export function sortCandidates(
 }
 
 /** Motivo dell'accostamento, da mostrare sotto il nome. */
-export function matchReason(seeker: PartnerSeeker, candidate: PartnerCandidate): string {
+export function matchReason(seeker: PartnerSeeker, candidate: PartnerCandidate, t: Traduttore = inItaliano): string {
   const reasons: string[] = [];
   if (seeker.province && candidate.province === seeker.province) {
-    reasons.push("stessa provincia");
+    reasons.push(t("stessa provincia"));
   }
   const shared = availabilityOverlap(seeker.availability, candidate.availability);
   if (shared.length > 0) {
     reasons.push(
       shared.length === 1
-        ? `disponibile ${SLOT_LABELS[shared[0]].toLowerCase()}`
-        : `${shared.length} fasce in comune`
+        ? t("disponibile {n}", { n: t(SLOT_LABELS[shared[0]]).toLowerCase() })
+        : t("{n} fasce in comune", { n: shared.length })
     );
   }
-  if (candidate.level === seeker.level) reasons.push("stesso livello");
+  if (candidate.level === seeker.level) reasons.push(t("stesso livello"));
   return reasons.join(" · ");
 }

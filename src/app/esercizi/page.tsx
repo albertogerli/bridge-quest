@@ -33,7 +33,7 @@ export default function EserciziIndicePage() {
                   className="flex min-h-16 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg font-bold">{s.titolo}</p>
+                    <p className="text-lg font-bold">{t(s.titolo)}</p>
                     <p className="text-sm text-muted-foreground tabular-nums">
                       {t("{n} esercizi", { n: quanti })}
                     </p>

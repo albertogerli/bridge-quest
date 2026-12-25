@@ -114,11 +114,11 @@ export function SondaggioAula({
               onClick={() =>
                 void lancia(
                   opzioniContesto,
-                  giocabili && giocabili.length > 0 ? "Quale carta giochi?" : "Cosa dichiari?",
+                  giocabili && giocabili.length > 0 ? t("Quale carta giochi?") : "Cosa dichiari?",
                 )
               }
             >
-              {giocabili && giocabili.length > 0 ? "Quale carta giochi?" : "Cosa dichiari?"}
+              {giocabili && giocabili.length > 0 ? t("Quale carta giochi?") : t("Cosa dichiari?")}
             </Button>
           )}
           <input
@@ -132,7 +132,7 @@ export function SondaggioAula({
             variant="outline"
             className="w-full"
             disabled={occupato || domanda.trim().length < 3}
-            onClick={() => void lancia(["Sì", "No", "Non so"], domanda)}
+            onClick={() => void lancia(["Sì", "No", t("Non so")], domanda)}
           >
             {t("Chiedi (sì / no / non so)")}
           </Button>
@@ -141,7 +141,7 @@ export function SondaggioAula({
         <div className="space-y-2">
           <p className="text-sm font-medium">{sondaggio.domanda}</p>
           <p className="text-xs text-muted-foreground">
-            {totale} {totale === 1 ? "risposta" : "risposte"}
+            {totale} {totale === 1 ? t("risposta") : t("risposte")}
           </p>
 
           <ul className="space-y-1">

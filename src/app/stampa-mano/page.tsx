@@ -1,5 +1,7 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import type { Card, Position, Suit } from "@/lib/bridge-engine";
@@ -67,7 +69,9 @@ export default function StampaManoPage() {
 }
 
 function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
+  const locale = useLocale();
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const licita = righeLicita(mano.licita);
   const mano_ = (p: Position, l: string) => (
     <div>
@@ -88,7 +92,7 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
   return (
     <div>
         <header className="mb-6 flex items-baseline justify-between border-b border-[#d9d4c8] pb-2 text-xs text-[#5b6478]">
-          <span>{mano.quando ? new Date(mano.quando).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }) : ""}</span>
+          <span>{mano.quando ? new Date(mano.quando).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) : ""}</span>
           <span className="font-display text-base font-bold text-[#0f1219]">{mano.titolo || t("La mano")}</span>
           <span>bridgelab.it</span>
         </header>
@@ -98,7 +102,7 @@ function Foglio({ mano }: { mano: ManoDaStampare & { quando?: string } }) {
             <div className="grid grid-cols-3 items-center gap-3">
               <div className="text-sm">
                 <p className="text-xs text-[#5b6478]">{t("Contratto")}</p>
-                <p className="font-display text-xl font-bold">{mano.contratto}</p>
+                <p className="font-display text-xl font-bold">{contrattoLeggibile(mano.contratto)}</p>
                 {mano.contratto !== "—" && (
                   <p className="text-xs">{t("dichiara")} {t(COLONNE.find((c) => c.p === mano.dichiarante)?.l ?? "")}</p>
                 )}

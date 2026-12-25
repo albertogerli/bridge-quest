@@ -40,7 +40,7 @@ import { NotaSmazzata } from "@/components/istruttori/nota-smazzata";
 import { soloObiettivo } from "@/lib/gioco-della-carta";
 import { useT } from "@/contexts/traduzioni-provider";
 import { TestataPagina } from "@/components/testata-pagina";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useTestoSA } from "@/hooks/use-testo-sa";
 import { useAlRitorno } from "@/hooks/use-al-ritorno";
 import { segnalaSalvoRete } from "@/lib/report-error";
@@ -116,6 +116,7 @@ export default function AssignmentResultsPage({
   params: Promise<{ classId: string; assignmentId: string }>;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const testoSA = useTestoSA();
   const { classId, assignmentId } = use(params);
   const validated = useValidatedSmazzate();
@@ -201,7 +202,7 @@ export default function AssignmentResultsPage({
           setResults(res);
         }
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : "Errore nel caricamento dei risultati");
+        if (active) setError(err instanceof Error ? err.message : t("Errore nel caricamento dei risultati"));
       } finally {
         if (active) setLoading(false);
       }
@@ -209,7 +210,7 @@ export default function AssignmentResultsPage({
     return () => {
       active = false;
     };
-  }, [classId, assignmentId]);
+  }, [classId, assignmentId, t]);
 
   /**
    * I risultati arrivano mentre la pagina è aperta: è il caso normale, con
@@ -374,7 +375,7 @@ export default function AssignmentResultsPage({
   if (error || !assignment) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-destructive">{error ?? "Compito non trovato"}</p>
+        <p className="text-sm text-destructive">{error ?? t("Compito non trovato")}</p>
       </div>
     );
   }
@@ -719,7 +720,7 @@ export default function AssignmentResultsPage({
               {members.map((m) => (
                 <tr key={m.student_id} className="border-b border-border last:border-0">
                   <td className="sticky left-0 z-10 bg-card px-3 py-2 font-medium">
-                    {m.display_name ?? "Allievo"}
+                    {m.display_name ?? t("Allievo")}
                   </td>
                   {smazzataIds.map((id) => {
                     const cell = cellFor(m.student_id, id);
@@ -900,8 +901,8 @@ export default function AssignmentResultsPage({
                         }`}
                         title={
                           v.segnale === "lento-e-sbagliato"
-                            ? `${formattaDurata(v.t.massimoMs)} sulla decisione più lunga, e la mano è caduta: non sapeva come fare.`
-                            : "Ha giocato di getto e la mano è caduta: non si è accorto che c'era una scelta."
+                            ? t("{n} sulla decisione più lunga, e la mano è caduta: non sapeva come fare.", { n: formattaDurata(v.t.massimoMs) })
+                            : t("Ha giocato di getto e la mano è caduta: non si è accorto che c'era una scelta.")
                         }
                       >
                         {nomeMano(v.smazzataId)}:{" "}
@@ -927,10 +928,7 @@ export default function AssignmentResultsPage({
 
           {classTheme && (
             <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-              <span className="font-bold">{t("Tema della classe:")}</span>{" "}
-              {PLAY_ERROR_LABELS[classTheme[0]].toLowerCase()} ({classTheme[1]}{" "}
-              {classTheme[1] === 1 ? "caso" : "casi"}) — vale un ripasso alla
-              prossima lezione.
+              <span className="font-bold">{t("Tema della classe:")}</span>{" "}{t("{n} (casi: {m}) — vale un ripasso alla prossima lezione.", { n: t(PLAY_ERROR_LABELS[classTheme[0]]).toLowerCase(), m: classTheme[1] })}
             </div>
           )}
 
@@ -953,7 +951,7 @@ export default function AssignmentResultsPage({
                             key={cat}
                             className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
                           >
-                            {PLAY_ERROR_LABELS[cat]}
+                            {t(PLAY_ERROR_LABELS[cat])}
                             {n > 1 && <span className="font-bold">×{n}</span>}
                           </span>
                         ))}
@@ -1017,7 +1015,7 @@ export default function AssignmentResultsPage({
               <p className="text-sm">
                 {astaAperta.cella.contratto
                   ? t("{contratto} di {chi}", {
-                      contratto: astaAperta.cella.contratto,
+                      contratto: contrattoLeggibile(astaAperta.cella.contratto),
                       chi: astaAperta.cella.dichiarante ? t(NOME_POSTO[astaAperta.cella.dichiarante]) : "—",
                     })
                   : t("Passo generale")}
@@ -1204,6 +1202,7 @@ function HeatCell({
   onClick?: () => void;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   if (cell.state === "empty") {
     return <span className="inline-block h-7 w-12 rounded border border-border bg-muted" aria-label={t("Non giocata")} />;
   }
@@ -1232,9 +1231,9 @@ function HeatCell({
           riuscita === null ? "bg-slate-400 dark:bg-slate-600" : made ? "bg-emerald-500" : "bg-red-500"
         }`}
         title={titolo}
-        aria-label={`${contratto ?? t("Passo generale")}, ${titolo}`}
+        aria-label={`${contratto ? contrattoLeggibile(contratto) : t("Passo generale")}, ${titolo}`}
       >
-        {contratto ?? t("Passo")}
+        {contratto ? contrattoLeggibile(contratto) : t("Passo")}
         {contratto && dichiarante && <span className="font-normal opacity-80">{t(INIZIALE[dichiarante])}</span>}
         {stelleInsegnante !== null && <span aria-hidden="true" className="font-normal">★</span>}
         {gioco && <span aria-hidden="true" className="text-xs font-normal">▶</span>}
@@ -1245,9 +1244,9 @@ function HeatCell({
     cell.result === 0 ? "=" : cell.result > 0 ? `+${cell.result}` : `${cell.result}`;
   const title =
     cell.tricksMade != null && cell.tricksNeeded != null
-      ? `${cell.tricksMade}/${cell.tricksNeeded} prese${playable ? " · clicca per rivedere" : ""}`
+      ? t("{n}/{m} prese{k}", { n: cell.tricksMade, m: cell.tricksNeeded, k: playable ? ` · ${t("clicca per rivedere")}` : "" })
       : playable
-        ? "Clicca per rivedere la mano"
+        ? t("Clicca per rivedere la mano")
         : undefined;
   const base = `inline-flex h-7 w-12 items-center justify-center rounded text-xs font-bold text-white ${
     made ? "bg-emerald-500" : "bg-red-500"

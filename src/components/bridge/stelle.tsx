@@ -24,6 +24,7 @@ export function Stelle({
   su?: number;
   className?: string;
 }) {
+  const t = useT();
   const piene = Math.floor(quante);
   const mezza = quante - piene >= 0.5;
 
@@ -31,7 +32,7 @@ export function Stelle({
     <span
       className={`inline-flex items-center gap-0.5 ${className}`}
       role="img"
-      aria-label={`${quante} stelle su ${su}`}
+      aria-label={t("{n} stelle su {m}", { n: quante, m: su })}
     >
       {Array.from({ length: su }, (_, i) => {
         const stato = i < piene ? "piena" : i === piene && mezza ? "mezza" : "vuota";
@@ -60,4 +61,5 @@ function Stella({ stato }: { stato: "piena" | "mezza" | "vuota" }) {
       )}
     </svg>
   );
-}
+}import { useT } from "@/contexts/traduzioni-provider";
+

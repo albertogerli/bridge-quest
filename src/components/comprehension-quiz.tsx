@@ -85,10 +85,10 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
         className="bg-card rounded-3xl p-6 text-center shadow-xl border border-border"
       >
         <h3 className="text-xl font-semibold text-foreground">
-          {stars === 3 ? "Perfetto!" : stars === 2 ? "Ben fatto!" : "Continua a studiare!"}
+          {stars === 3 ? t("Perfetto!") : stars === 2 ? t("Ben fatto!") : t("Continua a studiare!")}
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          {score}/{total} risposte corrette
+          {t("{n}/{m} risposte corrette", { n: score, m: total })}
         </p>
         <div className="flex justify-center gap-1 mt-3">
           {[1, 2, 3].map((s) => (
@@ -212,7 +212,7 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
                   }`}
                 >
                   <span className="font-bold">
-                    {isCorrect ? "Corretto! " : "Non proprio. "}
+                    {isCorrect ? `${t("Corretto!")} ` : `${t("Non proprio.")} `}
                   </span>
                   {sa(question.explanation)}
                 </div>
@@ -220,7 +220,7 @@ export function ComprehensionQuiz({ lessonId, onComplete, onSkip }: Comprehensio
                   onClick={handleNext}
                   className="mt-3 w-full h-10 rounded-xl bg-foreground text-background font-bold text-sm"
                 >
-                  {currentIdx + 1 >= total ? "Vedi risultato" : "Prossima"}
+                  {currentIdx + 1 >= total ? t("Vedi risultato") : t("Prossima")}
                 </Button>
               </motion.div>
             )}

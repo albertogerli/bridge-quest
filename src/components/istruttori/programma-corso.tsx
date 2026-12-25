@@ -121,7 +121,7 @@ export function ProgrammaCorso({ classId: classeFissa, onCambio }: { classId?: s
           </select>
         </label>
       )}
-      {errore && <p className="mb-3 text-sm text-destructive" role="alert">{errore}</p>}
+      {errore && <p className="mb-3 text-sm text-destructive" role="alert">{t(errore)}</p>}
 
       {([1, 2] as const).map((modulo) => (
         <div key={modulo} className="mb-5">

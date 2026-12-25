@@ -274,7 +274,7 @@ function ManoPosto({
     >
       <p className="text-xs font-semibold mb-1 flex items-center justify-between gap-1">
         <span>{t(ETICHETTA[posto])}</span>
-        <span className="font-normal text-muted-foreground">{handHcp(hand)} PO</span>
+        <span className="font-normal text-muted-foreground">{t("{n} PO", { n: handHcp(hand) })}</span>
       </p>
       {SUITS.map((s) => (
         <p key={s} className="text-sm font-mono flex items-center gap-1 leading-tight">

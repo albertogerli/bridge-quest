@@ -238,7 +238,7 @@ export default function ForumPage() {
                           {/* Meta */}
                           <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                             <span className="font-semibold text-muted-foreground">
-                              {post.profiles?.display_name || "Anonimo"}
+                              {post.profiles?.display_name || t("Anonimo")}
                             </span>
                             <span>{timeAgo(post.created_at)}</span>
                             <span className="flex items-center gap-0.5">

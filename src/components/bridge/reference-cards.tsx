@@ -80,7 +80,7 @@ export function ReferenceCardsContent() {
               <th className="px-3 py-2 text-left font-semibold">{t("Livello")}</th>
               <th className="px-3 py-2 text-right font-semibold">♣ / ♦</th>
               <th className="px-3 py-2 text-right font-semibold">♥ / ♠</th>
-              <th className="px-3 py-2 text-right font-semibold">SA</th>
+              <th className="px-3 py-2 text-right font-semibold">{t("SA")}</th>
             </tr>
           </thead>
           <tbody>
@@ -95,8 +95,7 @@ export function ReferenceCardsContent() {
           </tbody>
         </table>
         <p className="mt-3 text-xs text-muted-foreground">
-          Contratto caduto (non in zona): l&apos;avversario segna {DEFEATED_NON_VUL.slice(0, 4).join(", ")}… punti
-          per ogni presa in meno.
+          {t("Contratto caduto (non in zona): l'avversario segna {n}… punti per ogni presa in meno.", { n: DEFEATED_NON_VUL.slice(0, 4).join(", ") })}
         </p>
       </section>
     </div>

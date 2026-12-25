@@ -160,7 +160,7 @@ function SfidaContent({ smazzata }: { smazzata: Smazzata }) {
         indietro={() => router.push("/gioca")}
         etichettaIndietro={t("Torna ai giochi")}
         occhiello={`${t("Sfida del Giorno")}${alreadyCompleted ? ` · ${t("Completata")}` : ""} · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}`}
-        titolo={smazzata.title}
+        titolo={t(smazzata.title)}
         inizio={t("Gioca la sfida")}
         prima={
           <>

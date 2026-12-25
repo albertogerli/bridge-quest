@@ -122,10 +122,10 @@ export function GuidedPath({ variant = "compact" }: GuidedPathProps) {
                             : "text-muted-foreground"
                       }`}
                     >
-                      {s.label}
+                      {t(s.label)}
                     </p>
                     {(isFull || isCurrent) && (
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{s.sub}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{t(s.sub)}</p>
                     )}
                   </div>
 
@@ -148,7 +148,7 @@ export function GuidedPath({ variant = "compact" }: GuidedPathProps) {
       {activeIdx >= STEPS.length && (
         <div className="border-t border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 px-5 py-3 text-center">
           <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-            Percorso completato! Sei pronto per il corso completo.
+            {t("Percorso completato! Sei pronto per il corso completo.")}
           </p>
         </div>
       )}

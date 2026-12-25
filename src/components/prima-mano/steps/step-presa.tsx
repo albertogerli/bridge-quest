@@ -116,16 +116,16 @@ export function StepPresa({ onComplete, playSound }: StepProps) {
 
         <div className="grid gap-3">
           <ChoiceCard
-            label="Asso di picche"
-            description="È la carta più alta del seme giocato."
+            label={t("Asso di picche")}
+            description={t("È la carta più alta del seme giocato.")}
             selected={choice === "ace"}
             correct
             onClick={() => handleChoice("ace")}
             disabled={choice === "ace"}
           />
           <ChoiceCard
-            label="Donna di picche"
-            description="È alta, ma non abbastanza."
+            label={t("Donna di picche")}
+            description={t("È alta, ma non abbastanza.")}
             selected={choice === "queen"}
             correct={false}
             onClick={() => handleChoice("queen")}

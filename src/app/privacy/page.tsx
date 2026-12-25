@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background pt-8 pb-24 px-5">
       <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-sm text-figb dark:text-primary font-semibold mb-6 inline-block">&larr; Torna alla Home</Link>
+        <Link href="/" className="text-sm text-figb dark:text-primary font-semibold mb-6 inline-block">{t("← Torna alla Home")}</Link>
 
         <h1 className="text-2xl font-bold text-foreground font-display mb-6">{t("Privacy Policy e Cookie Policy")}</h1>
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Titolare del trattamento")}</h2>
             <p className="text-muted-foreground">
-              <strong>{t("Federazione Italiana Gioco Bridge (FIGB)")}</strong>, con sede in Via Tuscolana 65, 00182 Roma.
+              <strong>{t("Federazione Italiana Gioco Bridge (FIGB)")}</strong>{t(", con sede in Via Tuscolana 65, 00182 Roma.")}
             </p>
             <p className="text-muted-foreground">
               {t("Contatto:")} <a href="mailto:info@federbridge.it" className="text-figb dark:text-primary underline">info@federbridge.it</a>
@@ -26,10 +26,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Responsabile del trattamento")}</h2>
             <p className="text-muted-foreground">
-              Lo sviluppo, la gestione tecnica e l&apos;hosting della piattaforma BridgeLab sono curati
-              a titolo gratuito da <strong>{t("Tourbillon Tech S.r.l.")}</strong> (nella persona di Alberto Giovanni Gerli,
-              Vice Presidente FIGB), in qualità di Responsabile del trattamento ai sensi dell&apos;art. 28 GDPR,
-              sulla base di apposito accordo con il Titolare.
+              {t("Lo sviluppo, la gestione tecnica e l'hosting della piattaforma BridgeLab sono curati a titolo gratuito da")}{" "}<strong>{t("Tourbillon Tech S.r.l.")}</strong>{" "}{t("(nella persona di Alberto Giovanni Gerli, Vice Presidente FIGB), in qualità di Responsabile del trattamento ai sensi dell'art. 28 GDPR, sulla base di apposito accordo con il Titolare.")}
             </p>
           </section>
 
@@ -38,8 +35,8 @@ export default function PrivacyPage() {
             <p className="text-muted-foreground">{t("BridgeLab raccoglie i seguenti dati:")}</p>
             <ul className="list-disc pl-5 text-muted-foreground space-y-1">
               <li><strong>{t("Dati di registrazione:")}</strong>{t("email, nome visualizzato, tipo di profilo (fascia d'età), associazione sportiva (ASD) di appartenenza (opzionale), username BBO (opzionale).")}</li>
-              <li><strong>{t("Dati di utilizzo:")}</strong> progressi nelle lezioni (moduli completati), punti esperienza (XP), risultati di gioco, badge ottenuti, streak giornaliero.</li>
-              <li><strong>{t("Dati tecnici:")}</strong> indirizzo IP, tipo di browser, sistema operativo, tramite cookie tecnici e analitici.</li>
+              <li><strong>{t("Dati di utilizzo:")}</strong>{" "}{t("progressi nelle lezioni (moduli completati), punti esperienza (XP), risultati di gioco, badge ottenuti, streak giornaliero.")}</li>
+              <li><strong>{t("Dati tecnici:")}</strong>{" "}{t("indirizzo IP, tipo di browser, sistema operativo, tramite cookie tecnici e analitici.")}</li>
             </ul>
           </section>
 
@@ -74,9 +71,9 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-foreground">{t("Servizi di terze parti")}</h2>
             <p className="text-muted-foreground">{t("I dati possono essere trattati dai seguenti sub-responsabili:")}</p>
             <ul className="list-disc pl-5 text-muted-foreground space-y-1">
-              <li><strong>{t("Supabase Inc.")}</strong> (database e autenticazione) - server UE (Francoforte)</li>
-              <li><strong>{t("Vercel Inc.")}</strong> (hosting applicazione e analytics)</li>
-              <li><strong>{t("Google / YouTube")}</strong> (video didattici embedded)</li>
+              <li><strong>{t("Supabase Inc.")}</strong>{" "}{t("(database e autenticazione) - server UE (Francoforte)")}</li>
+              <li><strong>{t("Vercel Inc.")}</strong>{" "}{t("(hosting applicazione e analytics)")}</li>
+              <li><strong>{t("Google / YouTube")}</strong>{" "}{t("(video didattici embedded)")}</li>
               <li><strong>{t("Functional Software Inc. (Sentry)")}</strong> {t("(segnalazione automatica degli errori tecnici dell'applicazione: dati tecnici del dispositivo e del browser, senza nome, email o identificativo dell'utente)")}</li>
               <li><strong>{t("Resend Inc.")}</strong> {t("(invio delle email del servizio: conferma dell'account, recupero della password, avvisi e, con il consenso, comunicazioni; tratta l'indirizzo email e il nome visualizzato)")}</li>
             </ul>
@@ -89,16 +86,12 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-foreground">{t("Cookie")}</h2>
             <p className="text-muted-foreground">{t("BridgeLab utilizza:")}</p>
             <ul className="list-disc pl-5 text-muted-foreground space-y-1">
-              <li><strong>{t("Cookie tecnici:")}</strong> necessari per il funzionamento (autenticazione, preferenze tema). Non richiedono consenso.</li>
+              <li><strong>{t("Cookie tecnici:")}</strong>{" "}{t("necessari per il funzionamento (autenticazione, preferenze tema). Non richiedono consenso.")}</li>
               <li><strong>{t("Cookie analitici:")}</strong>{t("Vercel Analytics per statistiche aggregate e anonime sull'utilizzo.")}</li>
               <li><strong>{t("Cookie di terze parti:")}</strong> {t("YouTube può impostare cookie quando si visualizzano i video embedded.")}</li>
               <li>
-                <strong>{t("Cookie statistici e pubblicitari:")}</strong> Google Analytics,
-                Google Ads e Meta Pixel, utilizzati per misurare l&apos;efficacia
-                delle campagne con cui facciamo conoscere il bridge e per non
-                mostrare gli annunci a chi è già iscritto.{" "}
-                <strong>{t("Vengono attivati solo con il tuo consenso")}</strong> e
-                restano disattivati se scegli &laquo;Solo necessari&raquo;.
+                <strong>{t("Cookie statistici e pubblicitari:")}</strong>{" "}{t("Google Analytics, Google Ads e Meta Pixel, utilizzati per misurare l'efficacia delle campagne con cui facciamo conoscere il bridge e per non mostrare gli annunci a chi è già iscritto.")}{" "}
+                <strong>{t("Vengono attivati solo con il tuo consenso")}</strong>{" "}{t("e restano disattivati se scegli «Solo necessari».")}
               </li>
             </ul>
             <p className="text-muted-foreground mt-2">
@@ -119,16 +112,14 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Diritti dell'utente")}</h2>
             <p className="text-muted-foreground">
-              Ai sensi del GDPR (artt. 15-22), l&apos;utente ha diritto di: accesso, rettifica, cancellazione,
-              limitazione del trattamento, portabilità dei dati, opposizione. Per esercitare tali diritti,
-              contattare il Titolare: <a href="mailto:info@federbridge.it" className="text-figb dark:text-primary underline">info@federbridge.it</a>
+              {t("Ai sensi del GDPR (artt. 15-22), l'utente ha diritto di: accesso, rettifica, cancellazione, limitazione del trattamento, portabilità dei dati, opposizione. Per esercitare tali diritti, contattare il Titolare:")}{" "}<a href="mailto:info@federbridge.it" className="text-figb dark:text-primary underline">info@federbridge.it</a>
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-foreground">{t("Termini e Condizioni")}</h2>
             <p className="text-muted-foreground">
-              Per le condizioni complete di utilizzo della piattaforma, consulta i nostri{" "}
+              {t("Per le condizioni complete di utilizzo della piattaforma, consulta i nostri")}{" "}
               <Link href="/termini" className="text-figb dark:text-primary underline font-medium">
                 {t("Termini e Condizioni d'Uso")}
               </Link>.

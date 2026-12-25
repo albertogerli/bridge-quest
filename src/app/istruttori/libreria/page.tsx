@@ -170,9 +170,9 @@ export default function LibreriaPage() {
             className="h-11 min-w-0 max-w-full rounded-lg border border-border bg-background px-2 text-base"
           >
             <option value="">{t("Tutti i tipi")}</option>
-            {(Object.keys(ETICHETTE_TIPO) as TipoVoce[]).map((t) => (
-              <option key={t} value={t}>
-                {ETICHETTE_TIPO[t]}
+            {(Object.keys(ETICHETTE_TIPO) as TipoVoce[]).map((tipo) => (
+              <option key={tipo} value={tipo}>
+                {t(ETICHETTE_TIPO[tipo])}
               </option>
             ))}
           </select>
@@ -195,7 +195,7 @@ export default function LibreriaPage() {
             <li key={v.id} className="rounded-xl border border-border bg-card p-4">
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <span className="font-display text-base font-semibold">{v.titolo}</span>
-                <Badge variant="secondary">{ETICHETTE_TIPO[v.tipo]}</Badge>
+                <Badge variant="secondary">{t(ETICHETTE_TIPO[v.tipo])}</Badge>
                 {v.stato !== "approvato" && (
                   <Badge variant={v.stato === "rifiutato" ? "destructive" : "outline"}>
                     {v.stato === "in-attesa" ? t("In attesa") : t("Non approvato")}
@@ -207,7 +207,7 @@ export default function LibreriaPage() {
               )}
               <p className="text-xs text-muted-foreground">
                 {v.usi} {v.usi === 1 ? "utilizzo" : "utilizzi"}
-                {v.lesson_id !== null && ` · lezione ${v.lesson_id}`}
+                {v.lesson_id !== null && ` ${t("· lezione {n}", { n: v.lesson_id })}`}
               </p>
 
               {v.nota_curatore && (
@@ -252,7 +252,7 @@ export default function LibreriaPage() {
                       size="sm"
                       variant="outline"
                       onClick={async () => {
-                        await decidi(v.id, "rifiutato", "Non adatto alla libreria federale.");
+                        await decidi(v.id, "rifiutato", t("Non adatto alla libreria federale."));
                         await ricarica();
                       }}
                     >

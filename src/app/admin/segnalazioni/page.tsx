@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,7 @@ const ETICHETTE: Record<Stato, string> = {
  * gira, e non c'è motivo di crearla.
  */
 export default function SegnalazioniPage() {
+  const locale = useLocale();
   const t = useT();
   const [righe, setRighe] = useState<Segnalazione[]>([]);
   const [filtro, setFiltro] = useState<Stato | "tutte">("nuova");
@@ -113,7 +115,7 @@ export default function SegnalazioniPage() {
               filtro === f ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"
             }`}
           >
-            {f === "tutte" ? "Tutte" : ETICHETTE[f]}
+            {f === "tutte" ? t("Tutte") : t(ETICHETTE[f])}
           </button>
         ))}
       </div>
@@ -122,7 +124,7 @@ export default function SegnalazioniPage() {
         <div className="h-24 animate-pulse rounded-xl bg-muted" />
       ) : righe.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">
-          Niente qui. {filtro === "nuova" && "Nessuna segnalazione da guardare."}
+          {t("Niente qui.")}{" "}{filtro === "nuova" && t("Nessuna segnalazione da guardare.")}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -130,10 +132,10 @@ export default function SegnalazioniPage() {
             <li key={s.id} className="rounded-xl border border-border bg-card p-4">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge variant={s.stato === "nuova" ? "default" : "secondary"}>
-                  {ETICHETTE[s.stato]}
+                  {t(ETICHETTE[s.stato])}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(s.created_at).toLocaleString("it-IT")}
+                  {new Date(s.created_at).toLocaleString(locale)}
                 </span>
                 <span className="ml-auto flex gap-1.5">
                   {s.stato !== "presa-in-carico" && (

@@ -106,6 +106,7 @@ function CardChip({
   card: Card;
   highlight?: boolean;
 }) {
+  const t = useT();
   return (
     <span
       className={`inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-sm font-bold leading-none
@@ -114,8 +115,8 @@ function CardChip({
       role="img"
       aria-label={
         highlight
-          ? `${cardAriaLabel(card)} (vince la presa)`
-          : cardAriaLabel(card)
+          ? t("{n} (vince la presa)", { n: cardAriaLabel(card, t) })
+          : cardAriaLabel(card, t)
       }
     >
       <span aria-hidden="true">
@@ -137,6 +138,7 @@ function MiniHand({
   playedCard?: Card;
   dimmed?: boolean;
 }) {
+  const t = useT();
   // Una riga per seme, come in ogni diagramma: prima le carte andavano a capo
   // dove finiva lo spazio, e ♥ e ♦ si mescolavano sulla stessa riga.
   const semi: Suit[] = ["spade", "heart", "diamond", "club"];
@@ -144,7 +146,7 @@ function MiniHand({
     <div
       className={`space-y-0.5 ${dimmed ? "opacity-40" : ""}`}
       role="img"
-      aria-label={handAriaLabel(cards)}
+      aria-label={handAriaLabel(cards, undefined, t)}
     >
       {semi.map((seme) => {
         const delSeme = cards.filter((c) => c.suit === seme);
@@ -214,7 +216,7 @@ function PresaAlCentro({
         <span
           className="text-xs font-bold text-muted-foreground"
           role="img"
-          aria-label={trumpSuit ? `${t("Atout")}: ${suitAriaLabel(trumpSuit)}` : t("Senza atout")}
+          aria-label={trumpSuit ? `${t("Atout")}: ${suitAriaLabel(trumpSuit, t)}` : t("Senza atout")}
         >
           <span aria-hidden="true">{trumpSuit ? suitSymbol(trumpSuit) : t("SA")}</span>
         </span>

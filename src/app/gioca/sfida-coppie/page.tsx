@@ -99,7 +99,7 @@ export default function SfidaCoppiePage() {
    */
   const apri = async (id: string) => {
     const v = await vistaSfida(id);
-    if (!v) { setErrore("Questa sfida non è tua."); return; }
+    if (!v) { setErrore(t("Questa sfida non è tua.")); return; }
     const daChiudere = v.board.filter((b) => !b.chiusa);
     if (daChiudere.length) {
       await Promise.all(daChiudere.map((b) => chiudiBoard(b.sessioneId)));
@@ -137,7 +137,7 @@ export default function SfidaCoppiePage() {
     setCreando(false);
     if (!id) {
       setErrore(
-        "Non è stato possibile creare la sfida. Il compagno dev'essere un amico, e le quattro persone devono essere diverse."
+        t("Non è stato possibile creare la sfida. Il compagno dev'essere un amico, e le quattro persone devono essere diverse.")
       );
       return;
     }
@@ -209,9 +209,7 @@ export default function SfidaCoppiePage() {
           {coda.inAttesa ? (
             <>
               <p className="text-sm text-muted-foreground mb-3">
-                Siete in attesa{coda.compagno ? <> con <strong>{coda.compagno}</strong></> : null}.
-                Appena si iscrive un&apos;altra coppia la sfida parte da sola, e
-                la trovate qui sopra: non serve restare su questa pagina.
+                {t("Siete in attesa")}{coda.compagno ? <>{" "}{t("con")}{" "}<strong>{coda.compagno}</strong></> : null}{t(". Appena si iscrive un'altra coppia la sfida parte da sola, e la trovate qui sopra: non serve restare su questa pagina.")}
               </p>
               <Button variant="outline" onClick={annullaAttesa}>
                 {t("Non aspettare più")}
@@ -226,10 +224,10 @@ export default function SfidaCoppiePage() {
                     {" "}
                     <strong>
                       {coda.coppieInAttesa === 1
-                        ? "C'è già una coppia in attesa"
-                        : `Ci sono già ${coda.coppieInAttesa} coppie in attesa`}
+                        ? t("C'è già una coppia in attesa")
+                        : t("Ci sono già {n} coppie in attesa", { n: coda.coppieInAttesa })}
                     </strong>
-                    : iscrivendovi ora partite subito.
+                    {t(": iscrivendovi ora partite subito.")}
                   </>
                 )}
               </p>
@@ -250,7 +248,7 @@ export default function SfidaCoppiePage() {
                     amici={friends}
                   />
                   <Button onClick={iscriviti} disabled={!compagnoCoda || iscrivendo}>
-                    {iscrivendo ? "Vi metto in fila…" : "Iscriviti con il compagno"}
+                    {iscrivendo ? t("Vi metto in fila…") : t("Iscriviti con il compagno")}
                   </Button>
                 </div>
               )}
@@ -280,9 +278,9 @@ export default function SfidaCoppiePage() {
             <Scelta etichetta={t("Primo avversario")} valore={avv1} onCambia={setAvv1} amici={friends} />
             <Scelta etichetta={t("Secondo avversario")} valore={avv2} onCambia={setAvv2} amici={friends} />
             <Button onClick={crea} disabled={!compagno || !avv1 || !avv2 || creando}>
-              {creando ? "Preparo le mani…" : "Lancia la sfida (4 smazzate)"}
+              {creando ? t("Preparo le mani…") : t("Lancia la sfida (4 smazzate)")}
             </Button>
-            {errore && <p className="text-sm text-destructive">{errore}</p>}
+            {errore && <p className="text-sm text-destructive">{t(errore)}</p>}
           </div>
         )}
       </section>
@@ -321,7 +319,7 @@ function Scelta({
         <option value="">{t("Scegli…")}</option>
         {amici.map((a) => (
           <option key={a.profile.id} value={a.profile.id}>
-            {a.profile.display_name ?? "Un giocatore"}
+            {a.profile.display_name ?? t("Un giocatore")}
           </option>
         ))}
       </select>
@@ -345,11 +343,11 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
       <button onClick={onIndietro} className="text-sm text-muted-foreground hover:underline mb-4">
-        ← Le mie sfide
+        {t("← Le mie sfide")}
       </button>
 
       <h1 className="text-xl font-bold font-display mb-1">
-        {miei.filter(Boolean).join(" e ")} contro {loro.filter(Boolean).join(" e ")}
+        {t("{n} contro {m}", { n: miei.filter(Boolean).join(" e "), m: loro.filter(Boolean).join(" e ") })}
       </h1>
 
       <div className="flex gap-6 my-4">
@@ -369,8 +367,7 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
       </div>
       {confronto.confrontate < sfida.board.length && (
         <p className="text-xs text-muted-foreground mb-4">
-          Gli IMP contano solo le {confronto.confrontate} smazzate finite da
-          entrambe le coppie.
+          {t("Gli IMP contano solo le {n} smazzate finite da entrambe le coppie.", { n: confronto.confrontate })}
         </p>
       )}
 
@@ -378,7 +375,7 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
         {sfida.board.map((b, i) => (
           <li key={b.manoId} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-3 mb-1">
-              <span className="font-semibold">Smazzata {b.numero}</span>
+              <span className="font-semibold">{t("Smazzata {n}", { n: b.numero })}</span>
               {b.chiusa ? (
                 <span className="text-sm">
                   {b.contratto ?? "passo"} · {b.punteggio}
@@ -394,13 +391,12 @@ function Dettaglio({ sfida, onIndietro }: { sfida: VistaSfida; onIndietro: () =>
               <p className="text-sm text-muted-foreground">
                 {b.altraChiusa ? (
                   <>
-                    Loro: {b.altroContratto ?? "passo"} · {b.altroPunteggio} —{" "}
-                    {confronto.board[i].aFavoreDi === "pari"
-                      ? "pari"
-                      : `${confronto.board[i].imp} IMP ${confronto.board[i].aFavoreDi === "mia" ? "per voi" : "per loro"}`}
+                    {t("Loro: {n} · {m} — {k}", { n: b.altroContratto ?? t("passo"), m: b.altroPunteggio ?? "—", k: confronto.board[i].aFavoreDi === "pari"
+                      ? t("pari")
+                      : t("{n} IMP {m}", { n: confronto.board[i].imp, m: confronto.board[i].aFavoreDi === "mia" ? t("per voi") : t("per loro") }) })}
                   </>
                 ) : (
-                  "L'altra coppia non ha ancora dichiarato questa mano."
+                  t("L'altra coppia non ha ancora dichiarato questa mano.")
                 )}
               </p>
             )}

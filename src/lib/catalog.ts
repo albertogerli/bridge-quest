@@ -1309,6 +1309,9 @@ export interface ErrorScenario {
   options: string[];
   correctAnswer: number;
   explanation: string;
+  /** Le versioni inglesi, quando ci sono: le opzioni passano invece dal dizionario. */
+  situationEn?: string;
+  explanationEn?: string;
 }
 
 interface RawErrorScenario {
@@ -1322,6 +1325,8 @@ interface RawErrorScenario {
   options: string[];
   correct_answer: number;
   explanation: string;
+  situation_en: string | null;
+  explanation_en: string | null;
 }
 
 let errorScenariosPromise: Promise<ErrorScenario[]> | null = null;
@@ -1331,7 +1336,7 @@ async function loadErrorScenarios(): Promise<ErrorScenario[]> {
   const { data, error } = await supabase
     .from("trova_errore_scenarios")
     .select(
-      "id, category, difficulty, situation, cards, sequence, error_description, options, correct_answer, explanation",
+      "id, category, difficulty, situation, cards, sequence, error_description, options, correct_answer, explanation, situation_en, explanation_en",
     )
     .order("id", { ascending: true });
 
@@ -1351,6 +1356,8 @@ async function loadErrorScenarios(): Promise<ErrorScenario[]> {
     options: r.options,
     correctAnswer: r.correct_answer,
     explanation: r.explanation,
+    situationEn: r.situation_en ?? undefined,
+    explanationEn: r.explanation_en ?? undefined,
   }));
 }
 

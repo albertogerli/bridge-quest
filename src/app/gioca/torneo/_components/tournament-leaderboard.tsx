@@ -89,14 +89,13 @@ export function TournamentLeaderboard({
           <div className="text-center py-6">
             <p className="text-sm text-muted-foreground">
               {alreadyPlayed
-                ? "Il tuo risultato è stato registrato!"
-                : "Gioca il torneo per entrare in classifica"}
+                ? t("Il tuo risultato è stato registrato!")
+                : t("Gioca il torneo per entrare in classifica")}
             </p>
             {alreadyPlayed && existingResult && (
               <div className="mt-3 inline-flex items-center gap-2 bg-primary/10 dark:bg-primary/15 rounded-xl px-4 py-2">
                 <span className="text-sm font-bold text-primary dark:text-primary">
-                  {existingResult.totalTricks}/{existingResult.totalNeeded}{" "}
-                  prese
+                  {t("{n}/{m} prese", { n: existingResult.totalTricks, m: existingResult.totalNeeded })}
                 </span>
               </div>
             )}

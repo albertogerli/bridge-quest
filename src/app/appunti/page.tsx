@@ -89,7 +89,7 @@ export default function AppuntiPage() {
                         {firstEntry.lessonTitle}
                       </h3>
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        {lessonAppunti.length} moduli · {lessonRuleCount} regole
+                        {t("{n} moduli · {m} regole", { n: lessonAppunti.length, m: lessonRuleCount })}
                       </p>
                     </div>
                     <motion.svg

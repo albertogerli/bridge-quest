@@ -244,7 +244,7 @@ export function ComandoProiezione({
                     // Il nome accessibile dice cosa fa il tasto, non che
                     // lettera c'è sopra: «N» da solo non si legge, né con uno
                     // screen reader né in un test.
-                    aria-label={`${acceso ? t("Nascondi") : t("Mostra")} ${p.nome} alla classe`}
+                    aria-label={t("{n} {m} alla classe", { n: acceso ? t("Nascondi") : t("Mostra"), m: p.nome })}
                     onClick={() =>
                       setScopertiScelti(
                         acceso ? scoperti.filter((s) => s !== p.key) : [...scoperti, p.key],
@@ -263,14 +263,14 @@ export function ComandoProiezione({
                 aria-label={t("Mostra tutte le mani alla classe")}
                 className="rounded-lg bg-muted px-2 text-xs font-semibold hover:bg-muted/70"
               >
-                tutte
+                {t("tutte")}
               </button>
               <button
                 onClick={() => setScopertiScelti([])}
                 aria-label={t("Copri tutte le mani")}
                 className="rounded-lg bg-muted px-2 text-xs font-semibold hover:bg-muted/70"
               >
-                nessuna
+                {t("nessuna")}
               </button>
             </div>
             {scopertiScelti !== null && scopertiEsterni && (
@@ -278,17 +278,17 @@ export function ComandoProiezione({
                 onClick={() => setScopertiScelti(null)}
                 className="mt-1.5 text-xs text-primary hover:underline"
               >
-                segui di nuovo il tavolo
+                {t("segui di nuovo il tavolo")}
               </button>
             )}
           </div>
 
           <div className="space-y-1.5 border-t border-border pt-2">
-            {interruttore("mostraDichiarazione", "Dichiarazione e contratto")}
+            {interruttore("mostraDichiarazione", t("Dichiarazione e contratto"))}
             {interruttore("mostraGiocate", "Carte giocate")}
-            {interruttore("mostraDoppioMorto", "Analisi doppio morto")}
+            {interruttore("mostraDoppioMorto", t("Analisi doppio morto"))}
             {interruttore("mostraDivisioni", "Divisioni dei semi")}
-            {interruttore("finestraCondivisa", "Condivido lo schermo su Zoom/Meet")}
+            {interruttore("finestraCondivisa", t("Condivido lo schermo su Zoom/Meet"))}
           </div>
         </div>
       )}

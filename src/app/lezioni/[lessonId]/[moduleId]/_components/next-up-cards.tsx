@@ -48,7 +48,7 @@ export function NextUpCards({
                   <h4 className="font-bold text-foreground text-[17px]">{nextModule.title}</h4>
                   <div className="flex items-center gap-2 mt-0.5">
                     <Badge className="text-sm font-bold border-0 bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-                      {nextModule.type === "theory" ? "Teoria" : nextModule.type === "quiz" ? "Quiz" : nextModule.type === "exercise" ? "Esercizio" : "Pratica"}
+                      {nextModule.type === "theory" ? t("Teoria") : nextModule.type === "quiz" ? "Quiz" : nextModule.type === "exercise" ? t("Esercizio") : t("Pratica")}
                     </Badge>
                     <span className="text-sm text-muted-foreground">{nextModule.duration} min · +{nextModule.xpReward} XP</span>
                   </div>
@@ -80,10 +80,10 @@ export function NextUpCards({
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-bold text-foreground text-[17px]">
-                    Lezione {getLessonDisplayNumber(nextLesson.id)}: {nextLesson.title}
+                    {t("Lezione {n}: {m}", { n: getLessonDisplayNumber(nextLesson.id), m: nextLesson.title })}
                   </h4>
                   <p className="text-sm text-muted-foreground mt-0.5">
-                    {nextLesson.modules.length} moduli · {nextLesson.subtitle}
+                    {t("{n} moduli · {m}", { n: nextLesson.modules.length, m: nextLesson.subtitle })}
                   </p>
                 </div>
                 <svg className="h-5 w-5 text-emerald-dark/50 dark:text-emerald-300/50 group-hover:text-emerald-dark dark:group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>

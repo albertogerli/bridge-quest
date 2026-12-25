@@ -35,11 +35,11 @@ export default function EserciziPage({ params }: { params: Promise<{ slug: strin
   return (
     <div className="px-4 pt-6 pb-24">
       <div className="mx-auto max-w-3xl">
-        <BricioleMateriale passi={[{ etichetta: t("Esercizi"), href: "/esercizi" }, { etichetta: scheda.titolo }]} />
-        <TestataPagina compatta className="mt-3" titolo={scheda.titolo} gettone="esercizi" fondo="fiori" />
+        <BricioleMateriale passi={[{ etichetta: t("Esercizi"), href: "/esercizi" }, { etichetta: t(scheda.titolo) }]} />
+        <TestataPagina compatta className="mt-3" titolo={t(scheda.titolo)} gettone="esercizi" fondo="fiori" />
         <p className="mt-4 text-base text-muted-foreground">
           {t("Rispondi senza aiuti, poi apri la soluzione. Se un esercizio ti mette in difficoltà, chiedi in aula.")}
-          {lingua === "en" && <> {t("Gli esercizi sono in italiano.")}</>}
+          {lingua === "en" && pdf && <> {t("Il foglio da stampare è in italiano.")}</>}
         </p>
         {pdf && (
           <a
@@ -56,7 +56,7 @@ export default function EserciziPage({ params }: { params: Promise<{ slug: strin
         {scheda.temi.map((tema) => (
           <section key={tema.tema} className="mt-8">
             <h2 className="mb-4 font-display text-lg font-bold">
-              {tema.tema} · {tema.titolo}
+              {t(tema.tema)} · {t(tema.titolo)}
             </h2>
             <ol className="space-y-5">
               {tema.esercizi.map((e) => (
@@ -89,12 +89,12 @@ function Esercizio({
     <li className="rounded-2xl border border-border bg-card/50 p-4">
       <p className="mb-3 whitespace-pre-line text-sm leading-relaxed">
         <span className="mr-1.5 font-display text-base font-bold text-primary">{e.numero}.</span>
-        <TestoConSemi testo={e.consegna} />
+        <TestoConSemi testo={t(e.consegna)} />
       </p>
       {e.figure && e.figure.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-3">
           {e.figure.map((f, i) => (
-            <FiguraEsercizio key={i} figura={f} nomi={nomi} />
+            <FiguraEsercizio key={i} figura={f.nota ? { ...f, nota: t(f.nota) } : f} nomi={nomi} />
           ))}
         </div>
       )}
@@ -102,7 +102,7 @@ function Esercizio({
         <p key={i} className="mb-2 text-xs text-amber-700 dark:text-amber-300">
           {t("Nella figura {n} dell'originale c'è un errore: {errore}. L'abbiamo segnalato agli autori.", {
             n: f.etichetta ?? "",
-            errore: f.errataOriginale ?? "",
+            errore: f.errataOriginale ? t(f.errataOriginale) : "",
           })}
         </p>
       ))}
@@ -112,7 +112,7 @@ function Esercizio({
       </Button>
       {aperta && (
         <div className="mt-3 whitespace-pre-line rounded-xl bg-primary/5 p-3 text-sm leading-relaxed">
-          <TestoConSemi testo={e.soluzione} />
+          <TestoConSemi testo={t(e.soluzione)} />
         </div>
       )}
     </li>

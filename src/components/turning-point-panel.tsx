@@ -73,7 +73,7 @@ export function TurningPointPanel({
           </p>
         )}
         <Button disabled={working} onClick={run}>
-          {working ? "Analizzo…" : "Analizza"}
+          {working ? t("Analizzo…") : t("Analizza")}
         </Button>
       </div>
     );
@@ -91,9 +91,8 @@ export function TurningPointPanel({
       </h3>
 
       <p className="text-sm text-muted-foreground mb-4">
-        All&apos;inizio il dichiarante poteva fare{" "}
-        <span className="font-bold text-foreground">{analysis.initialPotential}</span> prese
-        a carte scoperte. Ne ha fatte{" "}
+        {t("All'inizio il dichiarante poteva fare")}{" "}
+        <span className="font-bold text-foreground">{analysis.initialPotential}</span>{" "}{t("prese a carte scoperte. Ne ha fatte")}{" "}
         <span className="font-bold text-foreground">{analysis.finalTricks}</span>.
       </p>
 
@@ -112,10 +111,7 @@ export function TurningPointPanel({
             >
               <TrendingDown className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-sm text-amber-900 dark:text-amber-200">
-                <span className="font-bold">Presa {m.trick}:</span> qui il
-                risultato ottenibile è sceso di {m.calo}{" "}
-                {m.calo === 1 ? "presa" : "prese"}. Vale la pena
-                rivedere questa presa.
+                <span className="font-bold">{t("Presa {n}:", { n: m.trick })}</span>{" "}{t("qui il risultato ottenibile è sceso di {n} {m}. Vale la pena rivedere questa presa.", { n: m.calo, m: m.calo === 1 ? t("presa") : t("prese") })}
               </p>
             </motion.li>
           ))}
@@ -128,10 +124,7 @@ export function TurningPointPanel({
             >
               <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-sm text-emerald-900 dark:text-emerald-200">
-                <span className="font-bold">Presa {m.trick}:</span> qui il
-                dichiarante ha guadagnato {m.regalo}{" "}
-                {m.regalo === 1 ? "presa" : "prese"}: è la difesa ad aver
-                lasciato qualcosa.
+                <span className="font-bold">{t("Presa {n}:", { n: m.trick })}</span>{" "}{t("qui il dichiarante ha guadagnato {n} {m}: è la difesa ad aver lasciato qualcosa.", { n: m.regalo, m: m.regalo === 1 ? t("presa") : t("prese") })}
               </p>
             </motion.li>
           ))}

@@ -137,7 +137,7 @@ export default function AllieviPage({
       if (nuovi.length === 0) return;
       const { error } = await supabase.from("elenco_allievi").insert(nuovi);
       if (error) throw error;
-      setMessaggio(`Aggiunti ${nuovi.length} allievi.`);
+      setMessaggio(t("Aggiunti {n} allievi.", { n: nuovi.length }));
       setFoglio(null);
       setAnteprima([]);
       await ricarica();
@@ -261,7 +261,7 @@ export default function AllieviPage({
               {foglio.intestazioni.map((h, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className="w-40 shrink-0 truncate text-sm text-muted-foreground">
-                    {h || `Colonna ${i + 1}`}
+                    {h || t("Colonna {n}", { n: i + 1 })}
                   </span>
                   <select
                     value={mappa[i]}
@@ -279,7 +279,7 @@ export default function AllieviPage({
             </div>
 
             <p className="mb-2 text-sm font-semibold">
-              Anteprima ({anteprima.length} {anteprima.length === 1 ? "allievo" : "allievi"})
+              {t("Anteprima ({n} {m})", { n: anteprima.length, m: anteprima.length === 1 ? t("allievo") : t("allievi") })}
             </p>
             <ul className="mb-4 max-h-40 space-y-0.5 overflow-y-auto text-sm">
               {anteprima.slice(0, 30).map((a, i) => (
@@ -287,7 +287,7 @@ export default function AllieviPage({
                   {nomeCompleto(a)}
                   {(a.email || a.telefono) && (
                     <span className="ml-2 text-xs text-muted-foreground">
-                      ({[a.email, a.telefono].filter(Boolean).join(" · ")} — non verrà salvato)
+                      {t("({n} — non verrà salvato)", { n: [a.email, a.telefono].filter(Boolean).join(" · ") })}
                     </span>
                   )}
                 </li>
@@ -296,7 +296,7 @@ export default function AllieviPage({
 
             <div className="flex gap-2">
               <Button onClick={() => void conferma()} disabled={anteprima.length === 0}>
-                Importa {anteprima.length} allievi
+                {t("Importa {n} allievi", { n: anteprima.length })}
               </Button>
               <Button variant="outline" onClick={() => setFoglio(null)}>
                 {t("Annulla")}
@@ -305,7 +305,7 @@ export default function AllieviPage({
           </div>
         )}
 
-        {messaggio && <p className="mb-4 text-sm text-primary">{messaggio}</p>}
+        {messaggio && <p className="mb-4 text-sm text-primary">{t(messaggio)}</p>}
 
         {righe.length > 0 && (
           <div className="mb-4 flex flex-wrap gap-2">
@@ -415,7 +415,7 @@ export default function AllieviPage({
                       <span className="min-w-0 flex-1 truncate">{r.nome}</span>
                       <button
                         onClick={() => void aggiorna(r.id, { presente: false, tavolo: null, posto: null })}
-                        aria-label={`Segna ${r.nome} assente`}
+                        aria-label={t("Segna {n} assente", { n: r.nome })}
                         className="text-muted-foreground hover:text-destructive"
                       >
                         <UserMinus className="h-4 w-4" />

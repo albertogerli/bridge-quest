@@ -32,7 +32,7 @@ export function CoursesSection({ completedModules }: CoursesSectionProps) {
             </h2>
           </div>
           <Badge variant="outline" className="text-xs font-bold text-primary/60 border-primary/20">
-            {availableCourses.length} corsi
+            {t("{n} corsi", { n: availableCourses.length })}
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -69,7 +69,7 @@ export function CoursesSection({ completedModules }: CoursesSectionProps) {
                       {course.name.replace(/^Corso (di )?/, "")}
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                      {course.lessonCount} lezioni
+                      {t("{n} lezioni", { n: course.lessonCount })}
                     </p>
                     <div className="mt-2.5 flex items-center gap-2">
                       <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">

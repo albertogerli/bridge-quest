@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
@@ -158,8 +159,7 @@ function LicitaAmico() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          <Link href="/login?redirect=/gioca/licita-amico" className="underline">{t("Accedi")}</Link>{" "}
-          per licitare con un amico.
+          <Link href="/login?redirect=/gioca/licita-amico" className="underline">{t("Accedi")}</Link>{" "}{t("per licitare con un amico.")}
         </p>
       </div>
     );
@@ -185,7 +185,7 @@ function LicitaAmico() {
       setErrore("");
       const r = await dichiara(sessione.id, bid);
       if (!r.ok) {
-        setErrore(r.errore ?? "Non è stato possibile dichiarare.");
+        setErrore(r.errore ?? t("Non è stato possibile dichiarare."));
         setAttesa(false);
         return;
       }
@@ -221,7 +221,7 @@ function LicitaAmico() {
         onDichiara={invia}
         occupato={attesa || !tocca}
         stato={errore
-          ? <p role="alert">{errore}</p>
+          ? <p role="alert">{t(errore)}</p>
           : !tocca && !sessione.chiusa && <p>{t("La pagina si aggiorna da sola. Se la chiudi, ritrovi la mano qui quando l'altro avrà dichiarato.")}</p>}
         finita={sessione.chiusa}
         esito={sessione.chiusa && <EsitoAsta stelle={null} contratto={contratto ? contrattoLeggibile(contratto) : t("Passo generale")} commento={t("Ora si vedono tutte le mani: guardate insieme se il contratto era quello giusto.")} />}
@@ -236,7 +236,7 @@ function LicitaAmico() {
               {(["north", "east", "south", "west"] as Position[]).map((p) => (
                 <div key={p}>
                   <p className="text-xs font-bold text-muted-foreground mb-0.5">
-                    {ETICHETTA[p]} <span className="font-normal">{handHcp(sessione.hands[p] ?? [])} PO</span>
+                    {t(ETICHETTA[p])} <span className="font-normal">{t("{n} PO", { n: handHcp(sessione.hands[p] ?? []) })}</span>
                   </p>
                   {SUITS.map((suit) => (
                     <p key={suit} className="text-base flex items-center gap-1">
@@ -282,7 +282,7 @@ function LicitaAmico() {
       ? await apriLicita({ partnerId, hands: deals[0], dealer: "south" })
       : await apriSerie({ partnerId, mani: deals });
     setAttesa(false);
-    if (!id) setErrore("Non è stato possibile aprire la licita.");
+    if (!id) setErrore(t("Non è stato possibile aprire la licita."));
     return id;
   };
 
@@ -290,7 +290,7 @@ function LicitaAmico() {
     <div className="mx-auto max-w-3xl px-4 pb-24 pt-5">
       <TestataPagina titolo={t("Licita con un amico")} sotto={t("Ognuno vede solo la propria mano e dichiara quando può. Agli avversari pensa il computer.")} gettone="licita-amico" fondo="fiori" indietro={{ href: "/gioca", testo: t("Gioca") }} className="mb-6" />
 
-      {errore && <p className="text-sm text-destructive mb-3">{errore}</p>}
+      {errore && <p className="text-sm text-destructive mb-3">{t(errore)}</p>}
 
       <h2 className="font-display text-xl font-bold mb-2">
         {t("Invita un amico")}
@@ -331,7 +331,7 @@ function LicitaAmico() {
                   if (id) router.push(`/gioca/licita-amico?s=${id}`);
                 }}
               >
-                {f.profile?.display_name ?? "Amico"}
+                {f.profile?.display_name ?? t("Amico")}
               </Button>
             );
           })}
@@ -360,13 +360,13 @@ function LicitaAmico() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-sm">
-                    Con {r.compagno ?? "un amico"}
+                    {t("Con {n}", { n: r.compagno ?? t("un amico") })}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {r.di && r.di > 1 ? `${t("Mano {n} di {di}", { n: r.numero ?? 1, di: r.di })} · ` : ""}
                     {r.chiusa
-                      ? `Chiusa · ${contrattoFinale(r.bids) ?? "passo generale"}`
-                      : `${r.bids.length} dichiarazioni`}
+                      ? t("Chiusa · {n}", { n: contrattoFinale(r.bids) ?? t("passo generale") })
+                      : t("{n} dichiarazioni", { n: r.bids.length })}
                   </p>
                 </div>
                 {tuo && (
@@ -400,6 +400,7 @@ function formatSuit(hand: readonly Card[], suit: Suit): string {
  * metà, e si vede quanto manca.
  */
 function RiepilogoSerie({ serie, attuale }: { serie: string; attuale: string }) {
+  const locale = useLocale();
   const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
   const [righe, setRighe] = useState<{ id: string; numero: number; contratto: string | null; stelle: number | null }[] | null>(null);
@@ -433,8 +434,8 @@ function RiepilogoSerie({ serie, attuale }: { serie: string; attuale: string }) 
     <div className="mt-4 rounded-2xl border border-border bg-card p-4">
       <p className="mb-2 font-semibold">
         {finite.length === righe.length
-          ? t("Serie finita: {s} stelle su {max}", { s: totale.toLocaleString("it-IT"), max: righe.length * 3 })
-          : t("La serie finora: {s} stelle in {n} mani", { s: totale.toLocaleString("it-IT"), n: finite.length })}
+          ? t("Serie finita: {s} stelle su {max}", { s: totale.toLocaleString(locale), max: righe.length * 3 })
+          : t("La serie finora: {s} stelle in {n} mani", { s: totale.toLocaleString(locale), n: finite.length })}
       </p>
       <ul className="space-y-1 text-sm">
         {righe.map((r) => (

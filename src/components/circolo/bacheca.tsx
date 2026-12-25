@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState } from "react";
 import { Megaphone, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import { useT } from "@/contexts/traduzioni-provider";
  * circolo abbandonato, ed è peggio del non averla.
  */
 export function BachecaCircolo({ asdCode }: { asdCode: string }) {
+  const locale = useLocale();
   const t = useT();
   const { user, loading } = useSharedAuth();
   const [avvisi, setAvvisi] = useState<ClubPost[] | null>(null);
@@ -55,7 +57,7 @@ export function BachecaCircolo({ asdCode }: { asdCode: string }) {
       setScrivo(false);
       setAvvisi(await getClubPosts(asdCode));
     } else {
-      setErrore(esito.errore ?? "Non è stato possibile pubblicare.");
+      setErrore(esito.errore ?? t("Non è stato possibile pubblicare."));
     }
     setInCorso(false);
   };
@@ -109,10 +111,10 @@ export function BachecaCircolo({ asdCode }: { asdCode: string }) {
             className="w-full px-3 py-2 rounded-xl border border-border bg-card text-sm mb-3"
             placeholder={t("Ritrovo alle 20.30, iscrizioni entro mercoledì.")}
           />
-          {errore && <p className="text-sm text-destructive mb-2">{errore}</p>}
+          {errore && <p className="text-sm text-destructive mb-2">{t(errore)}</p>}
           <div className="flex gap-2">
             <Button disabled={inCorso || !titolo.trim() || !corpo.trim()} onClick={pubblica}>
-              {inCorso ? "Pubblico…" : "Pubblica"}
+              {inCorso ? t("Pubblico…") : t("Pubblica")}
             </Button>
             <Button variant="outline" onClick={() => { setScrivo(false); setErrore(""); }}>
               {t("Annulla")}
@@ -137,7 +139,7 @@ export function BachecaCircolo({ asdCode }: { asdCode: string }) {
               {a.author_id === user.id && (
                 <button
                   onClick={() => elimina(a.id)}
-                  aria-label={`Elimina l'avviso ${a.titolo}`}
+                  aria-label={t("Elimina l'avviso {n}", { n: a.titolo })}
                   className="text-muted-foreground hover:text-destructive shrink-0"
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -146,8 +148,8 @@ export function BachecaCircolo({ asdCode }: { asdCode: string }) {
             </div>
             <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{a.corpo}</p>
             <p className="text-xs text-muted-foreground mt-2">
-              {a.autore ?? "Il circolo"} ·{" "}
-              {new Date(a.created_at).toLocaleDateString("it-IT", {
+              {a.autore ?? t("Il circolo")} ·{" "}
+              {new Date(a.created_at).toLocaleDateString(locale, {
                 day: "numeric", month: "long", year: "numeric",
               })}
             </p>

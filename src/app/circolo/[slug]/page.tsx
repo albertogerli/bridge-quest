@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import Link from "@/components/link";
@@ -39,8 +40,8 @@ function getLevel(xp: number) {
   return { level, name: names[Math.min(level - 1, names.length - 1)] };
 }
 
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat("it-IT").format(value);
+function formatNumber(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale).format(value);
 }
 
 interface ClubMember {
@@ -59,6 +60,7 @@ interface ClubStats {
 
 export default function CircoloPage() {
   const t = useT();
+  const locale = useLocale();
   const params = useParams();
   const slug = params.slug as string;
   const club = useAsdClubBySlug(slug);
@@ -260,7 +262,7 @@ export default function CircoloPage() {
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <Zap className="w-3.5 h-3.5 text-white/70" />
                   <p className="font-display text-2xl font-bold tabular-nums text-white">
-                    {formatNumber(stats.total_xp)}
+                    {formatNumber(stats.total_xp, locale)}
                   </p>
                 </div>
                 <p className="text-sm font-medium text-white/90">
@@ -271,7 +273,7 @@ export default function CircoloPage() {
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <TrendingUp className="w-3.5 h-3.5 text-white/70" />
                   <p className="font-display text-2xl font-bold tabular-nums text-white">
-                    {formatNumber(stats.avg_xp)}
+                    {formatNumber(stats.avg_xp, locale)}
                   </p>
                 </div>
                 <p className="text-sm font-medium text-white/90">
@@ -411,14 +413,14 @@ export default function CircoloPage() {
                               : member.display_name}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Lv.{pl.level} &middot; {pl.name}
+                            {t("Lv.{n} · {m}", { n: pl.level, m: pl.name })}
                           </p>
                         </div>
 
                         {/* XP */}
                         <div className="text-right">
                           <p className="font-bold text-sm text-foreground">
-                            {formatNumber(member.xp)}
+                            {formatNumber(member.xp, locale)}
                           </p>
                           <p className="text-xs text-muted-foreground">XP</p>
                         </div>

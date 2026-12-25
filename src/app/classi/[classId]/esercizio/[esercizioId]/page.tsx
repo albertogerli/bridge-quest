@@ -211,7 +211,7 @@ export default function EsercizioPage({
       <Briciole
         percorso={[
           { etichetta: "Le mie classi", href: "/classi" },
-          { etichetta: "La classe", href: `/classi/${classId}` },
+          { etichetta: t("La classe"), href: `/classi/${classId}` },
           ...(assignmentId ? [{ etichetta: t("Gli esercizi"), href: alCompito }] : []),
           { etichetta: esercizio.titolo },
         ]}
@@ -253,10 +253,10 @@ export default function EsercizioPage({
           {esercizio.contract && (
             <>
               {t("Contratto")} <strong>{contrattoLeggibile(esercizio.contract)}</strong>
-              {esercizio.declarer && ` di ${NOME[esercizio.declarer]}`} ·{" "}
+              {esercizio.declarer && ` ${t("di {n}", { n: t(NOME[esercizio.declarer]) })}`} ·{" "}
             </>
           )}
-          {esercizio.played.length} carte già giocate
+          {t("{n} carte già giocate", { n: esercizio.played.length })}
         </p>
       )}
 
@@ -264,8 +264,8 @@ export default function EsercizioPage({
       {figura && <FiguraDomanda figura={figura} />}
 
       {/* Una domanda a scelta può non avere una mano: allora non si disegna. */}
-      {mia.length > 0 && <ManoInChiaro carte={mia} etichetta={`La tua mano (${NOME[esercizio.posizione]})`} />}
-      {morto && <ManoInChiaro carte={morto} etichetta="Il morto" />}
+      {mia.length > 0 && <ManoInChiaro carte={mia} etichetta={t("La tua mano ({n})", { n: t(NOME[esercizio.posizione]) })} />}
+      {morto && <ManoInChiaro carte={morto} etichetta={t("Il morto")} />}
 
       {!dato && esercizio.consegna === "scelta" && (esercizio.opzioni?.length ?? 0) > 0 ? (
         /*
@@ -298,10 +298,10 @@ export default function EsercizioPage({
             onKeyDown={(e) => e.key === "Enter" && testoRisposta.trim() && void rispondi()}
             placeholder={
               esercizio.consegna === "dichiara"
-                ? "La tua dichiarazione, es. 3SA"
+                ? t("La tua dichiarazione, es. 3SA")
                 : esercizio.consegna === "carta"
-                  ? "La carta che giochi, es. ♠A"
-                  : "Come pianifichi il gioco"
+                  ? t("La carta che giochi, es. ♠A")
+                  : t("Come pianifichi il gioco")
             }
             className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm"
           />
@@ -337,15 +337,15 @@ export default function EsercizioPage({
             <div>
               <p className="font-bold">
                 {dato.risposte.length === 0
-                  ? "Risposta registrata"
+                  ? t("Risposta registrata")
                   : dato.giusta
-                    ? "Giusto"
-                    : "Non era questa"}
+                    ? t("Giusto")
+                    : t("Non era questa")}
               </p>
               {/* Nelle domande a scelta la giusta si vede già fra le opzioni qui sotto. */}
               {!dato.giusta && dato.risposte.length > 0 && esercizio.consegna !== "scelta" && (
                 <p className="text-sm text-muted-foreground">
-                  {dato.risposte.length === 1 ? "La risposta era" : "Andavano bene"}:{" "}
+                  {dato.risposte.length === 1 ? t("La risposta era") : t("Andavano bene")}:{" "}
                   {dato.risposte.join(", ")}
                 </p>
               )}

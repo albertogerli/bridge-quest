@@ -1,12 +1,13 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSerieCasuale } from "@/hooks/use-serie-casuale";
 import Link from "@/components/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { CaricaSet, perIlTavolo } from "@/components/istruttori/carica-set";
 import { getSmazzataById } from "@/lib/catalog";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -83,7 +84,9 @@ export default function TavoloPage() {
 }
 
 function Tavolo() {
+  const locale = useLocale();
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { user, loading } = useSharedAuth();
   const params = useSearchParams();
 
@@ -166,8 +169,8 @@ function Tavolo() {
   const elenco = useMemo(
     () =>
       setCaricato?.mani ??
-      generate.map((h, i) => ({ hands: h, titolo: `${modello.label} — mano ${i + 1}`, contract: null, declarer: null })),
-    [setCaricato, generate, modello.label],
+      generate.map((h, i) => ({ hands: h, titolo: t("{n} — mano {m}", { n: t(modello.label), m: i + 1 }), contract: null, declarer: null })),
+    [setCaricato, generate, modello.label, t],
   );
   const mani = useMemo(() => elenco.map((e) => e.hands), [elenco]);
 
@@ -397,7 +400,7 @@ function Tavolo() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Riservato agli insegnanti.{" "}
+          {t("Riservato agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/tavolo" className="underline">{t("Accedi")}</Link>.
         </p>
       </div>
@@ -466,15 +469,15 @@ function Tavolo() {
     try {
       const viste = await maniViste(tableId);
       if (viste.length === 0) {
-        setAssegnato("Non hai ancora mostrato nessuna mano.");
+        setAssegnato(t("Non hai ancora mostrato nessuna mano."));
         return;
       }
-      const oggi = new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+      const oggi = new Date().toLocaleDateString(locale, { day: "numeric", month: "long" });
       const smazzate = viste.map((m, i) => ({
         id: `lezione-${tableId.slice(0, 8)}-${i}`,
         lesson: 0,
         board: i + 1,
-        title: m.titolo ?? `Mano ${i + 1}`,
+        title: m.titolo ?? t("Mano {n}", { n: i + 1 }),
         contract: m.contract ?? "3SA",
         declarer: (m.declarer ?? "south") as Position,
         openingLead: m.hands.west?.[0] ?? m.hands.north[0],
@@ -483,15 +486,15 @@ function Tavolo() {
       }));
       await createAssignment({
         classId,
-        title: `Le mani della lezione del ${oggi}`,
+        title: t("Le mani della lezione del {n}", { n: oggi }),
         smazzataIds: smazzate.map((s) => s.id),
         customHands: smazzate,
-        instructorNote: "Le mani che abbiamo visto insieme. Rigiocale quante volte vuoi.",
+        instructorNote: t("Le mani che abbiamo visto insieme. Rigiocale quante volte vuoi."),
       });
-      setAssegnato(`Assegnate ${smazzate.length} mani a tutta la classe.`);
+      setAssegnato(t("Assegnate {n} mani a tutta la classe.", { n: smazzate.length }));
     } catch (err) {
       reportError("tavolo:assegna-oggi", err);
-      setAssegnato("Non sono riuscito ad assegnarle.");
+      setAssegnato(t("Non sono riuscito ad assegnarle."));
     } finally {
       setAssegnando(false);
     }
@@ -584,8 +587,8 @@ function Tavolo() {
             onChange={(e) => setModelloId(e.target.value)}
             className="h-11 px-3 rounded-xl border border-border bg-card text-sm"
           >
-            {DEAL_TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
+            {DEAL_TEMPLATES.map((m) => (
+              <option key={m.id} value={m.id}>{t(m.label)}</option>
             ))}
           </select>
         </div>
@@ -677,17 +680,17 @@ function Tavolo() {
             {allievi.map((a) => (
               <div key={a.student_id} className="flex items-center gap-2">
                 <span className="text-sm min-w-0 flex-1 truncate">
-                  {a.display_name || "Allievo"}
+                  {a.display_name || t("Allievo")}
                 </span>
                 <select
-                  aria-label={`Posto di ${a.display_name || "allievo"}`}
+                  aria-label={t("Posto di {n}", { n: a.display_name || t("allievo") })}
                   value={postoDi[a.student_id] ?? ""}
                   onChange={(e) => assegnaPosto(a.student_id, e.target.value)}
                   className="h-9 px-2 rounded-lg border border-border bg-card text-xs"
                 >
-                  <option value="">nessun posto</option>
+                  <option value="">{t("nessun posto")}</option>
                   {SEATS.map((s) => (
-                    <option key={s.key} value={s.key}>{s.label}</option>
+                    <option key={s.key} value={s.key}>{t(s.label)}</option>
                   ))}
                 </select>
               </div>
@@ -837,7 +840,7 @@ function Tavolo() {
             className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
           >
             {CONTRATTI.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>{contrattoLeggibile(c)}</option>
             ))}
           </select>
           <span className="text-sm text-muted-foreground">{t("giocato da")}</span>
@@ -848,12 +851,12 @@ function Tavolo() {
             className="rounded-md border border-border bg-background px-2 py-1.5 text-sm"
           >
             {SEATS.map((s) => (
-              <option key={s.key} value={s.key}>{s.label}</option>
+              <option key={s.key} value={s.key}>{t(s.label)}</option>
             ))}
           </select>
           {gioco && (
             <span className="text-xs text-muted-foreground">
-              {t("Tocca a")} {SEATS.find((s) => s.key === gioco.turno)?.label}
+              {t("Tocca a")} {t(SEATS.find((s) => s.key === gioco.turno)?.label ?? "")}
             </span>
           )}
         </div>

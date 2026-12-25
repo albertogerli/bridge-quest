@@ -107,7 +107,7 @@ export function PannelloMano({ prese, presaInCorso, licita, intestazione, soloUl
                         {g ? (
                           <span className={`${primo ? "underline decoration-muted-foreground/50 underline-offset-4" : ""}`}>
                             {g.card.rank}
-                            <span style={{ color: `var(--seme-${g.card.suit})` }}><SegnoSeme seme={g.card.suit} className="ml-px inline-block size-[0.85em] align-[-0.06em]" /><span className="sr-only">{suitAriaLabel(g.card.suit)}</span></span>
+                            <span style={{ color: `var(--seme-${g.card.suit})` }}><SegnoSeme seme={g.card.suit} className="ml-px inline-block size-[0.85em] align-[-0.06em]" /><span className="sr-only">{suitAriaLabel(g.card.suit, t)}</span></span>
                           </span>
                         ) : (
                           <span className="text-muted-foreground/50">·</span>

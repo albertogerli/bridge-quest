@@ -92,7 +92,8 @@ function analyzePlay(
   declarer: string,
   trickNumber: number,
   /** Le carte che il giocatore aveva in mano prima di giocare questa. */
-  inMano: Card[]
+  inMano: Card[],
+  t: ReturnType<typeof useT>
 ): PlayAnalysis {
   const { player, card } = play;
   const leadSuit = trickCards[0].card.suit;
@@ -106,7 +107,7 @@ function analyzePlay(
       player,
       card,
       grade: "good",
-      commentary: `Carta obbligata: l'unica a ${SUIT_SYMBOLS[leadSuit]}`,
+      commentary: t("Carta obbligata: l'unica a {n}", { n: SUIT_SYMBOLS[leadSuit] }),
     };
   }
   // Senza carte nel seme: un taglio o uno scarto, non «alta» o «bassa».
@@ -119,8 +120,8 @@ function analyzePlay(
       card,
       grade: "good",
       commentary: taglio
-        ? `Taglio con ${card.rank}${SUIT_SYMBOLS[card.suit]}`
-        : `Scarto ${card.rank}${SUIT_SYMBOLS[card.suit]}: niente ${SUIT_SYMBOLS[leadSuit]} in mano`,
+        ? t("Taglio con {n}", { n: `${card.rank}${SUIT_SYMBOLS[card.suit]}` })
+        : t("Scarto {n}: niente {m} in mano", { n: `${card.rank}${SUIT_SYMBOLS[card.suit]}`, m: SUIT_SYMBOLS[leadSuit] }),
     };
   }
   const isLeader = playIndex === 0;
@@ -135,13 +136,13 @@ function analyzePlay(
   if (trickNumber === 0 && isLeader) {
     if (hasSequence(card, inMano)) {
       grade = "good";
-      commentary = `Ottima uscita dalla sequenza con ${card.rank}${SUIT_SYMBOLS[card.suit]}`;
+      commentary = t("Ottima uscita dalla sequenza con {n}", { n: `${card.rank}${SUIT_SYMBOLS[card.suit]}` });
     } else if (isHonor(card) && card.rank !== "A") {
       grade = "questionable";
-      commentary = `Uscita rischiosa da onore. Forse meglio da un seme più sicuro`;
+      commentary = t("Uscita rischiosa da onore. Forse meglio da un seme più sicuro");
     } else {
       grade = "good";
-      commentary = `Uscita standard dal ${SUIT_SYMBOLS[card.suit]}`;
+      commentary = t("Uscita standard dal {n}", { n: SUIT_SYMBOLS[card.suit] });
     }
     return { trickNumber, playNumber: playIndex, player, card, grade, commentary };
   }
@@ -153,16 +154,16 @@ function analyzePlay(
 
     if (isHonor(leaderCard) && isHonor(card) && card.suit === leaderCard.suit && cardValue(card) > cardValue(leaderCard)) {
       grade = "good";
-      commentary = `Giusto coprire l'onore con l'onore`;
+      commentary = t("Giusto coprire l'onore con l'onore");
     } else if (isHonor(leaderCard) && !isHonor(card)) {
       grade = "good";
-      commentary = `Bene giocare basso in seconda posizione`;
+      commentary = t("Bene giocare basso in seconda posizione");
     } else if (playedLow) {
       grade = "good";
-      commentary = `Corretto: secondo di mano gioca basso`;
+      commentary = t("Corretto: secondo di mano gioca basso");
     } else {
       grade = "questionable";
-      commentary = `In seconda posizione meglio giocare basso`;
+      commentary = t("In seconda posizione meglio giocare basso");
     }
     return { trickNumber, playNumber: playIndex, player, card, grade, commentary };
   }
@@ -178,19 +179,19 @@ function analyzePlay(
 
     if (partnerLeading && cardValue(card) <= 9) {
       grade = "good";
-      commentary = `Bene giocare basso quando il compagno è già in presa`;
+      commentary = t("Bene giocare basso quando il compagno è già in presa");
     } else if (!partnerLeading && isHonor(card) && cardValue(card) > highestPlayed) {
       grade = "good";
-      commentary = `Ottimo: terzo di mano gioca alto per cercare di prendere`;
+      commentary = t("Ottimo: terzo di mano gioca alto per cercare di prendere");
     } else if (!partnerLeading && cardValue(card) > highestPlayed) {
       grade = "good";
-      commentary = `Giusto superare con il ${card.rank}${SUIT_SYMBOLS[card.suit]}`;
+      commentary = t("Giusto superare con il {n}", { n: `${card.rank}${SUIT_SYMBOLS[card.suit]}` });
     } else if (!partnerLeading && cardValue(card) < highestPlayed) {
       grade = "questionable";
-      commentary = `Forse potevi giocare una carta più alta?`;
+      commentary = t("Forse potevi giocare una carta più alta?");
     } else {
       grade = "good";
-      commentary = `Giocata ragionevole in terza posizione`;
+      commentary = t("Giocata ragionevole in terza posizione");
     }
     return { trickNumber, playNumber: playIndex, player, card, grade, commentary };
   }
@@ -202,16 +203,16 @@ function analyzePlay(
 
     if (partnerWinning && cardValue(card) <= 9) {
       grade = "good";
-      commentary = `Corretto scartare basso con il compagno in presa`;
+      commentary = t("Corretto scartare basso con il compagno in presa");
     } else if (!partnerWinning && canWin(card, trickCards.slice(0, 3), trumpSuit)) {
       grade = "good";
-      commentary = `Bene prendere la presa in quarta posizione`;
+      commentary = t("Bene prendere la presa in quarta posizione");
     } else if (!partnerWinning && !canWin(card, trickCards.slice(0, 3), trumpSuit)) {
       grade = "good";
-      commentary = `Non puoi prendere, giocata obbligata`;
+      commentary = t("Non puoi prendere, giocata obbligata");
     } else {
       grade = "good";
-      commentary = `Giocata corretta`;
+      commentary = t("Giocata corretta");
     }
     return { trickNumber, playNumber: playIndex, player, card, grade, commentary };
   }
@@ -223,7 +224,7 @@ function analyzePlay(
     player,
     card,
     grade: "good",
-    commentary: "Giocata standard",
+    commentary: t("Giocata standard"),
   };
 }
 
@@ -332,7 +333,7 @@ export function HandAnalysisPanel({
         const mano = inMano[play.player] ?? [];
         if (mieiPosti.includes(play.player)) {
           results.push(
-            analyzePlay(play, trick.cards, playIdx, trumpSuit, declarer, trickIdx, mano)
+            analyzePlay(play, trick.cards, playIdx, trumpSuit, declarer, trickIdx, mano, t)
           );
         }
         inMano[play.player] = mano.filter(
@@ -341,7 +342,7 @@ export function HandAnalysisPanel({
       });
     });
     return results;
-  }, [tricks, hands, trumpSuit, declarer, mieiPosti]);
+  }, [tricks, hands, trumpSuit, declarer, mieiPosti, t]);
 
   const overallGrade = useMemo(() => {
     if (analyses.length === 0) return "N/A";
@@ -421,8 +422,7 @@ export function HandAnalysisPanel({
           <div>
             <h2 className="text-xl font-bold">{t("Analisi AI")}</h2>
             <p className="text-sm text-blue-100">
-              {contract.level}
-              {contract.suit} - {analyses.length} giocate analizzate
+              {t("{n}{m} - {k} giocate analizzate", { n: contract.level, m: contract.suit, k: analyses.length })}
             </p>
           </div>
           <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3">
@@ -468,7 +468,7 @@ export function HandAnalysisPanel({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-xs font-mono text-muted-foreground">
-                        Presa {analysis.trickNumber + 1}.{analysis.playNumber + 1}
+                        {t("Presa {n}.{m}", { n: analysis.trickNumber + 1, m: analysis.playNumber + 1 })}
                       </span>
                       <span className="text-xs font-semibold text-foreground/80 uppercase">
                         {analysis.player}

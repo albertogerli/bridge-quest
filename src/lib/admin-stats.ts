@@ -6,6 +6,7 @@
  * (`src/lib/admin-stats.test.ts`).
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 import {
   PROVINCE_TO_REGION,
   type AsdDistributionRow,
@@ -533,25 +534,30 @@ export function formatMinutes(m: number): string {
 }
 
 /** "Ultimo accesso" relativo a `now` (ms epoch). */
-export function formatLastLogin(val: string | null, now: number): string {
-  if (!val) return "Mai";
+export function formatLastLogin(
+  val: string | null,
+  now: number,
+  t: Traduttore = inItaliano,
+  locale: "it-IT" | "en-US" = "it-IT",
+): string {
+  if (!val) return t("Mai");
   const d = parseLogin(val);
   if (!d) return "—";
 
   if (!isFullTimestamp(val)) {
-    return d.toLocaleDateString("it-IT");
+    return d.toLocaleDateString(locale);
   }
 
   const diff = now - d.getTime();
   const mins = Math.floor(diff / 60000);
-  const time = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
-  if (mins < 1) return `Ora (${time})`;
-  if (mins < 60) return `${mins}m fa (${time})`;
+  if (mins < 1) return t("Ora ({ora})", { ora: time });
+  if (mins < 60) return t("{n}m fa ({ora})", { n: mins, ora: time });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h fa (${time})`;
+  if (hours < 24) return t("{n}h fa ({ora})", { n: hours, ora: time });
   const days = Math.floor(hours / 24);
-  return `${days}g fa (${time})`;
+  return t("{n}g fa ({ora})", { n: days, ora: time });
 }
 
 /** Contenuto del CSV di export utenti (header + righe). */

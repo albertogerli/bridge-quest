@@ -243,7 +243,7 @@ export function GiornaleMano({
               ))}
               {pos.presaCorrente.length === 0 && (
                 <span className="text-xs text-muted-foreground">
-                  {t("Prese")} NS {pos.preseNS} · EO {pos.preseEO}
+                  {t("{n} NS {m} · EO {k}", { n: t("Prese"), m: pos.preseNS, k: pos.preseEO })}
                 </span>
               )}
             </div>

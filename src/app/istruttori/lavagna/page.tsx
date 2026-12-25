@@ -22,7 +22,7 @@ import { PulsanteSegnalazione } from "@/components/pulsante-segnalazione";
 import { SalvaEsercizio } from "@/components/istruttori/salva-esercizio";
 import { useT } from "@/contexts/traduzioni-provider";
 import { Gettone } from "@/components/tre/gettone";
-import { contrattoLeggibile } from "@/lib/contratto-leggibile";
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 
 const SUITS: Suit[] = ["spade", "heart", "diamond", "club"];
 const RANK_ORDER = ["A", "K", "Q", "J", "10", "9", "8", "7", "6", "5", "4", "3", "2"];
@@ -70,6 +70,7 @@ export default function LavagnaPage() {
 
 function Lavagna() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const { user, loading } = useSharedAuth();
   const params = useSearchParams();
   const compitoId = params.get("compito");
@@ -96,20 +97,20 @@ function Lavagna() {
         const mani = (a.custom_hands ?? []).map(
           (s: Smazzata): Mano => ({
             hands: s.hands,
-            titolo: s.title,
-            soluzione: `${contrattoLeggibile(s.contract)} — dichiara ${nomePosto(s.declarer)}`,
+            titolo: t(s.title),
+            soluzione: t("{n} — dichiara {m}", { n: contrattoLeggibile(s.contract), m: nomePosto(s.declarer) }),
           })
         );
         setDaCompito(mani);
       })
       .catch((err) => reportError("lavagna:compito", err));
-  }, [compitoId]);
+  }, [compitoId, t, contrattoLeggibile]);
 
   const generate = useMemo<Mano[]>(() => {
     const modello = DEAL_TEMPLATES.find((t) => t.id === modelloId) ?? DEAL_TEMPLATES[0];
     const { deals } = generateDeals(modello.constraints, { count: 8, seed });
-    return deals.map((d, i) => ({ hands: d, titolo: `${modello.label} — mano ${i + 1}` }));
-  }, [modelloId, seed]);
+    return deals.map((d, i) => ({ hands: d, titolo: t("{n} — mano {m}", { n: t(modello.label), m: i + 1 }) }));
+  }, [modelloId, seed, t]);
 
   const mani = daCompito && daCompito.length > 0 ? daCompito : generate;
   const mano = mani[Math.min(indice, mani.length - 1)];
@@ -154,7 +155,7 @@ function Lavagna() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Riservato agli insegnanti.{" "}
+          {t("Riservato agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/lavagna" className="underline">{t("Accedi")}</Link>.
         </p>
       </div>
@@ -178,8 +179,8 @@ function Lavagna() {
               onChange={(e) => { setModelloId(e.target.value); setIndice(0); setScoperti(new Set()); }}
               className="h-10 px-3 rounded-lg border border-border bg-card text-sm"
             >
-              {DEAL_TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
+              {DEAL_TEMPLATES.map((m) => (
+                <option key={m.id} value={m.id}>{t(m.label)}</option>
               ))}
             </select>
             <Button variant="outline" onClick={() => { setSeed((s) => s + 1); setIndice(0); setScoperti(new Set()); }}>
@@ -318,7 +319,7 @@ function Casella({
       <div className="flex items-baseline justify-between mb-2">
         <span className="text-lg font-bold">{etichetta}</span>
         {visibile && (
-          <span className="text-sm text-muted-foreground">{handHcp(cards)} PO</span>
+          <span className="text-sm text-muted-foreground">{t("{n} PO", { n: handHcp(cards) })}</span>
         )}
       </div>
 

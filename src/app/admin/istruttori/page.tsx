@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState, useCallback } from "react";
 import Link from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ const FILTERS: { value: InstructorRequestStatus | "all"; label: string }[] = [
 ];
 
 export default function AdminInstructorRequestsPage() {
+  const locale = useLocale();
   const t = useT();
   const { profile, loading: authLoading } = useSharedAuth();
   const isAdmin = profile?.role === "admin";
@@ -47,11 +49,11 @@ export default function AdminInstructorRequestsPage() {
       const data = await listInstructorRequests(filter === "all" ? undefined : filter);
       setRows(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Errore nel caricamento");
+      setError(err instanceof Error ? err.message : t("Errore nel caricamento"));
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, t]);
 
   useEffect(() => {
     if (isAdmin) void load();
@@ -77,7 +79,7 @@ export default function AdminInstructorRequestsPage() {
       });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Azione non riuscita");
+      setError(err instanceof Error ? err.message : t("Azione non riuscita"));
     } finally {
       setActingId(null);
     }
@@ -88,7 +90,7 @@ export default function AdminInstructorRequestsPage() {
       <div className="mx-auto max-w-6xl px-4 py-16 text-center">
         <p className="text-sm text-muted-foreground">{t("Accesso riservato all’amministratore.")}</p>
         <Link href="/" className="mt-4 inline-block text-sm text-primary hover:underline">
-          ← Home
+          {t("← Home")}
         </Link>
       </div>
     );
@@ -118,12 +120,12 @@ export default function AdminInstructorRequestsPage() {
                 : "bg-muted text-muted-foreground hover:bg-muted/70"
             }`}
           >
-            {f.label}
+            {t(f.label)}
           </button>
         ))}
       </div>
 
-      {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
+      {error && <p className="mb-4 text-sm text-destructive">{t(error)}</p>}
 
       {loading || authLoading ? (
         <div className="flex justify-center py-12">
@@ -139,7 +141,7 @@ export default function AdminInstructorRequestsPage() {
             <Card key={r.id}>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-lg">{r.display_name ?? "Utente"}</CardTitle>
+                  <CardTitle className="text-lg">{r.display_name ?? t("Utente")}</CardTitle>
                   <StatusBadge status={r.status} />
                 </div>
                 <p className="text-sm text-muted-foreground">{r.email}</p>
@@ -154,7 +156,7 @@ export default function AdminInstructorRequestsPage() {
                   <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm">{r.message}</p>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Inviata il {new Date(r.created_at).toLocaleString("it-IT")}
+                  {t("Inviata il {n}", { n: new Date(r.created_at).toLocaleString(locale) })}
                 </p>
 
                 {/* Message sent to the applicant (already reviewed) */}
@@ -179,7 +181,7 @@ export default function AdminInstructorRequestsPage() {
                         onClick={() => act(r.id, true)}
                         disabled={actingId === r.id}
                       >
-                        ✓ Approva
+                        {t("✓ Approva")}
                       </Button>
                       <Button
                         size="sm"

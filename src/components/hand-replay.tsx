@@ -134,7 +134,7 @@ export function HandReplay({ hands, tricks, onTrickChange }: HandReplayProps) {
         className={`${sizeClass} bg-white border border-gray-300 rounded shadow-sm flex flex-col items-center justify-center`}
         style={{ color: SUIT_COLORS[card.suit] }}
         role="img"
-        aria-label={cardAriaLabel(card)}
+        aria-label={cardAriaLabel(card, t)}
       >
         <div className="font-bold" aria-hidden="true">{card.rank}</div>
         <div className="text-base leading-none" aria-hidden="true">{SUIT_SYMBOLS[card.suit]}</div>
@@ -158,7 +158,7 @@ export function HandReplay({ hands, tricks, onTrickChange }: HandReplayProps) {
             <div key={i}>{renderCard(card, "small")}</div>
           ))}
         </div>
-        <div className="text-xs text-gray-500">{cards.length} carte</div>
+        <div className="text-xs text-gray-500">{t("{n} carte", { n: cards.length })}</div>
       </div>
     );
   };
@@ -244,7 +244,7 @@ export function HandReplay({ hands, tricks, onTrickChange }: HandReplayProps) {
           <button
             onClick={togglePlay}
             className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-            title={isPlaying ? "Pausa" : "Riproduci"}
+            title={isPlaying ? t("Pausa") : t("Riproduci")}
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
@@ -260,7 +260,7 @@ export function HandReplay({ hands, tricks, onTrickChange }: HandReplayProps) {
 
         <div className="flex-1">
           <div className="text-xs text-gray-500 mb-1">
-            Carta {currentPlay + 1} di {totalPlays}
+            {t("Carta {n} di {m}", { n: currentPlay + 1, m: totalPlays })}
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div

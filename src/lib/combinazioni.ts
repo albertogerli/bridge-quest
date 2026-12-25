@@ -102,6 +102,8 @@ export function lunghezze(hands: Record<Position, Card[]>): number[] {
 export interface ProblemaPosizione {
   campo: "lunghezza" | "doppioni" | "vuota";
   messaggio: string;
+  /** Quello che va al posto di `{n}` nel messaggio. */
+  valore?: string | number;
 }
 
 /**
@@ -123,7 +125,8 @@ export function problemiDi(hands: Record<Position, Card[]>): ProblemaPosizione[]
   if (new Set(l).size > 1) {
     problemi.push({
       campo: "lunghezza",
-      messaggio: `Ogni posto deve avere lo stesso numero di carte: adesso sono ${l.join(", ")}.`,
+      messaggio: "Ogni posto deve avere lo stesso numero di carte: adesso sono {n}.",
+      valore: l.join(", "),
     });
   }
 
@@ -139,7 +142,8 @@ export function problemiDi(hands: Record<Position, Card[]>): ProblemaPosizione[]
   if (doppie.length > 0) {
     problemi.push({
       campo: "doppioni",
-      messaggio: `Queste carte compaiono in più di una mano: ${doppie.length}.`,
+      messaggio: "Queste carte compaiono in più di una mano: {n}.",
+      valore: doppie.length,
     });
   }
 

@@ -167,7 +167,7 @@ function Dispensa() {
             // Il numero, non il titolo: otto mani «Vincenti e affrancabili» di
             // fila non si distinguono, e l'insegnante cerca la smazzata del
             // pacchetto, «E1 S3» (Trevissoi, 03/11/2026).
-            titolo: [`Mano ${i + 1}`, siglaSmazzata(s.lesson, s.board)].filter(Boolean).join(" · "),
+            titolo: [t("Mano {n}", { n: i + 1 }), siglaSmazzata(s.lesson, s.board)].filter(Boolean).join(" · "),
             contratto: s.contract,
             dichiarante: s.declarer,
             licita: s.bidding ?? null,
@@ -186,25 +186,22 @@ function Dispensa() {
     return () => {
       vivo = false;
     };
-  }, [compitoId]);
+  }, [compitoId, t]);
 
   const salvato = modelli.find((m) => m.id === modelloId);
   const fisso = DEAL_TEMPLATES.find((d) => `fisso:${d.id}` === modelloId) ?? DEAL_TEMPLATES[0];
-  const modello = salvato
-    ? { label: salvato.nome, description: salvato.descrizione ?? "", constraints: salvato.vincoli }
-    : { label: fisso.label, description: fisso.description, constraints: fisso.constraints };
+  const nomeModello = t(salvato ? salvato.nome : fisso.label);
+  const descrizioneModello = t((salvato ? salvato.descrizione : fisso.description) ?? "");
 
   // I vincoli sono l'oggetto del modello (stabile fra un render e l'altro):
-  // dipendere da `modello`, che si ricrea a ogni render, rigenererebbe le mani
+  // dipendere da un oggetto ricreato a ogni render rigenererebbe le mani
   // a ogni tasto premuto.
-  const vincoli = modello.constraints;
-  const generate = useMemo<Foglio[]>(() => {
-    const { deals } = generateDeals(vincoli, { count: quante, seed });
-    return deals.map((d, i) => ({ hands: d, titolo: `Mano ${i + 1}` }));
-  }, [vincoli, seed, quante]);
+  const vincoli = salvato ? salvato.vincoli : fisso.constraints;
+  const distribuite = useMemo(() => generateDeals(vincoli, { count: quante, seed }).deals, [vincoli, seed, quante]);
+  const generate: Foglio[] = distribuite.map((d, i) => ({ hands: d, titolo: t("Mano {n}", { n: i + 1 }) }));
 
   const fogli = daCompito && daCompito.length > 0 ? daCompito : generate;
-  const titolo = titoloCompito || modello.label;
+  const titolo = titoloCompito || nomeModello;
   const conSoluzioni = fogli.some((f) => f.contratto);
 
   if (loading) return null;
@@ -212,7 +209,7 @@ function Dispensa() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Riservato agli insegnanti.{" "}
+          {t("Riservato agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/dispensa" className="underline">{t("Accedi")}</Link>.
         </p>
       </div>
@@ -255,13 +252,13 @@ function Dispensa() {
                   {modelli.some((m) => !m.ufficiale) && (
                     <optgroup label={t("I tuoi modelli e quelli condivisi")}>
                       {modelli.filter((m) => !m.ufficiale).map((m) => (
-                        <option key={m.id} value={m.id}>{m.nome}</option>
+                        <option key={m.id} value={m.id}>{t(m.nome)}</option>
                       ))}
                     </optgroup>
                   )}
                   <optgroup label={t("Licita")}>
                     {DEAL_TEMPLATES.map((d) => (
-                      <option key={d.id} value={`fisso:${d.id}`}>{d.label}</option>
+                      <option key={d.id} value={`fisso:${d.id}`}>{t(d.label)}</option>
                     ))}
                   </optgroup>
                 </select>
@@ -322,10 +319,10 @@ function Dispensa() {
         <header className="mb-6">
           <h2 className="text-xl font-bold">{titolo}</h2>
           {!compitoId && (
-            <p className="text-sm text-muted-foreground print:text-black">{modello.description}</p>
+            <p className="text-sm text-muted-foreground print:text-black">{descrizioneModello}</p>
           )}
           <p className="text-xs text-muted-foreground print:text-black mt-1">
-            BridgeLab — FIGB · {fogli.length} {fogli.length === 1 ? "mano" : "mani"}
+            BridgeLab — FIGB · {fogli.length} {fogli.length === 1 ? t("mano") : t("mani")}
             {parte === "soluzioni" && ` · ${t("soluzioni")}`}
           </p>
         </header>
@@ -419,7 +416,7 @@ function Dispensa() {
                 <li key={i}>
                   <strong>{f.titolo}:</strong>{" "}
                   {f.contratto
-                    ? `${f.contratto} — dichiara ${f.dichiarante ? NOME[f.dichiarante] : "—"}`
+                    ? t("{n} — dichiara {m}", { n: f.contratto, m: f.dichiarante ? NOME[f.dichiarante] : "—" })
                     : "—"}
                   {/* Come ci si arriva: il contratto da solo non dice niente
                       a chi deve spiegare la mano in aula. */}
@@ -462,10 +459,11 @@ function Diagramma({ hands }: { hands: Record<Position, Card[]> }) {
 }
 
 function ManoStampa({ cards, etichetta }: { cards: Card[]; etichetta: string }) {
+  const t = useT();
   return (
     <div className="min-w-0">
       <p className="font-sans font-bold text-xs text-muted-foreground print:text-black">
-        {etichetta} <span className="font-normal">{handHcp(cards)} PO</span>
+        {etichetta} <span className="font-normal">{t("{n} PO", { n: handHcp(cards) })}</span>
       </p>
       {SUITS.map((suit) => (
         <p key={suit} className="whitespace-nowrap">

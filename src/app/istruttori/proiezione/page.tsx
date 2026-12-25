@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useEffect, useRef, useState } from "react";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { PannelloDivisioni } from "@/components/bridge/pannello-divisioni";
@@ -46,6 +47,7 @@ const NOME: Record<Position, string> = {
  */
 export default function ProiezionePage() {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const [stato, setStato] = useState<StatoProiezione | null>(null);
   const [vivo, setVivo] = useState(true);
   const ultimoBattito = useRef<number>(0);
@@ -118,7 +120,7 @@ export default function ProiezionePage() {
           role="status"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
-          riconnessione
+          {t("riconnessione")}
         </span>
       )}
 
@@ -140,10 +142,10 @@ export default function ProiezionePage() {
         <div className="flex flex-col items-center justify-center gap-4">
           {stato.contratto && (
             <p className="text-center text-4xl font-bold">
-              {stato.contratto}
+              {contrattoLeggibile(stato.contratto)}
               {stato.dichiarante && (
                 <span className="block text-xl font-normal text-white/60">
-                  dichiara {NOME[stato.dichiarante]}
+                  {t("dichiara {n}", { n: t(NOME[stato.dichiarante]) })}
                 </span>
               )}
             </p>
@@ -155,7 +157,7 @@ export default function ProiezionePage() {
           )}
           {stato.giocate.length > 0 && (
             <p className="text-center text-lg text-white/70">
-              {stato.giocate.length} {stato.giocate.length === 1 ? "carta giocata" : "carte giocate"}
+              {stato.giocate.length} {stato.giocate.length === 1 ? t("carta giocata") : t("carte giocate")}
             </p>
           )}
         </div>
@@ -203,6 +205,7 @@ function ManoProiettata({
   presente: boolean;
   condivisa?: boolean;
 }) {
+  const t = useT();
   if (!presente) return <div />;
 
   return (
@@ -214,10 +217,10 @@ function ManoProiettata({
       }
     >
       <p className="mb-3 text-center text-lg font-bold uppercase tracking-[0.2em] text-white/50">
-        {NOME[posizione]}
+        {t(NOME[posizione])}
       </p>
       {!carte ? (
-        <p className="py-6 text-center text-2xl text-white/25">coperta</p>
+        <p className="py-6 text-center text-2xl text-white/25">{t("coperta")}</p>
       ) : (
         <div className="space-y-1.5">
           {SEMI.map((seme) => {

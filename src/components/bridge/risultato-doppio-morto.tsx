@@ -1,5 +1,6 @@
 "use client";
 
+import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useEffect, useState } from "react";
 import type { Card, Position } from "@/lib/bridge-engine";
 import { calcTableAndPar, type DdsTable, type ParResult } from "@/lib/dds-table";
@@ -43,6 +44,7 @@ export function RisultatoDoppioMorto({
   conStelle?: boolean;
 }) {
   const t = useT();
+  const contrattoLeggibile = useContrattoLeggibile();
   const [dati, setDati] = useState<{ table: DdsTable; par: ParResult } | null>(null);
   const firma = JSON.stringify(mani) + dealer + vulnerability;
 
@@ -64,7 +66,7 @@ export function RisultatoDoppioMorto({
   } else {
     const scarto = e.prese - (e.level + 6);
     const segno = scarto === 0 ? "=" : scarto > 0 ? `+${scarto}` : `−${-scarto}`;
-    riga = `${e.contratto} ${segno} [${t(INIZIALE[e.declarer])}] · ${e.punteggio > 0 ? "+" : ""}${e.punteggio}`;
+    riga = `${contrattoLeggibile(e.contratto)} ${segno} [${t(INIZIALE[e.declarer])}] · ${e.punteggio > 0 ? "+" : ""}${e.punteggio}`;
   }
 
   return (

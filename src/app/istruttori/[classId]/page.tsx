@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useState, use } from "react";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { Briciole } from "@/components/briciole";
@@ -63,6 +64,7 @@ export default function ClassDetailPage({
 }: {
   params: Promise<{ classId: string }>;
 }) {
+  const locale = useLocale();
   const t = useT();
   const [scheda, setScheda] = useState("compiti");
   const { classId } = use(params);
@@ -230,7 +232,7 @@ export default function ClassDetailPage({
   useAlRitorno(() => void aggiornaSenzaSchermataDiCaricamento(), 30_000, detail !== null);
 
   async function handleRegenerate() {
-    if (!confirm("Rigenerare il codice invito? Quello attuale smetterà di funzionare.")) return;
+    if (!confirm(t("Rigenerare il codice invito? Quello attuale smetterà di funzionare."))) return;
     setBusy(true);
     try {
       await regenerateInviteCode(classId);
@@ -332,7 +334,7 @@ export default function ClassDetailPage({
   if (error || !detail) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-destructive">{error ?? "Classe non trovata"}</p>
+        <p className="text-sm text-destructive">{error ?? t("Classe non trovata")}</p>
       </div>
     );
   }
@@ -539,10 +541,10 @@ export default function ClassDetailPage({
                   {(m.display_name ?? "?").charAt(0)}
                 </div>
                 <span className="text-sm font-medium">
-                  {m.display_name ?? "Allievo senza nome"}
+                  {m.display_name ?? t("Allievo senza nome")}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  ha chiesto il {new Date(m.joined_at).toLocaleDateString("it-IT")}
+                  {t("ha chiesto il {n}", { n: new Date(m.joined_at).toLocaleDateString(locale) })}
                 </span>
                 <div className="ml-auto flex gap-2">
                   <Button size="sm" disabled={busy} onClick={() => void decidi(m.student_id, "approva")}>
@@ -565,7 +567,7 @@ export default function ClassDetailPage({
 
       {avviso && (
         <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {avviso}
+          {t(avviso)}
         </p>
       )}
 
@@ -634,9 +636,9 @@ export default function ClassDetailPage({
         {/* Al telefono le cinque schede non ci stanno: scorrono invece di
             spingere la pagina di lato (controllo del 28/09/2026). */}
         <TabsList className="max-w-full overflow-x-auto justify-start">
-          <TabsTrigger value="compiti">Compiti ({assignments.length})</TabsTrigger>
+          <TabsTrigger value="compiti">{t("Compiti ({n})", { n: assignments.length })}</TabsTrigger>
           <TabsTrigger value="lezioni">{t("Mani delle lezioni")}</TabsTrigger>
-          <TabsTrigger value="allievi">Allievi ({members.length})</TabsTrigger>
+          <TabsTrigger value="allievi">{t("Allievi ({n})", { n: members.length })}</TabsTrigger>
           <TabsTrigger value="classifica">{t("Classifica")}</TabsTrigger>
           <TabsTrigger value="chat">{t("Chat")}</TabsTrigger>
         </TabsList>
@@ -699,8 +701,8 @@ export default function ClassDetailPage({
                       <CardDescription>
                         {a.smazzata_ids.length === 0 && a.esercizio_ids.length > 0
                           ? t("{n} domande", { n: a.esercizio_ids.length })
-                          : `${a.smazzata_ids.length} ${a.smazzata_ids.length === 1 ? "mano" : "mani"}`}
-                        {a.due_date && ` · scadenza ${new Date(a.due_date).toLocaleDateString("it-IT")}`}
+                          : `${a.smazzata_ids.length} ${a.smazzata_ids.length === 1 ? t("mano") : t("mani")}`}
+                        {a.due_date && ` ${t("· scadenza {n}", { n: new Date(a.due_date).toLocaleDateString(locale) })}`}
                       </CardDescription>
                     </CardHeader>
                   </Card>
@@ -720,7 +722,7 @@ export default function ClassDetailPage({
                   nome: m.display_name ?? t("Allievo senza nome"),
                   classe: classRoom.name,
                   stato: m.status === "pending" ? t("in attesa") : t("iscritto"),
-                  iscrittoIl: new Date(m.joined_at).toLocaleDateString("it-IT"),
+                  iscrittoIl: new Date(m.joined_at).toLocaleDateString(locale),
                   note: m.turno ? t("Turno: {turno}", { turno: m.turno }) : undefined,
                   compitiSvolti: svolti.get(m.student_id) ?? 0,
                   compitiAssegnati: assignments.length,
@@ -932,7 +934,7 @@ export default function ClassDetailPage({
               />
               {scadenza && (
                 <Badge variant={scaduto ? "destructive" : "secondary"}>
-                  {scaduto ? "Scaduto" : `Valido fino al ${scadenza.toLocaleDateString("it-IT")}`}
+                  {scaduto ? t("Scaduto") : t("Valido fino al {n}", { n: scadenza.toLocaleDateString(locale) })}
                 </Badge>
               )}
               <span className="text-xs text-muted-foreground">
@@ -1089,8 +1091,8 @@ export default function ClassDetailPage({
               <span className="font-medium">{t("Telecamera al tavolo")}</span>
               <span className="block text-xs text-muted-foreground">
                 {classRoom.video_tavolo
-                  ? "Chi è seduto a un tavolo può accendere la propria telecamera e vedere i compagni di quel tavolo. Niente passa dai nostri server e niente viene registrato."
-                  : "Spenta. Accendendola, ogni allievo potrà decidere se farsi vedere dai compagni del suo tavolo — nessuno viene inquadrato senza toccare un pulsante."}
+                  ? t("Chi è seduto a un tavolo può accendere la propria telecamera e vedere i compagni di quel tavolo. Niente passa dai nostri server e niente viene registrato.")
+                  : t("Spenta. Accendendola, ogni allievo potrà decidere se farsi vedere dai compagni del suo tavolo — nessuno viene inquadrato senza toccare un pulsante.")}
               </span>
             </span>
           </label>
@@ -1103,7 +1105,7 @@ export default function ClassDetailPage({
               id="link-video"
               type="url"
               defaultValue={classRoom.link_video ?? ""}
-              placeholder="https://meet.google.com/… oppure Zoom"
+              placeholder={t("https://meet.google.com/… oppure Zoom")}
               disabled={busy}
               onBlur={(e) => {
                 const v = e.target.value.trim();

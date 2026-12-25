@@ -59,13 +59,13 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="text-3xl flex-shrink-0">{challenge.icon}</div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-lg truncate">{challenge.name}</h3>
+                <h3 className="font-bold text-lg truncate">{t(challenge.name)}</h3>
                 <div className="flex items-center gap-2 text-sm opacity-90">
-                  <span>{progress.played}/{progress.target} mani</span>
+                  <span>{t("{n}/{m} mani", { n: progress.played, m: progress.target })}</span>
                   <span>•</span>
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    <span>{timeRemaining.days}g {timeRemaining.hours}h</span>
+                    <span>{t("{n}g {m}h", { n: timeRemaining.days, m: timeRemaining.hours })}</span>
                   </div>
                 </div>
               </div>
@@ -104,8 +104,8 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
         <div className="flex items-start gap-4">
           <div className="text-5xl">{challenge.icon}</div>
           <div>
-            <h2 className="text-2xl font-bold mb-1">{challenge.name}</h2>
-            <p className="text-white/90 text-base">{challenge.description}</p>
+            <h2 className="text-2xl font-bold mb-1">{t(challenge.name)}</h2>
+            <p className="text-white/90 text-base">{t(challenge.description)}</p>
           </div>
         </div>
 
@@ -145,7 +145,7 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
             className="mt-3 bg-white/20 backdrop-blur-sm rounded-xl p-3 flex items-center gap-2"
           >
             <Trophy className="h-5 w-5 text-yellow-300" />
-            <span className="font-semibold">Sfida completata! Badge &quot;{challenge.badgeName}&quot; sbloccato!</span>
+            <span className="font-semibold">{t("Sfida completata! Badge \"{n}\" sbloccato!", { n: t(challenge.badgeName) })}</span>
           </motion.div>
         )}
       </div>
@@ -155,7 +155,7 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
         <div className="flex items-center gap-2 text-sm bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
           <Clock className="h-4 w-4" />
           <span>
-            Scade tra: {timeRemaining.days}g {timeRemaining.hours}h {timeRemaining.minutes}m
+            {t("Scade tra: {n}g {m}h {k}m", { n: timeRemaining.days, m: timeRemaining.hours, k: timeRemaining.minutes })}
           </span>
         </div>
 
@@ -165,7 +165,7 @@ export function WeeklyChallengeBanner({ compact = false }: WeeklyChallengeBanner
             whileTap={{ scale: 0.98 }}
             className="w-full bg-white text-gray-900 font-bold py-3 px-6 rounded-xl hover:shadow-lg transition-shadow"
           >
-            {progress.played === 0 ? "Inizia la Sfida" : progress.completed ? "Rivedi le Mani" : "Continua"}
+            {progress.played === 0 ? t("Inizia la Sfida") : progress.completed ? t("Rivedi le Mani") : t("Continua")}
           </motion.button>
         </Link>
       </div>

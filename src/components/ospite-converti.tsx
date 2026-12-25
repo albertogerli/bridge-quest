@@ -66,7 +66,7 @@ export function OspiteConverti() {
       setFatto(true);
     } catch (err) {
       segnalaSalvoRete("ospite:converti", err);
-      setErrore("Non riesco a salvarlo. Forse quell'indirizzo è già usato.");
+      setErrore(t("Non riesco a salvarlo. Forse quell'indirizzo è già usato."));
     } finally {
       setInCorso(false);
     }
@@ -113,7 +113,7 @@ export function OspiteConverti() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="la-tua@email.com"
+            placeholder={t("la-tua@email.com")}
             className="mb-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
           />
           <input
@@ -123,14 +123,14 @@ export function OspiteConverti() {
             placeholder={t("Una password")}
             className="mb-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
           />
-          {errore && <p className="mb-2 text-xs text-destructive">{errore}</p>}
+          {errore && <p className="mb-2 text-xs text-destructive">{t(errore)}</p>}
           <Button
             onClick={() => void converti()}
             disabled={inCorso || !email.includes("@") || password.length < 8}
             className="w-full"
             size="sm"
           >
-            {inCorso ? "Salvo…" : "Tieni tutto"}
+            {inCorso ? t("Salvo…") : t("Tieni tutto")}
           </Button>
           <p className="mt-2 text-xs text-muted-foreground">
             {t("Puoi anche non farlo: continui a giocare fino a fine lezione.")}

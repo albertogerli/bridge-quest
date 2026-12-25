@@ -1,10 +1,12 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import type { Stats } from "../_types";
 import { useT } from "@/contexts/traduzioni-provider";
 
 /** Classifica dei primi 10 utenti per XP. */
 export function TopUsersPanel({ stats }: { stats: Stats | null }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
@@ -19,11 +21,11 @@ export function TopUsersPanel({ stats }: { stats: Stats | null }) {
             </span>
             <div className="flex-1 min-w-0">
               <div className="text-sm font-semibold text-foreground truncate">
-                {u.display_name || "Anonimo"}
+                {u.display_name || t("Anonimo")}
               </div>
             </div>
             <span className="text-sm font-bold text-primary">
-              {u.xp.toLocaleString("it-IT")} XP
+              {u.xp.toLocaleString(locale)} XP
             </span>
           </div>
         ))}

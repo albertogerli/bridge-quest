@@ -182,7 +182,7 @@ export default function CombinazionePage() {
       <Briciole
         percorso={[
           { etichetta: "Le tue classi", href: "/istruttori" },
-          { etichetta: "Combinazioni" },
+          { etichetta: t("Combinazioni") },
         ]}
       />
       <TestataPagina compatta titolo={t("Combinazioni di carte")} sotto={t("Componi una posizione con poche carte per posto. Serve a mostrare una combinazione senza nasconderla dentro una smazzata intera. Anche un seme solo, con un numero di carte diverso per posto: quella è una figura, si proietta e si salva con un nome.")} gettone="combinazioni" fondo="cuori" className="mb-5" />
@@ -196,7 +196,7 @@ export default function CombinazionePage() {
               key={c.id}
               onClick={() => carica(c)}
               className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted/60"
-              title={c.descrizione}
+              title={t(c.descrizione)}
             >
               {t(c.nome)}
             </button>
@@ -229,10 +229,10 @@ export default function CombinazionePage() {
                 onChange={(e) => setAtout((e.target.value || null) as Suit | null)}
                 className="rounded-md border border-border bg-background px-2 py-1 text-sm"
               >
-                <option value="">senza</option>
+                <option value="">{t("senza")}</option>
                 {SEMI.map((s) => (
                   <option key={s} value={s}>
-                    {{ spade: "picche", heart: "cuori", diamond: "quadri", club: "fiori" }[s]}
+                    {t({ spade: "picche", heart: "cuori", diamond: "quadri", club: "fiori" }[s])}
                   </option>
                 ))}
               </select>
@@ -314,7 +314,7 @@ export default function CombinazionePage() {
                   </li>
                 ) : (
                   <li key={i} className="text-sm text-destructive">
-                    {p.messaggio}
+                    {t(p.messaggio, { n: p.valore ?? "" })}
                   </li>
                 ),
               )}
@@ -333,10 +333,10 @@ export default function CombinazionePage() {
                 hands={hands}
                 contract={contratto}
                 declarer="south"
-                titoloProposto={descrizione || "Combinazione"}
+                titoloProposto={descrizione || t("Combinazione")}
               />
             )}
-            {proiettabile && <ComandoProiezione mani={hands} titolo={descrizione || nomeFigura || "Combinazione"} />}
+            {proiettabile && <ComandoProiezione mani={hands} titolo={descrizione || nomeFigura || t("Combinazione")} />}
           </div>
 
           {proiettabile && (

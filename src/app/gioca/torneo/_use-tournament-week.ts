@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePlayableSmazzate } from "@/store/use-smazzate-store";
 import { useGameStore } from "@/store/use-game-store";
@@ -35,6 +36,7 @@ function getCurrentWeekNum(): number {
 // ─── Countdown to end of week ───────────────────────────────────────────────
 
 export function useWeekCountdown(weekNum: number) {
+  const t = useT();
   const [timeLeft, setTimeLeft] = useState("");
 
   useEffect(() => {
@@ -42,13 +44,13 @@ export function useWeekCountdown(weekNum: number) {
     const endMs = end.getTime() + 1; // end is last ms of week
 
     function calc() {
-      setTimeLeft(formatCountdown(endMs - Date.now()));
+      setTimeLeft(formatCountdown(endMs - Date.now(), t));
     }
 
     calc();
     const timer = setInterval(calc, 1000);
     return () => clearInterval(timer);
-  }, [weekNum]);
+  }, [weekNum, t]);
 
   return timeLeft;
 }

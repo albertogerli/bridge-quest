@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { Download, RefreshCw } from "lucide-react";
 import Link from "@/components/link";
 import { TestataPagina } from "@/components/testata-pagina";
@@ -18,8 +19,9 @@ export function AdminHeader({
   onExportCsv: () => void;
   onRefresh: () => void;
 }) {
+  const locale = useLocale();
   const t = useT();
-  const ora = lastUpdated?.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  const ora = lastUpdated?.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6">
       <TestataPagina

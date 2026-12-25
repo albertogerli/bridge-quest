@@ -335,12 +335,12 @@ function ActiveChallenge({
     if (!challengeCode) return;
     const link = `https://bridgelab.it/gioca/sfida-amico?id=${encodeURIComponent(challengeCode)}`;
     const myTricks = game.result?.tricksMade ?? 0;
-    const text = `Ti sfido a Bridge! Ho fatto ${myTricks} prese su ${tricksNeeded} necessarie. Riesci a fare meglio?\n${link}`;
+    const text = t("Ti sfido a Bridge! Ho fatto {n} prese su {m} necessarie. Riesci a fare meglio?\n{k}", { n: myTricks, m: tricksNeeded, k: link });
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "FIGB BridgeLab - Sfida un Amico",
+          title: t("FIGB BridgeLab - Sfida un Amico"),
           text,
         });
         return;
@@ -349,7 +349,7 @@ function ActiveChallenge({
       }
     }
     handleCopyLink();
-  }, [challengeCode, game.result, tricksNeeded, handleCopyLink]);
+  }, [challengeCode, game.result, tricksNeeded, handleCopyLink, t]);
 
   const esito = game.result;
   const mie = esito?.tricksMade ?? 0;
@@ -373,7 +373,7 @@ function ActiveChallenge({
       indietro={() => router.push("/gioca")}
       etichettaIndietro={t("Torna ai giochi")}
       occhiello={`${ricevuta ? t("Sfida Ricevuta") : t("Crea Sfida")} · ${t("Lezione")} ${getLessonDisplayNumber(smazzata.lesson)}`}
-      titolo={smazzata.title}
+      titolo={t(smazzata.title)}
       inizio={ricevuta ? t("Accetta la sfida") : t("Gioca la sfida")}
       prima={<ConsiglioPrima testo={commento} />}
       azioniFine={[
@@ -462,7 +462,7 @@ function PastChallenges() {
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-bold text-foreground">{t("Sfide Create")}</h3>
           <Badge variant="outline" className="text-xs font-bold text-muted-foreground border-border">
-            {challenges.length} sfide
+            {t("{n} sfide", { n: challenges.length })}
           </Badge>
         </div>
         <div className="space-y-2">
@@ -486,10 +486,10 @@ function PastChallenges() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-foreground truncate">
-                    {smz?.title ?? `Mano ${ch.smazzataId}`}
+                    {smz ? t(smz.title) : t("Mano {n}", { n: ch.smazzataId })}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {ch.myTricks}/{ch.tricksNeeded} prese {"\u00B7"} {dateStr}
+                    {t("{n}/{m} prese · {k}", { n: ch.myTricks, m: ch.tricksNeeded, k: dateStr })}
                   </p>
                 </div>
                 <CopyMiniButton challengeId={ch.id} />

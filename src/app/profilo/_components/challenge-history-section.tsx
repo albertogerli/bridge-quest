@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import Link from "@/components/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Swords } from "lucide-react";
@@ -21,6 +22,7 @@ export function ChallengeHistorySection({
   challengeStats: ChallengeStats | null;
   challengeHistory: ChallengeData[];
 }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <motion.div
@@ -41,8 +43,8 @@ export function ChallengeHistorySection({
             <p className="text-sm font-bold text-foreground">{t("Sfide IMP")}</p>
             <p className="text-xs text-muted-foreground">
               {challengeStats
-                ? `${challengeStats.played} sfide · ${challengeStats.won} vinte · ${challengeWinRate(challengeStats)}%`
-                : "Sfida un amico per iniziare"}
+                ? t("{n} sfide · {m} vinte · {k}%", { n: challengeStats.played, m: challengeStats.won, k: challengeWinRate(challengeStats) })
+                : t("Sfida un amico per iniziare")}
             </p>
           </div>
           <motion.svg
@@ -102,9 +104,9 @@ export function ChallengeHistorySection({
                           {!scored ? "…" : drawn ? "=" : won ? "W" : "L"}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-foreground truncate">vs {opponentName}</p>
+                          <p className="text-xs font-semibold text-foreground truncate">{t("vs {n}", { n: opponentName })}</p>
                           <p className="text-xs text-muted-foreground">
-                            {ch.board_count} mani · {ch.completed_at ? new Date(ch.completed_at).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : ""}
+                            {t("{n} mani · {m}", { n: ch.board_count, m: ch.completed_at ? new Date(ch.completed_at).toLocaleDateString(locale, { day: "numeric", month: "short" }) : "" })}
                           </p>
                         </div>
                         <div className="text-right shrink-0">

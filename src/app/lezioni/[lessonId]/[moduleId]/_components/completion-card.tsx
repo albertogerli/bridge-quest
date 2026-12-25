@@ -107,7 +107,7 @@ export function CompletionCard({
           {isLessonComplete ? <GraduationCap className="mx-auto size-14 text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> : <Trophy className="mx-auto size-14 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />}
         </motion.div>
         <h3 className="text-xl font-semibold text-emerald-dark dark:text-emerald-300">
-          {isLessonComplete ? "Lezione completata!" : "Modulo completato!"}
+          {isLessonComplete ? t("Lezione completata!") : t("Modulo completato!")}
         </h3>
 
         {/* Star rating based on performance */}
@@ -129,7 +129,7 @@ export function CompletionCard({
 
         {isLessonComplete && (
           <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-1">
-            Hai terminato tutti i moduli della Lezione {lessonNumber}!
+            {t("Hai terminato tutti i moduli della Lezione {n}!", { n: lessonNumber })}
           </p>
         )}
 
@@ -150,7 +150,7 @@ export function CompletionCard({
         <div className={`grid gap-3 mt-4 ${totalQuizzes > 0 && bestStreak >= 2 ? "grid-cols-3" : totalQuizzes > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
           <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3">
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{computeTotalModuleXp(xpEarned, xpReward)}</p>
-            <p className="text-sm font-bold text-amber-500 dark:text-amber-400/80 uppercase tracking-wider">{xpLabel} Totali</p>
+            <p className="text-sm font-bold text-amber-500 dark:text-amber-400/80 uppercase tracking-wider">{t("{n} Totali", { n: xpLabel })}</p>
           </div>
           {totalQuizzes > 0 && (
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3">
@@ -187,7 +187,7 @@ export function CompletionCard({
               className="inline-flex items-center gap-1 bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900 rounded-full px-3 py-1"
             >
               <Flame className="size-5 shrink-0" aria-hidden="true" />
-              <span className="text-sm font-bold text-orange-700 dark:text-orange-300">Streak {bestStreak}x</span>
+              <span className="text-sm font-bold text-orange-700 dark:text-orange-300">{t("Streak {n}x", { n: bestStreak })}</span>
             </motion.div>
           )}
           {xpEarned >= 100 && (

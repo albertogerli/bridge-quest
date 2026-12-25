@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "@/components/link";
 import { Folder, FolderPlus, Pencil, Printer, Star, Trash2, Upload } from "lucide-react";
@@ -72,7 +73,7 @@ export default function ArchivioPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 text-center">
         <p className="text-sm text-muted-foreground">
-          Riservato agli insegnanti.{" "}
+          {t("Riservato agli insegnanti.")}{" "}
           <Link href="/login?redirect=/istruttori/archivio" className="underline">{t("Accedi")}</Link>.
         </p>
       </div>
@@ -147,7 +148,7 @@ export default function ArchivioPage() {
           onFatto={async (msg) => { setMessaggio(msg); setPannello("nessuno"); await ricarica(); }}
         />
       )}
-      {messaggio && <p role="status" className="mb-4 rounded-xl bg-figb/5 px-4 py-3 text-sm">{messaggio}</p>}
+      {messaggio && <p role="status" className="mb-4 rounded-xl bg-figb/5 px-4 py-3 text-sm">{t(messaggio)}</p>}
 
       {mani === null && <p className="text-sm text-muted-foreground">{t("Carico…")}</p>}
 
@@ -215,6 +216,7 @@ function VoceMano({
   onSposta: (valore: string) => void;
   onElimina: () => void;
 }) {
+  const locale = useLocale();
   const t = useT();
   return (
     <li className="rounded-xl border border-border p-3">
@@ -223,13 +225,13 @@ function VoceMano({
           <h2 className="font-semibold">{m.titolo}</h2>
           <p className="text-xs text-muted-foreground">
             {m.contract ?? t("contratto dal par")}
-            {m.declarer ? ` — dichiara ${ETICHETTA[m.declarer]}` : ""}
+            {m.declarer ? ` ${t("— dichiara {n}", { n: t(ETICHETTA[m.declarer]) })}` : ""}
             {" · "}
             {m.played.length === 0
-              ? "dall'inizio"
-              : `dopo ${m.played.length} cart${m.played.length === 1 ? "a" : "e"}`}
+              ? t("dall'inizio")
+              : m.played.length === 1 ? t("dopo 1 carta") : t("dopo {n} carte", { n: m.played.length })}
             {" · "}
-            {new Date(m.created_at).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}
+            {new Date(m.created_at).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -246,7 +248,7 @@ function VoceMano({
           </Link>
           <button
             onClick={onElimina}
-            aria-label={`Elimina ${m.titolo}`}
+            aria-label={t("Elimina {n}", { n: m.titolo })}
             className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -258,8 +260,8 @@ function VoceMano({
         {(["north", "east", "south", "west"] as Position[]).map((p) => (
           <div key={p} className="min-w-0">
             <p className="text-xs font-bold text-muted-foreground">
-              {ETICHETTA[p]}{" "}
-              <span className="font-normal">{handHcp(m.hands[p] ?? [])} PO</span>
+              {t(ETICHETTA[p])}{" "}
+              <span className="font-normal">{t("{n} PO", { n: handHcp(m.hands[p] ?? []) })}</span>
             </p>
             {SUITS.map((suit) => (
               <p key={suit} className="text-xs font-mono flex items-center gap-1 whitespace-nowrap">
@@ -314,7 +316,7 @@ function NuovoSet({ cartelle, onFatto }: { cartelle: string[]; onFatto: (msg: st
       setInCorso(false);
       return;
     }
-    const base = prefisso.trim() || modello?.label || t("Mano");
+    const base = prefisso.trim() || (modello && t(modello.label)) || t("Mano");
     const esito = await saveHands(
       deals.map((hands, i) => ({ titolo: `${base} ${i + 1}`, hands })),
       nome,
@@ -357,7 +359,7 @@ function NuovoSet({ cartelle, onFatto }: { cartelle: string[]; onFatto: (msg: st
             className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3"
           >
             <option value="">{t("Casuali")}</option>
-            {DEAL_TEMPLATES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            {DEAL_TEMPLATES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}
           </select>
         </label>
       </div>
@@ -373,7 +375,7 @@ function NuovoSet({ cartelle, onFatto }: { cartelle: string[]; onFatto: (msg: st
       {cartelle.length > 0 && (
         <p className="text-xs text-muted-foreground">{t("Scrivi il nome di una cartella esistente per aggiungere le mani lì.")}</p>
       )}
-      {errore && <p className="text-sm text-destructive">{errore}</p>}
+      {errore && <p className="text-sm text-destructive">{t(errore)}</p>}
       <Button onClick={() => void crea()} disabled={inCorso || !nome.trim()}>
         {inCorso ? t("Creo…") : t("Crea")}
       </Button>
@@ -451,7 +453,7 @@ function ImportaPbn({ onFatto }: { onFatto: (msg: string) => void }) {
       <p className="text-xs text-muted-foreground">
         {t("Va bene il pacchetto delle smazzate di un simultaneo, o le mani del corso dall'area riservata della FIGB.")}
       </p>
-      {errore && <p className="text-sm text-destructive">{errore}</p>}
+      {errore && <p className="text-sm text-destructive">{t(errore)}</p>}
       <Button onClick={() => void importa()} disabled={inCorso || !file}>
         {inCorso ? t("Importo…") : t("Importa")}
       </Button>

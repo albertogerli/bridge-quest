@@ -162,7 +162,7 @@ export function SceltaPosto({
         <div />
       </div>
       {messaggio && (
-        <p className="mt-3 text-center text-sm text-muted-foreground">{messaggio}</p>
+        <p className="mt-3 text-center text-sm text-muted-foreground">{t(messaggio)}</p>
       )}
       {/*
         CHI STA PER USCIRE LO SA PRIMA. Scoprirlo quando le carte non arrivano

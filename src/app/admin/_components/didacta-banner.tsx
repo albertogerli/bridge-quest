@@ -20,9 +20,9 @@ export function DidactaBanner({ stats, users }: { stats: Stats | null; users: Us
         </span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-4">
-        <MiniCard label="Iscritti oggi" value={stats?.today ?? 0} color="text-emerald-600" />
-        <MiniCard label="Attivi ora" value={stats?.activeToday ?? 0} color="text-blue-600" />
-        <MiniCard label="Nuovi 3 giorni" value={
+        <MiniCard label={t("Iscritti oggi")} value={stats?.today ?? 0} color="text-emerald-600" />
+        <MiniCard label={t("Attivi ora")} value={stats?.activeToday ?? 0} color="text-blue-600" />
+        <MiniCard label={t("Nuovi 3 giorni")} value={
           users.filter(u => new Date(u.created_at) >= new Date("2026-03-12")).length
         } color="text-amber-700" />
       </div>

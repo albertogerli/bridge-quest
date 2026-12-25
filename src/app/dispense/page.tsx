@@ -237,7 +237,7 @@ function Dispense() {
                     <div className="flex flex-col items-start leading-tight">
                       <span>{t("Tutte")}</span>
                       <span className="text-xs font-medium text-muted-foreground">
-                        {completedModulesCount}/{totalModules} moduli
+                        {t("{n}/{m} moduli", { n: completedModulesCount, m: totalModules })}
                       </span>
                     </div>
                   </div>
@@ -334,7 +334,7 @@ function InfographicCard({
             <Image
               ref={imgRef}
               src={imageSrc}
-              alt={`Dispensa Lezione ${lessonNumber}`}
+              alt={t("Dispensa Lezione {n}", { n: lessonNumber })}
               fill
               sizes="(max-width: 640px) calc(50vw - 26px), (max-width: 1200px) calc(50vw - 40px), 560px"
               className={`w-full h-full object-cover transition-all duration-300 ${

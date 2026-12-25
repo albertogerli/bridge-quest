@@ -6,6 +6,7 @@
  * or 'cancelled' when the user dismissed the share sheet.
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 import { useGameStore } from "@/store/use-game-store";
 
 const APP_URL = "https://bridgelab.it";
@@ -138,14 +139,14 @@ export async function shareContent(
  * Returns the share outcome and whether XP was awarded.
  * If userId is provided, includes a personal referral link.
  */
-export async function shareInvite(userId?: string): Promise<{
+export async function shareInvite(userId?: string, t: Traduttore = inItaliano): Promise<{
   outcome: ShareOutcome;
   xpAwarded: number;
 }> {
   const referralUrl = getReferralLink(userId);
   const outcome = await shareContent(
-    "BridgeLab - Impara il Bridge",
-    "Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge.",
+    t("BridgeLab - Impara il Bridge"),
+    t("Impara il Bridge con me su BridgeLab! L'app ufficiale della FIGB per imparare a giocare a bridge."),
     referralUrl
   );
 
@@ -161,10 +162,10 @@ export async function shareInvite(userId?: string): Promise<{
 /**
  * Share a completed badge/achievement.
  */
-export async function shareBadge(badgeName: string): Promise<ShareOutcome> {
+export async function shareBadge(badgeName: string, t: Traduttore = inItaliano): Promise<ShareOutcome> {
   return shareContent(
-    `Badge sbloccato - BridgeLab`,
-    `Ho sbloccato il badge "${badgeName}" su BridgeLab!`
+    t("Badge sbloccato - BridgeLab"),
+    t("Ho sbloccato il badge «{n}» su BridgeLab!", { n: badgeName })
   );
 }
 
@@ -173,11 +174,12 @@ export async function shareBadge(badgeName: string): Promise<ShareOutcome> {
  */
 export async function shareGameResult(
   tricks: number,
-  label: string
+  label: string,
+  t: Traduttore = inItaliano
 ): Promise<ShareOutcome> {
   return shareContent(
-    "Il mio risultato - BridgeLab",
-    `Ho fatto ${tricks} prese nella ${label} su BridgeLab! Riesci a fare meglio?`
+    t("Il mio risultato - BridgeLab"),
+    t("Ho fatto {n} prese nella {gioco} su BridgeLab! Riesci a fare meglio?", { n: tricks, gioco: label })
   );
 }
 

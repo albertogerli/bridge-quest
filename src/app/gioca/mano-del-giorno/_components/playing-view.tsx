@@ -39,7 +39,7 @@ export function PlayingView({
       indietro={onBack}
       etichettaIndietro={t("Torna alla Mano del Giorno")}
       occhiello={isDaily ? t("Mano del Giorno") : t("Mano di Ieri")}
-      titolo={smazzata.title}
+      titolo={t(smazzata.title)}
       prima={
         conPremio ? (
           <p className="text-center text-sm font-semibold">

@@ -77,7 +77,7 @@ export function ModuleEffects({
               </motion.div>
               <h3 id="level-up-title" className="text-2xl font-bold text-amber-900">{levelUpTitle}</h3>
               <p className="text-amber-800 font-bold mt-2 text-lg">
-                Livello {levelUpLevel}
+                {t("Livello {n}", { n: levelUpLevel })}
               </p>
               <div className="mt-4 flex justify-center gap-2" aria-hidden="true">
                 {[0, 1, 2].map((i) => (

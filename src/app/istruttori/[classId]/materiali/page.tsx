@@ -215,7 +215,7 @@ export default function MaterialiLezionePage({ params }: { params: Promise<{ cla
         <>
           {errore && (
             <p role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-base text-destructive">
-              {errore}
+              {t(errore)}
             </p>
           )}
 

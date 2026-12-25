@@ -8,6 +8,7 @@
  * l'orologio di sistema restano nel chiamante e vengono passati come argomenti.
  */
 
+import { inItaliano, type Traduttore } from "@/lib/traduzioni";
 import type { Position } from "@/lib/bridge-engine";
 import type { Smazzata, Vulnerability } from "@/lib/catalog";
 import { contrattoLeggibile } from "@/lib/contratto-leggibile";
@@ -206,27 +207,30 @@ const MONTHS_IT = [
 ];
 
 /** Data `YYYY-MM-DD` in forma estesa italiana ("8 Agosto 2026"). */
-export function formatDate(dateStr: string): string {
+export function formatDate(dateStr: string, locale: "it-IT" | "en-US" = "it-IT"): string {
   const [y, m, d] = dateStr.split("-");
+  if (locale === "en-US") {
+    return new Date(`${dateStr}T12:00:00`).toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" });
+  }
   return `${parseInt(d)} ${MONTHS_IT[parseInt(m) - 1]} ${y}`;
 }
 
 /** Titolo dell'esito ("Fatto +1!", "Contratto Mantenuto!", "Caduto di 2"). */
-export function resultHeadline(resultDelta: number): string {
+export function resultHeadline(resultDelta: number, t: Traduttore = inItaliano): string {
   return resultDelta > 0
-    ? `Fatto +${resultDelta}!`
+    ? t("Fatto +{n}!", { n: resultDelta })
     : resultDelta === 0
-      ? "Contratto Mantenuto!"
-      : `Caduto di ${Math.abs(resultDelta)}`;
+      ? t("Contratto Mantenuto!")
+      : t("Caduto di {n}", { n: Math.abs(resultDelta) });
 }
 
 /** Giudizio finale mostrato sotto il risultato di fine mano. */
-export function resultVerdict(resultDelta: number): string {
+export function resultVerdict(resultDelta: number, t: Traduttore = inItaliano): string {
   return resultDelta > 0
-    ? "Eccellente! Più prese del necessario"
+    ? t("Eccellente! Più prese del necessario")
     : resultDelta === 0
-      ? "Ben giocato! Contratto esatto"
+      ? t("Ben giocato! Contratto esatto")
       : resultDelta === -1
-        ? "Quasi! Solo una presa in meno"
-        : "Da rivedere - riprova la mano!";
+        ? t("Quasi! Solo una presa in meno")
+        : t("Da rivedere - riprova la mano!");
 }

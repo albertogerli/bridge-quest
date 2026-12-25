@@ -40,7 +40,7 @@ export default function LessonError({
 
         {error.digest && (
           <p className="text-xs text-muted-foreground mb-4 font-mono">
-            Codice: {error.digest}
+            {t("Codice: {n}", { n: error.digest })}
           </p>
         )}
 

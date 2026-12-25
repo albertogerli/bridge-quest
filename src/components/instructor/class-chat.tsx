@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { useSharedAuth } from "@/contexts/auth-provider";
@@ -22,6 +23,7 @@ import { segnalaSalvoRete } from "@/lib/report-error";
  * RLS lo permettono da class_chat.sql). Gli allievi segnalano e bloccano.
  */
 export function ClassChat({ classId, moderatore = false }: { classId: string; moderatore?: boolean }) {
+  const locale = useLocale();
   const t = useT();
   const { user, profile } = useSharedAuth();
   const myId = user?.id;
@@ -54,7 +56,7 @@ export function ClassChat({ classId, moderatore = false }: { classId: string; mo
         setMessages(msgs);
         scrollToBottom();
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : "Errore nel caricamento della chat");
+        if (active) setError(err instanceof Error ? err.message : t("Errore nel caricamento della chat"));
       } finally {
         if (active) setLoading(false);
       }
@@ -79,7 +81,7 @@ export function ClassChat({ classId, moderatore = false }: { classId: string; mo
       active = false;
       unsub();
     };
-  }, [classId, scrollToBottom]);
+  }, [classId, scrollToBottom, t]);
 
   async function elimina(m: ClassMessage) {
     if (!confirm(t("Eliminare questo messaggio?"))) return;
@@ -111,7 +113,7 @@ export function ClassChat({ classId, moderatore = false }: { classId: string; mo
       setMessages(msgs);
       scrollToBottom();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invio non riuscito");
+      setError(err instanceof Error ? err.message : t("Invio non riuscito"));
     } finally {
       setSending(false);
     }
@@ -142,12 +144,12 @@ export function ClassChat({ classId, moderatore = false }: { classId: string; mo
                 >
                   {!mine && (
                     <p className="mb-0.5 text-xs font-semibold opacity-70">
-                      {m.display_name ?? "Utente"}
+                      {m.display_name ?? t("Utente")}
                     </p>
                   )}
                   <p className="whitespace-pre-wrap break-words">{m.body}</p>
                   <p className={`mt-0.5 flex items-center gap-3 text-xs ${mine ? "text-primary-foreground/60" : "text-muted-foreground"}`}>
-                    {new Date(m.created_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(m.created_at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
                     {!mine && user && (
                       <AzioniContenuto
                         contenuto={{
@@ -177,7 +179,7 @@ export function ClassChat({ classId, moderatore = false }: { classId: string; mo
         )}
       </div>
 
-      {error && <p className="px-4 pb-1 text-xs text-destructive">{error}</p>}
+      {error && <p className="px-4 pb-1 text-xs text-destructive">{t(error)}</p>}
 
       <div className="flex gap-2 border-t border-border p-3">
         <input

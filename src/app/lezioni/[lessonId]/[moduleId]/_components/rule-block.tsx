@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { motion } from "motion/react";
 import type { ContentBlockProps } from "../_types";
 import { ShieldIcon } from "./block-icons";
@@ -7,6 +8,7 @@ import { EnrichedText } from "./enriched-text";
 
 /** Regola da ricordare: è anche quella salvata negli appunti a fine modulo. */
 export function RuleBlock({ block, delay, ctx }: ContentBlockProps) {
+  const t = useT();
   const { isJunior, profile, glossaryTermMap } = ctx;
 
   return (
@@ -32,7 +34,7 @@ export function RuleBlock({ block, delay, ctx }: ContentBlockProps) {
         <div>
           <p className={`font-bold uppercase tracking-widest mb-1 ${
             isJunior ? "text-sm text-primary dark:text-primary" : "text-sm text-emerald"
-          }`}>{isJunior ? "Regola Importante!" : "Regola"}</p>
+          }`}>{isJunior ? t("Regola Importante!") : t("Regola")}</p>
           <p className={`font-semibold leading-relaxed ${
             isJunior ? "text-[17px] text-primary dark:text-primary" : "text-base text-emerald-900 dark:text-emerald-200"
           }`}>

@@ -5,12 +5,13 @@ import type { Card, GameState, Position, Suit } from "@/lib/bridge-engine";
 import { SuitSymbol } from "@/components/bridge/suit-symbol";
 import { avversari, raggruppa, ripartizioni, vuotiMostrati } from "@/lib/ripartizioni";
 import { useT } from "@/contexts/traduzioni-provider";
+import { useLocale } from "@/hooks/use-lingua";
 
 const SEMI: Suit[] = ["spade", "heart", "diamond", "club"];
 const NOMI: Record<Position, string> = { north: "Nord", east: "Est", south: "Sud", west: "Ovest" };
 
-const pct = (p: number) =>
-  `${(p * 100).toLocaleString("it-IT", { maximumFractionDigits: 2, minimumFractionDigits: 1 })}%`;
+const pct = (p: number, locale: string) =>
+  `${(p * 100).toLocaleString(locale, { maximumFractionDigits: 2, minimumFractionDigits: 1 })}%`;
 
 /**
  * Come si dividono le carte mancanti, visto dalla linea del dichiarante.
@@ -39,6 +40,7 @@ export function PannelloRipartizioni({
   dichiarante: Position;
 }) {
   const t = useT();
+  const locale = useLocale();
   const [modo, setModo] = useState<"inizio" | "adesso">("inizio");
   const [vista, setVista] = useState<"divisione" | "lati">("divisione");
   const [seme, setSeme] = useState<Suit>("spade");
@@ -133,7 +135,7 @@ export function PannelloRipartizioni({
             {righe.map((r) => (
               <tr key={r.etichetta}>
                 <td className="py-1.5 font-mono font-semibold">{r.etichetta}</td>
-                <td className="py-1.5 font-semibold tabular-nums">{pct(r.p)}</td>
+                <td className="py-1.5 font-semibold tabular-nums">{pct(r.p, locale)}</td>
                 <td className="py-1.5">
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                     <div

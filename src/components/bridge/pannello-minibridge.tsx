@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/contexts/traduzioni-provider";
 import { useMemo } from "react";
 import type { Card, Position } from "@/lib/bridge-engine";
 import {
@@ -52,13 +53,14 @@ export function PannelloMinibridge({
   contrattoScelto?: string | null;
   compatto?: boolean;
 }) {
+  const t = useT();
   const contrattoLeggibile = useContrattoLeggibile();
   const analisi = useMemo(() => analyzeDeal(mani), [mani]);
   const consigliato = suggestStrain(analisi.fits, analisi.expectedTricks);
   const scelte = strainChoices(analisi.fits);
 
-  const linea = analisi.declaringSide === "ns" ? "Nord-Sud" : "Est-Ovest";
-  const avversari = analisi.declaringSide === "ns" ? "Est-Ovest" : "Nord-Sud";
+  const linea = analisi.declaringSide === "ns" ? t("Nord-Sud") : t("Est-Ovest");
+  const avversari = analisi.declaringSide === "ns" ? t("Est-Ovest") : t("Nord-Sud");
   const puntiLinea = analisi.partnershipHcp[analisi.declaringSide];
   const puntiAvversari = analisi.partnershipHcp[analisi.declaringSide === "ns" ? "ew" : "ns"];
 
@@ -66,22 +68,21 @@ export function PannelloMinibridge({
     <div className={`rounded-xl border border-border bg-card ${compatto ? "p-3" : "p-5"}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <p className={compatto ? "text-sm" : "text-base"}>
-          <span className="font-bold">{linea}</span> ha{" "}
-          <span className="font-bold text-primary">{puntiLinea} punti</span>
+          <span className="font-bold">{linea}</span>{" "}{t("ha")}{" "}
+          <span className="font-bold text-primary">{t("{n} punti", { n: puntiLinea })}</span>
           <span className="text-muted-foreground"> ({avversari}: {puntiAvversari})</span>
         </p>
         <p className={`text-muted-foreground ${compatto ? "text-xs" : "text-sm"}`}>
-          gioca {NOME[analisi.declarer]}, morto {NOME[analisi.dummy]}
+          {t("gioca {n}, morto {m}", { n: t(NOME[analisi.declarer]), m: t(NOME[analisi.dummy]) })}
         </p>
       </div>
 
       <p className={`mt-2 ${compatto ? "text-sm" : "text-base"}`}>
-        La tabella delle decisioni dice{" "}
-        <span className="font-bold">{analisi.expectedTricks} prese</span>
+        {t("La tabella delle decisioni dice")}{" "}
+        <span className="font-bold">{t("{n} prese", { n: analisi.expectedTricks })}</span>
         {analisi.fits.length > 0 && (
           <span className="text-muted-foreground">
-            {" "}
-            · fit: {analisi.fits.map((f) => `${STRAIN_LABEL[f.suit]} (${f.count})`).join(", ")}
+            {" "}{t("· fit: {n}", { n: analisi.fits.map((f) => `${t(STRAIN_LABEL[f.suit])} (${f.count})`).join(", ") })}
           </span>
         )}
       </p>
@@ -107,14 +108,13 @@ export function PannelloMinibridge({
                   }`}
                 >
                   <p className="font-display text-lg font-bold">{contrattoLeggibile(contratto)}</p>
-                  <p className="text-xs opacity-70">{STRAIN_LABEL[strain]}</p>
+                  <p className="text-xs opacity-70">{t(STRAIN_LABEL[strain])}</p>
                 </button>
               );
             })}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Le prese in più non contano: il punteggio è quello del contratto scelto, che si
-            mantiene o cade.
+            {t("Le prese in più non contano: il punteggio è quello del contratto scelto, che si mantiene o cade.")}
           </p>
         </>
       )}

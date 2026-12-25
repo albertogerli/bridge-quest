@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/hooks/use-lingua";
 import { Star } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ export function YesterdayHandCard({
 }) {
   const contrattoLeggibile = useContrattoLeggibile();
   const t = useT();
+  const locale = useLocale();
   const yResult = mounted ? getDailyResult(yesterday) : null;
 
   return (
@@ -52,7 +54,7 @@ export function YesterdayHandCard({
                 {t("Mano di Ieri")}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {mounted ? formatDate(yesterday) : ""}
+                {mounted ? formatDate(yesterday, locale) : ""}
               </p>
             </div>
           </div>
@@ -64,7 +66,7 @@ export function YesterdayHandCard({
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          {yesterdayHand.title}
+          {t(yesterdayHand.title)}
         </p>
         {yResult ? (
           <div className="flex items-center justify-between">
@@ -84,7 +86,7 @@ export function YesterdayHandCard({
                 ))}
               </div>
               <span className="text-xs text-muted-foreground">
-                {yResult.tricks} prese
+                {t("{n} prese", { n: yResult.tricks })}
               </span>
             </div>
             <Button
