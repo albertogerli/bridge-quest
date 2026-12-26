@@ -9,7 +9,6 @@ import { FineSerie, salva, scegliSalvato, segnaRecord } from "@/components/gioch
 import { TavoloGuidato } from "@/components/giochi/tavolo/tavolo-guidato";
 import { useT } from "@/contexts/traduzioni-provider";
 import casi from "@/data/giochi/detective.json";
-import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useRouter } from "@/hooks/use-router-lingua";
 import { useSound } from "@/hooks/use-sound";
@@ -91,7 +90,6 @@ function Indagine({ caso, numero, totale, taccuino, livelli, onRisposta, avanti 
 }) {
   const t = useT();
   const router = useRouter();
-  const contratto = useContrattoLeggibile();
   const { play } = useSound();
   const { inizio, giocate } = useMemo(() => manoIntera(caso), [caso]);
   const [risposta, setRisposta] = useState<{ chi: Position; punti: number; dopo: number } | null>(null);
@@ -139,10 +137,10 @@ function Indagine({ caso, numero, totale, taccuino, livelli, onRisposta, avanti 
       indietro={() => router.push("/gioca")}
       etichettaIndietro={t("Torna ai giochi")}
       etichetta={t("Detective")}
-      occhiello={<>{t("Caso {n} di {m}", { n: numero, m: QUANTI })} · {contratto(caso.contratto)} · {t("{n} punti", { n: totale })}</>}
+      occhiello={<>{t("Caso {n} di {m}", { n: numero, m: QUANTI })} · {t("{n} punti", { n: totale })}</>}
       titolo={<TestoSemi panno testo={t("Chi ha la {dama}?", { dama })} />}
       destra={livelli}
-      panno={<TavoloGuidato tavolo={tavolo} coperti={risposta ? [] : ["east", "west"]} />}
+      panno={<TavoloGuidato tavolo={tavolo} contratto={caso.contratto} coperti={risposta ? [] : ["east", "west"]} />}
       piede={
         <div className="mx-auto w-full max-w-md">
           {risposta ? (

@@ -122,7 +122,7 @@ function Mano({ problema, esiti, livelli, onRisposta, ultima, avanti }: {
       occhiello={<>{t("Affondali!")}<Tacche quante={QUANTE} esiti={esiti} /></>}
       titolo={battuto ? t("{contratto} di {chi}: affondato", { contratto: contratto(problema.contratto), chi }) : t("{contratto} di {chi}", { contratto: contratto(problema.contratto), chi })}
       destra={livelli}
-      panno={<TavoloGuidato tavolo={{ ...tavolo, gioca }} messaggio={scelta ? undefined : dove ? t("Sei di mano: quale carta li ferma?") : t("Tocca a te: quale carta li ferma?")} />}
+      panno={<TavoloGuidato tavolo={{ ...tavolo, gioca }} contratto={problema.contratto} messaggio={scelta ? undefined : dove ? t("Sei di mano: quale carta li ferma?") : t("Tocca a te: quale carta li ferma?")} />}
       piede={
         <div className="mx-auto w-full max-w-md">
           {scelta ? (

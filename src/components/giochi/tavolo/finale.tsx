@@ -11,7 +11,6 @@ import { Comandi, Esito } from "@/components/giochi/tavolo/esito";
 import { TavoloGuidato } from "@/components/giochi/tavolo/tavolo-guidato";
 import { testiFinali, type TestoFinale } from "@/components/giochi/tavolo/testi-finali";
 import { useT } from "@/contexts/traduzioni-provider";
-import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useGameResults } from "@/hooks/use-game-results";
 import { useLingua } from "@/hooks/use-lingua";
 import { useProfile } from "@/hooks/use-profile";
@@ -102,7 +101,6 @@ function Problema({ problema, giorno, nome, scelta, onRisolto, prossimo }: {
   const t = useT();
   const router = useRouter();
   const { lingua } = useLingua();
-  const contratto = useContrattoLeggibile();
   const { play } = useSound();
   const { xpLabel } = useProfile();
   const { saveGameResult } = useGameResults();
@@ -166,10 +164,10 @@ function Problema({ problema, giorno, nome, scelta, onRisolto, prossimo }: {
         indietro={() => router.push("/gioca")}
         etichettaIndietro={t("Torna ai giochi")}
         etichetta={t("Il Finale")}
-        occhiello={<>{nome} · {contratto(problema.contratto)}</>}
+        occhiello={nome}
         titolo={<>{obiettivo}<span className="ml-2 font-sans text-sm font-semibold opacity-85">{t("fatte {n}", { n: fatte })}</span></>}
         destra={scelta}
-        panno={<TavoloGuidato tavolo={tavolo} />}
+        panno={<TavoloGuidato tavolo={tavolo} contratto={problema.contratto} />}
         piede={
           <div className="mx-auto w-full max-w-md">
             {vinto ? (
