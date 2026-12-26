@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apertaAgliOspiti, vaAlLogin } from "./rotte-ospite";
+import { apertaAgliOspiti, entraDaOspite, vaAlLogin } from "./rotte-ospite";
 
 describe("pagine aperte a chi prova senza account", () => {
   it("studiare e giocare contro il computer", () => {
@@ -15,6 +15,18 @@ describe("pagine aperte a chi prova senza account", () => {
   it("un prefisso simile non basta", () => {
     expect(apertaAgliOspiti("/lezioni-segrete")).toBe(false);
     expect(apertaAgliOspiti("/gioca/smazzata/altro")).toBe(false);
+  });
+});
+
+describe("il link mandato da un amico", () => {
+  it("apre il gioco a chi non è mai stato sul sito", () => {
+    for (const p of ["/gioca/finale", "/gioca/finale?giorno", "/gioca/affondali/", "/gioca/detective", "/gioca/scalata"]) {
+      expect(entraDaOspite(p), p).toBe(true);
+      expect(apertaAgliOspiti(p), p).toBe(true);
+    }
+  });
+  it("e nient'altro", () => {
+    for (const p of ["/", "/gioca", "/gioca/torneo", "/profilo", "/gioca/finale/x"]) expect(entraDaOspite(p), p).toBe(false);
   });
 });
 

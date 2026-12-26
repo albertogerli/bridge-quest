@@ -13,6 +13,7 @@ import { testiFinali, type TestoFinale } from "@/components/giochi/tavolo/testi-
 import { useT } from "@/contexts/traduzioni-provider";
 import { useContrattoLeggibile } from "@/hooks/use-contratto-leggibile";
 import { useGameResults } from "@/hooks/use-game-results";
+import { useLingua } from "@/hooks/use-lingua";
 import { useProfile } from "@/hooks/use-profile";
 import { useQuando } from "@/hooks/use-quando";
 import { useRouter } from "@/hooks/use-router-lingua";
@@ -21,6 +22,7 @@ import { useTavoloGuidato } from "@/hooks/use-tavolo-guidato";
 import { cardToString } from "@/lib/bridge-engine";
 import { getTodayString } from "@/lib/daily-hand";
 import { FINALI, finaleDelGiorno, leggiFinali, prossimoFinale, segnaFinale, stelleFinale, type Finale } from "@/lib/finali";
+import { linkPubblico } from "@/lib/giochi-tavolo";
 import { hapticError, hapticSuccess } from "@/lib/native-bridge";
 import { cartaDelMotore, carteDi, primoErrore, riprendi } from "@/lib/posizioni-gioco";
 import { reportError } from "@/lib/report-error";
@@ -99,6 +101,7 @@ function Problema({ problema, giorno, nome, scelta, onRisolto, prossimo }: {
 }) {
   const t = useT();
   const router = useRouter();
+  const { lingua } = useLingua();
   const contratto = useContrattoLeggibile();
   const { play } = useSound();
   const { xpLabel } = useProfile();
@@ -211,7 +214,7 @@ function Problema({ problema, giorno, nome, scelta, onRisolto, prossimo }: {
             giorno
               ? {
                   etichetta: t("Sfida un amico"),
-                  onClick: () => void shareContent(t("Il finale del giorno"), t("Ho risolto il finale del giorno su BridgeLab: {stelle}. Ci riesci?", { stelle: "⭐".repeat(vinto.stelle) }), "https://bridgelab.it/gioca/finale?giorno").then((e) => setCondiviso(e === "clipboard")),
+                  onClick: () => void shareContent(t("Il finale del giorno"), t("Ho risolto il finale del giorno su BridgeLab: {stelle}. Ci riesci?", { stelle: "⭐".repeat(vinto.stelle) }), linkPubblico("/gioca/finale?giorno", lingua)).then((e) => setCondiviso(e === "clipboard")),
                 }
               : { etichetta: t("Rigioca"), onClick: () => { setVinto(null); setAiuti({ errori: 0, indizio: false, soluzione: false }); riparti(); } },
           ] : perso ? [

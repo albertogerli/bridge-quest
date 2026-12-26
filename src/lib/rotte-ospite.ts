@@ -16,6 +16,8 @@
  * risposta giusta, perché è quello che chiedono.
  */
 
+import { GIOCHI_TAVOLO, rottaDi } from "@/lib/giochi-tavolo";
+
 const PAGINE_OSPITE = [
   "/prima-mano",
   "/impara",
@@ -60,6 +62,17 @@ export function apertaAgliOspiti(percorso: string): boolean {
   if (p === "/gioca" || p === "/gioca/allenamento/misto") return true;
   const gioco = /^\/gioca\/([^/]+)$/.exec(p)?.[1];
   return !!gioco && (GIOCHI_OSPITE as readonly string[]).includes(gioco);
+}
+
+/**
+ * I giochi al tavolo si aprono a chiunque, anche a chi sul sito non è mai
+ * stato: chi riceve «ci riesci?» da un amico deve trovare le carte, non il
+ * login (26/12/2026: trovava il login). Aprirne uno vale «Prova senza account»,
+ * così anche «Altri giochi», dopo, porta ai giochi.
+ */
+export function entraDaOspite(percorso: string): boolean {
+  const p = percorso.split("?")[0].replace(/\/+$/, "");
+  return GIOCHI_TAVOLO.some((g) => p === rottaDi(g));
 }
 
 /**

@@ -58,6 +58,7 @@ export function GiocoAffondali() {
   if (fine)
     return (
       <FineSerie
+        id="affondali"
         gioco={t("Affondali!")}
         stelle={stelleSerie(giuste, QUANTE)}
         grande={t("{n} su {m}", { n: giuste, m: QUANTE })}

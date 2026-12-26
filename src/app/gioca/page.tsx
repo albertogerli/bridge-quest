@@ -8,10 +8,12 @@ import { useProfile } from "@/hooks/use-profile";
 import { getWeekNum } from "@/lib/tournament-stats";
 import { useNascosti } from "@/hooks/use-permessi";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
+import { VetrinaGiochi } from "@/components/giochi/tavolo/vetrina";
 import { Gruppo, type Voce } from "@/components/giochi/tessere";
 
 /**
- * GIOCA (24/12/2026): la mano di oggi già sul panno, poi quattro gruppi detti
+ * GIOCA (24/12/2026): la mano di oggi già sul panno, i manifesti dei quattro
+ * giochi al tavolo (26/12/2026: erano tessere fra le altre), poi quattro gruppi detti
  * con un verbo — gioca, allenati, sfida, con gli amici. Sul telefono stava in
  * cinque schermate, una riga per gioco con la sua spiegazione. Dal 25/12/2026
  * gli esercizi brevi hanno la loro pagina (`/gioca/allenamento`) e le quattro
@@ -65,15 +67,6 @@ export default function GiocaPage() {
       ],
     },
     {
-      titolo: t("Mettiti alla prova"),
-      voci: [
-        { href: "/gioca/finale", icona: "finale", titolo: t("Il Finale"), descrizione: t("Le ultime carte, tutte scoperte: trova il modo di farcela") },
-        { href: "/gioca/affondali", icona: "affondali", titolo: t("Affondali!"), descrizione: t("Sei in difesa: trova la carta che batte il contratto") },
-        { href: "/gioca/detective", icona: "detective", titolo: t("Detective"), descrizione: t("Guarda giocare la mano e scopri chi ha la Dama") },
-        { href: "/gioca/scalata", icona: "scalata", titolo: t("La Scalata"), descrizione: t("Da 1SA al grande slam con tre vite") },
-      ],
-    },
-    {
       titolo: t("Allenati"),
       voci: [
         { href: "/gioca/allenamento/misto", icona: "lampo", titolo: t("Allenamento misto"), descrizione: t("Dieci domande, ognuna di un tipo diverso") },
@@ -116,6 +109,7 @@ export default function GiocaPage() {
       <h1 className="mb-3 font-display text-3xl font-bold lg:mb-6 lg:text-4xl">{t("Gioca")}</h1>
       <AvvisoRichiesteAmicizia className="mb-4" />
       <ManoDelGiornoTessera pool={playableSmazzate} scena />
+      <VetrinaGiochi titolo={t("Mettiti alla prova")} className="mt-8 lg:mt-12" />
       {gruppi.map((g) => <Gruppo key={g.titolo} titolo={g.titolo} voci={g.voci.filter((v) => !sociali.has(v.href))} />)}
     </div>
   );

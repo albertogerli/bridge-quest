@@ -5527,5 +5527,21 @@
   "Tocca al morto, e la prima carta decide: il colore da muovere è {seme}.": "The lead is in dummy, and the first card decides: the suit to play is {seme}.",
   "La prima carta decide: il colore da muovere è {seme}.": "The first card decides: the suit to play is {seme}.",
   "La prima carta doveva essere {carta}: con ogni altra, la difesa ti toglieva una presa.": "The first card had to be the {carta}: with any other, the defense takes a trick from you.",
-  "Bisognava cominciare da {seme}: con ogni altro colore, la difesa ti toglieva una presa.": "You had to start with {seme}: with any other suit, the defense takes a trick from you."
+  "Bisognava cominciare da {seme}: con ogni altro colore, la difesa ti toglieva una presa.": "You had to start with {seme}: with any other suit, the defense takes a trick from you.",
+  "Vedi tutte le carte. Trovi la strada?": "You see every card. Can you find the way?",
+  "Le ultime carte di una mano, tutte scoperte. La difesa non sbaglia mai: trova l'unica strada. Si gioca subito, senza registrarsi.": "The last few cards of a deal, all face up. The defense never slips: find the only way through. Play right away, no sign-up.",
+  "Una sola carta ferma il contratto.": "Only one card beats the contract.",
+  "Il dichiarante sta per farcela e una sola carta lo ferma. Qual è? Si gioca subito, senza registrarsi.": "Declarer is about to make it, and only one card stops them. Which one? Play right away, no sign-up.",
+  "Chi nasconde la Dama?": "Who is hiding the queen?",
+  "Guarda giocare la mano, raccogli gli indizi e scopri chi ha la Dama. Si gioca subito, senza registrarsi.": "Watch the hand being played, gather the clues, and find out who has the queen. Play right away, no sign-up.",
+  "Tre vite, dieci contratti, una cima.": "Three lives, ten contracts, one summit.",
+  "Da 1SA al grande slam: dieci contratti sempre più alti e tre vite sole. Fin dove arrivi? Si gioca subito, senza registrarsi.": "From 1NT to a grand slam: ten contracts, each higher than the last, and only three lives. How far can you get? Play right away, no sign-up.",
+  "{n} su 100 risolti": "{n} of 100 solved",
+  "Riprendi dal gradino {n}": "Resume from step {n}",
+  "Il gioco di oggi": "Today's game",
+  "Prova anche": "Try these too",
+  "Sai già giocare? Mettiti alla prova": "Already play? Test yourself",
+  "Quattro giochi da due minuti, con le carte vere. Tocca e sei al tavolo.": "Four quick games with real card play. Tap one and you're at the table.",
+  "Il Finale, Affondali!, Detective, La Scalata": "The Ending, Sink them!, Detective, The Climb",
+  "Le ultime carte da giocare al meglio, la carta che ferma il contratto, la Dama da scoprire e una scalata fino al grande slam. Si aprono anche senza account.": "Get the most out of the last few cards, find the card that beats the contract, track down the queen, and climb all the way to a grand slam. No account needed."
 }

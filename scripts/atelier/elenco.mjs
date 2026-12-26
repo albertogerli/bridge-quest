@@ -33,6 +33,7 @@ const cose = {
   semi: Object.keys(TRACCIATI).map((seme) => ({ scena: "seme", w: 600, h: 600, campioni: 400, out: `finali/seme-${seme}`, opz: { seme } })),
   copertina: [{ scena: "tavolo", w: 1920, h: 1080, campioni: 500, out: "finali/tavolo-largo" }, { scena: "tavolo", w: 900, h: 1500, campioni: 500, out: "finali/tavolo-alto", opz: { taglio: "alto" } }],
   gettoni: await Promise.all(GETTONI.map(async ([n, i, colore]) => ({ scena: "gettone", w: 280, h: 280, campioni: 130, out: `finali/gettone-${n}`, opz: { icona: await lucide(i), tratto: 1.05, colore } }))),
+  manifesti: ["finale", "affondali", "detective", "scalata"].flatMap((gioco) => [{ scena: "manifesto", w: 800, h: 1000, campioni: 220, out: `finali/manifesto-${gioco}`, opz: { gioco } }, { scena: "manifesto", w: 1200, h: 630, campioni: 220, out: `finali/condividi-${gioco}`, opz: { gioco, largo: true } }]),
   vuoto: [{ scena: "tavolo", w: 1920, h: 1080, campioni: 300, out: "finali/panno-largo", opz: { vuoto: true } }, { scena: "tavolo", w: 900, h: 1600, campioni: 300, out: "finali/panno-alto", opz: { vuoto: true, taglio: "alto" } }],
   video: [{ scena: "tavolo", w: 1280, h: 720, campioni: 48, fotogrammi: 168, out: "video/largo" }, { scena: "tavolo", w: 576, h: 960, campioni: 48, fotogrammi: 168, out: "video/alto", opz: { taglio: "alto" } }],
 };

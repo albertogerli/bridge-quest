@@ -62,6 +62,7 @@ export function GiocoDetective() {
   if (fine)
     return (
       <FineSerie
+        id="detective"
         gioco={t("Detective")}
         stelle={presi === QUANTI ? 3 : presi >= 4 ? 2 : presi >= 3 ? 1 : 0}
         grande={totale}

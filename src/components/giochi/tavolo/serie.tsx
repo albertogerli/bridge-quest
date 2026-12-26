@@ -3,10 +3,12 @@
 import type { ReactNode } from "react";
 import { Stelle } from "@/components/bridge/fine-mano";
 import { ScenaPanno } from "@/components/bridge/scena-panno";
+import { AltriGiochi } from "@/components/giochi/tavolo/vetrina";
 import { CelebrationCombo } from "@/components/celebration-effects";
 import { useT } from "@/contexts/traduzioni-provider";
 import { useProfile } from "@/hooks/use-profile";
 import { useRouter } from "@/hooks/use-router-lingua";
+import type { GiocoTavolo } from "@/lib/giochi-tavolo";
 
 /** Una tacca per mano: piena se è andata, bassa se no, trasparente se deve ancora venire. */
 export function Tacche({ quante, esiti }: { quante: number; esiti: boolean[] }) {
@@ -20,7 +22,8 @@ export function Tacche({ quante, esiti }: { quante: number; esiti: boolean[] }) 
 }
 
 /** La fine di una serie di mani: quanto hai fatto, il tuo record, e si ricomincia. */
-export function FineSerie({ gioco, stelle, grande, frase, record, xp, ancora }: {
+export function FineSerie({ id, gioco, stelle, grande, frase, record, xp, ancora }: {
+  id: GiocoTavolo;
   gioco: string;
   stelle: number;
   grande: ReactNode;
@@ -50,6 +53,7 @@ export function FineSerie({ gioco, stelle, grande, frase, record, xp, ancora }: 
             <p className="mt-2 text-balance text-xl font-bold">{frase}</p>
             {record && <p className="mt-1 text-base text-white/85">{record}</p>}
             {xp > 0 && <p className="mt-3 text-lg font-bold text-[#ffd873]">+{xp} {xpLabel}</p>}
+            <AltriGiochi tranne={id} />
           </div>
         }
         azioni={[{ etichetta: t("Un'altra serie"), onClick: ancora }, { etichetta: t("Altri giochi"), onClick: esci }]}

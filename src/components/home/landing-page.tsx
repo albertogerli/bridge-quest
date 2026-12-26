@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import Link from "@/components/link";
+import { VetrinaGiochi } from "@/components/giochi/tavolo/vetrina";
 import { VideoScena } from "@/components/tre/video-scena";
 import { immagineMedaglia } from "@/components/tre/medaglia-viva";
 import { facciaTre } from "@/lib/carta-livello";
@@ -122,6 +123,15 @@ export function LandingPage({ onContinueAsGuest }: LandingPageProps) {
             </button>
             <p className="mt-2 text-sm text-white/85">{t("Cinque minuti, gratis, senza registrarti")}</p>
           </div>
+        </div>
+      </section>
+
+      {/* Quattro giochi veri, da aprire così come si è: il cancello li lascia passare (`rotte-ospite.ts`). */}
+      <section className="shrink-0 px-5 pt-16 sm:pt-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance sm:text-5xl">{t("Sai già giocare? Mettiti alla prova")}</h2>
+          <p className="mb-8 mt-3 max-w-xl text-lg text-muted-foreground text-pretty">{t("Quattro giochi da due minuti, con le carte vere. Tocca e sei al tavolo.")}</p>
+          <VetrinaGiochi />
         </div>
       </section>
 

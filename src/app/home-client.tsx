@@ -15,6 +15,8 @@ import { useBeginnerStatus } from "@/hooks/use-beginner-status";
 import { LostCard } from "@/components/beginner/lost-card";
 import { IlTuoLivello, RiprendiLezione, Saluto, PrimoPasso } from "@/components/home/hero-section";
 import { RigaLink } from "@/components/home/riga-link";
+import { GiocoDiOggi } from "@/components/giochi/tavolo/vetrina";
+import { useNascosti } from "@/hooks/use-permessi";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
 import { Button } from "@/components/ui/button";
 import { usePlayableSmazzate } from "@/store/use-smazzate-store";
@@ -77,6 +79,7 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
   const manoPool = usePlayableSmazzate();
   const { user, profile: authProfile, loading: authLoading, profiloLetto } = useSharedAuth();
   // Solo per chi ha fatto l'accesso: vedi `useEnrolledClasses`.
+  const { nascosti } = useNascosti();
   const { classes: classiIscritte, isLoaded: classiCaricate, error: erroreClassi } = useEnrolledClasses(!!user);
   /**
    * Le richieste di iscrizione ancora in attesa. Chi ha appena messo il codice
@@ -542,13 +545,16 @@ export function HomeClient({ serverAuthed }: { serverAuthed: boolean }) {
       </div>
 
       {/* Prima le carte, poi lo studio: la mano di oggi è già sul tavolo, a tutta larghezza. */}
-      {!principiante && <div className="mt-6"><ManoDelGiornoTessera pool={manoPool} scena /></div>}
+      {!principiante && <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 lg:gap-6"><ManoDelGiornoTessera pool={manoPool} scena /><GiocoDiOggi nascosti={nascosti} /></div>}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid gap-6">
           <div className="grid gap-3 empty:hidden">{avvisi}</div>
           {principiante ? (
-            <PrimoPasso primaManoDaFare={notOnboarded} nextModule={nextModule} />
+            <>
+              <PrimoPasso primaManoDaFare={notOnboarded} nextModule={nextModule} />
+              <GiocoDiOggi seProvato nascosti={nascosti} />
+            </>
           ) : (
             <>
               <RiprendiLezione hasStarted={hasStarted} nextModule={nextModule} />

@@ -80,6 +80,60 @@ export const scene = {
     if (opz.vuoto) return { scena: s, camera: c, esposizione: 0.98 };
     muovi(0); return { scena: s, camera: c, esposizione: 0.98, muovi };
   },
+
+  /**
+   * I manifesti dei quattro giochi al tavolo (26/12/2026). `opz.gioco`; il soggetto sta nei due
+   * terzi alti, sotto va il titolo. `opz.largo`: l'inquadratura per i link condivisi.
+   */
+  async manifesto({ THREE, PhysicalCamera, SVGLoader, M, tex, opz, rapporto }) {
+    const s = new THREE.Scene(), g = opz.gioco, V = (...a) => new THREE.Vector3(...a);
+    const FONDI = { finale: "#0c5237", affondali: "#0a2a5c", detective: "#4a1a4f", scalata: "#6b1420" };
+    s.environment = ambiente(THREE, 0.55, ["#1a201e", "#070908"]); s.background = new THREE.Color(FONDI[g]).multiplyScalar(0.12);
+    const retro = await tex("dorso"), c = new PhysicalCamera(opz.largo ? 24 : 27, rapporto, 0.1, 60); c.apertureBlades = 0; c.fStop = 1.6;
+    const metti = async (n, pos, giro, piega, scala = 1) => { const k = M.carta(THREE, n ? await tex(n) : retro, retro, piega); k.rotation.order = "YXZ"; k.rotation.set(...giro); k.position.set(...pos); k.scale.setScalar(scala); s.add(k); return k; };
+    const oro = new THREE.MeshPhysicalMaterial({ color: "#e0a93f", metalness: 1, roughness: 0.18 });
+    const stesa = -Math.PI / 2, arco = (q) => (x, y) => q * (x * x + y * y);
+    let occhio, mira;
+    if (g !== "affondali") { const p = M.panno(THREE, FONDI[g], 30); p.rotation.x = stesa; s.add(p); }
+    if (g === "finale") {
+      // L'ultima presa: tre carte sul panno, e l'Asso che sta per cadere.
+      await metti("KS", [0.42, 0.006, -0.86], [stesa, -0.1, 0], arco(0.03)); await metti("9S", [-0.66, 0.012, -0.12], [stesa, 0.24, 0], arco(0.03)); await metti("JS", [0.8, 0.018, 0.08], [stesa, -0.3, 0], arco(0.03));
+      await metti("AS", [-0.04, 0.6, 0.5], [-0.86, 0.16, -0.14], (x, y) => 0.16 * y * y - 0.05 * x, 1.12);
+      occhio = V(0.35, 2.6, 3.7); mira = V(0, opz.largo ? 0.28 : 0.05, 0.02);
+    }
+    if (g === "affondali") {
+      // Il Re che va a fondo di prua: l'acqua è una lastra scura con i cerchi veri.
+      const n = 420, w = new THREE.PlaneGeometry(16, 16, n, n), p = w.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x / 1.25, y), r2 = Math.hypot(x + 1.9, y - 1.6); p.setZ(i, 0.036 * Math.sin(r * 11 - 1) * Math.exp(-r * 0.95) + 0.012 * Math.sin(r2 * 13) * Math.exp(-r2 * 0.9) + 0.012 * Math.sin(x * 1.7 + y * 0.9) + 0.008 * Math.sin(y * 3.1 - x * 1.1)); }
+      w.computeVertexNormals(); const acqua = new THREE.Mesh(w, new THREE.MeshPhysicalMaterial({ color: "#0b3a86", roughness: 0.07, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.03 })); acqua.rotation.x = stesa; s.add(acqua);
+      await metti("KD", [0, 0.42, 0], [-0.28, -0.3, 0.62], (x, y) => 0.12 * x * x, 1.7);
+      await metti("QD", [-0.98, 0.03, -0.75], [stesa + 0.12, 0.5, 0.1], arco(0.1), 0.95); await metti("JD", [1.12, 0.03, -0.3], [stesa + 0.05, -0.6, -0.06], arco(0.1), 0.95);
+      occhio = V(0.3, 1.75, 4.7); mira = V(0, opz.largo ? 0.42 : 0.12, 0);
+    }
+    if (g === "detective") {
+      // Cinque dorsi e una Dama: la lente è vetro, e ingrandisce davvero.
+      for (const [i, x] of [-1.36, -0.68, 0.68, 1.36].entries()) await metti(null, [x, 0.006 + i * 0.004, -0.34 + Math.abs(x) * 0.12], [stesa, -x * 0.13, 0], arco(0.03));
+      await metti("QH", [0, 0.03, -0.32], [stesa, 0, 0], arco(0.02), 1.1);
+      const lente = new THREE.Group(), anello = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 24, 120), oro), vetro = new THREE.Mesh(new THREE.SphereGeometry(0.5, 96, 64), new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0, transmission: 1, ior: 1.42 }));
+      vetro.scale.z = 0.2; const collo = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.2, 32), oro); collo.position.y = -0.62; const manico = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.62, 12, 32), new THREE.MeshPhysicalMaterial({ color: "#24110a", roughness: 0.22, clearcoat: 1 })); manico.position.y = -1.05;
+      lente.add(anello, vetro, collo, manico); lente.rotation.order = "YXZ"; lente.rotation.set(stesa + 0.18, 0.62, 0); lente.position.set(0.02, 0.5, -0.2); s.add(lente);
+      occhio = V(0.05, 3.5, 2.7); mira = V(0.05, 0, opz.largo ? -0.05 : 0.16);
+    }
+    if (g === "scalata") {
+      // Una scala di mazzi, e in cima la picca d'oro.
+      const passi = ["2C", "4D", "7H", "TS", "AS"];
+      for (let i = 0; i < 5; i++) {
+        const alti = 10 + i * 34, x = -0.98 + i * 0.47, z = 0.86 - i * 0.44, a = -0.06 + i * 0.05;
+        for (let j = 0; j < alti; j++) { const k = await metti(j === alti - 1 ? passi[i] : null, [x + Math.sin(j * 3.1 + i) * 0.006, 0.004 + j * 0.0075, z + Math.cos(j * 5.7) * 0.006], [stesa, a + Math.sin(j * 7.3) * 0.02, 0]); void k; }
+        if (i === 4) { const m = new THREE.Mesh(M.scolpisci(THREE, SVGLoader, M.TRACCIATI.spade, { lato: 0.78, mezzo: 2.1, raggio: 1.7, cupola: 1.1, n: 120 }), oro); m.geometry.computeBoundingBox(); m.position.set(x, alti * 0.0075 - m.geometry.boundingBox.min.y - 0.005, z); m.rotation.y = -0.3; s.add(m); }
+      }
+      occhio = V(-1.0, 2.5, 4.7); mira = V(0.02, opz.largo ? 0.66 : 0.5, 0);
+    }
+    const lontano = opz.largo ? { finale: 0.92, affondali: 1.1, detective: 1.02, scalata: 1.42 }[g] : { finale: 1.3, affondali: 1.24, detective: 1.28, scalata: 1.3 }[g]; c.position.copy(occhio).sub(mira).multiplyScalar(lontano).add(mira); c.lookAt(mira);
+    c.focusDistance = c.position.distanceTo(V(0, g === "finale" ? 0.6 : 0.4, 0.1)); c.updateProjectionMatrix();
+    s.add(luce(THREE, 1.5, 1.5, "#ffe2b4", 30, [-1.6, 4.2, 2.2], [0, 0.2, 0]), luce(THREE, 0.5, 2.4, "#9cc4ff", 10, [3.6, 1.6, -1.4], [0, 0.4, 0]), luce(THREE, 2.4, 0.5, "#ff9d45", 11, [-3.0, 1.4, -2.4], [0, 0.3, 0]));
+    return { scena: s, camera: c, esposizione: 1.05 };
+  },
 };
 
 const METALLI = {

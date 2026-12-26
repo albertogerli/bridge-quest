@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from "re
 import { Eye, Flag, GraduationCap, Heart, LifeBuoy, Undo2 } from "lucide-react";
 import { PuntiMano } from "@/components/bridge/fine-mano";
 import { PartitaAlTavolo } from "@/components/bridge/partita-al-tavolo";
+import { AltriGiochi } from "@/components/giochi/tavolo/vetrina";
 import { ScenaPanno } from "@/components/bridge/scena-panno";
 import { TestoSemi } from "@/components/bridge/testo-semi";
 import { CelebrationCombo } from "@/components/celebration-effects";
@@ -274,6 +275,7 @@ function Fine({ partita, ancora }: { partita: Partita; ancora: () => void }) {
               {cima ? t("Grande slam: la cima è tua!") : t("Gradino {n} di {m}", { n: partita.gradino, m: GRADINI.length })}
             </p>
             {prima !== null && <p className="mt-1 text-base text-white/85">{partita.punti > prima ? t("Nuovo record!") : t("Il tuo record: {n}", { n: prima })}</p>}
+            <AltriGiochi tranne="scalata" />
           </div>
         }
         azioni={[{ etichetta: t("Ricomincia da 1SA"), onClick: ancora }, { etichetta: t("Altri giochi"), onClick: esci }]}

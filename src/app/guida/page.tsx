@@ -99,6 +99,11 @@ const SECTIONS: Section[] = [
         href: "/gioca/mano-del-giorno",
       },
       {
+        title: "Il Finale, Affondali!, Detective, La Scalata",
+        desc: "Le ultime carte da giocare al meglio, la carta che ferma il contratto, la Dama da scoprire e una scalata fino al grande slam. Si aprono anche senza account.",
+        href: "/gioca",
+      },
+      {
         title: "Smazzate",
         desc: "Le mani delle lezioni, da giocare quando vuoi. Hai un piano di gioco da scegliere prima della prima carta, aiuti progressivi (tre livelli, dall'indizio alla carta consigliata), la possibilità di ritirare una carta in modalità pratica e di reclamare le prese quando la mano è fatta.",
         href: "/gioca/smazzata",

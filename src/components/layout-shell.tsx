@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { DesktopNav } from "@/components/desktop-nav";
 import { BottomNav } from "@/components/bottom-nav";
-import { apertaAgliOspiti, vaAlLogin } from "@/lib/rotte-ospite";
+import { apertaAgliOspiti, entraDaOspite, vaAlLogin } from "@/lib/rotte-ospite";
 import { useSupabaseSync } from "@/hooks/use-supabase-sync";
 import { useResultQueueSync } from "@/hooks/use-game-results";
 import { SyncNotice } from "@/components/sync-notice";
@@ -147,6 +147,12 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
     try {
       salvato = localStorage.getItem("bq_guest") === "1";
     } catch {}
+    if (!authLoading && !user && !salvato && entraDaOspite(pathname)) {
+      try { localStorage.setItem("bq_guest", "1"); } catch {}
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- l'ospite nasce qui, quando si sa che un account non c'è
+      setOspite(true);
+      return;
+    }
     if (vaAlLogin({ caricando: authLoading, utente: !!user, pubblica: isPublic, percorso: pathname, stato: ospite, salvato })) {
       const dove = percorsoIntero && percorsoIntero !== "/" ? percorsoIntero : null;
       router.replace(dove ? `/login?redirect=${encodeURIComponent(dove)}` : "/login");

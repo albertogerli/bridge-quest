@@ -19,6 +19,7 @@ import { useT } from "@/contexts/traduzioni-provider";
 import { useLingua } from "@/hooks/use-lingua";
 import { ChevronRight, MessageSquareText } from "lucide-react";
 import { ManoDelGiornoTessera } from "@/components/home/mano-del-giorno-tessera";
+import { GiocoDiOggi } from "@/components/giochi/tavolo/vetrina";
 import { useNascosti } from "@/hooks/use-permessi";
 import { useSmazzate } from "@/store/use-smazzate-store";
 import { CompitoInEvidenza } from "@/components/home/compito-in-evidenza";
@@ -195,6 +196,7 @@ export function HomeAllievo({ nome, onVaiAllaBacheca }: { nome: string | null; o
       )}
       {/* Compiti finiti: la home non resta vuota, se il corso lascia giocare. */}
       {!primo && manoAperta && <ManoDelGiornoTessera pool={playable} scena />}
+      {!primo && pronto && !nascosti.has("/gioca") && <GiocoDiOggi nascosti={nascosti} />}
       </div>
 
       {/* minmax(0, …): una colonna di griglia senza minimo si allarga quanto la
