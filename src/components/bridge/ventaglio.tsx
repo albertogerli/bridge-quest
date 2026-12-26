@@ -55,7 +55,9 @@ export function Ventaglio({
       // le contiene. Senza, su un telefono stretto con il testo ingrandito il
       // ventaglio allargava la pagina e si misurava su quella larghezza.
       className="flex w-full min-w-0 justify-center overflow-hidden px-6 pt-3 contain-inline-size"
-      style={{ height: Math.round(larghezza * 1.45) + 24 }}
+      // Sopra 12px; sotto quanto scendono gli angoli delle carte ai lati, che
+      // cresce con la carta: con un margine fisso, da grandi finivano tagliati.
+      style={{ height: Math.round(larghezza * 1.45) + 12 + Math.max(12, Math.ceil(larghezza * 0.2)) }}
       aria-hidden={!carte}
       aria-label={carte ? etichetta : undefined}
       role={carte ? "img" : undefined}

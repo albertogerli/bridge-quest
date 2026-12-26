@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "@/components/link";
 import { motion, AnimatePresence } from "motion/react";
 import { consentPending, exposeConsentApi, setMarketingConsent } from "@/lib/consent-client";
@@ -47,6 +47,30 @@ export function CookieBanner() {
     return () => window.removeEventListener(CONSENT_REOPEN_EVENT, riapri);
   }, []);
 
+  // I tavoli a schermo intero si accorciano di quanto è alto l'avviso
+  // (`--avviso`): al telefono copriva le carte di chi apriva un gioco dal link
+  // di un amico, e non si poteva giocare prima di aver risposto. Se però si
+  // mangerebbe un quarto dello schermo (telefono di traverso) resta sopra.
+  const riquadro = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = riquadro.current;
+    if (!show || !el) return;
+    const radice = document.documentElement;
+    const misura = () => {
+      const alto = el.offsetHeight;
+      radice.style.setProperty("--avviso", alto <= window.innerHeight / 4 ? `${alto}px` : "0px");
+    };
+    misura();
+    const ro = new ResizeObserver(misura);
+    ro.observe(el);
+    window.addEventListener("resize", misura);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", misura);
+      radice.style.removeProperty("--avviso");
+    };
+  }, [show]);
+
   const decide = (marketing: boolean) => {
     setMarketingConsent(marketing);
     setShow(false);
@@ -56,6 +80,7 @@ export function CookieBanner() {
     <AnimatePresence>
       {show && (
         <motion.div
+          ref={riquadro}
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}

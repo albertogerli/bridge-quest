@@ -85,9 +85,9 @@ const icons: Record<string, (active: boolean) => React.ReactNode> = {
       <line x1="16" y1="17" x2="8" y2="17" />
     </svg>
   ),
-  play: () => (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 ml-0.5">
-      <path d="M8 5v14l11-7z" />
+  play: (a) => (
+    <svg viewBox="0 0 24 24" fill={a ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="h-5 w-5">
+      <path d="M5 3.5v17l14-8.5z" />
     </svg>
   ),
   scuola: (a) => (
@@ -228,13 +228,14 @@ export function DesktopNav({ variante = "barra" }: { variante?: "barra" | "panne
       }
       aria-label={t("Navigazione principale")}
     >
-      {/* Logo */}
-      <div className="px-4 pt-4 pb-3">
+      {/* Due sole linee a sinistra, per tutta la barra: 28px dove cominciano
+          logo, titoli e icone; 60px dove comincia ogni scritta. */}
+      <div className="px-7 pt-4 pb-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG: next/image non ottimizza gli SVG */}
         <img src="/logo-bridgelab.svg" alt={t("BridgeLab - Impara il Bridge giocando")} className="dark:rounded-lg dark:bg-foreground dark:px-2 dark:py-1 w-full h-10 object-contain object-left" />
       </div>
 
-      <div className="h-px bg-border mx-4" />
+      <div className="h-px bg-border mx-3" />
 
       {/* Nav items */}
       <div className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -284,8 +285,8 @@ export function DesktopNav({ variante = "barra" }: { variante?: "barra" | "panne
         {/* La lingua sopra le impostazioni, non dentro: da desktop questa barra
             è sempre a schermo, e cambiare lingua non deve costare due clic e
             una pagina. */}
-        <div className="mb-2 px-2">
-          <SelettoreLingua />
+        <div className="mb-2 px-4">
+          <SelettoreLingua className="[&>a]:px-2 [&>svg]:size-5" />
         </div>
         <Link href="/impostazioni" aria-label={t("Impostazioni")}>
           <div className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
@@ -303,8 +304,8 @@ export function DesktopNav({ variante = "barra" }: { variante?: "barra" | "panne
         {/* Chi è dentro e «Esci», in fondo alla barra: stavano nella colonna
             destra, che non c'è più (18/11/2026). */}
         {user && (
-          <div className="mt-2 flex items-center gap-3 border-t border-border px-2 pt-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">
+          <div className="mt-2 flex items-center gap-1.5 border-t border-border px-2.5 pt-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">
               {(nome.charAt(0) || "?").toUpperCase()}
             </span>
             <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{nome}</span>

@@ -20,6 +20,8 @@ export function ScenaTavolo({ sopra, titolo, carte, etichetta, children }: {
     <section className="relative isolate hidden overflow-hidden rounded-[2rem] bg-panno-scuro px-8 py-9 text-center text-white shadow-2xl lg:block">
       <Image src="/3d/panno-largo.webp" alt="" fill unoptimized className="-z-10 origin-[50%_60%] scale-[1.32] object-cover object-[50%_60%]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-transparent to-black/40" />
+      {/* Il fondo della stanza è nero: dove spuntava sopra il panno sembrava una striscia di troppo. */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-1/2 bg-gradient-to-b from-[#0e1610] from-25% to-transparent" />
       <p className="text-lg font-semibold text-white/90">{sopra}</p>
       <h2 className="mt-1 font-display text-5xl font-bold text-balance">{titolo}</h2>
       <div className="mt-7 drop-shadow-[0_24px_30px_rgb(0_0_0/0.55)]"><Ventaglio carte={carte} larghezza={116} etichetta={etichetta} /></div>

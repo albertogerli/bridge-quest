@@ -191,7 +191,7 @@ export function SchermataTavolo(p: SchermataTavoloProps) {
   if (pieno) {
     return createPortal(
       <div ref={scena} className={`fixed inset-0 ${p.sopraTutto ? "z-[110]" : "z-[55]"} flex flex-col overflow-y-auto overscroll-contain bg-[#0a3529] text-white`} role="region" aria-label={t("Tavolo")}>
-        <div className={`flex h-[100dvh] shrink-0 flex-col ${finita && p.children ? "h-[calc(100dvh-4.5rem)]" : ""}`}>
+        <div className={`flex shrink-0 flex-col ${finita && p.children ? "h-[calc(100dvh-4.5rem-var(--avviso,0px))]" : "h-[calc(100dvh-var(--avviso,0px))]"}`}>
           <header className="flex shrink-0 items-center gap-2 bg-black/30 px-2 pb-1.5 pt-[calc(var(--margine-alto)+0.375rem)]">
             <button
               type="button"

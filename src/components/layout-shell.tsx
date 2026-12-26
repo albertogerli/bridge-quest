@@ -112,7 +112,12 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
       setOspite(false);
     }
   }, [pathname]);
-  const accessibile = isPublic || (ospite === true && apertaAgliOspiti(pathname));
+  // I giochi al tavolo non aspettano la sessione: con o senza account si aprono
+  // comunque, quindi farli precedere dalla rotella era attesa per niente.
+  const apertaATutti = entraDaOspite(pathname);
+  const accessibile = isPublic || apertaATutti || (ospite === true && apertaAgliOspiti(pathname));
+  // Lì la cornice c'è dal primo disegno: arrivando dopo sposterebbe il tavolo.
+  const conCornice = !!user || !!ospite || apertaATutti;
   // Insegnanti e allievi dentro un corso: niente colonne laterali (vedi l'hook).
   const modalitaCorso = useModalitaCorso();
   const [profile, setProfile] = useState<UserProfile>("adulto");
@@ -300,7 +305,7 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
         {/* Left nav - desktop only. Chi non ha né account né la prova avviata
             non la vede: ogni voce lo porterebbe al login, e mostrare una fila
             di porte chiuse è chiedere prima di aver dato. */}
-        {!modalitaCorso && (user || ospite) && <DesktopNav />}
+        {!modalitaCorso && conCornice && <DesktopNav />}
 
         {/* Center: main content */}
         <div className="flex-1 flex flex-col min-w-0">
@@ -311,17 +316,17 @@ function LayoutShellInner({ children }: { children: React.ReactNode }) {
             {/* Sempre lo stesso div, cambia solo la classe: con due rami
                 diversi il contenuto cambierebbe posto nell'albero e React lo
                 rimonterebbe (vedi «UNA CORNICE SOLA» qui sopra). */}
-            <div className={(user || ospite) && haLarghezzaLettura(pathname) ? "mx-auto w-full lg:max-w-[1200px]" : "contents"}>
+            <div className={conCornice && haLarghezzaLettura(pathname) ? "mx-auto w-full lg:max-w-[1200px]" : "contents"}>
               {ritornoEContenuto}
             </div>
           </main>
           <div className="hidden lg:block">
-            <SiteFooter conLingua={modalitaCorso || !(user || ospite)} />
+            <SiteFooter conLingua={modalitaCorso || !conCornice} />
           </div>
           {/* Dentro un modulo la barra di navigazione non c'è: sotto «Avanti»
               offriva quattro uscite a chi sta facendo una lezione. Si esce con
               la freccia in alto o con «Salva ed esci». */}
-          {(user || ospite) && !/^\/lezioni\/[^/]+\/[^/]+$/.test(pathname) && <BottomNav />}
+          {conCornice && !/^\/lezioni\/[^/]+\/[^/]+$/.test(pathname) && <BottomNav />}
         </div>
 
         {/* LA COLONNA DESTRA NON C'È PIÙ (18/11/2026). Ripeteva su ogni pagina
